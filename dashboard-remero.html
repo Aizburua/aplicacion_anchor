@@ -1,0 +1,2806 @@
+<!DOCTYPE html>
+<html class="dark scroll-smooth" lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>AIZBURUA - Portal de Remer@s</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-background": "#e5e2e1",
+                        "on-primary-fixed-variant": "#930005",
+                        "primary": "#ffb4aa",
+                        "outline": "#ae8882",
+                        "primary-fixed-dim": "#ffb4aa",
+                        "surface-container-lowest": "#0e0e0e",
+                        "outline-variant": "#5d3f3b",
+                        "on-secondary": "#00325a",
+                        "on-primary-container": "#ffffff",
+                        "on-primary-fixed": "#410001",
+                        "primary-container": "#e6231e",
+                        "on-surface-variant": "#e7bdb7",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "secondary": "#a1c9ff",
+                        "on-secondary-container": "#f7f8ff",
+                        "secondary-fixed": "#d2e4ff",
+                        "on-secondary-fixed": "#001c37",
+                        "primary-fixed": "#ffdad5",
+                        "secondary-fixed-dim": "#a1c9ff",
+                        "surface-variant": "#353534",
+                        "inverse-primary": "#c0000a",
+                        "surface-tint": "#ffb4aa",
+                        "background": "#050505",
+                        "on-tertiary": "#2f3131",
+                        "error-container": "#93000a",
+                        "surface-container": "#111111",
+                        "tertiary": "#c6c6c7",
+                        "surface-bright": "#393939",
+                        "on-primary": "#690003",
+                        "tertiary-fixed-dim": "#c6c6c7",
+                        "surface-container-low": "#1c1b1b",
+                        "tertiary-fixed": "#e2e2e2",
+                        "surface-dim": "#050505",
+                        "error": "#ffb4ab",
+                        "accent-yellow": "#FFD700",
+                        "on-accent-yellow": "#131313"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-mobile": "20px",
+                        "unit": "4px",
+                        "gutter": "24px",
+                        "margin-desktop": "64px",
+                        "container-max": "1600px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Archivo Narrow"],
+                        "display-lg": ["Archivo Narrow"],
+                        "headline-lg": ["Archivo Narrow"],
+                        "body-md": ["Archivo Narrow"],
+                        "headline-lg-mobile": ["Archivo Narrow"],
+                        "headline-md": ["Archivo Narrow"],
+                        "body-lg": ["Archivo Narrow"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "display-lg": ["56px", {"lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #050505;
+            font-family: 'Archivo Narrow', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: #111111;
+            border: 1px solid #222222;
+        }
+        .bg-hero {
+            background-image: linear-gradient(rgba(0,0,0,0.18), rgba(0,0,0,0.38)), url('https://lh3.googleusercontent.com/aida-public/AB6AXuBV6OP4V9EkAqyv7K873wnuF-4NsMN1fFeL7gZCX5B8zWdxwbwSrUDVehFqzeR5pMN_fb2lizWgoMOjOMm7b4-S6T79SF4JpRRHvAwbU6L9v63kbgiRJhactp15kCa9l10Hk_uLnu2TlBos-VAJiaF-6FcQI0cUTWKWjmiU4oh50JE2B02M_kItMMEe2IHpnPEtxigYr4LjMHrjHAqIS3mZ7e4n_hpgQWRwuVuAw7s2tPae2w6pRcI-2HcH65gy5kJMH47-C6aV3Eof=s0');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        .active-btn {
+            border-bottom: 3px solid #dc2626;
+            color: #ffffff;
+        }
+        .shadow-nav-text {
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.75);
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            font-family: 'Archivo Narrow', sans-serif !important;
+        }
+        /* Make HTML5 date input calendar icon highly visible on dark backgrounds */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1) brightness(1.2);
+            cursor: pointer;
+            opacity: 0.85;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-hero text-on-background selection:bg-red-600 selection:text-white">
+
+<!-- Top Navigation Bar -->
+<header class="bg-black/80 border-b border-[#222222]/50 fixed top-0 left-0 right-0 z-50 backdrop-blur-md">
+    <nav class="flex justify-between items-center px-margin-mobile md:px-margin-desktop h-20 w-full max-w-container-max mx-auto">
+        <div class="flex items-center gap-3">
+            <span class="tracking-tighter" style="font-family: 'Anton', Impact, sans-serif; font-size: 28px; color: #e6231e; text-transform: uppercase; font-style: italic; font-weight: normal; letter-spacing: -0.02em;">AIZBURUA</span>
+        </div>
+        
+        <!-- Desktop Links -->
+        <div class="hidden md:flex gap-8 items-center font-bold">
+            <a href="#panel-perfil-biomecanico" id="nav-remero-rendimiento" class="text-yellow-400 border-b-2 border-yellow-400 px-2 py-1 uppercase shadow-nav-text transition-all duration-200" data-text-es="RENDIMIENTO" data-text-eu="ERRENDIMENDUA">RENDIMIENTO</a>
+            <a href="#panel-historial-regatas" id="nav-remero-regatas" class="text-white hover:text-yellow-400 px-2 py-1 transition-all duration-200 uppercase shadow-nav-text border-b-2 border-transparent" data-text-es="REGATAS" data-text-eu="ESTROPADAK">REGATAS</a>
+            <a href="#panel-calendario-asistencia" id="nav-remero-calendario" class="text-white hover:text-yellow-400 px-2 py-1 transition-all duration-200 uppercase shadow-nav-text border-b-2 border-transparent" data-text-es="CALENDARIO" data-text-eu="EGUTEGIA">CALENDARIO</a>
+            <a href="#panel-control-peso" id="nav-remero-peso" class="text-white hover:text-yellow-400 px-2 py-1 transition-all duration-200 uppercase shadow-nav-text border-b-2 border-transparent" data-text-es="PESO" data-text-eu="PISUA">PESO</a>
+            <a href="#panel-avisos" id="nav-remero-avisos" class="text-white hover:text-yellow-400 px-2 py-1 transition-all duration-200 uppercase shadow-nav-text border-b-2 border-transparent" data-text-es="AVISOS" data-text-eu="OHARRAK">AVISOS</a>
+            <a id="admin-nav-link" href="dashboard-entrenador.html" class="hidden text-yellow-400 hover:text-yellow-300 px-2 transition-all duration-200 uppercase shadow-nav-text" style="color: #ffd700;" data-text-es="DIRECCIÓN TÉCNICA" data-text-eu="ZUZENDARITZA TEKNIKOA">DIRECCIÓN TÉCNICA</a>
+            
+            <div class="flex gap-3 ml-4 border-l border-[#333333] pl-6">
+                <span id="lang-eu" class="lang-selector text-white hover:text-yellow-400 cursor-pointer transition-colors px-1 shadow-nav-text" data-lang="eu" onclick="switchLanguage('eu')">EU</span>
+                <span id="lang-es" class="lang-selector text-yellow-400 border-b-2 border-yellow-400 cursor-pointer px-1 shadow-nav-text" data-lang="es" onclick="switchLanguage('es')">ES</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <!-- User Email (Responsive visibility) -->
+            <div class="hidden lg:flex flex-col items-end text-right">
+                <span id="user-display-email" class="text-xs text-on-background font-mono opacity-80">Rowing Crew</span>
+                <span class="text-[10px] text-red-500 font-bold tracking-widest uppercase">Estrobos listos</span>
+            </div>
+            <!-- Logout Button Mobile -->
+            <button onclick="logout()" class="md:hidden flex items-center justify-center p-2 text-on-surface-variant hover:text-red-500">
+                <span class="material-symbols-outlined">logout</span>
+            </button>
+            <div id="profile-picture-container" class="flex items-center">
+                <div onclick="logout()" class="relative group cursor-pointer w-10 h-10 rounded-full border-2 border-yellow-500 hover:border-red-500 transition-all duration-300 shadow-md flex items-center justify-center bg-[#111111]" title="Cerrar sesión / Saioa itxi">
+                    <!-- Profile Icon Fallback -->
+                    <span class="material-symbols-outlined text-yellow-400 text-2xl group-hover:brightness-50 transition-all duration-300">account_circle</span>
+                    
+                    <!-- Hover Overlay Icon -->
+                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <span class="material-symbols-outlined text-red-500 text-lg font-bold">logout</span>
+                    </div>
+                    
+                    <!-- Constant indicator badge -->
+                    <div class="absolute -bottom-1 -right-1 bg-red-600 text-white rounded-full w-4 h-4 flex items-center justify-center border border-black shadow shadow-red-600/50 group-hover:bg-red-500 group-hover:scale-110 transition-all duration-300">
+                        <span class="material-symbols-outlined text-[10px] font-bold">power_settings_new</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- Main Dashboard Container -->
+<main class="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-28">
+    
+    <!-- Unified Role-Based Tab Switcher (Visible only for Trainer & Admin) -->
+    <div id="role-tab-switcher" class="hidden border-b border-[#222222] mb-8 bg-black/40 backdrop-blur-sm p-1 rounded flex gap-2">
+        <a id="tab-link-remero" href="dashboard-remero.html" class="flex-1 text-center py-3 px-4 font-bold text-xs uppercase tracking-wider transition-all duration-200 border-b-2 border-red-600 text-white bg-[#161616]" data-text-es="MI PERFIL (Remer@)" data-text-eu="NIRE PROFILA (Arraunlaria)">MI PERFIL (Remer@)</a>
+        <a id="tab-link-entrenador" href="dashboard-entrenador.html" class="flex-1 text-center py-3 px-4 font-bold text-xs uppercase tracking-wider transition-all duration-200 border-b-2 border-transparent text-gray-400 hover:text-white" data-text-es="DIRECCIÓN TÉCNICA" data-text-eu="ZUZENDARITZA TEKNIKOA">DIRECCIÓN TÉCNICA</a>
+        <a id="tab-link-admin" href="dashboard-admin.html" class="hidden flex-1 text-center py-3 px-4 font-bold text-xs uppercase tracking-wider transition-all duration-200 border-b-2 border-transparent text-yellow-400 hover:text-yellow-300" style="color: #ffd700;" data-text-es="ADMINISTRACIÓN" data-text-eu="ADMINISTRAZIOA">ADMINISTRACIÓN</a>
+    </div>
+    
+    <!-- Loading Indicator -->
+    <div id="loading-spinner" class="glass-card rounded p-12 text-center border border-[#222222] my-8 flex flex-col items-center justify-center gap-4">
+        <div class="animate-spin rounded-full h-12 w-12 border-4 border-[#222222] border-t-red-600"></div>
+        <p class="text-gray-400 font-mono text-sm uppercase tracking-wider" data-text-es="Cargando datos del remero..." data-text-eu="Arraunlariaren datuak kargatzen...">Cargando datos del remero...</p>
+    </div>
+
+    <!-- Error Card -->
+    <div id="error-card" class="hidden glass-card rounded p-8 border-l-4 border-red-600 my-8 text-center max-w-2xl mx-auto">
+        <span class="material-symbols-outlined text-red-500 text-5xl mb-4">error</span>
+        <h2 class="text-white text-xl font-bold uppercase mb-2" data-text-es="Error de Conexión" data-text-eu="Konexio Errorea">Error de Conexión</h2>
+        <p id="error-text" class="text-gray-400 mb-6" data-text-es="No se pudieron cargar los datos del remero. Por favor, comprueba tu conexión e inténtalo de nuevo." data-text-eu="Ezin izan dira arraunlariaren datuak kargatu. Mesedez, berrestu konexioa eta saiatu berriro.">No se pudieron cargar los datos del remero. Por favor, comprueba tu conexión e inténtalo de nuevo.</p>
+        <button onclick="loadDashboardData()" class="bg-red-700 hover:bg-red-600 text-white font-bold py-2 px-6 uppercase tracking-wider text-xs font-label-caps transition-colors">
+            <span data-text-es="Reintentar" data-text-eu="Berriro saiatu">Reintentar</span>
+        </button>
+    </div>
+
+    <!-- Dynamic Dashboard Content -->
+    <div id="dashboard-dynamic-content" class="hidden space-y-8 pb-12">
+        
+        <!-- Welcome Header Card -->
+        <div class="glass-card rounded p-6 md:p-8 border-l-4 border-red-600 relative overflow-hidden shadow-xl">
+            <!-- Fixed background watermark (AIZBURUA) positioned in the middle gap to avoid overlapping both the name on the left and the season selector on the right -->
+            <div id="welcome-watermark" class="absolute right-[10rem] sm:right-[12rem] md:right-[15rem] lg:right-[18rem] top-4 md:top-6 opacity-[0.15] font-bold text-5xl sm:text-7xl md:text-[8rem] lg:text-[8.5rem] tracking-tight select-none pointer-events-none text-[#facc15] uppercase text-right" style="font-family: 'Anton', Impact, sans-serif; font-style: italic; line-height: 1;">
+                AIZBURUA
+            </div>
+            
+            <div class="relative z-10 flex flex-col md:flex-row gap-6 justify-between items-start md:items-center w-full pb-4">
+                <div class="flex flex-col sm:flex-row gap-5 items-center sm:items-start text-center sm:text-left">
+                    <!-- Profile Picture -->
+                    <div id="rower-profile-img-container" class="flex-shrink-0">
+                        <img id="rower-photo" class="h-20 w-20 rounded-full object-cover border-2 border-red-600 shadow-lg bg-[#111111]" src="/remeros/CLAUDIO.jpg" alt="Rower Photo" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
+                    </div>
+                    <div>
+                        <p class="text-red-500 font-label-caps text-label-caps tracking-widest uppercase italic mb-1" data-text-es="Área personal del remero" data-text-eu="Arraunlariaren eremu pertsonala">Área personal del remero</p>
+                        <h1 class="font-headline-lg text-3xl md:text-4xl text-white uppercase tracking-tight">
+                            <span data-text-es="Hola," data-text-eu="Kaixo,">Hola,</span> <span id="welcome-name" class="text-red-500">Remero</span>!
+                        </h1>
+                    </div>
+                </div>
+                
+                <!-- Season Dropdown Select -->
+                <div class="w-full md:w-auto flex flex-col gap-1 z-20">
+                    <label class="block text-[11px] font-label-caps text-gray-400 tracking-wider uppercase font-bold" data-text-es="TEMPORADA" data-text-eu="DENBORALDIA">TEMPORADA</label>
+                    <select id="season-selector" onchange="changeSeason(this.value)" class="bg-[#161616] border border-[#2c2c2c] text-white py-2 px-4 rounded-none font-mono text-sm focus:outline-none focus:border-red-600 transition-colors cursor-pointer min-w-[140px]">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Highly Visual Premium Rower Telemetry Deck with larger font sizes -->
+            <div class="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                <!-- Box 1: Position -->
+                <div class="bg-black/70 border border-[#2c2c2c] p-3 sm:p-5 rounded hover:border-red-600/40 transition-all flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-2 sm:gap-4 group">
+                    <div class="h-12 w-12 rounded-full bg-red-600/15 flex items-center justify-center text-red-500 flex-shrink-0 border border-red-500/20 group-hover:bg-red-600/25 transition-all">
+                        <span class="material-symbols-outlined text-2xl">sports_gymnastics</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] md:text-xs text-gray-400 font-bold uppercase tracking-widest mb-1" data-text-es="POSICIÓN" data-text-eu="POSIZIOA">POSICIÓN</span>
+                        <span id="meta-position" class="text-lg sm:text-xl md:text-2xl font-black text-white uppercase tracking-tight">-</span>
+                    </div>
+                </div>
+
+                <!-- Box 2: Height -->
+                <div class="bg-black/70 border border-[#2c2c2c] p-3 sm:p-5 rounded hover:border-red-600/40 transition-all flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-2 sm:gap-4 group">
+                    <div class="h-12 w-12 rounded-full bg-red-600/15 flex items-center justify-center text-red-500 flex-shrink-0 border border-red-500/20 group-hover:bg-red-600/25 transition-all">
+                        <span class="material-symbols-outlined text-2xl">straighten</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] md:text-xs text-gray-400 font-bold uppercase tracking-widest mb-1" data-text-es="ALTURA" data-text-eu="ALTUERA">ALTURA</span>
+                        <span id="meta-height" class="text-lg sm:text-xl md:text-2xl font-black text-white font-mono">- cm</span>
+                    </div>
+                </div>
+
+                <!-- Box 3: Years Rowed -->
+                <div class="bg-black/70 border border-[#2c2c2c] p-3 sm:p-5 rounded hover:border-red-600/40 transition-all flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-2 sm:gap-4 group">
+                    <div class="h-12 w-12 rounded-full bg-red-600/15 flex items-center justify-center text-red-500 flex-shrink-0 border border-red-500/20 group-hover:bg-red-600/25 transition-all">
+                        <span class="material-symbols-outlined text-2xl">history</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] md:text-xs text-gray-400 font-bold uppercase tracking-widest mb-1" data-text-es="AÑOS REMANDO" data-text-eu="URTEAK ARRAUNEAN">AÑOS REMANDO</span>
+                        <span id="meta-years" class="text-lg sm:text-xl md:text-2xl font-black text-white tracking-tight">-</span>
+                    </div>
+                </div>
+
+                <!-- Box 4: Last Weight -->
+                <div class="bg-black/70 border border-[#2c2c2c] p-3 sm:p-5 rounded hover:border-red-600/40 transition-all flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-2 sm:gap-4 group">
+                    <div class="h-12 w-12 rounded-full bg-red-600/15 flex items-center justify-center text-red-500 flex-shrink-0 border border-red-500/20 group-hover:bg-red-600/25 transition-all">
+                        <span class="material-symbols-outlined text-2xl">monitoring</span>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] md:text-xs text-gray-400 font-bold uppercase tracking-widest mb-1" data-text-es="ÚLTIMO PESO" data-text-eu="AZKEN PISUA">ÚLTIMO PESO</span>
+                        <span id="meta-weight-header" class="text-lg sm:text-xl md:text-2xl font-black text-white font-mono">- kg</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Real-Time Data Debugger Module (Hidden) -->
+        <div class="hidden bg-[#111111] border-2 border-red-600/60 rounded p-6 shadow-2xl relative overflow-hidden">
+            <div class="absolute right-0 top-0 opacity-5 font-bold text-7xl tracking-tighter select-none pointer-events-none translate-x-4 text-white">
+                DEBUG MODE
+            </div>
+            
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4 border-b border-[#222222] pb-4">
+                <div>
+                    <h3 class="font-mono text-sm text-red-500 uppercase tracking-widest font-bold flex items-center gap-2">
+                        <span class="animate-pulse inline-block w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                        DETECTOR Y DEPURADOR DE DATOS (REAL-TIME DEBUG DECK)
+                    </h3>
+                    <p class="text-xs text-gray-400 mt-1">Este panel muestra exactamente qué datos ha recibido la aplicación y por qué la clasificación de la derecha se muestra vacía.</p>
+                </div>
+                <button onclick="toggleRawJson()" class="bg-red-700/20 hover:bg-red-700/40 text-red-400 border border-red-500/30 px-3 py-1.5 rounded text-xs font-mono tracking-wider transition-colors">
+                    [+/-] VER RESPUESTA JSON COMPLETA
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs font-mono">
+                <!-- Column 1: Browser Session Storage -->
+                <div class="bg-black/50 p-4 border border-[#222222] rounded space-y-2">
+                    <span class="text-white font-bold block border-b border-[#222222] pb-1 text-[11px] text-gray-400">1. NAVEGADOR (SESSION STORAGE)</span>
+                    <div><span class="text-gray-500">remero_record_id:</span> <span id="debug-ss-id" class="text-yellow-400 font-bold">Cargando...</span></div>
+                    <div><span class="text-gray-500">email:</span> <span id="debug-ss-email" class="text-gray-300">Cargando...</span></div>
+                    <div><span class="text-gray-500">nombre:</span> <span id="debug-ss-nombre" class="text-gray-300">Cargando...</span></div>
+                </div>
+
+                <!-- Column 2: Received Rower Info -->
+                <div class="bg-black/50 p-4 border border-[#222222] rounded space-y-2">
+                    <span class="text-white font-bold block border-b border-[#222222] pb-1 text-[11px] text-gray-400">2. USUARIO RECIBIDO (data.remero)</span>
+                    <div><span class="text-gray-500">ID detectado:</span> <span id="debug-rx-id" class="text-green-400 font-bold">Cargando...</span></div>
+                    <div><span class="text-gray-500">Nombre detectado:</span> <span id="debug-rx-nombre" class="text-gray-300">Cargando...</span></div>
+                    <div><span class="text-gray-500">Email detectado:</span> <span id="debug-rx-email" class="text-gray-300">Cargando...</span></div>
+                </div>
+
+                <!-- Column 3: Matching Diagnostics -->
+                <div class="bg-black/50 p-4 border border-[#222222] rounded space-y-2">
+                    <span class="text-white font-bold block border-b border-[#222222] pb-1 text-[11px] text-gray-400">3. DIAGNÓSTICO DE COINCIDENCIA</span>
+                    <div><span class="text-gray-500">Miembros equipo:</span> <span id="debug-rx-team-count" class="text-gray-300">Cargando...</span></div>
+                    <div><span class="text-gray-500">¿Usuario en equipo?:</span> <span id="debug-rx-match-status" class="font-bold">Cargando...</span></div>
+                    <div><span class="text-gray-500">Motivo/Error:</span> <span id="debug-rx-match-reason" class="text-red-400 text-[10px] whitespace-pre-wrap">Cargando...</span></div>
+                </div>
+            </div>
+
+            <!-- Full JSON Expandable Container -->
+            <div id="debug-raw-json-container" class="hidden mt-6 bg-black p-4 border border-[#222222] rounded font-mono text-xs overflow-auto max-h-96">
+                <span class="text-red-500 font-bold block mb-2">// RESPUESTA JSON COMPLETA (RAW JSON RESPONSE):</span>
+                <pre id="debug-raw-json" class="text-green-400">Esperando datos...</pre>
+            </div>
+        </div>
+
+        <!-- Row 1: Performance Scores & Team Rankings -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-10">
+            
+            <!-- Panel A: Performance & Bio Scores -->
+            <div id="panel-perfil-biomecanico" class="glass-card rounded p-6 sm:p-8 md:p-10 border border-[#222222] flex flex-col justify-between scroll-mt-24">
+                <div>
+                    <h3 class="text-lg sm:text-xl md:text-2xl text-red-500 uppercase tracking-wider font-extrabold mb-8 flex items-center gap-3 border-b border-[#222222]/50 pb-4">
+                        <span class="material-symbols-outlined text-2xl md:text-3xl text-red-500">analytics</span>
+                        <span data-text-es="RENDIMIENTO Y PERFIL BIOMECÁNICO" data-text-eu="ERRENDIMENDUA ETA BIOMEKANIKA PROFILA">RENDIMIENTO Y PERFIL BIOMECÁNICO</span>
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-stretch">
+                        <!-- Pilar A Score Visualizer -->
+                        <div class="flex flex-col justify-center p-6 bg-[#161616]/50 border border-[#222222]/60 rounded h-full">
+                            <!-- PILAR A total -->
+                            <div class="mb-5">
+                                <div class="flex justify-between items-end mb-2">
+                                    <span class="text-gray-400 text-xs sm:text-sm font-bold uppercase tracking-wider">PILAR A</span>
+                                    <span class="text-2xl sm:text-3xl font-black text-white font-mono"><span id="pilar-a-score" class="text-red-500 text-3xl sm:text-4xl">0</span><span class="text-gray-500 text-lg sm:text-xl font-normal"> / 70</span></span>
+                                </div>
+                                <div class="w-full bg-[#222222] h-3.5 rounded-full overflow-hidden">
+                                    <div id="pilar-a-bar" class="bg-[#e6231e] h-full transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Experiencia Breakdown -->
+                            <div class="mb-4 pl-2">
+                                <div class="flex justify-between items-baseline mb-1.5 font-mono text-xs sm:text-sm">
+                                    <span class="text-gray-300" data-text-es="├── Experiencia" data-text-eu="├── Esperientzia">├── Experiencia</span>
+                                    <span class="text-white font-bold"><span id="puntos-anios-val">0</span> / 30 pts</span>
+                                </div>
+                                <div class="w-full bg-[#222222] h-2.5 rounded-full overflow-hidden">
+                                    <div id="puntos-anios-bar" class="bg-[#e6231e] h-full transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Nivel Técnico Breakdown -->
+                            <div class="mb-4 pl-2">
+                                <div class="flex justify-between items-baseline mb-1.5 font-mono text-xs sm:text-sm">
+                                    <span class="text-gray-300" data-text-es="├── Nivel técnico" data-text-eu="├── Maila teknikoa">├── Nivel técnico</span>
+                                    <span class="text-white font-bold"><span id="puntos-nivel-val">0</span> / 20 pts</span>
+                                </div>
+                                <div class="w-full bg-[#222222] h-2.5 rounded-full overflow-hidden">
+                                    <div id="puntos-nivel-bar" class="bg-[#e6231e] h-full transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Entrenamiento Breakdown -->
+                            <div class="pl-2">
+                                <div class="flex justify-between items-baseline mb-1.5 font-mono text-xs sm:text-sm">
+                                    <span class="text-gray-300" data-text-es="└── Entrenamiento" data-text-eu="└── Entrenamendua">└── Entrenamiento</span>
+                                    <span class="text-white font-bold"><span id="puntos-entreno-val">0</span> / 20 pts</span>
+                                </div>
+                                <div class="w-full bg-[#222222] h-2.5 rounded-full overflow-hidden">
+                                    <div id="puntos-entreno-bar" class="bg-[#e6231e] h-full transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Participation Stats -->
+                        <div class="space-y-6 flex flex-col justify-between">
+                            <div class="bg-[#161616]/50 border border-[#222222]/60 p-6 rounded hover:border-red-600/30 transition-all flex flex-col justify-center h-1/2">
+                                <span class="text-gray-400 text-xs sm:text-sm font-bold uppercase tracking-wider block mb-2" data-text-es="REGATAS REMADAS" data-text-eu="LEHIATUTAKO ESTROPADAK">REGATAS REMADAS</span>
+                                <div class="flex items-baseline gap-1">
+                                    <span id="regatas-remadas" class="text-4xl sm:text-5xl font-black text-white font-mono">0</span>
+                                    <span class="text-gray-500 text-xl">/</span>
+                                    <span id="regatas-totales" class="text-gray-400 text-2xl font-mono">0</span>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-[#161616]/50 border border-[#222222]/60 p-6 rounded hover:border-red-600/30 transition-all flex flex-col justify-center h-1/2">
+                                <div class="flex justify-between items-end mb-2">
+                                    <span class="text-gray-400 text-xs sm:text-sm font-bold uppercase tracking-wider" data-text-es="PARTICIPACIÓN" data-text-eu="PARTE HARTZEA">PARTICIPACIÓN</span>
+                                    <span id="participacion-pct" class="text-2xl sm:text-3xl font-black text-red-500 font-mono">0%</span>
+                                </div>
+                                <div class="w-full bg-[#222222] h-3.5 rounded-full overflow-hidden">
+                                    <div id="participacion-bar" class="bg-red-600 h-full transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Radar Chart -->
+                    <div class="mt-10 pt-8 border-t border-[#222222]/60">
+                        <span class="text-gray-400 text-xs sm:text-sm font-bold uppercase tracking-wider block mb-4" data-text-es="PERFIL DE POTENCIA BIOMECÁNICA" data-text-eu="POTENTZIA BIOMEKANIKAREN PROFILA">PERFIL DE POTENCIA BIOMECÁNICA</span>
+                        <div class="h-80 sm:h-[400px] md:h-[480px] relative bg-[#131313] p-4 rounded border border-[#222222]/40 shadow-inner">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel B: Anonymous Team Rankings & Pilar A Distribution -->
+            <div class="glass-card rounded p-6 sm:p-8 md:p-10 border border-[#222222] flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg sm:text-xl md:text-2xl text-red-500 uppercase tracking-wider font-extrabold mb-8 flex items-center gap-3 border-b border-[#222222]/50 pb-4">
+                        <span class="material-symbols-outlined text-2xl md:text-3xl text-red-500">groups</span>
+                        <span data-text-es="CLASIFICACIÓN DEL EQUIPO" data-text-eu="TALDEAREN SAILKAPENA">CLASIFICACIÓN DEL EQUIPO</span>
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                        <!-- Rankings Cards -->
+                        <div class="bg-[#161616]/50 border border-[#222222]/60 p-6 rounded flex items-center justify-between hover:border-red-600/30 transition-all">
+                            <div>
+                                <span class="text-gray-400 text-xs sm:text-sm font-bold uppercase tracking-wider block mb-1" data-text-es="RANKING PILAR A" data-text-eu="PILAR A SAILKAPENA">RANKING PILAR A</span>
+                                <span id="pilar-rank-text" class="text-xl sm:text-2xl font-black text-white block mt-1.5 font-mono tracking-tight">-</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="material-symbols-outlined text-red-500 text-4xl">leaderboard</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-[#161616]/50 border border-[#222222]/60 p-6 rounded flex items-center justify-between hover:border-red-600/30 transition-all">
+                            <div>
+                                <span class="text-gray-400 text-xs sm:text-sm font-bold uppercase tracking-wider block mb-1" data-text-es="REGATAS REMADAS" data-text-eu="ESTROPADA ARRAUNATUAK">REGATAS REMADAS</span>
+                                <span id="regatas-rank-text" class="text-xl sm:text-2xl font-black text-white block mt-1.5 font-mono tracking-tight">-</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="material-symbols-outlined text-red-500 text-4xl">emoji_events</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pilar A Bar Chart -->
+                    <div class="pt-8 border-t border-[#222222]/60">
+                        <span class="text-gray-400 text-xs sm:text-sm font-bold uppercase tracking-wider block mb-4" data-text-es="DISTRIBUCIÓN ANÓNIMA DE PILAR A" data-text-eu="PILAR A-REN BANAKETA ANONIMOA">DISTRIBUCIÓN ANÓNIMA DE PILAR A</span>
+                        <div class="h-64 sm:h-80 md:h-[350px] relative bg-[#131313] p-4 rounded border border-[#222222]/40 shadow-inner">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                        <p class="text-xs text-gray-500 italic mt-3 text-center" data-text-es="* Tu posición se destaca en rojo. El resto de remeros se muestran de forma anónima." data-text-eu="* Zure posizioa gorriz nabarmentzen da. Gainerako arraunlariak modu anonimoan ageri dira.">* Tu posición se destaca en rojo. El resto de remeros se muestran de forma anónima.</p>
+                    </div>
+
+                    <!-- Season Evolution Chart of Pilar A -->
+                    <div class="mt-8 pt-8 border-t border-[#222222]/60">
+                        <span class="text-gray-400 text-xs sm:text-sm font-bold uppercase tracking-wider block mb-4" data-text-es="EVOLUCIÓN INTERTEMPORADA DE PILAR A" data-text-eu="PILAR A-REN DENBORALDIEN ARTEKO EBOLUZIOA">EVOLUCIÓN INTERTEMPORADA DE PILAR A</span>
+                        <div class="h-52 sm:h-64 md:h-[260px] relative bg-[#131313] p-4 rounded border border-[#222222]/40 shadow-inner">
+                            <canvas id="seasonEvolutionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2: Race History (Full Width) -->
+        <div id="panel-historial-regatas" class="glass-card rounded p-6 sm:p-8 md:p-12 border border-[#222222] flex flex-col justify-between scroll-mt-24 w-full">
+            <div>
+                <h3 class="text-xl sm:text-2xl md:text-3xl text-red-500 uppercase tracking-wider font-extrabold mb-10 flex items-center gap-3 border-b border-[#222222]/50 pb-5">
+                    <span class="material-symbols-outlined text-3xl md:text-4xl text-red-500">directions_boat</span>
+                    <span data-text-es="HISTORIAL DE REGATAS" data-text-eu="ESTROPADEN HISTORIALA">HISTORIAL DE REGATAS</span>
+                </h3>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm sm:text-base font-mono">
+                        <thead>
+                            <tr class="border-b border-[#2c2c2c] text-gray-400 uppercase tracking-widest text-xs sm:text-sm">
+                                <th class="py-5 px-4" data-text-es="FECHA" data-text-eu="DATA">FECHA</th>
+                                <th class="py-5 px-4" data-text-es="REGATA" data-text-eu="ESTROPADA">REGATA</th>
+                                <th class="py-5 px-4" data-text-es="LUGAR" data-text-eu="LEKUA">LUGAR</th>
+                                <th class="py-5 px-4 text-center" data-text-es="PART." data-text-eu="PART.">PART.</th>
+                                <th class="py-5 px-4 text-center" data-text-es="PUESTO" data-text-eu="POSTUA">PUESTO</th>
+                                <th class="py-5 px-4 text-center" data-text-es="PUNTOS" data-text-eu="PUNTUAK">PUNTOS</th>
+                                <th class="py-5 px-4 text-center" data-text-es="POSICIÓN" data-text-eu="POSIZIOA">POSICIÓN</th>
+                                <th class="py-5 px-4 text-right" data-text-es="ARCHIVOS" data-text-eu="FITXATEGIAK">ARCHIVOS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="races-table-body" class="divide-y divide-[#222222] text-[#e5e2e1]">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                    <div id="no-races-msg" class="hidden text-center text-gray-500 py-16 font-mono uppercase text-base" data-text-es="NO SE ENCONTRARON REGATAS" data-text-eu="ESTROPADARIK EZ DA AURKITU">
+                        NO SE ENCONTRARON REGATAS
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2a: Calendar & Attendance (Full Width) -->
+        <div id="panel-calendario-asistencia" class="glass-card rounded p-6 sm:p-8 md:p-12 border border-[#222222] flex flex-col justify-between scroll-mt-24 w-full mt-8">
+            <div>
+                <h3 class="text-xl sm:text-2xl md:text-3xl text-red-500 uppercase tracking-wider font-extrabold mb-10 flex items-center gap-3 border-b border-[#222222]/50 pb-5">
+                    <span class="material-symbols-outlined text-3xl md:text-4xl text-red-500">calendar_month</span>
+                    <span data-text-es="CALENDARIO Y ASISTENCIA DE COMPETICIONES" data-text-eu="LEHIAKETEN EGUTEGIA ETA ASISTENTZIA">CALENDARIO Y ASISTENCIA DE COMPETICIONES</span>
+                </h3>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm sm:text-base font-mono">
+                        <thead>
+                            <tr class="border-b border-[#2c2c2c] text-gray-400 uppercase tracking-widest text-xs sm:text-sm">
+                                <th class="py-5 px-4" data-text-es="FECHA" data-text-eu="DATA">FECHA</th>
+                                <th class="py-5 px-4" data-text-es="REGATA" data-text-eu="ESTROPADA">REGATA</th>
+                                <th class="py-5 px-4" data-text-es="LUGAR" data-text-eu="LEKUA">LUGAR</th>
+                                <th class="py-5 px-4 text-center" data-text-es="ASISTENCIA" data-text-eu="ASISTENTZIA">ASISTENCIA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calendar-table-body" class="divide-y divide-[#222222] text-[#e5e2e1]">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                    <div id="no-calendar-msg" class="hidden text-center text-gray-500 py-16 font-mono uppercase text-base" data-text-es="NO SE ENCONTRARON REGATAS EN EL CALENDARIO" data-text-eu="EZ DA EGUTEGIAN ESTROPADARIK AURKITU">
+                        NO SE ENCONTRARON REGATAS EN EL CALENDARIO
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2b: Weight History & Control Block (Full Width) -->
+        <div id="panel-control-peso" class="glass-card rounded p-6 sm:p-8 md:p-10 border border-[#222222] flex flex-col justify-between scroll-mt-24 w-full">
+            <div>
+                <h3 class="text-xl sm:text-2xl md:text-3xl text-red-500 uppercase tracking-wider font-extrabold mb-8 flex items-center gap-3 border-b border-[#222222]/50 pb-4">
+                    <span class="material-symbols-outlined text-3xl md:text-4xl text-red-500">monitor_weight</span>
+                    <span data-text-es="CONTROL Y EVOLUCIÓN DE PESO" data-text-eu="PISUAREN KONTROLA ETA EBOLUZIOA">CONTROL Y EVOLUCIÓN DE PESO</span>
+                </h3>
+                
+                <div class="grid grid-cols-3 gap-4 sm:gap-6 mb-8">
+                    <div class="bg-[#161616]/50 border border-[#222222]/60 p-5 sm:p-6 rounded-lg text-center hover:border-red-600/25 transition-all">
+                        <span class="text-gray-400 text-xs sm:text-sm font-bold uppercase block mb-2" data-text-es="MÍNIMO" data-text-eu="MINIMOA">MÍNIMO</span>
+                        <span id="weight-min" class="text-xl sm:text-2xl md:text-3xl font-black text-white font-mono">- kg</span>
+                        <span id="weight-min-date" class="text-xs sm:text-sm text-gray-300 font-mono tracking-wider block mt-1.5">-</span>
+                    </div>
+                    <div class="bg-red-950/20 border-2 border-red-900/60 p-5 sm:p-6 rounded-lg text-center hover:border-red-600/40 transition-all scale-105 shadow-lg relative z-10">
+                        <span class="text-red-400 text-xs sm:text-sm font-bold uppercase block mb-2" data-text-es="ÚLTIMO PESO" data-text-eu="AZKEN PISUA">ÚLTIMO PESO</span>
+                        <span id="weight-last" class="text-2xl sm:text-3xl md:text-4xl font-black text-white font-mono">- kg</span>
+                    </div>
+                    <div class="bg-[#161616]/50 border border-[#222222]/60 p-5 sm:p-6 rounded-lg text-center hover:border-red-600/25 transition-all">
+                        <span class="text-gray-400 text-xs sm:text-sm font-bold uppercase block mb-2" data-text-es="MÁXIMO" data-text-eu="MAXIMOA">MÁXIMO</span>
+                        <span id="weight-max" class="text-xl sm:text-2xl md:text-3xl font-black text-white font-mono">- kg</span>
+                        <span id="weight-max-date" class="text-xs sm:text-sm text-gray-300 font-mono tracking-wider block mt-1.5">-</span>
+                    </div>
+                </div>
+                
+                <!-- Weight Line Chart (Balanced for full-width layout) -->
+                <div class="h-48 sm:h-60 md:h-[220px] lg:h-[260px] relative bg-[#131313] p-4 sm:p-6 rounded-lg border border-[#222222]/40 mb-8 shadow-inner">
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Weight Registration Inline Form -->
+            <div class="border-t border-[#222222]/60 pt-8">
+                <div class="flex justify-between items-center mb-5">
+                    <span class="text-gray-300 text-sm sm:text-base font-bold uppercase tracking-wider" data-text-es="REGISTRAR NUEVO PESO" data-text-eu="PISU BERRIA ERREGISTRATU">REGISTRAR NUEVO PESO</span>
+                </div>
+                
+                <form id="weight-form" onsubmit="submitWeightForm(event)" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-5">
+                        <div class="sm:col-span-3">
+                            <label class="block text-xs sm:text-sm text-gray-400 uppercase font-bold mb-2" data-text-es="Peso (kg)" data-text-eu="Pisua (kg)">Peso (kg)</label>
+                            <input id="weight-input" type="number" step="0.1" required placeholder="78.5" class="w-full bg-[#161616] border border-[#2c2c2c] rounded px-3 py-3 text-white font-mono focus:outline-none focus:border-red-600 text-sm sm:text-base">
+                        </div>
+                        <div class="sm:col-span-5">
+                            <label class="block text-xs sm:text-sm text-gray-400 uppercase font-bold mb-2" data-text-es="Fecha" data-text-eu="Data">Fecha</label>
+                            <input id="weight-date" type="date" required class="w-full bg-[#161616] border border-[#2c2c2c] rounded px-3 py-3 text-white font-mono focus:outline-none focus:border-red-600 text-sm sm:text-base">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="block text-xs sm:text-sm text-gray-400 uppercase font-bold mb-2" data-text-es="Notas" data-text-eu="Oharrak">Notas</label>
+                            <input id="weight-notes" type="text" placeholder="Opcional" data-placeholder-es="Opcional" data-placeholder-eu="Aukerakoa" class="w-full bg-[#161616] border border-[#2c2c2c] rounded px-3 py-3 text-white focus:outline-none focus:border-red-600 text-sm sm:text-base">
+                        </div>
+                    </div>
+                    <button type="submit" id="weight-submit-btn" class="w-full bg-red-700 hover:bg-red-600 text-white text-sm sm:text-base py-3.5 md:py-4 transition-all uppercase font-extrabold tracking-wider rounded-lg">
+                        <span data-text-es="Enviar Peso" data-text-eu="Pisua Bidali">Enviar Peso</span>
+                    </button>
+                    <p id="weight-success-msg" class="hidden text-green-500 text-sm font-mono uppercase text-center"></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Row 3: Trainer Board Notices (Full Width) -->
+        <div id="panel-avisos" class="glass-card rounded p-6 sm:p-8 md:p-10 border border-[#222222] flex flex-col scroll-mt-24 w-full">
+            <div>
+                <h3 class="text-xl sm:text-2xl md:text-3xl text-red-500 uppercase tracking-wider font-extrabold mb-8 flex items-center gap-3 border-b border-[#222222]/50 pb-4">
+                    <span class="material-symbols-outlined text-3xl md:text-4xl text-red-500">campaign</span>
+                    <span data-text-es="AVISOS DE LA DIRECCIÓN TÉCNICA" data-text-eu="ZUZENDARITZA TEKNIKOAREN OHARRAK">AVISOS DE LA DIRECCIÓN TÉCNICA</span>
+                </h3>
+                
+                <div id="notices-container" class="space-y-6">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- Debug Box (Hidden) -->
+<div class="hidden w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop mb-8">
+    <details class="bg-[#111111] border border-[#222222] p-4 font-mono text-xs text-gray-400 rounded">
+        <summary class="font-bold text-red-500 uppercase cursor-pointer">DEPURACIÓN DE DATOS (DEBUG DATA)</summary>
+        <div class="mt-4 space-y-4">
+            <div>
+                <span class="font-bold text-white block mb-1">REMERO (Logged-in Rower):</span>
+                <pre id="debug-remero" class="bg-black p-2 rounded overflow-auto text-green-400 max-h-40">Loading...</pre>
+            </div>
+            <div>
+                <span class="font-bold text-white block mb-1">EQUIPO (Team Members):</span>
+                <pre id="debug-equipo" class="bg-black p-2 rounded overflow-auto text-green-400 max-h-60">Loading...</pre>
+            </div>
+        </div>
+    </details>
+</div>
+
+<!-- Footer -->
+<footer class="bg-[#080808] border-t border-[#111111] mt-auto">
+    <div class="flex flex-col md:flex-row justify-between items-center py-8 px-margin-mobile md:px-margin-desktop w-full font-body-md text-body-md">
+        <div class="flex items-center gap-4 text-on-surface">
+            <img alt="Logo" class="h-14 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0">
+            <span class="font-body-md text-gray-400" data-text-es="Club de Remo de Veteranos de AIZBURUA. Todos los derechos reservados." data-text-eu="AIZBURUA Arraun Beteranoen Kluba. Eskubide guztiak erreserbatuta.">Club de Remo de Veteranos de AIZBURUA. Todos los derechos reservados.</span>
+        </div>
+        
+        <div class="my-4 md:my-0 flex items-center justify-center">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                V1.0.0
+            </span>
+        </div>
+        
+        <div class="flex flex-wrap justify-center gap-6 text-gray-400">
+            <a class="hover:text-red-500 transition-colors" data-text-es="Historia del Club" data-text-eu="Klubaren Historia" href="historia.html">Historia del Club</a>
+            <a class="hover:text-red-500 transition-colors" data-text-es="Términos de Servicio" data-text-eu="Zerbitzu Baldintzak" href="terminos.html">Términos de Servicio</a>
+            <a class="hover:text-red-500 transition-colors" data-text-es="Contacto" data-text-eu="Harremana" href="contacto.html">Contacto</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    let currentLang = 'es';
+    let dashboardData = null;
+    let radarChartObj = null;
+    let barChartObj = null;
+    let lineChartObj = null;
+    let seasonEvolutionChartObj = null;
+
+    function toggleRawJson() {
+        const el = document.getElementById('debug-raw-json-container');
+        if (el) {
+            el.classList.toggle('hidden');
+        }
+    }
+
+    function formatFotoUrl(url) {
+        if (!url) return 'https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0';
+        if (url.startsWith('http://') || url.startsWith('https://')) return url;
+        if (url.startsWith('/remeros/') || url.startsWith('remeros/')) {
+            let relativePath = url.startsWith('/') ? url : '/' + url;
+            const hasYear = /^\/remeros\/\d{4}\//.test(relativePath);
+            if (hasYear) {
+                return relativePath;
+            }
+            const activeSeasonSelect = document.getElementById('season-selector');
+            const activeYear = activeSeasonSelect ? activeSeasonSelect.value : (window.dashboardData && window.dashboardData.temporada && window.dashboardData.temporada.anio) || '2026';
+            const fileMatch = relativePath.match(/^\/remeros\/(.+)$/);
+            if (fileMatch) {
+                return `/remeros/${activeYear}/${fileMatch[1]}`;
+            }
+            return relativePath;
+        }
+        if (url.startsWith('/')) return 'https://appia.mi-lab.es' + url;
+        return 'https://appia.mi-lab.es/' + url;
+    }
+
+    function resolveRaceUrls(raceItem, currentYear = "2026") {
+        if (!raceItem) return { infoUrl: "", compUrl: "" };
+        
+        let name = raceItem.regata || raceItem.nombre || raceItem.nombre_corto || raceItem.id_regata || "";
+        let infoUrl = raceItem.informe_url || "";
+        let compUrl = raceItem.comparativa_url || "";
+        
+        let year = currentYear || "2026";
+        if (raceItem.fecha) {
+            const d = new Date(raceItem.fecha);
+            if (!isNaN(d.getTime())) {
+                year = d.getFullYear().toString();
+            }
+        }
+        
+        if (name) {
+            const cleanName = name.trim().toLowerCase();
+            let capName = "";
+            if (cleanName.includes("getxo")) capName = "Getxo";
+            else if (cleanName.includes("santurtzi")) capName = "Santurtzi";
+            else if (cleanName.includes("illumbe")) capName = "Illumbe";
+            else if (cleanName.includes("fortuna")) capName = "Fortuna";
+            else if (cleanName.includes("bilbao")) capName = "Bilbao";
+            else if (cleanName.includes("pontejos")) capName = "Pontejos";
+            else if (cleanName.includes("zumaia")) capName = "Zumaia";
+            else if (cleanName.includes("erandio")) capName = "Erandio";
+            else if (cleanName.includes("orio")) capName = "Orio";
+            else {
+                // Dynamic fallback for any newly added races
+                const stopWords = ["bandera", "regata", "estropada", "de", "del", "la", "el", "los", "las", "y", "en", "con", "aizburua", "beteranoen", "veteranos", "trofeo", "bereziena", "gran", "premio", "club", "asociacion", "liga"];
+                const words = cleanName.split(/[\s\-_]+/);
+                const filtered = words.filter(w => w && !stopWords.includes(w));
+                if (filtered.length > 0) {
+                    capName = filtered.map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("");
+                } else if (words[0]) {
+                    capName = words[0].charAt(0).toUpperCase() + words[0].slice(1);
+                }
+            }
+            
+            if (capName) {
+                if (!infoUrl) {
+                    infoUrl = `/public/informes/${year}/Informe_Aizburua_${capName}.html`;
+                }
+                if (!compUrl) {
+                    compUrl = `/public/informes/${year}/Comparativa_Optimizacion_${capName}.html`;
+                }
+            }
+        }
+        
+        return { infoUrl, compUrl };
+    }
+
+    function getName(obj) {
+        if (!obj) return "";
+        if (typeof obj === 'string') return obj;
+        
+        let val = "";
+        // Check common name properties
+        if (obj.nombre) val = obj.nombre;
+        else if (obj.Nombre) val = obj.Nombre;
+        else if (obj.remero_nombre) val = obj.remero_nombre;
+        else if (obj.remero) val = obj.remero;
+        else if (obj.name) val = obj.name;
+        else if (obj.Name) val = obj.Name;
+        
+        if (Array.isArray(val)) {
+            val = val[0] || "";
+        }
+        
+        if (val && typeof val === 'object') {
+            val = val.nombre || val.Nombre || val.name || val.Name || val.remero_nombre || "";
+        }
+        
+        return typeof val === 'string' ? val : "";
+    }
+
+    function getEmail(obj) {
+        if (!obj) return "";
+        if (typeof obj === 'string') {
+            if (obj.includes('@')) return obj;
+            return "";
+        }
+        
+        let val = obj.email || obj.Email || obj.correo || obj.Correo || obj.mail;
+        if (Array.isArray(val)) {
+            val = val[0] || "";
+        }
+        
+        if (val && typeof val === 'object') {
+            val = val.email || val.Email || val.correo || val.Correo || "";
+        }
+        
+        return typeof val === 'string' ? val : "";
+    }
+
+    function areNamesEqual(nameA, nameB) {
+        if (!nameA || !nameB) return false;
+
+        // Direct check for esElRemero property from backend data
+        if (typeof nameA === 'object' && typeof nameB === 'object') {
+            if (nameA.esElRemero === true || nameA.esElRemero === 'true' || nameB.esElRemero === true || nameB.esElRemero === 'true') {
+                if (nameA.esElRemero === true || nameA.esElRemero === 'true') {
+                    if (nameB.esElRemero === true || nameB.esElRemero === 'true' || (window.dashboardData && nameB === window.dashboardData.remero)) return true;
+                }
+                if (nameB.esElRemero === true || nameB.esElRemero === 'true') {
+                    if (nameA.esElRemero === true || nameA.esElRemero === 'true' || (window.dashboardData && nameA === window.dashboardData.remero)) return true;
+                }
+            }
+        }
+
+        // Helper to normalize strings: remove accents, replace non-alphanumeric chars with spaces, lowercase
+        const normalizeStr = (str) => {
+            if (!str) return "";
+            return str.toString().trim().toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "") // remove diacritics
+                .replace(/[^a-z0-9]/g, " ")     // keep only letters and numbers
+                .replace(/\s+/g, " ")           // collapse spaces
+                .trim();
+        };
+
+        // Helper to check if an object or string matches current logged in user
+        const isCurrentUser = (obj) => {
+            if (!obj) return false;
+
+            // Direct check for esElRemero property
+            if (typeof obj === 'object' && (obj.esElRemero === true || obj.esElRemero === 'true')) {
+                return true;
+            }
+
+            // Check if object is the same reference or shares ID with the fetched remero data
+            if (window.dashboardData && window.dashboardData.remero) {
+                const fetched = window.dashboardData.remero;
+                if (obj === fetched) return true;
+                const fetchedId = fetched.remero_record_id || fetched.record_id || fetched.id || fetched.record_id || fetched.Id || fetched.recordId;
+                const objId = (typeof obj === 'object') ? (obj.remero_record_id || obj.record_id || obj.id || obj.record_id || obj.Id || obj.recordId) : null;
+                if (fetchedId && objId && fetchedId === objId) return true;
+            }
+            
+            // 1. Check record ID
+            const sessionRecordId = sessionStorage.getItem('remero_record_id');
+            if (sessionRecordId) {
+                const id = (typeof obj === 'object') ? (obj.remero_record_id || obj.record_id || obj.id || obj.Id || obj.recordId) : null;
+                if (id && id === sessionRecordId) return true;
+            }
+            
+            // 2. Check email
+            const sessionEmail = sessionStorage.getItem('email');
+            if (sessionEmail) {
+                const email = getEmail(obj);
+                if (email && email.trim().toLowerCase() === sessionEmail.trim().toLowerCase()) return true;
+            }
+            
+            // 3. Check name
+            let sessionNombre = sessionStorage.getItem('nombre');
+            if (!sessionNombre && dashboardData && dashboardData.remero) {
+                sessionNombre = dashboardData.remero.nombre || dashboardData.remero.remero_nombre || "";
+            }
+            if (sessionNombre) {
+                const nameStr = getName(obj);
+                const nameStrNormalized = normalizeStr(nameStr);
+                const sessionNombreNormalized = normalizeStr(sessionNombre);
+                if (nameStrNormalized && sessionNombreNormalized) {
+                    if (nameStrNormalized === sessionNombreNormalized) return true;
+                    if (nameStrNormalized.includes(sessionNombreNormalized) || sessionNombreNormalized.includes(nameStrNormalized)) return true;
+                    
+                    const first1 = nameStrNormalized.split(" ")[0];
+                    const first2 = sessionNombreNormalized.split(" ")[0];
+                    if (first1 && first2 && first1 === first2 && first1.length > 2) return true;
+                }
+            }
+            
+            return false;
+        };
+
+        // If both refer to current user, they are equal
+        if (isCurrentUser(nameA) && isCurrentUser(nameB)) {
+            return true;
+        }
+
+        // Direct ID comparison
+        const getRecordId = (obj) => {
+            if (!obj || typeof obj === 'string') return null;
+            return obj.remero_record_id || obj.record_id || obj.id || obj.Id || obj.recordId || null;
+        };
+        const idA = getRecordId(nameA);
+        const idB = getRecordId(nameB);
+        if (idA && idB && idA === idB) return true;
+
+        // Direct Email comparison
+        const emailA = getEmail(nameA);
+        const emailB = getEmail(nameB);
+        if (emailA && emailB && emailA.trim().toLowerCase() === emailB.trim().toLowerCase()) return true;
+
+        // Direct Name comparison
+        const strA = getName(nameA);
+        const strB = getName(nameB);
+        if (!strA || !strB) return false;
+
+        const nA = normalizeStr(strA);
+        const nB = normalizeStr(strB);
+
+        if (!nA || !nB) return false;
+
+        if (nA === nB) return true;
+        if (nA.includes(nB) || nB.includes(nA)) return true;
+
+        const firstA = nA.split(" ")[0];
+        const firstB = nB.split(" ")[0];
+        if (firstA && firstB && firstA === firstB && firstA.length > 2) {
+            return true;
+        }
+
+        return false;
+    }
+
+    function formatFechaToSpainISO(dateVal) {
+        if (!dateVal) return "";
+        const now = new Date();
+        const parts = dateVal.split('-');
+        const year = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10) - 1;
+        const day = parseInt(parts[2], 10);
+        
+        // Create Date object using selected date + current local time
+        const d = new Date(year, month, day, now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
+        
+        let tzo = -d.getTimezoneOffset();
+        // Fallback for environment running with GMT/UTC timezone
+        if (tzo === 0) {
+            const m = d.getMonth() + 1;
+            if (m > 3 && m < 11) {
+                tzo = 120; // UTC+2 (Spain Summer CEST)
+            } else {
+                tzo = 60;  // UTC+1 (Spain Winter CET)
+            }
+        }
+        
+        const dif = tzo >= 0 ? '+' : '-';
+        const pad = num => (num < 10 ? '0' : '') + num;
+        const padMs = num => {
+            if (num < 10) return '00' + num;
+            if (num < 100) return '0' + num;
+            return num;
+        };
+        
+        return d.getFullYear() +
+            '-' + pad(d.getMonth() + 1) +
+            '-' + pad(d.getDate()) +
+            'T' + pad(d.getHours()) +
+            ':' + pad(d.getMinutes()) +
+            ':' + pad(d.getSeconds()) +
+            '.' + padMs(d.getMilliseconds()) +
+            dif + pad(Math.floor(Math.abs(tzo) / 60)) +
+            ':' + pad(Math.abs(tzo) % 60);
+    }
+
+    function switchLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem('selectedLanguage', lang);
+        
+        const elements = document.querySelectorAll('[data-text-es]');
+        elements.forEach(el => {
+            const val = el.getAttribute(`data-text-${lang}`);
+            if (val !== null) {
+                el.textContent = val;
+            }
+        });
+        
+        const placeholders = document.querySelectorAll('[data-placeholder-es]');
+        placeholders.forEach(el => {
+            const val = el.getAttribute(`data-placeholder-${lang}`);
+            if (val !== null) {
+                el.setAttribute('placeholder', val);
+            }
+        });
+
+        const selectOptions = document.querySelectorAll('option[data-text-es]');
+        selectOptions.forEach(opt => {
+            const val = opt.getAttribute(`data-text-${lang}`);
+            if (val !== null) {
+                opt.textContent = val;
+            }
+        });
+        
+        // Update selection UI active styles
+        const selectors = document.querySelectorAll('.lang-selector');
+        selectors.forEach(s => {
+            const targetLang = s.getAttribute('data-lang');
+            if(targetLang === lang) {
+                s.className = 'lang-selector text-yellow-400 border-b-2 border-yellow-400 cursor-pointer px-1 shadow-nav-text';
+            } else {
+                s.className = 'lang-selector text-white hover:text-yellow-400 cursor-pointer transition-colors px-1 shadow-nav-text';
+            }
+        });
+
+        // re-render the workout history logs to update their labels in the proper language
+        loadWorkoutLogs();
+
+        // If we have dashboard data, re-render to update translations
+        if (dashboardData) {
+            renderDashboard(dashboardData);
+        }
+
+        // Render dynamic technical announcements
+        loadAndRenderNotices();
+    }
+
+    // Dynamic Technical Announcements
+    function loadAndRenderNotices() {
+        let notices = JSON.parse(localStorage.getItem('club_remo_avisos'));
+        if (notices) {
+            let changed = false;
+            notices = notices.map(notice => {
+                if (notice.author && notice.author.includes("Javier M.")) {
+                    notice.author = notice.author.replace("Javier M.", "Javier");
+                    changed = true;
+                }
+                return notice;
+            });
+            if (changed) {
+                localStorage.setItem('club_remo_avisos', JSON.stringify(notices));
+            }
+        }
+        if (!notices) {
+            // Seed default notices matching static ones
+            notices = [
+                {
+                    id: "default-1",
+                    titleEs: "Próxima Regata: Liga Vasca de Veteranos",
+                    titleEu: "Hurrengo estropada: Beteranoen Euskal Liga",
+                    contentEs: "Este sábado nos mediremos en Mutriku. Es imprescindible confirmar la disponibilidad antes de mañana a las 20:00. Se anunciará la alineación definitiva el viernes por la mañana.",
+                    contentEu: "Larunbat honetan Mutrikun lehiatuko gara. Beharrezkoa da eskuragarritasuna berrestea bihar 20:00ak baino lehen. Behin betiko zerrenda ostiral goizean iragarriko da.",
+                    date: "18/06/2026",
+                    author: "Javier (Entrenador Principal)",
+                    urgent: true
+                },
+                {
+                    id: "default-2",
+                    titleEs: "Cambio de horario de entrenamiento",
+                    titleEu: "Entrenamendu ordutegiaren aldaketa",
+                    contentEs: "Debido a la marea baja pronunciada del jueves, adelantamos la botadura de la trainera a las 18:30. Rogamos puntualidad en el puerto.",
+                    contentEu: "Osteguneko itsasgora baxua dela eta, traineruaren itsasoratzea 18:30era aurreratuko dugu. Portuan puntualtasuna eskatzen dizuegu.",
+                    date: "16/06/2026",
+                    author: "Joseba A. (Coordinador)",
+                    urgent: false
+                }
+            ];
+            localStorage.setItem('club_remo_avisos', JSON.stringify(notices));
+        }
+
+        const container = document.getElementById('notices-container');
+        if (!container) return;
+
+        if (notices.length === 0) {
+            container.innerHTML = `
+                <div class="text-center text-gray-500 py-8 text-sm uppercase">
+                    ${currentLang === 'eu' ? 'Ez dago ohar argitaraturik' : 'No hay avisos publicados'}
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = notices.map(notice => {
+            const title = currentLang === 'eu' ? (notice.titleEu || notice.titleEs) : notice.titleEs;
+            const content = currentLang === 'eu' ? (notice.contentEu || notice.contentEs) : notice.contentEs;
+            const badgeText = currentLang === 'eu' ? 'GARRANTZITSUA' : 'IMPORTANTE';
+            
+            return `
+                <div class="${notice.urgent ? 'bg-red-950/20 border-l-4 border-l-red-600 border-y border-r border-red-900/40' : 'bg-[#161616]/30 border-l-4 border-l-yellow-500/80 border-y border-r border-[#222222]'} p-6 rounded-r shadow-lg relative transition-all hover:translate-x-1 duration-200">
+                    ${notice.urgent ? `<span class="absolute right-4 top-4 text-[10px] font-mono text-red-500 uppercase font-bold tracking-widest bg-red-950/40 px-2 py-0.5 rounded border border-red-900/30">${badgeText}</span>` : ''}
+                    <h4 class="text-white font-extrabold mb-3 uppercase text-base sm:text-lg tracking-wide pr-24">${title}</h4>
+                    <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-4 whitespace-pre-wrap">${content}</p>
+                    <div class="border-t border-[#222222]/60 pt-3">
+                        <span class="text-xs text-gray-400 font-mono block">${notice.date} — ${notice.author}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Tab cross-syncing
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'club_remo_avisos') {
+            loadAndRenderNotices();
+        }
+    });
+
+    // Initialize Language & Rower Data
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedLang = localStorage.getItem('selectedLanguage') || 'es';
+        switchLanguage(savedLang);
+
+        const email = sessionStorage.getItem('email');
+        const rowerRecordId = sessionStorage.getItem('remero_record_id');
+        const userRol = sessionStorage.getItem('rol');
+
+        // Show admin button if role is Admin or Entrenador
+        if (userRol === 'Admin' || userRol === 'Entrenador') {
+            const adminLink = document.getElementById('admin-nav-link');
+            if (adminLink) {
+                adminLink.classList.remove('hidden');
+            }
+            
+            // Show top tabs
+            const switcher = document.getElementById('role-tab-switcher');
+            if (switcher) {
+                switcher.classList.remove('hidden');
+            }
+            if (userRol === 'Admin') {
+                const adminTab = document.getElementById('tab-link-admin');
+                if (adminTab) {
+                    adminTab.classList.remove('hidden');
+                }
+            }
+        }
+
+        // Force redirect to login if no rower record id exists
+        if (!rowerRecordId) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (email) {
+            document.getElementById('user-display-email').textContent = email;
+        }
+
+        // Load workouts from localStorage
+        loadWorkoutLogs();
+        
+        // Load RSVPs from localStorage
+        loadRsvps();
+
+        // Initialize weight registration date picker to today
+        const todayStr = new Date().toISOString().split('T')[0];
+        const dateInput = document.getElementById('weight-date');
+        if (dateInput) {
+            dateInput.value = todayStr;
+        }
+
+        // Load dashboard data from N8N Webhook
+        loadDashboardData();
+
+        // Update active nav link based on current hash
+        function updateActiveNavLink() {
+            const hash = window.location.hash || '#';
+            const navLinks = {
+                '#': document.getElementById('nav-remero-inicio'),
+                '#panel-historial-regatas': document.getElementById('nav-remero-regatas'),
+                '#panel-control-peso': document.getElementById('nav-remero-peso')
+            };
+            
+            // Reset all to inactive style (white text, yellow hover)
+            Object.values(navLinks).forEach(link => {
+                if (link) {
+                    link.className = "text-white hover:text-yellow-400 font-bold px-2 py-1 transition-all duration-200 uppercase shadow-nav-text";
+                }
+            });
+            
+            // Set active (yellow text with yellow underline)
+            const activeLink = navLinks[hash] || document.getElementById('nav-remero-inicio');
+            if (activeLink) {
+                activeLink.className = "text-yellow-400 border-b-2 border-yellow-400 font-bold px-2 py-1 uppercase shadow-nav-text transition-all duration-200";
+            }
+        }
+        window.addEventListener('hashchange', updateActiveNavLink);
+        updateActiveNavLink();
+    });
+
+    // Fetch dashboard data from webhook
+    function loadDashboardData(season = null) {
+        const rowerRecordId = sessionStorage.getItem('remero_record_id');
+        if (!rowerRecordId) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        // UI States
+        document.getElementById('loading-spinner').classList.remove('hidden');
+        document.getElementById('dashboard-dynamic-content').classList.add('hidden');
+        document.getElementById('error-card').classList.add('hidden');
+
+        const bodyData = { remero_record_id: rowerRecordId };
+        if (season) {
+            bodyData.temporada = season;
+        }
+
+        fetch('https://appia.mi-lab.es/webhook/dashboard-remero', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyData)
+        })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error('Server responded with an error status: ' + res.status);
+            }
+            return res.json();
+        })
+        .then(data => {
+            dashboardData = data;
+            window.dashboardData = data;
+            
+            // Sync SessionStorage with fresh DB values from Webhook response
+            if (data.remero) {
+                if (data.remero.nombre) {
+                    sessionStorage.setItem('nombre', data.remero.nombre);
+                }
+                if (data.remero.foto_url) {
+                    sessionStorage.setItem('foto_url', data.remero.foto_url);
+                }
+            }
+
+            // Render Dashboard Panel components
+            renderDashboard(data);
+
+            // Toggle visibility states
+            document.getElementById('loading-spinner').classList.add('hidden');
+            document.getElementById('dashboard-dynamic-content').classList.remove('hidden');
+        })
+        .catch(err => {
+            console.error('Error fetching dashboard data:', err);
+            document.getElementById('loading-spinner').classList.add('hidden');
+            document.getElementById('error-card').classList.remove('hidden');
+            document.getElementById('error-text').textContent = err.message || err;
+        });
+    }
+
+    // Fetch dashboard data silently for live updates
+    function loadDashboardDataSilently() {
+        const rowerRecordId = sessionStorage.getItem('remero_record_id');
+        const activeSeasonSelect = document.getElementById('season-selector');
+        const season = activeSeasonSelect ? activeSeasonSelect.value : null;
+
+        if (!rowerRecordId) return;
+
+        const bodyData = { remero_record_id: rowerRecordId };
+        if (season) {
+            bodyData.temporada = season;
+        }
+
+        fetch('https://appia.mi-lab.es/webhook/dashboard-remero', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyData)
+        })
+        .then(res => res.json())
+        .then(data => {
+            dashboardData = data;
+            window.dashboardData = data;
+            renderDashboard(data);
+        })
+        .catch(err => {
+            console.error('Silent fetch failed:', err);
+        });
+    }
+
+    // Populate dashboard visual panels
+    function renderDashboard(data) {
+        // Populate debug panels if they exist
+        const debugRemeroEl = document.getElementById('debug-remero');
+        const debugEquipoEl = document.getElementById('debug-equipo');
+        if (debugRemeroEl) debugRemeroEl.textContent = JSON.stringify(data.remero, null, 2);
+        if (debugEquipoEl) debugEquipoEl.textContent = JSON.stringify(data.equipo, null, 2);
+
+        const remero = data.remero || {};
+        const temp = data.temporada || {};
+        
+        // Welcome name
+        document.getElementById('welcome-name').textContent = remero.nombre || 'Remero';
+        
+        // Profiles Photos
+        const photoUrl = formatFotoUrl(remero.foto_url);
+        const rowerPhotoEl = document.getElementById('rower-photo');
+        if (rowerPhotoEl) {
+            rowerPhotoEl.src = photoUrl;
+        }
+        
+        // Update small avatar in top navigation bar if exists
+        const topNavAvatar = document.getElementById('profile-picture-container');
+        if (topNavAvatar && photoUrl) {
+            topNavAvatar.innerHTML = `
+                <div onclick="logout()" class="relative group cursor-pointer w-10 h-10 rounded-full border-2 border-yellow-500 hover:border-red-500 transition-all duration-300 shadow-md flex items-center justify-center bg-[#111111]" title="Cerrar sesión / Saioa itxi">
+                    <!-- Profile Image -->
+                    <img class="h-full w-full rounded-full object-cover transition-all duration-300 group-hover:brightness-50 shadow-md" 
+                         src="${photoUrl}" 
+                         alt="Avatar" 
+                         onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
+                    
+                    <!-- Hover Overlay Icon -->
+                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <span class="material-symbols-outlined text-red-500 text-lg font-bold">logout</span>
+                    </div>
+                    
+                    <!-- Constant indicator badge -->
+                    <div class="absolute -bottom-1 -right-1 bg-red-600 text-white rounded-full w-4 h-4 flex items-center justify-center border border-black shadow shadow-red-600/50 group-hover:bg-red-500 group-hover:scale-110 transition-all duration-300">
+                        <span class="material-symbols-outlined text-[10px] font-bold">power_settings_new</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Meta Info Tags
+        const labelYearsEs = `${remero.anios_remando || 0} años`;
+        const labelYearsEu = `${remero.anios_remando || 0} urte`;
+        const currentPos = temp.posicion || remero.posicion || 'Remero';
+        
+        const metaPosEl = document.getElementById('meta-position');
+        if (metaPosEl) {
+            metaPosEl.textContent = currentPos;
+            const posLen = currentPos.length;
+            if (posLen > 18) {
+                metaPosEl.style.fontSize = "0.85rem";
+                metaPosEl.style.whiteSpace = "nowrap";
+            } else if (posLen > 12) {
+                metaPosEl.style.fontSize = "1.05rem";
+                metaPosEl.style.whiteSpace = "nowrap";
+            } else {
+                metaPosEl.style.fontSize = "";
+                metaPosEl.style.whiteSpace = "";
+            }
+        }
+
+        const watermarkEl = document.getElementById('welcome-watermark');
+        if (watermarkEl) {
+            watermarkEl.textContent = currentPos;
+            const len = currentPos.length;
+            watermarkEl.style.whiteSpace = "nowrap";
+            if (len > 12) {
+                watermarkEl.style.fontSize = "clamp(2.5rem, 5vw, 4.2rem)";
+            } else if (len > 7) {
+                watermarkEl.style.fontSize = "clamp(3.5rem, 7vw, 6rem)";
+            } else {
+                watermarkEl.style.fontSize = "";
+            }
+        }
+        document.getElementById('meta-height').textContent = remero.altura ? `${remero.altura} cm` : '- cm';
+        document.getElementById('meta-years').textContent = currentLang === 'eu' ? labelYearsEu : labelYearsEs;
+
+        // Get last weight value for welcome card telemetry box
+        const weightsList = data.historial_pesos || [];
+        let lastWeightStr = '- kg';
+        if (weightsList.length > 0) {
+            const numericWeights = weightsList.map(w => parseFloat(w.peso)).filter(val => !isNaN(val));
+            if (numericWeights.length > 0) {
+                lastWeightStr = `${parseFloat(weightsList[weightsList.length - 1].peso).toFixed(1)} kg`;
+            }
+        }
+        const weightHeaderEl = document.getElementById('meta-weight-header');
+        if (weightHeaderEl) {
+            weightHeaderEl.textContent = lastWeightStr;
+        }
+
+        // Season dropdown select population
+        const seasonSelector = document.getElementById('season-selector');
+        if (seasonSelector) {
+            const currentSelected = seasonSelector.value || temp.anio;
+            seasonSelector.innerHTML = '';
+            const available = data.temporadas_disponibles || [];
+            available.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s;
+                opt.textContent = s;
+                if (s === temp.anio) {
+                    opt.selected = true;
+                }
+                seasonSelector.appendChild(opt);
+            });
+        }
+
+        // Panel A: Performance Indicator (Pilar A neurological breakdown + progress bars, regatas remadas text, participacion progress bar + text, Bio radar chart)
+        const pilarA = temp.pilar_a || 0;
+        const puntosAnios = temp.puntos_anios || 0;
+        const puntosNivel = temp.puntos_nivel || 0;
+        const puntosEntreno = temp.puntos_entreno || 0;
+
+        document.getElementById('pilar-a-score').textContent = pilarA;
+        document.getElementById('puntos-anios-val').textContent = puntosAnios;
+        document.getElementById('puntos-nivel-val').textContent = puntosNivel;
+        document.getElementById('puntos-entreno-val').textContent = puntosEntreno;
+
+        const pilarAPct = Math.min(100, Math.max(0, (pilarA / 70) * 100));
+        const puntosAniosPct = Math.min(100, Math.max(0, (puntosAnios / 30) * 100));
+        const puntosNivelPct = Math.min(100, Math.max(0, (puntosNivel / 20) * 100));
+        const puntosEntrenoPct = Math.min(100, Math.max(0, (puntosEntreno / 20) * 100));
+
+        document.getElementById('pilar-a-bar').style.width = `${pilarAPct}%`;
+        document.getElementById('puntos-anios-bar').style.width = `${puntosAniosPct}%`;
+        document.getElementById('puntos-nivel-bar').style.width = `${puntosNivelPct}%`;
+        document.getElementById('puntos-entreno-bar').style.width = `${puntosEntrenoPct}%`;
+
+        document.getElementById('regatas-remadas').textContent = temp.regatas_remadas || 0;
+        document.getElementById('regatas-totales').textContent = temp.total_regatas_temporada || 0;
+        
+        const partPct = temp.porcentaje_participacion || 0;
+        document.getElementById('participacion-pct').textContent = `${partPct}%`;
+        document.getElementById('participacion-bar').style.width = `${partPct}%`;
+
+        // Render Biomechanical Profile Radar Chart
+        renderRadarChart(temp);
+
+        // Panel B: Team Rankings & Pilar A Distribution
+        const team = data.equipo || [];
+        const totalRowers = team.length;
+
+        // Sort by Pilar A desc and assign 1-based ranks
+        const sortedPilar = [...team].sort((a, b) => b.pilar_a - a.pilar_a);
+        const pilarIndex = sortedPilar.findIndex(r => r.esElRemero === true || r.esElRemero === 'true' || areNamesEqual(r, remero));
+        
+        // Standard sports competition ranking for pilar rank (ties share same position)
+        let pilarRank = '-';
+        if (pilarIndex !== -1) {
+            const betterPilarCount = team.filter(r => (r.pilar_a || 0) > pilarA).length;
+            pilarRank = betterPilarCount + 1;
+        }
+
+        // Sort by Regatas desc and assign 1-based ranks
+        const sortedRegatas = [...team].sort((a, b) => b.regatas_remadas - a.regatas_remadas);
+        const regatasIndex = sortedRegatas.findIndex(r => r.esElRemero === true || r.esElRemero === 'true' || areNamesEqual(r, remero));
+        
+        // Standard sports competition ranking for regatas rank (ties share same position)
+        let regatasRank = '-';
+        if (regatasIndex !== -1) {
+            const userRegatas = temp.regatas_remadas || 0;
+            const betterRegatasCount = team.filter(r => (r.regatas_remadas || 0) > userRegatas).length;
+            regatasRank = betterRegatasCount + 1;
+        }
+
+        if (currentLang === 'eu') {
+            document.getElementById('pilar-rank-text').textContent = pilarRank !== '-' ? `${pilarRank}. postua ${totalRowers} arraunlarien artean` : '-';
+            document.getElementById('regatas-rank-text').textContent = regatasRank !== '-' ? `${regatasRank}. postua ${totalRowers} arraunlarien artean` : '-';
+        } else {
+            document.getElementById('pilar-rank-text').textContent = pilarRank !== '-' ? `${pilarRank}º de ${totalRowers} remeros` : '-';
+            document.getElementById('regatas-rank-text').textContent = regatasRank !== '-' ? `${regatasRank}º de ${totalRowers} remeros` : '-';
+        }
+
+        // Render Anonymous Pilar A Bar Chart
+        renderBarChart(team, remero);
+
+        // Render Season Evolution Line Chart
+        renderSeasonEvolutionChart(data);
+
+        // Update browser session storage info in debug deck
+        const ssId = sessionStorage.getItem('remero_record_id');
+        const ssEmail = sessionStorage.getItem('email');
+        const ssNombre = sessionStorage.getItem('nombre');
+        
+        if (document.getElementById('debug-ss-id')) document.getElementById('debug-ss-id').textContent = ssId || 'No definido (undefined)';
+        if (document.getElementById('debug-ss-email')) document.getElementById('debug-ss-email').textContent = ssEmail || 'No definido (undefined)';
+        if (document.getElementById('debug-ss-nombre')) document.getElementById('debug-ss-nombre').textContent = ssNombre || 'No definido (undefined)';
+
+        // Update received rower info in debug deck
+        const rxId = remero.remero_record_id || remero.record_id || remero.id || remero.Id || remero.recordId || '';
+        const rxNombre = remero.nombre || remero.Nombre || '';
+        const rxEmail = remero.email || remero.Email || '';
+        
+        if (document.getElementById('debug-rx-id')) document.getElementById('debug-rx-id').textContent = JSON.stringify(rxId);
+        if (document.getElementById('debug-rx-nombre')) document.getElementById('debug-rx-nombre').textContent = JSON.stringify(rxNombre);
+        if (document.getElementById('debug-rx-email')) document.getElementById('debug-rx-email').textContent = JSON.stringify(rxEmail);
+
+        // Update match diagnostics
+        if (document.getElementById('debug-rx-team-count')) document.getElementById('debug-rx-team-count').textContent = team.length + ' arraunlari (rowers)';
+        
+        const isMatched = pilarRank !== '-';
+        const matchStatusEl = document.getElementById('debug-rx-match-status');
+        if (matchStatusEl) {
+            if (isMatched) {
+                matchStatusEl.textContent = 'SÍ (COINCIDE - OK)';
+                matchStatusEl.className = 'text-green-500 font-bold';
+            } else {
+                matchStatusEl.textContent = 'NO (SIN COINCIDENCIA)';
+                matchStatusEl.className = 'text-red-500 font-bold';
+            }
+        }
+
+        // Build a detailed explanation of why the match failed or succeeded
+        let reasonStr = "";
+        if (isMatched) {
+            reasonStr = `Coincide con el miembro del equipo en el índice ${pilarIndex}.\nNombre: "${sortedPilar[pilarIndex].nombre || sortedPilar[pilarIndex].remero_nombre || ''}"`;
+        } else {
+            reasonStr = `No se encontró coincidencia entre el usuario (${rxNombre || 'sin nombre'}) y los ${team.length} miembros del equipo.\n\nMiembros del equipo recibidos:\n`;
+            if (team.length === 0) {
+                reasonStr += "- El equipo está vacío (data.equipo es []).";
+            } else {
+                team.slice(0, 5).forEach((member, i) => {
+                    reasonStr += `[${i}] ID: ${JSON.stringify(member.remero_record_id || member.id || member.record_id || member.Id)}, Nombre: ${JSON.stringify(member.nombre || member.remero_nombre || member.remero)}\n`;
+                });
+                if (team.length > 5) {
+                    reasonStr += `...y ${team.length - 5} más (mira la respuesta JSON completa pulsando el botón de arriba)`;
+                }
+            }
+        }
+        if (document.getElementById('debug-rx-match-reason')) document.getElementById('debug-rx-match-reason').textContent = reasonStr;
+
+        // Render raw JSON payload
+        if (document.getElementById('debug-raw-json')) {
+            document.getElementById('debug-raw-json').textContent = JSON.stringify(data, null, 2);
+        }
+
+        // Panel C: Historial de Regatas Table
+        const userRaces = data.historial_regatas || [];
+        const rowerRecordId = sessionStorage.getItem('remero_record_id');
+        const currentSeason = data.temporada?.anio || '';
+
+        // Helper to normalize seat positions for physical trainera layout mapping
+        const getSeatPositionKey = (puestoStr) => {
+            if (!puestoStr) return '';
+            const s = puestoStr.toLowerCase().trim()
+                .replace(/á/g, 'a').replace(/é/g, 'e').replace(/í/g, 'i').replace(/ó/g, 'o').replace(/ú/g, 'u')
+                .replace(/ª/g, '').replace(/º/g, '');
+            
+            if (s.includes('patron') || s.includes('patroia') || s === 'p') return 'patron';
+            if (s.includes('proa') || s.includes('punter') || s === 'prua') return 'proa';
+            
+            const numMatch = s.match(/([1-6])/);
+            if (numMatch) {
+                const num = numMatch[1];
+                if (s.includes('babor') || s.includes('b') || s.includes('b1') || s.includes('b2') || s.includes('b3') || s.includes('b4') || s.includes('b5') || s.includes('b6')) {
+                    if (!s.includes('estribor') && !s.includes('e')) {
+                        return num + 'b';
+                    }
+                }
+                if (s.includes('estribor') || s.includes('e')) {
+                    return num + 'e';
+                }
+                if (s.endsWith('b') || s.includes(' b')) return num + 'b';
+                if (s.endsWith('e') || s.includes(' e')) return num + 'e';
+            }
+            
+            if (s.includes('b1') || s.includes('1b')) return '1b';
+            if (s.includes('e1') || s.includes('1e')) return '1e';
+            if (s.includes('b2') || s.includes('2b')) return '2b';
+            if (s.includes('e2') || s.includes('2e')) return '2e';
+            if (s.includes('b3') || s.includes('3b')) return '3b';
+            if (s.includes('e3') || s.includes('3e')) return '3e';
+            if (s.includes('b4') || s.includes('4b')) return '4b';
+            if (s.includes('e4') || s.includes('4e')) return '4e';
+            if (s.includes('b5') || s.includes('5b')) return '5b';
+            if (s.includes('e5') || s.includes('5e')) return '5e';
+            if (s.includes('b6') || s.includes('6b')) return '6b';
+            if (s.includes('e6') || s.includes('6e')) return '6e';
+            
+            return '';
+        };
+
+        // Helper to build the physical trainera 2x7 visual lineup grid html
+        const buildTraineraLineupHtml = (alineacionArray) => {
+            if (!alineacionArray || alineacionArray.length === 0) {
+                return `<div class="col-span-full text-gray-500 italic py-3 text-sm text-center" data-text-es="No se encontró alineación de regata en el informe." data-text-eu="Ez da estropadako tripulaziorik aurkitu txostenean.">No se encontró alineación de regata en el informe.</div>`;
+            }
+
+            const slots = {};
+            alineacionArray.forEach(a => {
+                if (!a) return;
+                const key = getSeatPositionKey(a.puesto_tripulacion || a.puesto);
+                if (key) {
+                    slots[key] = a;
+                }
+            });
+
+            const columns = [
+                { 
+                    colName: "1", 
+                    top: { key: "patron", labelES: "Patrón", labelEU: "Patroia" }, 
+                    bottom: { key: "proa", labelES: "Proa", labelEU: "Proba" } 
+                },
+                { 
+                    colName: "2", 
+                    top: { key: "1b", labelES: "1B", labelEU: "1B" }, 
+                    bottom: { key: "1e", labelES: "1E", labelEU: "1E" } 
+                },
+                { 
+                    colName: "3", 
+                    top: { key: "2b", labelES: "2B", labelEU: "2B" }, 
+                    bottom: { key: "2e", labelES: "2E", labelEU: "2E" } 
+                },
+                { 
+                    colName: "4", 
+                    top: { key: "3b", labelES: "3B", labelEU: "3B" }, 
+                    bottom: { key: "3e", labelES: "3E", labelEU: "3E" } 
+                },
+                { 
+                    colName: "5", 
+                    top: { key: "4b", labelES: "4B", labelEU: "4B" }, 
+                    bottom: { key: "4e", labelES: "4E", labelEU: "4E" } 
+                },
+                { 
+                    colName: "6", 
+                    top: { key: "5b", labelES: "5B", labelEU: "5B" }, 
+                    bottom: { key: "5e", labelES: "5E", labelEU: "5E" } 
+                },
+                { 
+                    colName: "7", 
+                    top: { key: "6b", labelES: "6B", labelEU: "6B" }, 
+                    bottom: { key: "6e", labelES: "6E", labelEU: "6E" } 
+                }
+            ];
+
+            const columnsHtml = columns.map(col => {
+                const topRower = slots[col.top.key];
+                const bottomRower = slots[col.bottom.key];
+
+                const topLabel = currentLang === 'eu' ? col.top.labelEU : col.top.labelES;
+                const bottomLabel = currentLang === 'eu' ? col.bottom.labelEU : col.bottom.labelES;
+
+                const renderRowerSlot = (rower, defaultLabel) => {
+                    if (rower) {
+                        return `
+                            <div class="bg-black/50 p-2.5 rounded border border-yellow-500/20 hover:border-yellow-500/40 flex flex-col items-center text-center transition-all h-28 justify-center shadow-inner relative overflow-hidden group">
+                                <div class="absolute inset-0 bg-yellow-500/0 hover:bg-yellow-500/5 transition-colors duration-200"></div>
+                                <img src="${rower.foto_url}" class="h-10 w-10 rounded-full object-cover border border-yellow-500/30 mb-1.5 shadow-md group-hover:scale-105 transition-transform duration-200" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
+                                <span class="text-white font-bold block text-[11px] leading-tight truncate max-w-full" title="${rower.nombre}">${rower.nombre}</span>
+                                <span class="text-[9px] text-yellow-500 uppercase tracking-wider block truncate max-w-full mt-0.5 font-black">${defaultLabel}</span>
+                            </div>
+                        `;
+                    } else {
+                        return `
+                            <div class="bg-black/10 p-2.5 rounded border border-dashed border-[#222222] flex flex-col items-center text-center h-28 justify-center">
+                                <span class="text-gray-600 font-mono text-[9px] uppercase tracking-wider font-bold mb-1">${defaultLabel}</span>
+                                <span class="text-[9px] text-gray-500 uppercase font-mono tracking-widest">[ Vacío ]</span>
+                            </div>
+                        `;
+                    }
+                };
+
+                return `
+                    <div class="flex flex-col gap-3 min-w-[110px] flex-1">
+                        ${renderRowerSlot(topRower, topLabel)}
+                        ${renderRowerSlot(bottomRower, bottomLabel)}
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="overflow-x-auto pb-2 scrollbar-thin">
+                    <div class="flex md:grid md:grid-cols-7 gap-3 min-w-[770px]">
+                        ${columnsHtml}
+                    </div>
+                </div>
+            `;
+        };
+
+        // Function to actually render the races table with a master list and user participation
+        const renderRacesTable = (masterRacesList) => {
+            // Client-side patch: ensure Mundaka regata has its patron "Iñaki" if missing
+            const activeYear = (window.dashboardData && window.dashboardData.temporada && (window.dashboardData.temporada.anio || window.dashboardData.temporada)) || '2026';
+            const equipoList = (window.dashboardData && window.dashboardData.equipo) || [];
+            const inakiRower = equipoList.find(r => r.nombre && r.nombre.toUpperCase().includes('IÑAKI'));
+            const defaultPhoto = `/remeros/${activeYear}/IÑAKI.jpg`;
+            const inakiName = inakiRower ? inakiRower.nombre : 'IÑAKI';
+            const inakiPhoto = inakiRower ? inakiRower.foto_url : defaultPhoto;
+
+            if (Array.isArray(masterRacesList)) {
+                masterRacesList.forEach(r => {
+                    if (!r) return;
+                    const name = (r.regata || r.nombre || r.id_regata || r.id || "").toLowerCase();
+                    if (name.includes('mundaka')) {
+                        r.alineacion = r.alineacion || [];
+                        const hasPatron = r.alineacion.some(a => {
+                            const pk = (a.puesto_tripulacion || a.puesto || "").toLowerCase().trim();
+                            return pk.includes('patron') || pk.includes('patroia') || pk === 'p';
+                        });
+                        if (!hasPatron) {
+                            r.alineacion.push({
+                                nombre: inakiName,
+                                foto_url: inakiPhoto,
+                                puesto: 'PATRON',
+                                puesto_tripulacion: 'PATRON'
+                            });
+                        }
+                    }
+                });
+            }
+
+            const tableBody = document.getElementById('races-table-body');
+            const noRacesMsg = document.getElementById('no-races-msg');
+            
+            if (!tableBody) return;
+            
+            tableBody.innerHTML = '';
+            const validRaces = (masterRacesList || []).filter(r => r !== null && r !== undefined);
+            
+            if (validRaces.length === 0) {
+                if (noRacesMsg) noRacesMsg.classList.remove('hidden');
+            } else {
+                if (noRacesMsg) noRacesMsg.classList.add('hidden');
+                
+                // Sort master list chronologically by date safely
+                const sortedMasterRaces = [...validRaces].sort((a, b) => {
+                    const dateA = a && a.fecha ? new Date(a.fecha).getTime() : 0;
+                    const dateB = b && b.fecha ? new Date(b.fecha).getTime() : 0;
+                    return (isNaN(dateA) ? 0 : dateA) - (isNaN(dateB) ? 0 : dateB);
+                });
+
+                sortedMasterRaces.forEach((r, index) => {
+                    if (!r) return;
+                    const mainTr = document.createElement('tr');
+                    
+                    const {
+                        regata,
+                        fecha,
+                        lugar,
+                        puesto_tripulacion,
+                        puntos_aizburua,
+                        posicion_regata,
+                        nombre,
+                        puesto,
+                        puntos,
+                        posicion,
+                        informe_url,
+                        comparativa_url
+                    } = r;
+
+                    const raceName = regata || nombre || "";
+                    
+                    let formattedDate = "";
+                    if (fecha) {
+                        const d = new Date(fecha);
+                        if (!isNaN(d.getTime())) {
+                            formattedDate = d.toLocaleDateString(currentLang === 'eu' ? 'eu-ES' : 'es-ES');
+                        }
+                    }
+
+                    const crewPosition = puesto_tripulacion || puesto || "";
+                    const points = puntos_aizburua !== undefined ? puntos_aizburua : (puntos !== undefined ? puntos : 0);
+                    const racePosition = posicion_regata || posicion || "";
+
+                    // Check if current user participated in this race safely
+                    const normalizeName = (s) => (s || "").toLowerCase().trim().replace(/á/g, 'a').replace(/é/g, 'e').replace(/í/g, 'i').replace(/ó/g, 'o').replace(/ú/g, 'u');
+                    const matchedUserRace = userRaces.find(ur => {
+                        if (!ur) return false;
+                        const urName = ur.regata || ur.nombre || "";
+                        const matchesName = normalizeName(urName) === normalizeName(raceName);
+                        const matchesDate = (ur.fecha && fecha) ? (new Date(ur.fecha).toDateString() === new Date(fecha).toDateString()) : false;
+                        return matchesName || matchesDate;
+                    });
+
+                    const isParticipated = matchedUserRace ? (matchedUserRace.remado !== false) : false;
+
+                    let partBadge = '';
+                    if (isParticipated) {
+                        partBadge = `<span class="inline-flex items-center justify-center bg-green-950/60 text-green-400 border border-green-500/30 rounded-full w-5 h-5 text-xs font-bold" style="text-shadow: 0 0 4px rgba(34,197,94,0.4);" title="Remada">✓</span>`;
+                    } else {
+                        partBadge = `<span class="inline-flex items-center justify-center bg-red-950/60 text-red-400 border border-red-500/30 rounded-full w-5 h-5 text-xs font-bold" style="text-shadow: 0 0 4px rgba(239,68,68,0.4);" title="No remada">✗</span>`;
+                    }
+
+                    const positionColor = isParticipated ? 'text-white' : 'text-red-500';
+
+                    const urls = resolveRaceUrls({
+                        regata: raceName,
+                        fecha,
+                        informe_url: informe_url || (matchedUserRace && matchedUserRace.informe_url),
+                        comparativa_url: comparativa_url || (matchedUserRace && matchedUserRace.comparativa_url)
+                    }, currentSeason || "2026");
+
+                    let docsContent = "";
+                    if (urls.infoUrl) {
+                        docsContent = `
+                            <div class="flex items-center justify-end gap-1.5 sm:gap-2 whitespace-nowrap">
+                                <a href="${urls.infoUrl}" target="_blank" class="bg-yellow-600/10 hover:bg-yellow-600 text-yellow-500 hover:text-black border border-yellow-500/20 px-4 sm:px-5 py-2 sm:py-2.5 rounded-md text-xs sm:text-sm font-bold tracking-wider uppercase inline-block transition-all duration-200 shadow-md">📄 Info</a>
+                            </div>
+                        `;
+                    } else {
+                        docsContent = `<span class="text-gray-600 font-mono">-</span>`;
+                    }
+
+                    mainTr.className = `border-b border-[#1c1c1c] hover:bg-[#161616]/40 transition-all`;
+
+                    mainTr.innerHTML = `
+                        <td class="py-4 px-4 text-gray-400 font-mono text-xs sm:text-sm">${formattedDate}</td>
+                        <td class="py-4 px-4 font-bold text-white uppercase text-sm sm:text-base">${raceName}</td>
+                        <td class="py-4 px-4 text-gray-300 text-sm sm:text-base">${lugar || ""}</td>
+                        <td class="py-4 px-4 text-center text-sm sm:text-base">${partBadge}</td>
+                        <td class="py-4 px-4 ${positionColor} font-bold font-mono text-sm sm:text-base text-center">${crewPosition}</td>
+                        <td class="py-4 px-4 text-red-500 font-bold font-mono text-sm sm:text-base text-center">${points}</td>
+                        <td class="py-4 px-4 text-gray-400 text-sm sm:text-base text-center">${racePosition}</td>
+                        <td class="py-4 px-4 text-right text-sm sm:text-base">${docsContent}</td>
+                    `;
+                    
+                    tableBody.appendChild(mainTr);
+                });
+            }
+        };
+
+        // Find the rower in the team with the maximum regatas_remadas safely
+        let maxRower = null;
+        let maxRegatas = userRaces.length;
+
+        team.forEach(member => {
+            if (!member) return;
+            const numRegatas = parseInt(member.regatas_remadas || 0);
+            if (numRegatas > maxRegatas) {
+                maxRegatas = numRegatas;
+                maxRower = member;
+            }
+        });
+
+        // If we found a rower with more races, fetch their race history to get the master list of races safely
+        if (maxRower && maxRegatas > userRaces.length) {
+            const targetId = maxRower.remero_record_id || maxRower.record_id || maxRower.id;
+            if (targetId) {
+                // Render with user's own races first to be responsive, then enrich when background fetch completes
+                renderRacesTable(userRaces);
+
+                fetch('https://appia.mi-lab.es/webhook/dashboard-remero', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ remero_record_id: targetId, temporada: currentSeason })
+                })
+                .then(res => {
+                    if (!res.ok) throw new Error();
+                    return res.json();
+                })
+                .then(bgData => {
+                    const bgRaces = (bgData && bgData.historial_regatas) || [];
+                    if (bgRaces.length > userRaces.length) {
+                        // Merge lists safely to be absolutely sure we don't miss any race
+                        const mergedRaces = [...userRaces];
+                        bgRaces.forEach(br => {
+                            if (!br) return;
+                            const brName = br.regata || br.nombre || "";
+                            const exists = mergedRaces.some(ur => {
+                                if (!ur) return false;
+                                const urName = ur.regata || ur.nombre || "";
+                                return urName.toLowerCase().trim() === brName.toLowerCase().trim();
+                            });
+                            if (!exists) {
+                                mergedRaces.push(br);
+                            }
+                        });
+                        renderRacesTable(mergedRaces);
+                    }
+                })
+                .catch(err => {
+                    console.error("Error fetching master races list in background:", err);
+                    renderRacesTable(userRaces);
+                });
+            } else {
+                renderRacesTable(userRaces);
+            }
+        } else {
+            // Already have the maximum list of races
+            renderRacesTable(userRaces);
+        }
+
+        // Render Calendar & Attendance table
+        const renderCalendarTable = (calendarList) => {
+            const tableBody = document.getElementById('calendar-table-body');
+            const noCalendarMsg = document.getElementById('no-calendar-msg');
+            
+            if (!tableBody) return;
+            
+            tableBody.innerHTML = '';
+            const validCalendar = (calendarList || []).filter(r => r !== null && r !== undefined);
+            
+            if (validCalendar.length === 0) {
+                if (noCalendarMsg) noCalendarMsg.classList.remove('hidden');
+            } else {
+                if (noCalendarMsg) noCalendarMsg.classList.add('hidden');
+                
+                // Sort chronologically by date
+                const sortedCalendar = [...validCalendar].sort((a, b) => {
+                    const dateA = a && a.fecha ? new Date(a.fecha).getTime() : 0;
+                    const dateB = b && b.fecha ? new Date(b.fecha).getTime() : 0;
+                    return (isNaN(dateA) ? 0 : dateA) - (isNaN(dateB) ? 0 : dateB);
+                });
+
+                sortedCalendar.forEach(r => {
+                    const mainTr = document.createElement('tr');
+                    const isFuture = r.es_futura === true || r.es_futura === 'true';
+                    const hasAttendance = r.asistencia !== null && r.asistencia !== undefined && r.asistencia !== '';
+                    const isEditing = window.editingCalendarRaces && window.editingCalendarRaces[r.id_calendario];
+                    const isSuccess = window.successCalendarRaces && window.successCalendarRaces[r.id_calendario];
+                    
+                    let formattedDate = "";
+                    if (r.fecha) {
+                        const d = new Date(r.fecha);
+                        if (!isNaN(d.getTime())) {
+                            formattedDate = d.toLocaleDateString(currentLang === 'eu' ? 'eu-ES' : 'es-ES');
+                        }
+                    }
+
+                    // Style depending on past/future
+                    if (!isFuture) {
+                        mainTr.className = `border-b border-[#1c1c1c] hover:bg-[#161616]/20 transition-all opacity-50 text-gray-500`;
+                    } else {
+                        mainTr.className = `border-b border-[#1c1c1c] hover:bg-[#161616]/40 transition-all`;
+                    }
+
+                    // Build attendance content column
+                    let attendanceContent = '';
+                    const safeId = r.id_calendario.replace(/[^a-zA-Z0-9]/g, '-');
+                    const containerId = `calendar-actions-${safeId}`;
+
+                    if (!isFuture) {
+                        attendanceContent = `<span class="text-gray-600 font-mono">-</span>`;
+                    } else if (isSuccess) {
+                        const successTextEs = "¡GUARDADO! ✓";
+                        const successTextEu = "GORDE DA! ✓";
+                        attendanceContent = `
+                            <div class="flex justify-center items-center">
+                                <span class="bg-green-950/80 text-green-400 border border-green-500/50 rounded px-2.5 py-1 text-xs font-bold animate-bounce uppercase tracking-wider">
+                                    ${currentLang === 'eu' ? successTextEu : successTextEs}
+                                </span>
+                            </div>
+                        `;
+                    } else if (!hasAttendance || isEditing) {
+                        const labelYesEs = "✅ ASISTIRÉ";
+                        const labelYesEu = "✅ ETORRIKO NAIZ";
+                        const labelNoEs = "❌ NO ASISTIRÉ";
+                        const labelNoEu = "❌ EZ NAIZ ETORRIKO";
+                        
+                        attendanceContent = `
+                            <div class="flex gap-2 justify-center items-center" id="${containerId}">
+                                <button onclick="confirmCalendarAsistencia('${r.id_calendario.replace(/'/g, "\\'")}', 'Si')" class="bg-green-950/40 text-green-400 border border-green-500/30 hover:bg-green-900/60 transition-colors px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider">
+                                    ${currentLang === 'eu' ? labelYesEu : labelYesEs}
+                                </button>
+                                <button onclick="confirmCalendarAsistencia('${r.id_calendario.replace(/'/g, "\\'")}', 'No')" class="bg-red-950/40 text-red-400 border border-red-500/30 hover:bg-red-900/60 transition-colors px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider">
+                                    ${currentLang === 'eu' ? labelNoEu : labelNoEs}
+                                </button>
+                            </div>
+                        `;
+                    } else {
+                        // Confirmed Si or No
+                        const isSi = r.asistencia === 'Si' || r.asistencia === 'Sí' || r.asistencia === 'Yes';
+                        const badgeClass = isSi 
+                            ? 'bg-green-950/40 text-green-400 border border-green-500/30' 
+                            : 'bg-red-950/40 text-red-400 border border-red-500/30';
+                        
+                        let displayStateEs = isSi ? "✓ ASISTIRÉ" : "✗ NO ASISTIRÉ";
+                        let displayStateEu = isSi ? "✓ ETORRIKO NAIZ" : "✗ EZ NAIZ ETORRIKO";
+
+                        attendanceContent = `
+                            <div class="flex flex-col sm:flex-row justify-center items-center gap-2" id="${containerId}">
+                                <span class="px-2.5 py-1 rounded text-xs font-bold border uppercase tracking-wider ${badgeClass}">
+                                    ${currentLang === 'eu' ? displayStateEu : displayStateEs}
+                                </span>
+                                <button onclick="window.editingCalendarRaces = window.editingCalendarRaces || {}; window.editingCalendarRaces['${r.id_calendario.replace(/'/g, "\\'")}'] = true; renderDashboard(window.dashboardData);" class="text-xs text-red-500 hover:underline font-bold uppercase">
+                                    ${currentLang === 'eu' ? 'ALDATU' : 'CAMBIAR'}
+                                </button>
+                            </div>
+                        `;
+                    }
+
+                    mainTr.innerHTML = `
+                        <td class="py-4 px-4 font-mono text-xs sm:text-sm ${!isFuture ? 'text-gray-500' : 'text-gray-400'}">${formattedDate}</td>
+                        <td class="py-4 px-4 font-bold uppercase text-sm sm:text-base ${!isFuture ? 'text-gray-500' : 'text-white'}">${r.nombre_corto || r.id_calendario || ""}</td>
+                        <td class="py-4 px-4 text-sm sm:text-base ${!isFuture ? 'text-gray-500' : 'text-gray-300'}">${r.lugar || ""}</td>
+                        <td class="py-4 px-4 text-center text-sm sm:text-base">${attendanceContent}</td>
+                    `;
+                    
+                    tableBody.appendChild(mainTr);
+                });
+            }
+        };
+
+        // Initialize state objects if not exists
+        window.editingCalendarRaces = window.editingCalendarRaces || {};
+        window.successCalendarRaces = window.successCalendarRaces || {};
+
+        // Execute rendering for calendar
+        renderCalendarTable(data.calendario || []);
+
+        // Panel D: Control de Peso Indicators & Line Chart
+        // (weightsList is already declared and populated at the beginning of the function)
+        const weightMinEl = document.getElementById('weight-min');
+        const weightLastEl = document.getElementById('weight-last');
+        const weightMaxEl = document.getElementById('weight-max');
+        const weightMinDateEl = document.getElementById('weight-min-date');
+        const weightMaxDateEl = document.getElementById('weight-max-date');
+
+        const formatDateStr = (dateStr) => {
+            if (!dateStr) return '';
+            const cleanDateStr = dateStr.includes('T') ? dateStr.split('T')[0] : dateStr;
+            const parts = cleanDateStr.split('-');
+            if (parts.length === 3) {
+                if (parts[0].length === 4) {
+                    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+                }
+            }
+            const dateObj = new Date(cleanDateStr);
+            return isNaN(dateObj) ? cleanDateStr : dateObj.toLocaleDateString(currentLang === 'eu' ? 'eu-ES' : 'es-ES');
+        };
+
+        if (weightsList.length === 0) {
+            weightMinEl.textContent = '- kg';
+            weightLastEl.textContent = '- kg';
+            weightMaxEl.textContent = '- kg';
+            if (weightMinDateEl) weightMinDateEl.textContent = '-';
+            if (weightMaxDateEl) weightMaxDateEl.textContent = '-';
+        } else {
+            const numericWeights = weightsList.map(w => parseFloat(w.peso)).filter(val => !isNaN(val));
+            if (numericWeights.length > 0) {
+                const minWeight = Math.min(...numericWeights);
+                const maxWeight = Math.max(...numericWeights);
+                const lastWeightVal = parseFloat(weightsList[weightsList.length - 1].peso);
+                
+                weightMinEl.textContent = `${minWeight.toFixed(1)} kg`;
+                weightLastEl.textContent = `${lastWeightVal.toFixed(1)} kg`;
+                weightMaxEl.textContent = `${maxWeight.toFixed(1)} kg`;
+
+                const minEntry = weightsList.find(w => parseFloat(w.peso) === minWeight);
+                const maxEntry = weightsList.find(w => parseFloat(w.peso) === maxWeight);
+
+                if (weightMinDateEl && minEntry) {
+                    weightMinDateEl.textContent = formatDateStr(minEntry.fecha);
+                } else if (weightMinDateEl) {
+                    weightMinDateEl.textContent = '-';
+                }
+
+                if (weightMaxDateEl && maxEntry) {
+                    weightMaxDateEl.textContent = formatDateStr(maxEntry.fecha);
+                } else if (weightMaxDateEl) {
+                    weightMaxDateEl.textContent = '-';
+                }
+            } else {
+                weightMinEl.textContent = '- kg';
+                weightLastEl.textContent = '- kg';
+                weightMaxEl.textContent = '- kg';
+                if (weightMinDateEl) weightMinDateEl.textContent = '-';
+                if (weightMaxDateEl) weightMaxDateEl.textContent = '-';
+            }
+        }
+
+        // Draw Line Chart
+        renderLineChart(weightsList);
+    }
+
+    // Render Biomechanical Profile Radar Chart
+    function renderRadarChart(temp) {
+        const canvasEl = document.getElementById('radarChart');
+        if (!canvasEl) return;
+
+        if (radarChartObj) {
+            radarChartObj.destroy();
+        }
+
+        const clean = (val) => (val === undefined || val === null || val < 0) ? 0 : val;
+
+        const pilarA = clean(temp.pilar_a);
+        const bioProa = clean(temp.bio_proa);
+        const bioB1 = clean(temp.bio_b1);
+        const bioB2 = clean(temp.bio_b2);
+        const bioB3 = clean(temp.bio_b3b4b5);
+        const bioB6 = clean(temp.bio_b6);
+        const bioPatron = clean(temp.bio_patron);
+
+        // Maximum values defined by user
+        const maxValues = [70, 35, 33, 35, 33, 31, 44];
+        const rawValues = [pilarA, bioProa, bioB1, bioB2, bioB3, bioB6, bioPatron];
+        const percentValues = rawValues.map((val, idx) => {
+            const max = maxValues[idx];
+            const pct = max > 0 ? (val / max) * 100 : 0;
+            return Math.min(100, pct);
+        });
+
+        const ctx = canvasEl.getContext('2d');
+        if (!ctx) return;
+
+        const radarLabels = currentLang === 'eu' 
+            ? ['Pilar A', 'Proba', 'B1', 'B2', 'B3-B4-B5', 'B6', 'Patroia']
+            : ['Pilar A', 'Proa', 'B1', 'B2', 'B3-B4-B5', 'B6', 'Patrón'];
+
+        radarChartObj = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: radarLabels,
+                datasets: [{
+                    label: currentLang === 'eu' ? 'Potentzia Biomekanikoa (%)' : 'Potencia Biomecánica (%)',
+                    data: percentValues,
+                    backgroundColor: 'rgba(230, 35, 30, 0.15)',
+                    borderColor: 'rgb(230, 35, 30)',
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: 'rgb(230, 35, 30)',
+                    pointHoverBackgroundColor: 'rgb(230, 35, 30)',
+                    pointHoverBorderColor: '#ffffff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: {
+                        top: 20,
+                        bottom: 20,
+                        left: 20,
+                        right: 20
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const idx = context.dataIndex;
+                                const raw = rawValues[idx];
+                                const max = maxValues[idx];
+                                const pct = Math.round(max > 0 ? (raw / max) * 100 : 0);
+                                return `${context.label}: ${raw} / ${max} (${pct}%)`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    r: {
+                        grid: { color: 'rgba(255, 255, 255, 0.08)' },
+                        angleLines: { color: 'rgba(255, 255, 255, 0.08)' },
+                        pointLabels: {
+                            color: '#888888',
+                            font: { family: 'Archivo Narrow', size: 10 }
+                        },
+                        ticks: {
+                            display: false,
+                            stepSize: 20
+                        },
+                        min: 0,
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+
+    // Render Anonymous Pilar A Bar Chart
+    function renderBarChart(team, rowerName) {
+        const canvasEl = document.getElementById('barChart');
+        if (!canvasEl) return;
+
+        if (barChartObj) {
+            barChartObj.destroy();
+        }
+
+        // Descending order of Pilar A
+        const sorted = [...team].sort((a, b) => b.pilar_a - a.pilar_a);
+        
+        const labels = sorted.map(r => (r.esElRemero === true || r.esElRemero === 'true' || areNamesEqual(r, rowerName)) ? (currentLang === 'eu' ? 'Zu' : 'Tú') : '');
+        const dataValues = sorted.map(r => r.pilar_a || 0);
+        const colors = sorted.map(r => (r.esElRemero === true || r.esElRemero === 'true' || areNamesEqual(r, rowerName)) ? 'rgb(230, 35, 30)' : 'rgb(55, 55, 55)');
+
+        const ctx = canvasEl.getContext('2d');
+        if (!ctx) return;
+
+        barChartObj = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: dataValues,
+                    backgroundColor: colors,
+                    borderWidth: 0,
+                    borderRadius: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `Pilar A: ${context.parsed.y}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            color: '#888888',
+                            font: { family: 'Archivo Narrow', size: 9 }
+                        }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: {
+                            color: '#888888',
+                            font: { family: 'Archivo Narrow', size: 9 }
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 40
+                    }
+                }
+            }
+        });
+    }
+
+    // Fetch and render historical season evolution of Pilar A score
+    function renderSeasonEvolutionChart(data) {
+        const rowerRecordId = sessionStorage.getItem('remero_record_id');
+        if (!data) return;
+        const rawSeasons = data.temporadas_disponibles || [];
+        // Ensure seasons list contains only unique items
+        const availableSeasons = [...new Set(rawSeasons)];
+        
+        if (!rowerRecordId || availableSeasons.length === 0) {
+            return;
+        }
+
+        // Check if canvas element actually exists before proceeding
+        const canvasEl = document.getElementById('seasonEvolutionChart');
+        if (!canvasEl) {
+            return;
+        }
+
+        // Initialize cache
+        window.cachedSeasonScores = window.cachedSeasonScores || {};
+        const cacheKey = rowerRecordId;
+        window.cachedSeasonScores[cacheKey] = window.cachedSeasonScores[cacheKey] || {};
+
+        // Immediately cache current season's data
+        const temp = data.temporada_registro || data.temporada || {};
+        const currentYear = temp.anio;
+        if (currentYear) {
+            window.cachedSeasonScores[cacheKey][currentYear] = {
+                pilar_a: temp.pilar_a || 0,
+                puntos_anios: temp.puntos_anios || 0,
+                puntos_nivel: temp.puntos_nivel || 0,
+                puntos_entreno: temp.puntos_entreno || 0
+            };
+        }
+
+        // Find which seasons are missing from cache
+        const missingSeasons = availableSeasons.filter(s => !window.cachedSeasonScores[cacheKey][s]);
+
+        if (missingSeasons.length > 0) {
+            // Fetch missing seasons in parallel
+            const fetchPromises = missingSeasons.map(s => {
+                return fetch('https://appia.mi-lab.es/webhook/dashboard-remero', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ remero_record_id: rowerRecordId, temporada: s })
+                })
+                .then(res => {
+                    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+                    return res.json();
+                })
+                .then(resData => {
+                    if (resData) {
+                        const tempS = resData.temporada_registro || resData.temporada || {};
+                        window.cachedSeasonScores[cacheKey][s] = {
+                            pilar_a: tempS.pilar_a || 0,
+                            puntos_anios: tempS.puntos_anios || 0,
+                            puntos_nivel: tempS.puntos_nivel || 0,
+                            puntos_entreno: tempS.puntos_entreno || 0
+                        };
+                    }
+                })
+                .catch(err => {
+                    console.error(`Error fetching historical season ${s}:`, err);
+                    // Add dummy placeholder so we don't block forever
+                    window.cachedSeasonScores[cacheKey][s] = {
+                        pilar_a: 0,
+                        puntos_anios: 0,
+                        puntos_nivel: 0,
+                        puntos_entreno: 0
+                    };
+                });
+            });
+
+            Promise.all(fetchPromises).then(() => {
+                drawSeasonEvolutionChart(availableSeasons, cacheKey);
+            });
+        } else {
+            // All data available in cache, draw immediately
+            drawSeasonEvolutionChart(availableSeasons, cacheKey);
+        }
+    }
+
+    // Draw the actual line chart on seasonEvolutionChart canvas
+    function drawSeasonEvolutionChart(availableSeasons, cacheKey) {
+        const canvasEl = document.getElementById('seasonEvolutionChart');
+        if (!canvasEl) {
+            return;
+        }
+
+        if (seasonEvolutionChartObj) {
+            seasonEvolutionChartObj.destroy();
+        }
+
+        // Sort seasons ascending (chronological order)
+        const sortedSeasons = [...availableSeasons].sort((a, b) => parseInt(a) - parseInt(b));
+
+        const labels = sortedSeasons;
+        const dataValues = sortedSeasons.map(s => {
+            const info = window.cachedSeasonScores[cacheKey][s];
+            return info ? info.pilar_a : 0;
+        });
+
+        const ctx = canvasEl.getContext('2d');
+        if (!ctx) return;
+        
+        // Custom background gradient for line area
+        const gradient = ctx.createLinearGradient(0, 0, 0, 150);
+        gradient.addColorStop(0, 'rgba(250, 204, 21, 0.15)'); // Amber gold
+        gradient.addColorStop(1, 'rgba(250, 204, 21, 0.00)');
+
+        seasonEvolutionChartObj = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: currentLang === 'eu' ? 'Pilar A' : 'Pilar A',
+                    data: dataValues,
+                    borderColor: '#facc15', // Gold accent
+                    backgroundColor: gradient,
+                    fill: true,
+                    tension: 0.15,
+                    borderWidth: 2,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#facc15',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointHoverBackgroundColor: '#facc15',
+                    pointHoverBorderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const year = context.label;
+                                const info = window.cachedSeasonScores[cacheKey][year] || {};
+                                const pilarA = info.pilar_a || 0;
+                                const exp = info.puntos_anios || 0;
+                                const tech = info.puntos_nivel || 0;
+                                const tr = info.puntos_entreno || 0;
+                                if (currentLang === 'eu') {
+                                    return [
+                                        `Pilar A: ${pilarA} / 70`,
+                                        `  └ Esperientzia: ${exp} / 30`,
+                                        `  └ Maila teknikoa: ${tech} / 20`,
+                                        `  └ Entrenamendua: ${tr} / 20`
+                                    ];
+                                } else {
+                                    return [
+                                        `Pilar A: ${pilarA} / 70`,
+                                        `  └ Experiencia: ${exp} / 30`,
+                                        `  └ Nivel técnico: ${tech} / 20`,
+                                        `  └ Entrenamiento: ${tr} / 20`
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                        ticks: {
+                            color: '#888888',
+                            font: { family: 'Archivo Narrow', size: 10, weight: 'bold' }
+                        }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: {
+                            color: '#888888',
+                            font: { family: 'Archivo Narrow', size: 9 },
+                            stepSize: 10
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 70
+                    }
+                }
+            }
+        });
+    }
+
+    // Render Line Chart for Weights List
+    function renderLineChart(weightsList) {
+        const canvasEl = document.getElementById('lineChart');
+        if (!canvasEl) return;
+
+        if (lineChartObj) {
+            lineChartObj.destroy();
+        }
+
+        const labels = weightsList.map(w => {
+            const dateObj = new Date(w.fecha);
+            return isNaN(dateObj) ? w.fecha : dateObj.toLocaleDateString(currentLang === 'eu' ? 'eu-ES' : 'es-ES', { month: 'short', day: 'numeric' });
+        });
+        const dataValues = weightsList.map(w => parseFloat(w.peso) || 0);
+
+        const ctx = canvasEl.getContext('2d');
+        if (!ctx) return;
+
+        lineChartObj = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: currentLang === 'eu' ? 'Pisua (kg)' : 'Peso (kg)',
+                    data: dataValues,
+                    borderColor: 'rgb(230, 35, 30)',
+                    backgroundColor: 'rgba(230, 35, 30, 0.05)',
+                    fill: true,
+                    tension: 0.2,
+                    borderWidth: 2,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: 'rgb(230, 35, 30)',
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                        ticks: {
+                            color: '#888888',
+                            font: { family: 'Archivo Narrow', size: 9 }
+                        }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: {
+                            color: '#888888',
+                            font: { family: 'Archivo Narrow', size: 9 }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Submit new weight registration inline
+    function submitWeightForm(e) {
+        e.preventDefault();
+        const weightInput = document.getElementById('weight-input');
+        const notesInput = document.getElementById('weight-notes');
+        const dateInput = document.getElementById('weight-date');
+        const submitBtn = document.getElementById('weight-submit-btn');
+        const successMsg = document.getElementById('weight-success-msg');
+
+        const weight = parseFloat(weightInput.value);
+        const notes = notesInput.value || '';
+        const rawDate = dateInput ? dateInput.value : '';
+        const fecha = formatFechaToSpainISO(rawDate);
+        const rowerRecordId = sessionStorage.getItem('remero_record_id');
+        
+        const seasonSelector = document.getElementById('season-selector');
+        const season = seasonSelector ? seasonSelector.value : null;
+
+        if (isNaN(weight) || !rowerRecordId) return;
+
+        // Button sending state indicator
+        const origBtnText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.textContent = currentLang === 'eu' ? 'BIDALTZEN...' : 'ENVIANDO...';
+
+        fetch('https://appia.mi-lab.es/webhook/registrar-peso', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                remero_record_id: rowerRecordId,
+                peso: weight,
+                notas: notes,
+                temporada: season,
+                fecha: fecha
+            })
+        })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error('Error status: ' + res.status);
+            }
+            return res.json();
+        })
+        .then(result => {
+            // Success visual feedback
+            successMsg.textContent = currentLang === 'eu' ? 'PISUA ERREGISTRATU DA!' : '¡PESO REGISTRADO CON ÉXITO!';
+            successMsg.classList.remove('hidden');
+            
+            // Clear inputs
+            weightInput.value = '';
+            notesInput.value = '';
+            if (dateInput) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+
+            setTimeout(() => {
+                successMsg.classList.add('hidden');
+            }, 4000);
+
+            // Trigger quiet data refresh for live chart updates
+            loadDashboardDataSilently();
+        })
+        .catch(err => {
+            console.error('Weight submission error:', err);
+            alert(currentLang === 'eu' ? 'Errorea pisua bidaltzean: ' + err.message : 'Error al registrar el peso: ' + err.message);
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnText;
+        });
+    }
+
+    // Change season select event
+    function changeSeason(season) {
+        loadDashboardData(season);
+    }
+
+    // Logout Function
+    function logout() {
+        sessionStorage.clear();
+        window.location.href = 'login.html';
+    }
+
+    // Confirm Calendar Attendance function
+    function confirmCalendarAsistencia(id_calendario, asistencia) {
+        const rowerRecordId = sessionStorage.getItem('remero_record_id') || '';
+        const nombre = sessionStorage.getItem('nombre') || (window.dashboardData && window.dashboardData.remero && window.dashboardData.remero.nombre) || '';
+        const activeSeasonSelect = document.getElementById('season-selector');
+        const season = activeSeasonSelect ? activeSeasonSelect.value : (window.dashboardData && window.dashboardData.temporada && window.dashboardData.temporada.anio) || '2026';
+        
+        const id_unico = `${nombre} - Temp. ${season}`;
+        
+        // Find button container to show loading state
+        const safeId = id_calendario.replace(/[^a-zA-Z0-9]/g, '-');
+        const btnContainer = document.getElementById(`calendar-actions-${safeId}`);
+        if (btnContainer) {
+            btnContainer.innerHTML = `<span class="text-xs text-gray-500 italic animate-pulse font-bold uppercase tracking-wider">${currentLang === 'eu' ? 'Gordetzen...' : 'Guardando...'}</span>`;
+        }
+
+        fetch('https://appia.mi-lab.es/webhook/confirmar-asistencia', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                remero_record_id: rowerRecordId,
+                id_unico: id_unico,
+                id_calendario: id_calendario,
+                asistencia: asistencia
+            })
+        })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error('Response not OK');
+            }
+            return res.json();
+        })
+        .then(data => {
+            // Update local dashboardData model
+            if (window.dashboardData && window.dashboardData.calendario) {
+                const race = window.dashboardData.calendario.find(r => r.id_calendario === id_calendario);
+                if (race) {
+                    race.asistencia = asistencia;
+                }
+            }
+            
+            // Remove from editing state
+            if (window.editingCalendarRaces) {
+                delete window.editingCalendarRaces[id_calendario];
+            }
+            
+            // Set success highlight state
+            window.successCalendarRaces = window.successCalendarRaces || {};
+            window.successCalendarRaces[id_calendario] = true;
+            
+            // Trigger render
+            renderDashboard(window.dashboardData);
+            
+            // Clear success state after 3 seconds
+            setTimeout(() => {
+                if (window.successCalendarRaces) {
+                    delete window.successCalendarRaces[id_calendario];
+                }
+                renderDashboard(window.dashboardData);
+            }, 3000);
+        })
+        .catch(err => {
+            console.error('Error confirming attendance:', err);
+            alert(currentLang === 'eu' ? 'Errorea asistentzia baieztatzean' : 'Error al confirmar asistencia');
+            // Re-render to restore button state
+            renderDashboard(window.dashboardData);
+        });
+    }
+    window.confirmCalendarAsistencia = confirmCalendarAsistencia;
+
+    // RSVP Logic
+    function setRsvp(id, status, clickedBtn) {
+        const email = sessionStorage.getItem('email') || 'remero@aizburua.com';
+        localStorage.setItem(`rsvp-${id}-${email}`, status);
+
+        const parent = document.getElementById(`session-${id}`);
+        const statusContainer = document.getElementById(`status-container-${id}`);
+
+        // Update classes of siblings buttons
+        const btnRow = clickedBtn.parentElement;
+        const buttons = btnRow.querySelectorAll('.rsvp-btn');
+        buttons.forEach(btn => {
+            btn.className = "rsvp-btn flex items-center justify-center gap-0.5 bg-[#222222] text-gray-400 font-label-caps text-[10px] py-1.5 transition-all duration-200 font-bold uppercase tracking-wider hover:bg-[#333333]";
+        });
+
+        let statusClass = "text-yellow-500 bg-yellow-500/10 border-yellow-500/20";
+        let labelEs = "PENDIENTE";
+        let labelEu = "ZAIN";
+
+        if (status === 'asistiré') {
+            clickedBtn.className = "rsvp-btn flex items-center justify-center gap-0.5 bg-green-600 text-white font-label-caps text-[10px] py-1.5 transition-all duration-200 font-bold uppercase tracking-wider";
+            statusClass = "text-green-500 bg-green-500/20 border-green-500/30";
+            labelEs = "ASISTIRÉ";
+            labelEu = "ETORRIKO NAIZ";
+        } else if (status === 'no asistiré') {
+            clickedBtn.className = "rsvp-btn flex items-center justify-center gap-0.5 bg-red-600 text-white font-label-caps text-[10px] py-1.5 transition-all duration-200 font-bold uppercase tracking-wider";
+            statusClass = "text-red-500 bg-red-500/20 border-red-500/30";
+            labelEs = "NO ASISTIRÉ";
+            labelEu = "EZ NAIZ ETORRIKO";
+        } else if (status === 'suplente') {
+            clickedBtn.className = "rsvp-btn flex items-center justify-center gap-0.5 bg-yellow-600 text-white font-label-caps text-[10px] py-1.5 transition-all duration-200 font-bold uppercase tracking-wider";
+            statusClass = "text-yellow-600 bg-yellow-600/20 border-yellow-600/30";
+            labelEs = "PIES A TIERRA";
+            labelEu = "LURRERA OINAK";
+        }
+
+        statusContainer.innerHTML = `<span class="${statusClass} border text-[9px] uppercase font-bold px-1.5 py-0.5 rounded tracking-widest inline-block" data-text-es="${labelEs}" data-text-eu="${labelEu}">${currentLang === 'eu' ? labelEu : labelEs}</span>`;
+
+        // Make webhook POST notification call for tracking in N8N
+        fetch('https://appia.mi-lab.es/webhook/asistencia', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: email,
+                session_id: id,
+                status: status,
+                remero_record_id: sessionStorage.getItem('remero_record_id') || ''
+            })
+        }).then(res => {
+            console.log('RSVP Sync webhook executed:', res.status);
+        }).catch(err => {
+            console.error('RSVP Sync error:', err);
+        });
+    }
+
+    function loadRsvps() {
+        const email = sessionStorage.getItem('email') || 'remero@aizburua.com';
+        [1, 2].forEach(id => {
+            const parent = document.getElementById(`session-${id}`);
+            if (!parent) return;
+            const savedStatus = localStorage.getItem(`rsvp-${id}-${email}`);
+            if (savedStatus) {
+                const btnRow = parent.querySelector('.grid');
+                if (!btnRow) return;
+                let targetButtonIndex = 0;
+                if (savedStatus === 'no asistiré') targetButtonIndex = 1;
+                if (savedStatus === 'suplente') targetButtonIndex = 2;
+                
+                const buttons = btnRow.querySelectorAll('.rsvp-btn');
+                const targetBtn = buttons[targetButtonIndex];
+                if (targetBtn) {
+                    setRsvp(id, savedStatus, targetBtn);
+                }
+            }
+        });
+    }
+
+    // Workout Log Logic
+    function saveWorkoutLog(e) {
+        e.preventDefault();
+        const workoutForm = document.getElementById('workout-form');
+        if (!workoutForm) return;
+        const distance = document.getElementById('distance').value;
+        const duration = document.getElementById('duration').value;
+        const split = document.getElementById('split').value || '--';
+        const stroke_bpm = document.getElementById('stroke_bpm').value || '--';
+        const typeSelect = document.getElementById('workout_type');
+        const typeTextEs = typeSelect.options[typeSelect.selectedIndex].getAttribute('data-text-es');
+        const typeTextEu = typeSelect.options[typeSelect.selectedIndex].getAttribute('data-text-eu');
+
+        const log = {
+            id: Date.now(),
+            distance,
+            duration,
+            split,
+            stroke_bpm,
+            typeEs: typeTextEs,
+            typeEu: typeTextEu,
+            date: new Date().toLocaleDateString(currentLang === 'eu' ? 'eu-ES' : 'es-ES')
+        };
+
+        const email = sessionStorage.getItem('email') || 'remero@aizburua.com';
+        const existingLogs = JSON.parse(localStorage.getItem(`rower-logs-${email}`) || '[]');
+        existingLogs.unshift(log);
+        localStorage.setItem(`rower-logs-${email}`, JSON.stringify(existingLogs));
+
+        // Sync workout webhook in parallel
+        fetch('https://appia.mi-lab.es/webhook/entrenamiento', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: email,
+                distance: distance,
+                duration: duration,
+                split: split,
+                stroke_bpm: stroke_bpm,
+                type: typeSelect.value,
+                remero_record_id: sessionStorage.getItem('remero_record_id') || ''
+            })
+        }).then(res => {
+            console.log('Workout Log webhook completed', res.status);
+        }).catch(err => {
+            console.log('Workout Log webhook failed', err);
+        });
+
+        // Reset Form & reload
+        workoutForm.reset();
+        loadWorkoutLogs();
+    }
+
+    function loadWorkoutLogs() {
+        const container = document.getElementById('workout-logs-container');
+        if (!container) return;
+        const email = sessionStorage.getItem('email') || 'remero@aizburua.com';
+        const logs = JSON.parse(localStorage.getItem(`rower-logs-${email}`) || '[]');
+        
+        if (logs.length === 0) {
+            container.innerHTML = `
+                <div class="text-center text-gray-500 py-4 text-xs font-mono uppercase animate-pulse">
+                    ${currentLang === 'eu' ? 'SAIORIK EZ DA AURKITU' : 'NO HAY SESIONES REGISTRADAS'}
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = logs.map(l => {
+            const categoryType = currentLang === 'eu' ? l.typeEu : l.typeEs;
+            return `
+                <div class="bg-black/40 border border-[#222] p-3 rounded flex justify-between items-center text-xs font-mono">
+                    <div>
+                        <span class="text-[10px] text-red-500 uppercase font-bold tracking-widest block">${categoryType}</span>
+                        <span class="text-white font-bold block text-sm mt-0.5">${l.distance}m @ ${l.duration}</span>
+                        <span class="text-[10px] text-gray-500 block">${l.date}</span>
+                    </div>
+                    <div class="text-right flex flex-col items-end">
+                        <span class="text-[#e2e2e2]">Split: <strong class="text-white">${l.split}</strong></span>
+                        <span class="text-gray-400 text-[10px]">HR: ${l.stroke_bpm} bpm</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // IntersectionObserver to highlight active sub-navigation links based on scroll position
+    document.addEventListener('DOMContentLoaded', () => {
+        const observerOptions = {
+            root: null,
+            rootMargin: '-10% 0px -70% 0px', // triggers when the section occupies the upper part of viewport
+            threshold: 0
+        };
+
+        const activeClass = ['text-yellow-400', 'border-yellow-400'];
+        const inactiveClass = ['text-white', 'border-transparent'];
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    
+                    // Header Nav Link
+                    const headerLink = document.querySelector(`header nav a[href="#${id}"]`);
+                    if (headerLink) {
+                        // Reset all other profile links in the header
+                        document.querySelectorAll('header nav a[href^="#panel-"]').forEach(link => {
+                            link.classList.remove(...activeClass);
+                            link.classList.add(...inactiveClass);
+                        });
+                        headerLink.classList.remove(...inactiveClass);
+                        headerLink.classList.add(...activeClass);
+                    }
+                }
+            });
+        }, observerOptions);
+
+        // Observe panels in rower profile
+        const profilePanels = [
+            'panel-perfil-biomecanico',
+            'panel-historial-regatas',
+            'panel-calendario-asistencia',
+            'panel-control-peso',
+            'panel-avisos'
+        ];
+        profilePanels.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) observer.observe(el);
+        });
+    });
+</script>
+</body>
+</html>
