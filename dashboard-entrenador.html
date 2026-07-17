@@ -971,7 +971,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V1.0.0
+                V1.0.1
             </span>
         </div>
         
@@ -1459,11 +1459,26 @@
     // Page Initialization
     window.addEventListener('DOMContentLoaded', () => {
         // Auth check
-        const id = sessionStorage.getItem('remero_record_id');
+        const id = sessionStorage.getItem('remero_record_id') || sessionStorage.getItem('usuario_id');
         const rol = sessionStorage.getItem('rol');
-        if (!id || rol !== 'Entrenador') {
+        const cleanRol = rol ? rol.trim().toLowerCase() : '';
+        if (!id || (cleanRol !== 'entrenador' && cleanRol !== 'admin' && cleanRol !== 'administrador')) {
             window.location.href = 'login.html';
             return;
+        }
+
+        // Add administration link for admins
+        if (cleanRol === 'admin' || cleanRol === 'administrador') {
+            const container = document.getElementById('trainer-nav-links-container');
+            if (container) {
+                const adminBtn = document.createElement('a');
+                adminBtn.href = 'dashboard-admin.html';
+                adminBtn.className = 'text-yellow-400 hover:text-yellow-300 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200';
+                adminBtn.setAttribute('data-text-es', 'ADMINISTRACIÓN');
+                adminBtn.setAttribute('data-text-eu', 'ADMINISTRAZIOA');
+                adminBtn.textContent = 'ADMINISTRACIÓN';
+                container.appendChild(adminBtn);
+            }
         }
 
         // Setup base emails/avatars

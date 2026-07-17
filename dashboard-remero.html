@@ -658,7 +658,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V1.0.0
+                V1.0.1
             </span>
         </div>
         
@@ -1102,9 +1102,10 @@
         const email = sessionStorage.getItem('email');
         const rowerRecordId = sessionStorage.getItem('remero_record_id');
         const userRol = sessionStorage.getItem('rol');
+        const cleanUserRol = userRol ? userRol.trim().toLowerCase() : '';
 
         // Show admin button if role is Admin or Entrenador
-        if (userRol === 'Admin' || userRol === 'Entrenador') {
+        if (cleanUserRol === 'admin' || cleanUserRol === 'administrador' || cleanUserRol === 'entrenador') {
             const adminLink = document.getElementById('admin-nav-link');
             if (adminLink) {
                 adminLink.classList.remove('hidden');
@@ -1115,7 +1116,7 @@
             if (switcher) {
                 switcher.classList.remove('hidden');
             }
-            if (userRol === 'Admin') {
+            if (cleanUserRol === 'admin' || cleanUserRol === 'administrador') {
                 const adminTab = document.getElementById('tab-link-admin');
                 if (adminTab) {
                     adminTab.classList.remove('hidden');
@@ -1125,8 +1126,11 @@
 
         // Force redirect to login if no rower record id exists
         if (!rowerRecordId) {
-            window.location.href = 'login.html';
-            return;
+            const fallbackId = sessionStorage.getItem('usuario_id');
+            if (!fallbackId) {
+                window.location.href = 'login.html';
+                return;
+            }
         }
 
         if (email) {
@@ -1177,7 +1181,7 @@
 
     // Fetch dashboard data from webhook
     function loadDashboardData(season = null) {
-        const rowerRecordId = sessionStorage.getItem('remero_record_id');
+        const rowerRecordId = sessionStorage.getItem('remero_record_id') || sessionStorage.getItem('usuario_id');
         if (!rowerRecordId) {
             window.location.href = 'login.html';
             return;

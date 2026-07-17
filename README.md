@@ -12,7 +12,7 @@ El proyecto está construido utilizando HTML5, Tailwind CSS (a través de CDN in
 
 ### Archivos de la Aplicación (HTML)
 
-*   **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.0.0`.
+*   **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.0.1`.
 *   **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación hasta la consecución de la permanencia en la **Liga A en 2026** tras luchar contra el descenso directo y el play-off contra Bilbao.
 *   **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 *   **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario.
@@ -144,6 +144,10 @@ Permiten la gestión colectiva del club, diseño de alineaciones de las trainera
 
 Recientemente hemos optimizado la interfaz y usabilidad de los paneles de usuario:
 
+*   **Versión V1.0.1 - Normalización de Roles y Acceso Administrador Silencioso**:
+    *   **Normalización Flexible de Roles**: Se ha implementado un sistema robusto de normalización lingüística para los roles devueltos por el Webhook de inicio de sesión (`login` de n8n). Esto asegura compatibilidad total si el sistema devuelve el rol en minúsculas, mayúsculas o con variaciones (`Admin`, `admin`, `administrador`, `entrenador`, `remero`).
+    *   **Acceso Unificado**: Los administradores (`Admin` / `Administrador`) ahora tienen acceso directo y transparente para visualizar y navegar por los paneles de deportistas (`dashboard-remero.html`), técnicos (`dashboard-entrenador.html`) y administración (`dashboard-admin.html`), facilitando la supervisión deportiva global.
+    *   **Análisis de Solicitudes en Red**: Se clarificó la carga de recursos en la consola de red de Chrome (F12). Al estar en el panel de control del administrador, el navegador realiza llamadas en segundo plano (`Fetch/XHR`) a los webhooks `/dashboard-remero` y `/dashboard-entrenador` para compilar de forma unificada la información que el administrador necesita monitorizar, lo cual es el comportamiento esperado y óptimo de la aplicación.
 *   **Avisos de la Dirección Técnica (Rediseño de Anchura Completa)**: 
     *   Se ha reestructurado el panel de avisos en los tres tableros (`dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`) para ocupar el ancho completo de la sección inferior, mejorando drásticamente la legibilidad de mensajes largos.
     *   Se han añadido bordes con código de color dinámico y micro-animaciones en hover (`hover:translate-x-1`) para destacar avisos urgentes (rojo) frente a informativos (amarillo).

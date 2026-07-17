@@ -223,7 +223,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V1.0.0
+                V1.0.1
             </span>
         </div>
         
@@ -339,8 +339,14 @@
 
             switch (data.code) {
                 case 'LOGIN_OK':
-                    // save values to sessionStorage
-                    sessionStorage.setItem('rol', data.rol || '');
+                    // Normalize and save values to sessionStorage
+                    let finalRol = data.rol || '';
+                    const lowerRol = finalRol.toLowerCase();
+                    if (lowerRol === 'remero') finalRol = 'Remero';
+                    else if (lowerRol === 'entrenador') finalRol = 'Entrenador';
+                    else if (lowerRol === 'admin' || lowerRol === 'administrador') finalRol = 'Admin';
+
+                    sessionStorage.setItem('rol', finalRol);
                     sessionStorage.setItem('email', data.email || email);
                     sessionStorage.setItem('remero_record_id', data.remero_record_id || '');
                     sessionStorage.setItem('usuario_id', data.usuario_id || '');
@@ -348,11 +354,11 @@
                     sessionStorage.setItem('foto_url', data.foto_url || '');
 
                     // redirect based on rol
-                    if (data.rol === 'Remero') {
+                    if (finalRol === 'Remero') {
                         window.location.href = 'dashboard-remero.html';
-                    } else if (data.rol === 'Entrenador') {
+                    } else if (finalRol === 'Entrenador') {
                         window.location.href = 'dashboard-entrenador.html';
-                    } else if (data.rol === 'Admin') {
+                    } else if (finalRol === 'Admin') {
                         window.location.href = 'dashboard-admin.html';
                     } else {
                         // Fallback redirect
