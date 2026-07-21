@@ -1,0 +1,344 @@
+{
+  "name": "Recordatorio_Asistencia",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -656,
+        -64
+      ],
+      "id": "3633d5ff-74f9-4a1b-a431-2e77ed722574",
+      "name": "Schedule"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblgyeD9vB94vXL4w",
+          "mode": "list",
+          "cachedResultName": "Calendario_Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblgyeD9vB94vXL4w"
+        },
+        "filterByFormula": "=AND(\n  IS_AFTER({Fecha}, TODAY()),\n  IS_BEFORE({Fecha}, DATEADD(TODAY(), 10, 'days'))\n)",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -448,
+        -64
+      ],
+      "id": "eeceddd3-3a8f-42be-a178-c1bcdaf04d0b",
+      "name": "Busca_Regatas_Proximas",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dc311149-637f-421d-8348-98cb6670b5db",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -240,
+        -64
+      ],
+      "id": "15be5860-a514-4eab-a67e-ed088c3ba87b",
+      "name": "IF_Hay_Regatas"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "=",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        -208
+      ],
+      "id": "ac2cf863-567b-43b9-ba64-a9866f1fab23",
+      "name": "Busca_Plantilla_Equipo",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblxdebBHmkqyYME3",
+          "mode": "list",
+          "cachedResultName": "Asistencia_Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblxdebBHmkqyYME3"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        -16
+      ],
+      "id": "1ecb9256-d272-4c61-af4d-905977ed4881",
+      "name": "Busca_Asistencias",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbloWzze757093JEY",
+          "mode": "list",
+          "cachedResultName": "Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tbloWzze757093JEY"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        -224
+      ],
+      "id": "61ff1c53-53c5-4b4e-8518-69253b3aa41e",
+      "name": "Busca_Remeros",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const regatasProximas = $('Busca_Regatas_Proximas').all();\nconst todasPlantillas = $('Busca_Plantilla_Equipo').all();\nconst asistencias = $('Busca_Asistencias').all();\nconst remeros = $('Busca_Remeros').all();\n\nconst resultado = [];\n\nfor (const regata of regatasProximas) {\n  const regataId = regata.json.id;\n  const nombreRegata = regata.json.fields?.Nombre_Corto || '';\n  const fechaRegata = regata.json.fields?.Fecha || '';\n  const añoRegata = regata.json.fields?.Temporada_Calculada;\n\n  // Filtrar plantilla por año usando ID_Unico\n  const plantillaEquipo = todasPlantillas.filter(p => {\n    const idUnico = p.json.fields?.ID_Unico || '';\n    return idUnico.includes(`Temp. ${añoRegata}`);\n  });\n\n  for (const plantilla of plantillaEquipo) {\n    const plantillaId = plantilla.json.id;\n    const remeroId = plantilla.json.fields?.Remero?.[0];\n\n    // Buscar si ya confirmó asistencia para esta regata\n    const yaConfirmo = asistencias.find(a =>\n      a.json.fields?.Remero_Temporada?.[0] === plantillaId &&\n      a.json.fields?.Regata_Calendario?.[0] === regataId\n    );\n\n    if (!yaConfirmo) {\n      // Buscar email del remero\n      const remero = remeros.find(r => r.json.id === remeroId);\n      const email = remero?.json.fields?.Email || null;\n      const nombre = remero?.json.fields?.['Nombre Completo'] || '';\n\n      if (email) {\n        resultado.push({\n          json: {\n            email,\n            nombre,\n            nombreRegata,\n            fechaRegata\n          }\n        });\n      }\n    }\n  }\n}\n\nreturn resultado.length > 0 ? resultado : [{ json: { skip: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        -64
+      ],
+      "id": "73748b01-693f-48c4-bf5f-9c6e8db1352c",
+      "name": "Code_Filtra_Sin_Confirmar"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "AIZBURUA — Erregata berretsi / Confirma tu asistencia",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n</head>\n<body style=\"margin:0;padding:0;background-color:#131313;font-family:Arial,sans-serif;\">\n  <div style=\"max-width:500px;margin:0 auto;\">\n    <div style=\"background-color:#e6231e;padding:24px;text-align:center;\">\n      <h1 style=\"color:white;margin:0;font-size:28px;letter-spacing:2px;\">AIZBURUA</h1>\n      <p style=\"color:rgba(255,255,255,0.8);margin:4px 0 0;font-size:12px;letter-spacing:1px;\">ARRAUN BETERANOEN KLUBA</p>\n    </div>\n    <div style=\"background-color:#1c1b1b;padding:32px;\">\n      <p style=\"color:#FFD700;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:0 0 16px;\">Gogorarazlea / Recordatorio</p>\n      <h2 style=\"color:#e5e2e1;font-size:22px;margin:0 0 16px;\">\n        Kaixo, {{ $json.nombre }}!\n      </h2>\n      <p style=\"color:#e7bdb7;font-size:15px;line-height:1.6;margin:0 0 12px;\">\n        <strong style=\"color:#e6231e;\">{{ $json.nombreRegata }}</strong> erregatan parte hartuko duzula berretsi gabe duzu.\n      </p>\n      <p style=\"color:#ae8882;font-size:14px;line-height:1.6;margin:0 0 24px;\">\n        Todavía no has confirmado tu asistencia a la regata <strong style=\"color:#e6231e;\">{{ $json.nombreRegata }}</strong> del {{ $json.fechaRegata }}. Por favor confírmala lo antes posible.\n      </p>\n      <div style=\"text-align:center;margin:32px 0;\">\n        <a href=\"https://appia.mi-lab.es/login.html\"\n           style=\"background-color:#e6231e;color:white;padding:16px 32px;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;display:inline-block;\">\n          BERRETSI / CONFIRMAR\n        </a>\n      </div>\n      <p style=\"color:#5d3f3b;font-size:12px;line-height:1.6;margin:24px 0 0;border-top:1px solid #353534;padding-top:16px;\">\n        Mezu hau automatikoki bidali da / Este mensaje ha sido enviado automáticamente.<br>\n        AIZBURUA Arraun Beteranoen Kluba\n      </p>\n    </div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        -64
+      ],
+      "id": "110a1002-f058-452e-ad48-e35c25ddaacb",
+      "name": "Envia_Recordatorio",
+      "webhookId": "40dd19c1-8254-43d1-9035-b2359d5495c0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Y4TOncaaq46RMqYZ",
+          "name": "Gmail_Ramon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## RECORDATORIO_ASISTENCIA\n**Siempre Activo** Es el flujo que se ejecuta diramiente y busca los remeros con mas de x dias de inactivadad en el peso y les manda un mail recordatorio de actualizar el peso.",
+        "width": 960
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -912,
+        -416
+      ],
+      "typeVersion": 1,
+      "id": "5700350f-b7fa-4a45-8599-038ebc21acd8",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Busca_Regatas_Proximas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Regatas_Proximas": {
+      "main": [
+        [
+          {
+            "node": "IF_Hay_Regatas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Hay_Regatas": {
+      "main": [
+        [
+          {
+            "node": "Busca_Plantilla_Equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Plantilla_Equipo": {
+      "main": [
+        [
+          {
+            "node": "Busca_Asistencias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Asistencias": {
+      "main": [
+        [
+          {
+            "node": "Busca_Remeros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Remeros": {
+      "main": [
+        [
+          {
+            "node": "Code_Filtra_Sin_Confirmar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Filtra_Sin_Confirmar": {
+      "main": [
+        [
+          {
+            "node": "Envia_Recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "6668167f-f02f-4eee-8c1c-88596292f18a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "wEesiaEYyYHCGUPu",
+  "tags": []
+}

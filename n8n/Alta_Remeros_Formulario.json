@@ -1,0 +1,755 @@
+{
+  "name": "Alta_Remeros_Formulario",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Aizburua",
+        "formDescription": "Datos Remeros Aizburua 2026",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Remero",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Ainhoa"
+                  },
+                  {
+                    "option": "Aitor"
+                  },
+                  {
+                    "option": "Alberto"
+                  },
+                  {
+                    "option": "Antonio"
+                  },
+                  {
+                    "option": "Asier"
+                  },
+                  {
+                    "option": "Claudio"
+                  },
+                  {
+                    "option": "Ekaitz"
+                  },
+                  {
+                    "option": "F.Javier"
+                  },
+                  {
+                    "option": "Fernando"
+                  },
+                  {
+                    "option": "Gorka"
+                  },
+                  {
+                    "option": "Igor"
+                  },
+                  {
+                    "option": "Iker"
+                  },
+                  {
+                    "option": "Iñaki"
+                  },
+                  {
+                    "option": "Iratxe"
+                  },
+                  {
+                    "option": "J.Antonio"
+                  },
+                  {
+                    "option": "Javier"
+                  },
+                  {
+                    "option": "Jorge"
+                  },
+                  {
+                    "option": "Maite"
+                  },
+                  {
+                    "option": "Maite_Zarra"
+                  },
+                  {
+                    "option": "Miguel"
+                  },
+                  {
+                    "option": "Oskar"
+                  },
+                  {
+                    "option": "Pedro"
+                  },
+                  {
+                    "option": "Roberto"
+                  },
+                  {
+                    "option": "Rubens"
+                  },
+                  {
+                    "option": "Tomas"
+                  },
+                  {
+                    "option": "Txelo"
+                  },
+                  {
+                    "option": "Txema"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Años Remando",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Posicion",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Babor"
+                  },
+                  {
+                    "option": "Estribor"
+                  },
+                  {
+                    "option": "Babor y Estribor"
+                  },
+                  {
+                    "option": "Patron"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Altura (cm)",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Fecha de Nacimiento",
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Telefono"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "useWorkflowTimezone": true,
+          "customCss": ":root {\n\t/* Tipografía más gruesa y moderna */\n\t--font-family: 'Montserrat', 'Roboto', 'Open Sans', sans-serif;\n\t--font-weight-normal: 500; /* Letras normales con un poco más de cuerpo */\n\t--font-weight-bold: 800; /* Títulos extra gruesos */\n\t\n\t--font-size-header: 36px; /* Título gigante y protagonista */\n\t--font-size-label: 15px; /* Etiquetas un poco más grandes */\n\t--font-size-input: 16px; /* Texto interior grande para que se lea fácil */\n\t--font-size-header-subtext: 16px;\n\n\t/* Colores */\n\t--color-background: #e4e4e7; /* Fondo general gris oscuro para que la tarjeta blanca explote visualmente */\n\t--color-card-bg: #ffffff;\n\t\n\t/* ROJO AIZBURUA (El color principal manda) */\n\t--color-header: #dc2626; /* Ahora el título grande es el rojo */\n\t--color-submit-btn-bg: #dc2626; \n\t--color-submit-btn-text: #ffffff;\n\t--color-focus-border: #dc2626; /* Al hacer clic se ilumina en rojo */\n\t--color-required: #dc2626; \n\t\n\t/* Textos neutros pero con fuerza */\n\t--color-header-subtext: #18181b; /* Subtítulo casi negro */\n\t--color-label: #18181b; /* Etiquetas negras para contraste máximo */\n\t--color-input-border: #a1a1aa; /* Bordes grises más marcados */\n\t--color-input-text: #18181b;\n\n\t/* Formas y Sombras (Efecto \"App Deportiva Flotante\") */\n\t--border-radius-card: 16px; /* Esquinas de la tarjeta muy redondeadas y modernas */\n\t--border-radius-input: 10px; /* Campos de texto más suaves */\n\t--card-border-radius: 16px;\n\t\n\t/* Sombra doble: Una oscura para la profundidad y una rojiza para el \"brillo\" del club */\n\t--box-shadow-card: 0px 20px 40px -10px rgba(220, 38, 38, 0.15), 0px 10px 20px -5px rgba(0, 0, 0, 0.1); \n\n\t/* Espacios - Más aire para que parezca de calidad */\n\t--padding-container-top: 40px;\n\t--padding-card: 40px 32px; /* Más espacio dentro de la tarjeta */\n\t--padding-form-input: 16px; /* Cajas de texto más altas */\n\t--submit-btn-height: 56px; /* Botón gigante, muy satisfactorio de pulsar */\n\n\t/* Dimensiones */\n\t--container-width: 520px; /* Un poco más ancho para que quepa todo bien */\n\t--checkbox-size: 22px;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -800,
+        -112
+      ],
+      "id": "b0e80c97-a150-40d7-9e9b-3ad763612cda",
+      "name": "On form submission",
+      "webhookId": "77de42e6-9ddb-4eeb-b02a-be1f49a122c9"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "¡Eskerrik asko!",
+        "completionMessage": "Tus datos han sido registrados para la temporada 2026. ¡Nos vemos en el agua!",
+        "options": {
+          "customCss": ":root {\n\t--font-family: 'Montserrat', 'Open Sans', sans-serif;\n\t--font-weight-normal: 600;\n\t--font-weight-bold: 900;\n\n\t--font-size-body: 14px;\n\t--font-size-label: 12px;\n\t--font-size-test-notice: 12px;\n\t--font-size-input: 14px;\n\t--font-size-header: 32px;\n\t--font-size-paragraph: 15px;\n\t--font-size-link: 12px;\n\t--font-size-error: 12px;\n\t--font-size-html-h1: 32px;\n\t--font-size-html-h2: 22px;\n\t--font-size-html-h3: 18px;\n\t--font-size-html-h4: 15px;\n\t--font-size-html-h5: 13px;\n\t--font-size-html-h6: 11px;\n\t--font-size-subheader: 12px;\n\n\t/* Colores */\n\t--color-background: #18181b;\n\t--color-test-notice-text: #92400e;\n\t--color-test-notice-bg: #fef3c7;\n\t--color-test-notice-border: #fcd34d;\n\n\t--color-card-bg: #111111;\n\t--color-card-border: #dc2626;\n\t--color-card-shadow: rgba(220, 38, 38, 0.2);\n\n\t--color-link: rgba(255,255,255,0.4);\n\t--color-header: #ffffff;\n\t--color-header-subtext: rgba(255,255,255,0.5);\n\t--color-label: #a1a1aa;\n\n\t--color-input-border: #3f3f46;\n\t--color-input-text: #ffffff;\n\t--color-focus-border: #dc2626;\n\n\t--color-submit-btn-bg: #dc2626;\n\t--color-submit-btn-text: #ffffff;\n\t--color-error: #f87171;\n\t--color-required: #dc2626;\n\t--color-clear-button-bg: #52525b;\n\n\t--color-html-text: #e4e4e7;\n\t--color-html-link: #dc2626;\n\n\t/* Bordes */\n\t--border-radius-card: 12px;\n\t--border-radius-input: 8px;\n\t--border-radius-clear-btn: 50%;\n\t--card-border-radius: 12px;\n\n\t/* Espacios */\n\t--padding-container-top: 48px;\n\t--padding-card: 40px 36px;\n\t--padding-test-notice-vertical: 10px;\n\t--padding-test-notice-horizontal: 20px;\n\t--margin-bottom-card: 0px;\n\t--padding-form-input: 14px;\n\t--card-padding: 40px 36px;\n\t--card-margin-bottom: 0px;\n\n\t/* Dimensiones */\n\t--container-width: 440px;\n\t--submit-btn-height: 54px;\n\t--checkbox-size: 20px;\n\n\t/* Sombra */\n\t--box-shadow-card: 0px 0px 0px 2px #dc2626, 0px 24px 48px -8px rgba(0,0,0,0.5), 0px 8px 24px -4px rgba(220,38,38,0.25);\n\t--opacity-placeholder: 0.4;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        432,
+        -112
+      ],
+      "id": "319da79e-5b66-4c82-bfd8-ac182dd379cd",
+      "name": "Form",
+      "webhookId": "c256fcf9-6d3e-4610-a131-0b04bfdd9572"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbloWzze757093JEY",
+          "mode": "list",
+          "cachedResultName": "Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tbloWzze757093JEY"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nombre Completo": "={{ $json.Remero.toUpperCase() }}",
+            "Altura": "={{ $json['Altura (cm)'] > 0 ? $json['Altura (cm)'] : undefined }}",
+            "Fecha de Nacimiento": "={{ $json['Fecha de Nacimiento'] ? $json['Fecha de Nacimiento'] + 'T12:00:00.000Z' : undefined }}",
+            "Anios_Previos": "={{ $json['Años Remando'] > 0 ? $json['Años Remando'] : undefined }}",
+            "Fecha_Alta_Sistema": "={{ $now }}",
+            "Email": "={{ $json.Email || undefined}}",
+            "Telefono": "={{ $json.Telefono || undefined}}"
+          },
+          "matchingColumns": [
+            "Nombre Completo"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Nombre Completo",
+              "displayName": "Nombre Completo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Foto",
+              "displayName": "Foto",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Altura",
+              "displayName": "Altura",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha de Nacimiento",
+              "displayName": "Fecha de Nacimiento",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Telefono",
+              "displayName": "Telefono",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Edad",
+              "displayName": "Edad",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Anios_Previos",
+              "displayName": "Anios_Previos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha_Alta_Sistema",
+              "displayName": "Fecha_Alta_Sistema",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Remando_Total",
+              "displayName": "Remando_Total",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Contador_Temporadas",
+              "displayName": "Contador_Temporadas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Plantilla_Temporadas",
+              "displayName": "Plantilla_Temporadas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Usuarios",
+              "displayName": "Usuarios",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -352,
+        -112
+      ],
+      "id": "22254102-ed76-49a4-82a4-b5a02ab48792",
+      "name": "Remero",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Remero": "={{ [$('Remero').first().json.id] }}",
+            "Temporada": "={{ [$('Search records').first().json.id] }}",
+            "Posicion": "={{ $('On form submission').item.json.Posicion || undefined }}",
+            "ID_Unico": "={{ $('Remero').first().json.fields['Nombre Completo'].toUpperCase() }} - Temp. {{ new Date().getFullYear() }}"
+          },
+          "matchingColumns": [
+            "ID_Unico"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "ID_Plantilla",
+              "displayName": "ID_Plantilla",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "ID_Unico",
+              "displayName": "ID_Unico",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Remero",
+              "displayName": "Remero",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Temporada",
+              "displayName": "Temporada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Posicion",
+              "displayName": "Posicion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Babor",
+                  "value": "Babor"
+                },
+                {
+                  "name": "Estribor",
+                  "value": "Estribor"
+                },
+                {
+                  "name": "Patron",
+                  "value": "Patron"
+                },
+                {
+                  "name": "Babor y Estribor",
+                  "value": "Babor y Estribor"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Estado_Ficha",
+              "displayName": "Estado_Ficha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Activo",
+                  "value": "Activo"
+                },
+                {
+                  "name": "Baja",
+                  "value": "Baja"
+                },
+                {
+                  "name": "Lesionado",
+                  "value": "Lesionado"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado_Temporada",
+              "displayName": "Estado_Temporada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Abierta",
+                  "value": "Abierta"
+                },
+                {
+                  "name": "Cerrado",
+                  "value": "Cerrado"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Regatas Remadas",
+              "displayName": "Regatas Remadas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Fecha Ultimo Peso",
+              "displayName": "Fecha Ultimo Peso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Alerta_Inactividad",
+              "displayName": "Alerta_Inactividad",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Historial_Pesos",
+              "displayName": "Historial_Pesos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Participaciones_Regatas",
+              "displayName": "Participaciones_Regatas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        -112
+      ],
+      "id": "48ce1f33-31ea-4ac4-9df3-80e80831894a",
+      "name": "Temporadas",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblAKJwBbno0ikUh6",
+          "mode": "list",
+          "cachedResultName": "Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblAKJwBbno0ikUh6"
+        },
+        "filterByFormula": "={Nombre_Temporada} = \"{{ new Date().getFullYear() }}\"",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -144,
+        -112
+      ],
+      "id": "6511f57e-dc84-4832-ac43-b0b09d50e153",
+      "name": "Search records",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const form = $input.first().json;\nconst result = {};\n\n// Nombre siempre obligatorio\nresult['Remero'] = form['Remero'];\n\n// Solo incluimos si vienen rellenos\nif (form['Email'] && form['Email'].trim() !== '')\n  result['Email'] = form['Email'];\n\nif (form['Telefono'] && form['Telefono'].trim() !== '')\n  result['Telefono'] = form['Telefono'];\n\nif (form['Altura (cm)'] && form['Altura (cm)'] > 0)\n  result['Altura (cm)'] = form['Altura (cm)'];\n\nif (form['Fecha de Nacimiento'] && form['Fecha de Nacimiento'] !== '')\n  result['Fecha de Nacimiento'] = form['Fecha de Nacimiento'];\n\nif (form['Años Remando'] && form['Años Remando'] > 0)\n  result['Años Remando'] = form['Años Remando'];\n\nreturn [{ json: result }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -592,
+        -112
+      ],
+      "id": "3870848d-e4d4-4fca-b136-eacb9683e604",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "content": "## ALTA REMEROS DESDE FORMULARIO\n**Activo Siempre** Hemos de pasar el link del formulario. Si solo precisamos actualizar el mail con rellenar el nombre y mail es suficiente",
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -880,
+        -400
+      ],
+      "typeVersion": 1,
+      "id": "9567ea39-bce0-4161-8b0e-eb16f024caa9",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remero": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Temporadas": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "Temporadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Remero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e4b3823d-e862-4b66-a9f2-66d186053ec5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "gekF53s21nAMEtpV",
+  "tags": []
+}

@@ -1,0 +1,937 @@
+{
+  "name": "Login_Web",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "login",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1424,
+        32
+      ],
+      "id": "410adcdf-8f29-4fda-b982-cde8d4a0b09e",
+      "name": "Webhook",
+      "webhookId": "c5077730-e1cc-4f59-a5b3-4244496abe8b"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "362472e0-c17e-4e2c-8655-5dac430b7e81",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1008,
+        32
+      ],
+      "id": "acdcc5f1-67a2-4111-aa9b-dcd60f10ef72",
+      "name": "Existe usuario"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"code\": \"USUARIO_NO_ENCONTRADO\",\n  \"message\": \"Usuario no encontrado.\"\n}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -192,
+        352
+      ],
+      "id": "cc33fb66-c381-404f-8c2d-32405b0ce905",
+      "name": "No hay usuario"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "86648115-4b29-4aeb-8f52-1ca6dfe3aad3",
+              "leftValue": "={{ $json.password_correcta }}",
+              "rightValue": "Si",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        496,
+        48
+      ],
+      "id": "2d78da33-298c-4774-bcc7-c13bfbcfebb8",
+      "name": "Login correcto?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUmt0HlflqGe4US",
+          "mode": "list",
+          "cachedResultName": "Usuarios",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblUmt0HlflqGe4US"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Activo": "={{ ($json.intentos_fallidos + 1) >= 4 ? 'No' : 'Si' }}",
+            "id": "={{ $json.usuario_id }}",
+            "Intentos_Fallidos": "={{ $json.intentos_fallidos }}",
+            "Total_Accesos": 0
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Username",
+              "displayName": "Username",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Password_Hash",
+              "displayName": "Password_Hash",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Rol",
+              "displayName": "Rol",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Admin",
+                  "value": "Admin"
+                },
+                {
+                  "name": "Entrenador",
+                  "value": "Entrenador"
+                },
+                {
+                  "name": "Remero",
+                  "value": "Remero"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Activo",
+              "displayName": "Activo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Si",
+                  "value": "Si"
+                },
+                {
+                  "name": "No",
+                  "value": "No"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Remero",
+              "displayName": "Remero",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email (from Remero)",
+              "displayName": "Email (from Remero)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Ultimo_Acceso",
+              "displayName": "Ultimo_Acceso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intentos_Fallidos",
+              "displayName": "Intentos_Fallidos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Total_Accesos",
+              "displayName": "Total_Accesos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Historial_Accesos",
+              "displayName": "Historial_Accesos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Reset_Token",
+              "displayName": "Reset_Token",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Token_Expiracion",
+              "displayName": "Token_Expiracion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        288
+      ],
+      "id": "017e1aef-9c24-48c6-b85f-a8b545e83ed1",
+      "name": "Intentos",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const intentos = $json.intentos_fallidos + 1;\nconst bloqueado = intentos >= 3;\nreturn [{\n  json: {\n    usuario_id: $json.usuario_id,\n    intentos_fallidos: intentos,\n    activo: !bloqueado,\n    code: bloqueado ? 'CUENTA_BLOQUEADA' : 'PASSWORD_INCORRECTA',\n    mensaje: bloqueado ? \n      \"Cuenta bloqueada por demasiados intentos fallidos.\" : \n      `Contraseña incorrecta. Te quedan ${3 - intentos} intentos.`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        288
+      ],
+      "id": "b27347a0-dbc8-4e87-8e94-f5854bb645d5",
+      "name": "gestion_fallo"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUmt0HlflqGe4US",
+          "mode": "list",
+          "cachedResultName": "Usuarios",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblUmt0HlflqGe4US"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Activo": "={{ $json.password_correcta ? 'Si' : (($json.intentos_fallidos + 1) >= 4 ? 'No' : 'Si') }}",
+            "id": "={{ $json.usuario_id }}",
+            "Ultimo_Acceso": "={{ $now.setZone('Europe/Madrid').toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "Total_Accesos": "={{ $('Buscar_Usuarios').first().json.fields.Total_Accesos + 1 }}",
+            "Intentos_Fallidos": 0,
+            "Historial_Accesos": "={{ $('Buscar_Usuarios').first().json.fields.Historial_Accesos ? $('Buscar_Usuarios').first().json.fields.Historial_Accesos + \"\\n\" + $now.setZone('Europe/Madrid').toFormat('yyyy-MM-dd HH:mm:ss') + \" | Login OK\" : $now.setZone('Europe/Madrid').toFormat('yyyy-MM-dd HH:mm:ss') + \" | Login OK\" }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Username",
+              "displayName": "Username",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Password_Hash",
+              "displayName": "Password_Hash",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Rol",
+              "displayName": "Rol",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Admin",
+                  "value": "Admin"
+                },
+                {
+                  "name": "Entrenador",
+                  "value": "Entrenador"
+                },
+                {
+                  "name": "Remero",
+                  "value": "Remero"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Activo",
+              "displayName": "Activo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Si",
+                  "value": "Si"
+                },
+                {
+                  "name": "No",
+                  "value": "No"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Remero",
+              "displayName": "Remero",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Email (from Remero)",
+              "displayName": "Email (from Remero)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Ultimo_Acceso",
+              "displayName": "Ultimo_Acceso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intentos_Fallidos",
+              "displayName": "Intentos_Fallidos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Total_Accesos",
+              "displayName": "Total_Accesos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Historial_Accesos",
+              "displayName": "Historial_Accesos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Reset_Token",
+              "displayName": "Reset_Token",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Token_Expiracion",
+              "displayName": "Token_Expiracion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        -32
+      ],
+      "id": "b88025d6-2bec-4374-8798-24957afeaf3b",
+      "name": "Update record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUmt0HlflqGe4US",
+          "mode": "list",
+          "cachedResultName": "Usuarios",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblUmt0HlflqGe4US"
+        },
+        "filterByFormula": "={Username} = \"{{ $json.body.email }}\"",
+        "returnAll": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -1216,
+        32
+      ],
+      "id": "f16c3c03-4f8e-477e-ae12-a7adc890a5e1",
+      "name": "Buscar_Usuarios",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"ok\",\n  \"code\": \"LOGIN_OK\",\n  \"message\": \"Login correcto\",\n  \"rol\": \"{{ $('Verifica_password').first().json.rol }}\",\n  \"email\": \"{{ $('Verifica_password').first().json.email }}\",\n  \"remero_record_id\": \"{{ $('Verifica_password').first().json.remero_record_id }}\",\n  \"usuario_id\": \"{{ $('Verifica_password').first().json.usuario_id }}\"\n}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        976,
+        -32
+      ],
+      "id": "6b48d472-fd28-4dd8-ab42-6abe77c7ee73",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const email = $('Webhook').first().json.body.email;\nconst password = $('Webhook').first().json.body.password;\n\nconst usuario = $input.first().json.fields;\n\n// Hash de la contraseña introducida, finalmente lo hace la web\nconst hashIntroducido = password;\n\n// Verificaciones\nconst passwordCorrecta = hashIntroducido === usuario.Password_Hash;\nconst usuarioActivo = usuario.Activo === 'Si';\nconst intentosFallidos = usuario.Intentos_Fallidos || 0;\nconst bloqueado = intentosFallidos >= 3;\n\nreturn [{\n  json: {\n    email: email,\n    usuario_id: $input.first().json.id,\n    hashIntroducido: hashIntroducido,\n    password_correcta: passwordCorrecta,\n    usuario_activo: usuarioActivo,\n    bloqueado: bloqueado,\n    intentos_fallidos: intentosFallidos,\n    rol: usuario.Rol,\n    remero_record_id: usuario.Remero ? usuario.Remero[0] : null\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        48
+      ],
+      "id": "60edf93e-df96-4772-ac53-dff213c49426",
+      "name": "Verifica_password"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c03b0f58-3517-4404-82f6-44d0050c1ec9",
+              "leftValue": "={{ $json.fields.Activo }}",
+              "rightValue": "No",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -352,
+        -64
+      ],
+      "id": "3ea745ca-d959-4f95-92d5-1646da871a6d",
+      "name": "IF_Bloqueado"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"code\": \"CUENTA_BLOQUEADA\",\n  \"message\": \"Cuenta bloqueada. Contacte con el administrador.\"\n}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -64,
+        -272
+      ],
+      "id": "41921c99-6d60-441d-b8e0-4b8c91c1e625",
+      "name": "Cuenta Bloqueada"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"error\",\n  \"code\": \"{{ $('gestion_fallo').item.json.code }}\",\n  \"message\": \"{{ $('gestion_fallo').item.json.mensaje }}\"\n}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1200,
+        288
+      ],
+      "id": "6ed85020-5878-4621-9c7b-815af7895117",
+      "name": "Password Incorrecto"
+    },
+    {
+      "parameters": {
+        "content": "**Le ponemos los headers para el trazado y que luego veamos el REsponse con F12 en el browser**",
+        "height": 272,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        912,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "536100b6-56e8-462b-a260-6adbddb219e7",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9d91c9f7-d70f-460b-b7dd-1662d7dfc468",
+              "leftValue": "={{ $json.fields.Bloqueado_Por_Admin }}",
+              "rightValue": "Si",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -704,
+        -144
+      ],
+      "id": "bff87144-b937-472b-9a3d-26dfae24bbaa",
+      "name": "IF_Bloqueado_Por_Admin"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"code\": \"CUENTA_BLOQUEADA_ADMIN\",\n  \"message\": \"Tu cuenta ha sido bloqueada por el administrador. Contacta con el club.\"\n}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -448,
+        -400
+      ],
+      "id": "e4aa4273-e49f-4e28-8e57-0161493f014e",
+      "name": "Bloqueado_Admin"
+    },
+    {
+      "parameters": {
+        "content": "## LOGIN EN LA APLICACION\n**Siempre Activo** Es el flujo que se invoca cuando hacemos login desde la web.",
+        "width": 768
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1408,
+        -384
+      ],
+      "typeVersion": 1,
+      "id": "424f4c29-3e41-48a9-84fd-fe8b2752733e",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Buscar_Usuarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existe usuario": {
+      "main": [
+        [
+          {
+            "node": "IF_Bloqueado_Por_Admin",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No hay usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Login correcto?": {
+      "main": [
+        [
+          {
+            "node": "Update record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "gestion_fallo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intentos": {
+      "main": [
+        [
+          {
+            "node": "Password Incorrecto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "gestion_fallo": {
+      "main": [
+        [
+          {
+            "node": "Intentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar_Usuarios": {
+      "main": [
+        [
+          {
+            "node": "Existe usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update record": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifica_password": {
+      "main": [
+        [
+          {
+            "node": "Login correcto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Bloqueado": {
+      "main": [
+        [
+          {
+            "node": "Cuenta Bloqueada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Verifica_password",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Bloqueado_Por_Admin": {
+      "main": [
+        [
+          {
+            "node": "Bloqueado_Admin",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF_Bloqueado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f4881200-74a8-45c7-996b-ab4848038ac3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "iHA6jhYmI95e67GX",
+  "tags": []
+}

@@ -1,0 +1,589 @@
+{
+  "name": "Dashboard_Entrenador",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dashboard-entrenador",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -432,
+        -240
+      ],
+      "id": "247429e0-41c9-4875-8a17-5fbb64fef2f3",
+      "name": "Webhook",
+      "webhookId": "4d1cabb2-b6ab-4173-aa50-782a496e936b"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblAKJwBbno0ikUh6",
+          "mode": "list",
+          "cachedResultName": "Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblAKJwBbno0ikUh6"
+        },
+        "options": {},
+        "sort": {
+          "property": [
+            {
+              "field": "Nombre_Temporada",
+              "direction": "desc"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -368,
+        208
+      ],
+      "id": "04217113-e412-429a-9453-8b6605626f67",
+      "name": "Busca_Temporadas",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const temporadaRecibida = $('Webhook').first().json.body.temporada;\nconst temporadas = $('Busca_Temporadas').all();\n\nconst temporadasDisponibles = temporadas\n  .map(t => String(t.json.fields?.Nombre_Temporada))\n  .filter(t => t && t !== 'undefined')\n  .sort((a, b) => Number(b) - Number(a));\n\nconst temporada = temporadaRecibida || temporadasDisponibles[0] || String(new Date().getFullYear());\n\nreturn [{\n  json: {\n    temporada,\n    temporadasDisponibles\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -192,
+        -240
+      ],
+      "id": "b34c62c7-94ba-484f-93de-5c8949ade32a",
+      "name": "Code_Determina_Temporada"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "=FIND(\"Temp. {{ $('Code_Determina_Temporada').first().json.temporada }}\", {ID_Unico})",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        16,
+        -240
+      ],
+      "id": "6987fa03-65ae-4fe7-9c45-e11c943d8ea3",
+      "name": "Busca_Plantilla_Equipo",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbloWzze757093JEY",
+          "mode": "list",
+          "cachedResultName": "Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tbloWzze757093JEY"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        208
+      ],
+      "id": "3ba56a58-0824-44b5-9eec-31c74d4d0450",
+      "name": "Busca_Remeros",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUmt0HlflqGe4US",
+          "mode": "list",
+          "cachedResultName": "Usuarios",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblUmt0HlflqGe4US"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        112,
+        208
+      ],
+      "id": "f031110a-9d08-4b9d-b6fd-5b73678d9cf3",
+      "name": "Busca_Usuarios",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblVqmbwszJ23EDoO",
+          "mode": "list",
+          "cachedResultName": "Participaciones_Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblVqmbwszJ23EDoO"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        -224
+      ],
+      "id": "0a186810-4f07-4ec1-acb3-58aacddf4e31",
+      "name": "Busca_Participaciones",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblmuir3gXdfXuxaY",
+          "mode": "list",
+          "cachedResultName": "Historial_Pesos",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblmuir3gXdfXuxaY"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        224
+      ],
+      "id": "2e96b43e-5527-4442-87c8-2d5cf04c5ec3",
+      "name": "Busca_Pesos_Equipo",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const temporada = $('Code_Determina_Temporada').first().json.temporada;\nconst temporadasDisponibles = $('Code_Determina_Temporada').first().json.temporadasDisponibles;\n\nconst plantillaEquipo = $('Busca_Plantilla_Equipo').all();\nconst todosRemeros = $('Busca_Remeros').all();\nconst todosUsuarios = $('Busca_Usuarios').all();\nconst regatas = $('Busca_Regatas_Temporada').all();\nconst participaciones = $('Busca_Participaciones').all();\nconst todosPesos = $('Busca_Pesos_Equipo').all();\nconst calendario = $('Busca_Calendario_Entrenador').all();\nconst asistencias = $('Busca_Asistencias_Equipo').all();\n\n// Construir equipo completo\nconst equipo = plantillaEquipo.map(p => {\n  const plantilla = p.json.fields;\n  const plantillaId = p.json.id;\n  const remeroId = plantilla?.Remero?.[0];\n\n  // Datos del remero\n  const remero = todosRemeros.find(r => r.json.id === remeroId);\n  const remeroFields = remero?.json.fields || {};\n\n  // Datos del usuario\n  const usuario = todosUsuarios.find(u =>\n    u.json.fields?.Remero?.[0] === remeroId\n  );\n  const usuarioFields = usuario?.json.fields || {};\n\n  // Último peso\n  const pesosRemero = todosPesos\n    .filter(p => p.json.fields?.Remero_Temporada?.[0] === plantillaId)\n    .sort((a, b) => new Date(b.json.fields?.Fecha) - new Date(a.json.fields?.Fecha));\n  const ultimoPeso = pesosRemero[0]?.json.fields?.Peso || null;\n  const fechaUltimoPeso = pesosRemero[0]?.json.fields?.Fecha || null;\n\n  // Asistencias del remero al calendario\n  const asistenciasRemero = calendario.map(c => {\n    const calendarioId = c.json.id;\n    const calendarioFields = c.json.fields;\n    const asistencia = asistencias.find(a =>\n      a.json.fields?.Remero_Temporada?.[0] === plantillaId &&\n      a.json.fields?.Regata_Calendario?.[0] === calendarioId\n    );\n    return {\n      id_calendario: calendarioFields?.ID_Calendario || '',\n      nombre_corto: calendarioFields?.Nombre_Corto || '',\n      fecha: calendarioFields?.Fecha || '',\n      asistencia: asistencia ? asistencia.json.fields?.Asistencia || null : null\n    };\n  }).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));\n\n  return {\n    plantilla_id: plantillaId,\n    remero_id: remeroId,\n    nombre: remeroFields['Nombre Completo'] || '',\n    foto_url: `/remeros/${temporada}/${remeroFields['Nombre Completo']}.jpg`,\n    edad: remeroFields?.Edad || 0,\n    posicion: plantilla?.Posicion || '',\n    altura: remeroFields?.Altura || 0,\n    anios_remando: remeroFields?.Remando_Total || 0,\n    pilar_a: plantilla?.Score_Pilar_A || 0,\n    puntos_anios: plantilla?.Puntos_Anios || 0,\n    puntos_nivel: plantilla?.Puntos_Nivel || 0,\n    puntos_entreno: plantilla?.Puntos_Entreno || 0,\n    calidad_entrenamiento: plantilla?.Calidad_Entrenamiento || 0,\n    nivel_tecnico: plantilla?.Nivel_Tecnico || 0,\n    bio_proa: plantilla?.Bio_Proa || 0,\n    bio_b1: plantilla?.Bio_B1_Marca || 0,\n    bio_b2: plantilla?.Bio_B2_Contramarca || 0,\n    bio_b3b4b5: plantilla?.Bio_B3B4B5_Motor || 0,\n    bio_b6: plantilla?.Bio_B6_Cobres || 0,\n    bio_patron: plantilla?.Bio_Patron || 0,\n    regatas_remadas: plantilla?.['Regatas Remadas'] || 0,\n    alerta_inactividad: plantilla?.Alerta_Inactividad || 0,\n    ultimo_peso: ultimoPeso,\n    fecha_ultimo_peso: fechaUltimoPeso,\n    cuenta_activa: usuarioFields?.Activo === 'Si',\n    cuenta_bloqueada: usuarioFields?.Intentos_Fallidos >= 3,\n    tiene_cuenta: !!usuario,\n    ultimo_acceso: usuarioFields?.Ultimo_Acceso || null,\n    usuario_id: usuario?.json.id || null,\n    asistencias: asistenciasRemero\n  };\n}).sort((a, b) => b.pilar_a - a.pilar_a);\n\n// Construir regatas con alineaciones\nconst regatasCompletas = regatas.map(r => {\n  const regataId = r.json.id;\n  const regataFields = r.json.fields;\n\n  const participacionesRegata = participaciones\n    .filter(p => p.json.fields?.Regata?.[0] === regataId)\n    .map(p => {\n      const plantillaId = p.json.fields?.Remero_Temporada?.[0];\n      const remeroEquipo = equipo.find(e => e.plantilla_id === plantillaId);\n      return {\n        nombre: remeroEquipo?.nombre || '',\n        foto_url: remeroEquipo?.foto_url || '',\n        puesto_tripulacion: p.json.fields?.Puesto_Tripulacion || '',\n        puntos_regata: p.json.fields?.Puntos_Regata || 0\n      };\n    });\n\n  return {\n    id: regataId,\n    id_regata: regataFields?.ID_Regata || '',\n    nombre_corto: regataFields?.Nombre_Corto || '',\n    fecha: regataFields?.Fecha || '',\n    lugar: regataFields?.Lugar || '',\n    puntos_aizburua: regataFields?.Puntos_Aizburua || 0,\n    posicion_regata: regataFields?.Posicion_Regata || 0,\n    distancia_m: regataFields?.Distancia_m || 0,\n    num_largos: regataFields?.Num_Largos || 0,\n    num_ciabogas: regataFields?.Num_Ciabogas || 0,\n    modalidad: regataFields?.Modalidad || '',\n    tanda: regataFields?.Tanda || 0,\n    calle: regataFields?.Calle || 0,\n    calle_optima: regataFields?.Calle_Optima || 0,\n    hora_salida: regataFields?.Hora_Salida || '',\n    tiempo_raw: regataFields?.Tiempo_Raw || '',\n    tiempo_final: regataFields?.Tiempo_Final || '',\n    handicap: regataFields?.Handicap || '',\n    total_en_grupo: regataFields?.Total_En_Grupo || 0,\n    temperatura_aire: regataFields?.Temperatura_Aire_C || null,\n    temperatura_agua: regataFields?.Temperatura_Agua_C || null,\n    viento_kmh: regataFields?.Viento_Kmh || null,\n    viento_direccion: regataFields?.Viento_Direccion || '',\n    olas_m: regataFields?.Olas_m || null,\n    estado_marea: regataFields?.Estado_Marea || '',\n    informe_url: `/informes/${temporada}/Informe_Aizburua_${regataFields?.Nombre_Corto}.html`,\n    comparativa_url: `/informes/${temporada}/Comparativa_Optimizacion_${regataFields?.Nombre_Corto}.html`,\n    alineacion: participacionesRegata\n  };\n}).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));\n\n// Calendario completo\nconst calendarioCompleto = calendario.map(c => ({\n  id_calendario: c.json.fields?.ID_Calendario || '',\n  nombre_corto: c.json.fields?.Nombre_Corto || '',\n  fecha: c.json.fields?.Fecha || '',\n  lugar: c.json.fields?.Lugar || '',\n  es_futura: new Date(c.json.fields?.Fecha) > new Date()\n})).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));\n\n// KPIs del equipo\nconst totalRemeros = equipo.length;\nconst mediaoPilarA = Math.round(equipo.reduce((sum, r) => sum + r.pilar_a, 0) / totalRemeros);\nconst totalRegatas = regatas.length;\nconst remerosSinCuenta = equipo.filter(r => !r.tiene_cuenta).length;\nconst remerosBloqueados = equipo.filter(r => r.cuenta_bloqueada).length;\nconst remerosSinPesoReciente = equipo.filter(r => r.alerta_inactividad > 25).length;\n\nreturn [{\n  json: {\n    temporada,\n    temporadasDisponibles,\n    kpis: {\n      total_remeros: totalRemeros,\n      media_pilar_a: mediaoPilarA,\n      total_regatas: totalRegatas,\n      remeros_sin_cuenta: remerosSinCuenta,\n      remeros_bloqueados: remerosBloqueados,\n      remeros_sin_peso_reciente: remerosSinPesoReciente\n    },\n    equipo,\n    regatas: regatasCompletas,\n    calendario: calendarioCompleto\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        240
+      ],
+      "id": "1838a346-c2ff-4c70-937c-2f9647f5766e",
+      "name": "Code_Construye_Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1184,
+        -112
+      ],
+      "id": "e6bda47e-3dbd-4a61-bed5-760a33c309b2",
+      "name": "Respond_OK"
+    },
+    {
+      "parameters": {
+        "content": "**Le ponemos los headers para el trazado y que luego veamos el REsponse con F12 en el browser**",
+        "height": 272,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1120,
+        -224
+      ],
+      "typeVersion": 1,
+      "id": "d605218b-345c-4451-b232-e649c070bac2",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblYN88eGDrAn1wpy",
+          "mode": "list",
+          "cachedResultName": "Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblYN88eGDrAn1wpy"
+        },
+        "filterByFormula": "={Temporada_Calculada}=\"{{ $('Code_Determina_Temporada').first().json.temporada }}\"",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        -224
+      ],
+      "id": "8c0fb95b-d02e-4231-adca-b3d92fb098ce",
+      "name": "Busca_Regatas_Temporada",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblgyeD9vB94vXL4w",
+          "mode": "list",
+          "cachedResultName": "Calendario_Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblgyeD9vB94vXL4w"
+        },
+        "filterByFormula": "={Temporada_Calculada}={{ $('Code_Determina_Temporada').first().json.temporada }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        224
+      ],
+      "id": "06742836-6b95-4637-85a2-447fe5376e91",
+      "name": "Busca_Calendario_Entrenador",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblxdebBHmkqyYME3",
+          "mode": "list",
+          "cachedResultName": "Asistencia_Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblxdebBHmkqyYME3"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        -208
+      ],
+      "id": "a70328a2-5f63-488e-b60b-42c9aebf97a4",
+      "name": "Busca_Asistencias_Equipo",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## DASHBOARD_ENTRENADOR\n**Siempre Activo** Es el flujo que se invoca cuando se loga con el rol de entrenador y carga el dashboard. Tambien con el rol de admin.",
+        "width": 960
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1008,
+        -464
+      ],
+      "typeVersion": 1,
+      "id": "9d55c7ff-ab1d-4e6f-8183-6af42314876c",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Busca_Temporadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Temporadas": {
+      "main": [
+        [
+          {
+            "node": "Code_Determina_Temporada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Determina_Temporada": {
+      "main": [
+        [
+          {
+            "node": "Busca_Plantilla_Equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Plantilla_Equipo": {
+      "main": [
+        [
+          {
+            "node": "Busca_Remeros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Remeros": {
+      "main": [
+        [
+          {
+            "node": "Busca_Usuarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Usuarios": {
+      "main": [
+        [
+          {
+            "node": "Busca_Participaciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Participaciones": {
+      "main": [
+        [
+          {
+            "node": "Busca_Regatas_Temporada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Pesos_Equipo": {
+      "main": [
+        [
+          {
+            "node": "Busca_Calendario_Entrenador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Construye_Response": {
+      "main": [
+        [
+          {
+            "node": "Respond_OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Regatas_Temporada": {
+      "main": [
+        [
+          {
+            "node": "Busca_Pesos_Equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Calendario_Entrenador": {
+      "main": [
+        [
+          {
+            "node": "Busca_Asistencias_Equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Asistencias_Equipo": {
+      "main": [
+        [
+          {
+            "node": "Code_Construye_Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "e2eb61a9-ab14-45a6-87b1-5fd61841dc44",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "tdmoDVlpeq6PgusI",
+  "tags": []
+}

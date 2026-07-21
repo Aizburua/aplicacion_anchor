@@ -30,3 +30,18 @@ Si el usuario autoriza explícitamente la subida a Git (ej. "actualiza el git", 
 ### CREACIÓN DE RELEASE EN GITHUB
 
 Si se realiza la subida del código a GitHub (previo permiso explícito), debes crear autónomamente la Release oficial en GitHub usando el comando `gh release create` con la etiqueta de versión, el título y el resumen de cambios extraído del `CHANGELOG.md`.
+
+### REGLA OBLIGATORIA: TÍTULOS DE RELEASE SIN CARACTERES ESPECIALES
+
+**Problema conocido:** PowerShell en Windows tiene problemas de codificación al pasar caracteres con tilde o especiales (ñ, á, é, í, ó, ú, ü, ¿, ¡, etc.) a comandos externos como `gh`. Esto provoca que los títulos de las releases en GitHub aparezcan con caracteres corruptos (ej. `CorrecciÃ³n` en lugar de `Corrección`).
+
+**Regla:** El campo `--title` del comando `gh release create` o `gh release edit` **siempre debe usar únicamente caracteres ASCII puros**, sin tildes, sin eñes ni ningún carácter no-ASCII.
+
+| ❌ Incorrecto                          | ✅ Correcto                        |
+|----------------------------------------|------------------------------------|
+| `"v1.0.1 - Corrección de Bugs"`       | `"v1.0.1 - Correccion de Bugs"`   |
+| `"v1.1.0 - Mejoras de Rendimiento"`   | `"v1.1.0 - Mejoras de Rendimiento"` |
+| `"v2.0.0 - Versión Mayor"`            | `"v2.0.0 - Version Mayor"`         |
+
+Las **notas de la release** (campo `--notes` o `--notes-file`) pueden contener caracteres especiales sin problema, ya que se leen de un archivo y no pasan como argumento de línea de comandos.
+

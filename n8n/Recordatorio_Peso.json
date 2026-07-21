@@ -1,0 +1,271 @@
+{
+  "name": "Recordatorio_Peso",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -624,
+        -16
+      ],
+      "id": "40d621d7-8ffb-4aa5-98c5-d7ff2233b2f2",
+      "name": "Schedule"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "{Alerta_Inactividad} >= 1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -320,
+        -16
+      ],
+      "id": "0b51b7a4-efea-41bb-bcd7-4deffab30727",
+      "name": "Busca_Remeros_Inactivos",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e30b81a8-34bc-4c13-8157-734c75faf29f",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -64,
+        160
+      ],
+      "id": "41317a4c-9d62-4173-a1f1-0d433d466348",
+      "name": "IF_Hay_Inactivos"
+    },
+    {
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbloWzze757093JEY",
+          "mode": "list",
+          "cachedResultName": "Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tbloWzze757093JEY"
+        },
+        "id": "={{ $json.fields.Remero[0] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        -32
+      ],
+      "id": "1ac700c8-f348-4c92-b600-0d9bad874312",
+      "name": "Busca_Email_Remero",
+      "executeOnce": false,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.fields.Email }}",
+        "subject": "AIZBURUA — Pisua erregistratu / Registra tu peso",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <style>\n    body { margin: 0; padding: 0; background-color: #131313; font-family: 'Arial', sans-serif; }\n  </style>\n</head>\n<body>\n  <div style=\"max-width: 500px; margin: 0 auto;\">\n    <div style=\"background-color: #e6231e; padding: 24px; text-align: center;\">\n      <h1 style=\"color: white; margin: 0; font-size: 28px; letter-spacing: 2px;\">AIZBURUA</h1>\n      <p style=\"color: rgba(255,255,255,0.8); margin: 4px 0 0; font-size: 12px; letter-spacing: 1px;\">ARRAUN BETERANOEN KLUBA</p>\n    </div>\n    <div style=\"background-color: #1c1b1b; padding: 32px;\">\n      <p style=\"color: #FFD700; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 16px;\">Gogorarazlea / Recordatorio</p>\n      <h2 style=\"color: #e5e2e1; font-size: 22px; margin: 0 0 16px;\">\n        Kaixo, {{ $('Busca_Email_Remero').item.json.fields['Nombre Completo'] }}!\n      </h2>\n      <p style=\"color: #e7bdb7; font-size: 15px; line-height: 1.6; margin: 0 0 12px;\">\n        {{ $('Busca_Remeros_Inactivos').item.json.fields.Alerta_Inactividad }} egun igaro dira zure azken pisua erregistratu zenuenetik.\n      </p>\n      <p style=\"color: #ae8882; font-size: 14px; line-height: 1.6; margin: 0 0 24px;\">\n        Han pasado {{ $('Busca_Remeros_Inactivos').item.json.fields.Alerta_Inactividad }} días desde que registraste tu último peso. Recuerda mantener el seguimiento para la temporada.\n      </p>\n      <div style=\"text-align: center; margin: 32px 0;\">\n        <a href=\"https://appia.mi-lab.es/form/pesos\" \n           style=\"background-color: #e6231e; color: white; padding: 16px 32px; text-decoration: none; font-size: 14px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; display: inline-block;\">\n          PISUA ERREGISTRATU / REGISTRAR PESO\n        </a>\n      </div>\n      <p style=\"color: #5d3f3b; font-size: 12px; line-height: 1.6; margin: 24px 0 0; border-top: 1px solid #353534; padding-top: 16px;\">\n        Mezu hau automatikoki bidali da / Este mensaje ha sido enviado automáticamente.<br>\n        AIZBURUA Arraun Beteranoen Kluba\n      </p>\n    </div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        -112
+      ],
+      "id": "7b2738b3-6f65-406a-9b12-363b650c6195",
+      "name": "Envia_Email",
+      "webhookId": "b7a6ad1e-0395-4ce0-8f3d-e683c5cfa5b3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Y4TOncaaq46RMqYZ",
+          "name": "Gmail_Ramon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9ce3cecc-657a-4f70-a74d-8e31c03627e5",
+              "leftValue": "={{ $json.fields.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        -32
+      ],
+      "id": "ad160db0-6af1-49d6-af9d-42d4770f3a5e",
+      "name": "IF_Tiene_Email"
+    },
+    {
+      "parameters": {
+        "content": "## RECORDATORIO_PESO\n**Siempre Activo** Es el flujo que se ejecuta diramiente y busca los remeros con mas de x dias de inactivadad en el peso y les manda un mail recordatorio de actualizar el peso.",
+        "width": 960
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -768,
+        -288
+      ],
+      "typeVersion": 1,
+      "id": "bc85d649-7c0b-4b40-8663-b95a64573872",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Busca_Remeros_Inactivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Remeros_Inactivos": {
+      "main": [
+        [
+          {
+            "node": "IF_Hay_Inactivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Hay_Inactivos": {
+      "main": [
+        [
+          {
+            "node": "Busca_Email_Remero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Email_Remero": {
+      "main": [
+        [
+          {
+            "node": "IF_Tiene_Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Tiene_Email": {
+      "main": [
+        [
+          {
+            "node": "Envia_Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "3872ffa7-6010-4e74-9f99-6a9f5dca14a3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "y8QMEpk2ZogjGGZI",
+  "tags": []
+}

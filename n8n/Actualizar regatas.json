@@ -1,0 +1,2035 @@
+{
+  "name": "Actualizar regatas",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "Regatas Remadas": "={{ $json.regatas_temporada }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "ID_Plantilla",
+              "displayName": "ID_Plantilla",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "ID_Unico",
+              "displayName": "ID_Unico",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Remero",
+              "displayName": "Remero",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Temporada",
+              "displayName": "Temporada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Posicion",
+              "displayName": "Posicion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Babor",
+                  "value": "Babor"
+                },
+                {
+                  "name": "Estribor",
+                  "value": "Estribor"
+                },
+                {
+                  "name": "Patron",
+                  "value": "Patron"
+                },
+                {
+                  "name": "Babor y Estribor",
+                  "value": "Babor y Estribor"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado_Ficha",
+              "displayName": "Estado_Ficha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Activo",
+                  "value": "Activo"
+                },
+                {
+                  "name": "Baja",
+                  "value": "Baja"
+                },
+                {
+                  "name": "Lesionado",
+                  "value": "Lesionado"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado_Temporada",
+              "displayName": "Estado_Temporada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Abierta",
+                  "value": "Abierta"
+                },
+                {
+                  "name": "Cerrado",
+                  "value": "Cerrado"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Regatas Remadas",
+              "displayName": "Regatas Remadas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha Ultimo Peso",
+              "displayName": "Fecha Ultimo Peso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Alerta_Inactividad",
+              "displayName": "Alerta_Inactividad",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Historial_Pesos",
+              "displayName": "Historial_Pesos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Participaciones_Regatas",
+              "displayName": "Participaciones_Regatas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        -400
+      ],
+      "id": "d1ea5f57-88f3-4abc-9035-447dc1985d95",
+      "name": "Update record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -720,
+        -400
+      ],
+      "id": "9191818b-7985-4de5-91df-5898974df9f7",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "=",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -272,
+        -400
+      ],
+      "id": "883d4021-0f3a-43b5-85b1-197b88ec3dff",
+      "name": "Search records",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nif (!items || items.length === 0) {\n  return [{ json: { error: \"No han entrado datos al nodo Code.\" } }];\n}\nconst todasRegatas = items[0].json.data.regatas;\nconst listaRemerosOutput = [];\n\nfor (const regata of todasRegatas) {\n  const nombreCorto = regata.nombre_corto || \"Sin nombre\";\n  const fecha = regata.fecha || \"2026-01-01\";\n  const lugar = regata.lugar || \"Desconocido\";\n  const anioRegata = fecha.substring(0, 4);\n\n  let puntosAizburua = 0;\n  if (regata.grupos) {\n    for (const grupoKey in regata.grupos) {\n      const resultados = regata.grupos[grupoKey].resultados;\n      if (resultados && Array.isArray(resultados)) {\n        const r = resultados.find(r => r.club === \"AIZBURUA\");\n        if (r && r.puntos) { puntosAizburua = r.puntos; break; }\n      }\n    }\n  }\n\n  const alineacion = regata.aizburua && regata.aizburua.alineacion;\n  const aiz = regata.aizburua || {};\n  const condiciones = regata.condiciones_campo || {};\n  const viento = condiciones.viento || {};\n  const olas = condiciones.olas || {};\n  const marea = condiciones.marea || {};\n\n  // Modalidad: tandas → calles, contrareloj → contrareloj, null → null\n  let modalidad = null;\n  if (regata.modalidad === 'tandas' || regata.modalidad === 'calles') {\n    modalidad = 'calles';\n  } else if (regata.modalidad === 'contrareloj') {\n    modalidad = 'contrareloj';\n  }\n\n  if (!alineacion) continue;\n\n  const datosComunes = {\n    regata_id: `${nombreCorto} (${anioRegata})`,\n    nombre_corto_regata: nombreCorto,\n    fecha_regata: fecha,\n    lugar_regata: lugar,\n    puntos_aizburua: puntosAizburua,\n    puesto_en_grupo: aiz.puesto_en_grupo || null,\n    total_en_grupo: aiz.total_en_grupo || null,\n    grupo: aiz.grupo || null\n  };\n\n  if (alineacion.patron?.nombre) {\n    listaRemerosOutput.push({\n      nombre_remero: alineacion.patron.nombre.toUpperCase(),\n      puesto_tripulacion: \"Patron\",\n      edad: alineacion.patron.edad || null,\n      ...datosComunes\n    });\n  }\n  if (alineacion.proa?.nombre) {\n    listaRemerosOutput.push({\n      nombre_remero: alineacion.proa.nombre.toUpperCase(),\n      puesto_tripulacion: \"Proa\",\n      edad: alineacion.proa.edad || null,\n      ...datosComunes\n    });\n  }\n  if (alineacion.bancadas) {\n    for (const numBancada in alineacion.bancadas) {\n      const bancada = alineacion.bancadas[numBancada];\n      for (const lado in bancada) {\n        const remero = bancada[lado];\n        if (remero?.nombre) {\n          listaRemerosOutput.push({\n            nombre_remero: remero.nombre.toUpperCase(),\n            puesto_tripulacion: `${numBancada}${lado}`,\n            edad: remero.edad || null,\n            ...datosComunes\n          });\n        }\n      }\n    }\n  }\n}\n\n// Construir registros de regatas\nconst regatasOutput = todasRegatas\n  .filter(r => r.aizburua)\n  .map(r => {\n    const aiz = r.aizburua || {};\n    const condiciones = r.condiciones_campo || {};\n    const viento = condiciones.viento || {};\n    const olas = condiciones.olas || {};\n    const marea = condiciones.marea || {};\n\n    let puntosAizburua = 0;\n    if (r.grupos) {\n      for (const g in r.grupos) {\n        const res = r.grupos[g].resultados?.find(x => x.club === \"AIZBURUA\");\n        if (res?.puntos) { puntosAizburua = res.puntos; break; }\n      }\n    }\n\n    let modalidad = null;\n    if (r.modalidad === 'tandas' || r.modalidad === 'calles') {\n      modalidad = 'calles';\n    } else if (r.modalidad === 'contrareloj') {\n      modalidad = 'contrareloj';\n    }\n\n    return {\n      json: {\n        _tipo: \"regata\",\n        ID_Regata: `${r.nombre_corto} (${r.fecha.substring(0,4)})`,\n        Nombre_Corto: r.nombre_corto,\n        Fecha: r.fecha,\n        Lugar: r.lugar,\n        Puntos_Aizburua: puntosAizburua,\n        Posicion_Regata: aiz.puesto_en_grupo || null,\n        Temporada_Calculada: r.fecha.substring(0,4),\n        // Nuevos campos\n        Distancia_m: r.distancia_m || null,\n        Num_Largos: r.num_largos || null,\n        Num_Ciabogas: r.num_ciabogas || null,\n        Modalidad: modalidad,\n        Tanda: aiz.tanda || null,\n        Calle: aiz.calle || null,\n        Hora_Salida: aiz.hora_salida || null,\n        Tiempo_Raw: aiz.tiempo_raw || null,\n        Tiempo_Final: aiz.tiempo_final || null,\n        Handicap: aiz.handicap || null,\n        Total_En_Grupo: aiz.total_en_grupo || null,\n        Temperatura_Aire_C: condiciones.temperatura_aire_c || null,\n        Temperatura_Agua_C: condiciones.temperatura_agua_c || null,\n        Viento_Kmh: viento.velocidad_kmh || null,\n        Viento_Direccion: viento.direccion || null,\n        Olas_m: olas.altura_m || null,\n        Estado_Marea: marea.estado_en_regata || null\n      }\n    };\n  });\n\nconst remerosOutput = listaRemerosOutput.map(item => ({\n  json: {\n    _tipo: \"remero\",\n    nombre_remero: item.nombre_remero,\n    puesto_tripulacion: item.puesto_tripulacion,\n    edad: item.edad,\n    regata_id: item.regata_id,\n    nombre_corto_regata: item.nombre_corto_regata,\n    fecha_regata: item.fecha_regata,\n    lugar_regata: item.lugar_regata,\n    puntos_aizburua: item.puntos_aizburua,\n    puesto_en_grupo: item.puesto_en_grupo,\n    total_en_grupo: item.total_en_grupo,\n    grupo: item.grupo\n  }\n}));\n\nreturn [...regatasOutput, ...remerosOutput];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        -1184
+      ],
+      "id": "656ea4a8-fd6f-4d88-8a1e-d150db428a0d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -736,
+        -1184
+      ],
+      "id": "f7b9994f-78e5-423d-9844-0c310e5bd714",
+      "name": "Convertimos"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json._tipo }}",
+                    "rightValue": "regata",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c0e60665-7859-434f-9a9c-3d8b41d9538f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Regata"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "53073c1a-1255-4ef9-853f-f234f33298d7",
+                    "leftValue": "={{ $json._tipo }}",
+                    "rightValue": "remero",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Remeros"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -224,
+        -1184
+      ],
+      "id": "acb846ad-4a5a-4bef-9c8a-8c972e4d2f01",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblYN88eGDrAn1wpy",
+          "mode": "list",
+          "cachedResultName": "Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblYN88eGDrAn1wpy"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nombre_Corto": "={{ $json.Nombre_Corto }}",
+            "Fecha": "={{ $json.Fecha }}",
+            "Lugar": "={{ $json.Lugar }}",
+            "Puntos_Aizburua": "={{ $json.Puntos_Aizburua }}",
+            "Posicion_Regata": "={{ $json.Posicion_Regata }}",
+            "Distancia_m": "={{ $json.Distancia_m }}",
+            "Num_Largos": "={{ $json.Num_Largos }}",
+            "Num_Ciabogas": "={{ $json.Num_Ciabogas }}",
+            "Tanda": "={{ $json.Tanda }}",
+            "Calle": "={{ $json.Calle }}",
+            "Calle_Optima": 0,
+            "Total_En_Grupo": "={{ $json.Total_En_Grupo }}",
+            "Temperatura_Aire_C": "={{ $json.Temperatura_Aire_C }}",
+            "Temperatura_Agua_C": "={{ $json.Temperatura_Agua_C }}",
+            "Viento_Kmh": "={{ $json.Viento_Kmh }}",
+            "Olas_m": "={{ $json.Olas_m }}",
+            "Modalidad": "={{ $json.Modalidad }}",
+            "Hora_Salida": "={{ $json.Hora_Salida }}",
+            "Tiempo_Raw": "={{ $json.Tiempo_Raw }}",
+            "Tiempo_Final": "={{ $json.Tiempo_Final }}",
+            "Handicap": "={{ $json.Handicap }}",
+            "Viento_Direccion": "={{ $json.Viento_Direccion }}",
+            "Estado_Marea": "={{ $json.Estado_Marea }}"
+          },
+          "matchingColumns": [
+            "Nombre_Corto"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "ID_Regata",
+              "displayName": "ID_Regata",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Nombre_Corto",
+              "displayName": "Nombre_Corto",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lugar",
+              "displayName": "Lugar",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Temporada_Calculada",
+              "displayName": "Temporada_Calculada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Puntos_Aizburua",
+              "displayName": "Puntos_Aizburua",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Posicion_Regata",
+              "displayName": "Posicion_Regata",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Distancia_m",
+              "displayName": "Distancia_m",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Num_Largos",
+              "displayName": "Num_Largos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Num_Ciabogas",
+              "displayName": "Num_Ciabogas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Modalidad",
+              "displayName": "Modalidad",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "contrareloj",
+                  "value": "contrareloj"
+                },
+                {
+                  "name": "calles",
+                  "value": "calles"
+                },
+                {
+                  "name": "blanco",
+                  "value": "blanco"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tanda",
+              "displayName": "Tanda",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Calle",
+              "displayName": "Calle",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Calle_Optima",
+              "displayName": "Calle_Optima",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Hora_Salida",
+              "displayName": "Hora_Salida",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tiempo_Raw",
+              "displayName": "Tiempo_Raw",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tiempo_Final",
+              "displayName": "Tiempo_Final",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Handicap",
+              "displayName": "Handicap",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Total_En_Grupo",
+              "displayName": "Total_En_Grupo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Temperatura_Aire_C",
+              "displayName": "Temperatura_Aire_C",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Temperatura_Agua_C",
+              "displayName": "Temperatura_Agua_C",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Viento_Kmh",
+              "displayName": "Viento_Kmh",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Viento_Direccion",
+              "displayName": "Viento_Direccion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Olas_m",
+              "displayName": "Olas_m",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Estado_Marea",
+              "displayName": "Estado_Marea",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Participaciones_Regatas",
+              "displayName": "Participaciones_Regatas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        -1344
+      ],
+      "id": "19b9bae9-ec88-4c72-9844-335ef66fe6d8",
+      "name": "Actualizar Regatas",
+      "executeOnce": false,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "=",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        -1008
+      ],
+      "id": "8d0afeba-114b-491b-8ba1-6c15609e9c2a",
+      "name": "Busca_Plantilla_Temporadas",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblYN88eGDrAn1wpy",
+          "mode": "list",
+          "cachedResultName": "Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblYN88eGDrAn1wpy"
+        },
+        "filterByFormula": "=",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        256,
+        -1008
+      ],
+      "id": "e2dfbff4-432e-4fed-a0e9-faf5fae65ecf",
+      "name": "Busca_Regatas",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblVqmbwszJ23EDoO",
+          "mode": "list",
+          "cachedResultName": "Participaciones_Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblVqmbwszJ23EDoO"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Remero_Temporada": "={{ [$json.plantillaRecordId] }}",
+            "Regata": "={{ [$json.regataRecordId] }}",
+            "Puesto_Tripulacion": "={{ $json.puesto_tripulacion }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID_Participacion",
+              "displayName": "ID_Participacion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Remero_Temporada",
+              "displayName": "Remero_Temporada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Regata",
+              "displayName": "Regata",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Puesto_Tripulacion",
+              "displayName": "Puesto_Tripulacion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Puntos_Regata",
+              "displayName": "Puntos_Regata",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        -1152
+      ],
+      "id": "9560b0d0-51d6-446a-88cb-a2676f9dbca4",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Regatas Remadas\n\n### Actualizamos el numero de regatas remadas en la tabla Plantilla_Temporada",
+        "height": 384,
+        "width": 1696
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1056,
+        -560
+      ],
+      "typeVersion": 1,
+      "id": "72bd743c-1f9e-4542-adae-2a4ac81d9dd5",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Damos de alta las regatas y las posiciones y remeros participantes en cada una\n**Tabla Regatas** Creamos la regata, puntos obtenidos y posicion en la regata\n**Participaciones_Regatas** . Creamos los remeros por cada regata y posicion en la participaron",
+        "height": 720,
+        "width": 2288,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1056,
+        -1392
+      ],
+      "typeVersion": 1,
+      "id": "8b7be0e8-ea21-49e3-ad86-3d56876727b9",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "=1Gw2IRM-RW71CF3X1dY_FDMcPakDMZ5rb",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -944,
+        -400
+      ],
+      "id": "07e3dda0-e44b-431c-9a1e-c937339c9f88",
+      "name": "Plantilla_remeros.json",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "oIR7VB0YBqttwh4n",
+          "name": "Ramon_Drive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1Gh1n8Wjl5_L_kPaDJCRcfD0muqbQNU_E",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -960,
+        -1184
+      ],
+      "id": "6b4166e5-3274-4e75-96c7-ba735bef0909",
+      "name": "Historico_regatas.json",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "oIR7VB0YBqttwh4n",
+          "name": "Ramon_Drive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.data;\n\nreturn data.map(remero => ({\n  json: {\n    id_unico: `${(remero.nombre || remero.apodo).toUpperCase()} - Temp. 2026`,\n    regatas_temporada: remero.regatas_temporada || 0,\n    nombre_original: remero.nombre,\n    apodo_original: remero.apodo\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -512,
+        -400
+      ],
+      "id": "8869c4dc-2a28-457b-beeb-7dc61f32f978",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "10Rh3XdqfUalYIdC7xC7gxwn8nJf6f1yI",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -976,
+        144
+      ],
+      "id": "bedf9391-968a-4b75-adb8-cde894f29646",
+      "name": "scoring.json",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "oIR7VB0YBqttwh4n",
+          "name": "Ramon_Drive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -736,
+        144
+      ],
+      "id": "3df70850-403a-428d-a7fc-0fd8b8f6a919",
+      "name": "Extraemos"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nconst items = Array.isArray(data) ? data : data.data || Object.values(data);\n\nreturn items.map(remero => ({\n  json: {\n    id_unico: `${(remero.Nombre || remero.Apodo).toUpperCase()} - Temp. 2026`,\n    score_pilar_a: remero.Pilar_A_Neurologico?.Total_Pilar_A || 0,\n    nivel_tecnico: remero.Pilar_A_Neurologico?.Nivel_Tecnico || 0,\n    calidad_entrenamiento: remero.Pilar_A_Neurologico?.Entrenamiento || 0,\n    bio_proa: remero.Pilar_B_Biomecanico_Por_Zona?.Proa || 0,\n    bio_b1: remero.Pilar_B_Biomecanico_Por_Zona?.Marca_Bancada_1 || 0,\n    bio_b2: remero.Pilar_B_Biomecanico_Por_Zona?.Bancada_2 || 0,\n    bio_b3b4b5: remero.Pilar_B_Biomecanico_Por_Zona?.Motor_B3_B4_B5 || 0,\n    bio_b6: remero.Pilar_B_Biomecanico_Por_Zona?.Bancada_6 || 0,\n    bio_patron: remero.Pilar_B_Biomecanico_Por_Zona?.Patron || 0\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        144
+      ],
+      "id": "53479e32-1e7e-4e5c-95f9-75299bd383e4",
+      "name": "Codificamos"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "=",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -288,
+        144
+      ],
+      "id": "648d58b0-4e8e-4654-97fc-b2eda5d7a2e8",
+      "name": "Buscamos Remeros",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "Bio_Patron": "={{ $json.bio_patron }}",
+            "Bio_B6_Cobres": "={{ $json.bio_b6 }}",
+            "Bio_B3B4B5_Motor": "={{ $json.bio_b3b4b5 }}",
+            "Bio_B2_Contramarca": "={{ $json.bio_b2 }}",
+            "Bio_B1_Marca": "={{ $json.bio_b1 }}",
+            "Bio_Proa": "={{ $json.bio_proa }}",
+            "Nivel_Tecnico": "={{ $('Code Cruce Scorings').item.json.nivel_tecnico }}",
+            "Calidad_Entrenamiento": "={{ $json.calidad_entrenamiento }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "ID_Plantilla",
+              "displayName": "ID_Plantilla",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "ID_Unico",
+              "displayName": "ID_Unico",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Remero",
+              "displayName": "Remero",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Temporada",
+              "displayName": "Temporada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Posicion",
+              "displayName": "Posicion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Babor",
+                  "value": "Babor"
+                },
+                {
+                  "name": "Estribor",
+                  "value": "Estribor"
+                },
+                {
+                  "name": "Patron",
+                  "value": "Patron"
+                },
+                {
+                  "name": "Babor y Estribor",
+                  "value": "Babor y Estribor"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado_Ficha",
+              "displayName": "Estado_Ficha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Activo",
+                  "value": "Activo"
+                },
+                {
+                  "name": "Baja",
+                  "value": "Baja"
+                },
+                {
+                  "name": "Lesionado",
+                  "value": "Lesionado"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado_Temporada",
+              "displayName": "Estado_Temporada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Abierta",
+                  "value": "Abierta"
+                },
+                {
+                  "name": "Cerrado",
+                  "value": "Cerrado"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Regatas Remadas",
+              "displayName": "Regatas Remadas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Fecha Ultimo Peso",
+              "displayName": "Fecha Ultimo Peso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Alerta_Inactividad",
+              "displayName": "Alerta_Inactividad",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Nivel_Tecnico",
+              "displayName": "Nivel_Tecnico",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Calidad_Entrenamiento",
+              "displayName": "Calidad_Entrenamiento",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Puntos_Anios",
+              "displayName": "Puntos_Anios",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Puntos_Nivel",
+              "displayName": "Puntos_Nivel",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Puntos_Entreno",
+              "displayName": "Puntos_Entreno",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Score_Pilar_A",
+              "displayName": "Score_Pilar_A",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Bio_Proa",
+              "displayName": "Bio_Proa",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Bio_B1_Marca",
+              "displayName": "Bio_B1_Marca",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Bio_B2_Contramarca",
+              "displayName": "Bio_B2_Contramarca",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Bio_B3B4B5_Motor",
+              "displayName": "Bio_B3B4B5_Motor",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Bio_B6_Cobres",
+              "displayName": "Bio_B6_Cobres",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Bio_Patron",
+              "displayName": "Bio_Patron",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Historial_Pesos",
+              "displayName": "Historial_Pesos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Participaciones_Regatas",
+              "displayName": "Participaciones_Regatas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Remando_Total_Lookup",
+              "displayName": "Remando_Total_Lookup",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Asistencia_Regatas",
+              "displayName": "Asistencia_Regatas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        144
+      ],
+      "id": "2c6e6670-93c8-4160-bda9-9e6865fcabc2",
+      "name": "Update Scorings",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const remeroItems = $('Code in JavaScript1').all();\nconst plantillaItems = $('Search records').all();\n\nconst resultados = [];\n\nfor (const remeroItem of remeroItems) {\n  const idUnico = remeroItem.json.id_unico;\n  const regatasTemporada = remeroItem.json.regatas_temporada;\n\n  // Buscar en plantilla cargada en memoria\n  const plantillaMatch = plantillaItems.find(\n    p => p.json.fields.ID_Unico === idUnico\n  );\n\n  if (plantillaMatch) {\n    resultados.push({\n      json: {\n        id: plantillaMatch.json.id,\n        regatas_temporada: regatasTemporada\n      }\n    });\n  }\n}\n\nreturn resultados;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        -400
+      ],
+      "id": "eb46b592-052b-45f3-b656-3a7f9e1118dc",
+      "name": "Code Cruce"
+    },
+    {
+      "parameters": {
+        "jsCode": "const scoringItems = $('Codificamos').all();\nconst plantillaItems = $('Buscamos Remeros').all();\n\nconst resultados = [];\n\nfor (const scoringItem of scoringItems) {\n  const idUnico = scoringItem.json.id_unico;\n\n  const plantillaMatch = plantillaItems.find(\n    p => p.json.fields.ID_Unico === idUnico\n  );\n\n  if (plantillaMatch) {\n    resultados.push({\n      json: {\n        id: plantillaMatch.json.id,\n        score_pilar_a: scoringItem.json.score_pilar_a,\n        nivel_tecnico: scoringItem.json.nivel_tecnico,\n        calidad_entrenamiento: scoringItem.json.calidad_entrenamiento,\n        bio_proa: scoringItem.json.bio_proa,\n        bio_b1: scoringItem.json.bio_b1,\n        bio_b2: scoringItem.json.bio_b2,\n        bio_b3b4b5: scoringItem.json.bio_b3b4b5,\n        bio_b6: scoringItem.json.bio_b6,\n        bio_patron: scoringItem.json.bio_patron\n      }\n    });\n  }\n}\n\nreturn resultados;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        144
+      ],
+      "id": "0cc1bb23-c11c-40ab-9d92-4f403c001b60",
+      "name": "Code Cruce Scorings"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblVqmbwszJ23EDoO",
+          "mode": "list",
+          "cachedResultName": "Participaciones_Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblVqmbwszJ23EDoO"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        -1008
+      ],
+      "id": "a1186072-926c-4f98-8936-aa3ded0dceee",
+      "name": "Busca_Participaciones",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "39789039-a681-41f5-a9a7-6570680292a7",
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        848,
+        -1008
+      ],
+      "id": "049a4552-3af7-4c4a-aae5-2e7e9969c6a0",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Cargar datos de referencia\nconst plantillaItems = $('Busca_Plantilla_Temporadas').all();\nconst regataItems = $('Busca_Regatas').all();\nconst switchItems = $('Switch').all().filter(i => i.json._tipo === 'remero');\nconst participacionesExistentes = $('Busca_Participaciones').all().map(p => ({\n  remeroId: p.json.fields?.Remero_Temporada?.[0],\n  regataId: p.json.fields?.Regata?.[0]\n}));\n\nconst resultado = [];\n\nswitchItems.forEach(switchItem => {\n  const nombreRemero = switchItem.json.nombre_remero;\n  const regataId = switchItem.json.regata_id;\n  const puestoTripulacion = switchItem.json.puesto_tripulacion;\n\n  // Extraer año de la regata_id: \"Getxo (2026)\" → \"2026\"\n  const anio = regataId.match(/\\((\\d{4})\\)/)?.[1] || '2026';\n  const idUnico = `${nombreRemero} - Temp. ${anio}`;\n\n  // Buscar en Plantilla_Temporadas por ID_Unico\n  const plantilla = plantillaItems.find(p => p.json.fields?.ID_Unico === idUnico);\n  if (!plantilla) return;\n\n  // Buscar en Regatas por ID_Regata\n  const regata = regataItems.find(r => r.json.fields?.ID_Regata === regataId);\n  if (!regata) return;\n\n  const plantillaRecordId = plantilla.json.id;\n  const regataRecordId = regata.json.id;\n\n  // Verificar si ya existe esta participación\n  const yaExiste = participacionesExistentes.some(\n    p => p.remeroId === plantillaRecordId && p.regataId === regataRecordId\n  );\n\n  if (!yaExiste) {\n    resultado.push({\n      json: {\n        plantillaRecordId,\n        regataRecordId,\n        puesto_tripulacion: puestoTripulacion\n      }\n    });\n  }\n});\n\nreturn resultado.length > 0 ? resultado : [{ json: { skip: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        -1008
+      ],
+      "id": "d70a28e1-2200-4996-9475-acf07317bace",
+      "name": "Solo no existentes"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblYN88eGDrAn1wpy",
+          "mode": "list",
+          "cachedResultName": "Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblYN88eGDrAn1wpy"
+        },
+        "filterByFormula": "=",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        112,
+        -1280
+      ],
+      "id": "6fa6d07e-f490-42a1-9c19-f9a5291a052e",
+      "name": "Busca_Regatas_Existentes",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "44ec2b45-3af0-4fd4-8f40-6a2693fdaa66",
+              "leftValue": "={{ $json.estaIncluido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        512,
+        -1280
+      ],
+      "id": "04ff85a3-6989-4af0-8ed8-9e347745cda7",
+      "name": "IF_Es_Nueva"
+    },
+    {
+      "parameters": {
+        "jsCode": "const idsExistentes = $('Busca_Regatas_Existentes').all().map(r => r.json.fields?.ID_Regata);\nconst todasRegatas = $('Switch').all();\n\nreturn todasRegatas.map(r => ({\n  json: {\n    // Campos para el IF\n    estaIncluido: idsExistentes.includes(r.json.ID_Regata),\n    // Todos los campos de la regata\n    ID_Regata: r.json.ID_Regata,\n    Nombre_Corto: r.json.Nombre_Corto,\n    Fecha: r.json.Fecha,\n    Lugar: r.json.Lugar,\n    Puntos_Aizburua: r.json.Puntos_Aizburua,\n    Posicion_Regata: r.json.Posicion_Regata,\n    Temporada_Calculada: r.json.Temporada_Calculada,\n    Distancia_m: r.json.Distancia_m,\n    Num_Largos: r.json.Num_Largos,\n    Num_Ciabogas: r.json.Num_Ciabogas,\n    Modalidad: r.json.Modalidad,\n    Tanda: r.json.Tanda,\n    Calle: r.json.Calle,\n    Hora_Salida: r.json.Hora_Salida,\n    Tiempo_Raw: r.json.Tiempo_Raw,\n    Tiempo_Final: r.json.Tiempo_Final,\n    Handicap: r.json.Handicap,\n    Total_En_Grupo: r.json.Total_En_Grupo,\n    Temperatura_Aire_C: r.json.Temperatura_Aire_C,\n    Temperatura_Agua_C: r.json.Temperatura_Agua_C,\n    Viento_Kmh: r.json.Viento_Kmh,\n    Viento_Direccion: r.json.Viento_Direccion,\n    Olas_m: r.json.Olas_m,\n    Estado_Marea: r.json.Estado_Marea\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        -1280
+      ],
+      "id": "209ff2cc-8f50-4161-adc5-df6248974f6b",
+      "name": "Code_Verifica_Nueva"
+    },
+    {
+      "parameters": {
+        "content": "## Actualizamos Scoring",
+        "height": 416,
+        "width": 1904,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1104,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "5a7a916c-3b3e-420d-ba4c-b5a22aabecca",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1632,
+        -800
+      ],
+      "id": "d8763d36-4088-4942-8c86-3407c2ee1688",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "plantilla_remeros.json",
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1392,
+        -784
+      ],
+      "id": "b2acd298-81f8-4ac2-8170-ad743659713a",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "oIR7VB0YBqttwh4n",
+          "name": "Ramon_Drive"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update record": {
+      "main": [
+        []
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "Code Cruce",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convertimos": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Busca_Regatas_Existentes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Busca_Plantilla_Temporadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Plantilla_Temporadas": {
+      "main": [
+        [
+          {
+            "node": "Busca_Regatas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Regatas": {
+      "main": [
+        [
+          {
+            "node": "Busca_Participaciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plantilla_remeros.json": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Historico_regatas.json": {
+      "main": [
+        [
+          {
+            "node": "Convertimos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "scoring.json": {
+      "main": [
+        [
+          {
+            "node": "Extraemos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraemos": {
+      "main": [
+        [
+          {
+            "node": "Codificamos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Codificamos": {
+      "main": [
+        [
+          {
+            "node": "Buscamos Remeros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscamos Remeros": {
+      "main": [
+        [
+          {
+            "node": "Code Cruce Scorings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Cruce": {
+      "main": [
+        [
+          {
+            "node": "Update record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Cruce Scorings": {
+      "main": [
+        [
+          {
+            "node": "Update Scorings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Participaciones": {
+      "main": [
+        [
+          {
+            "node": "Solo no existentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo no existentes": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Regatas_Existentes": {
+      "main": [
+        [
+          {
+            "node": "Code_Verifica_Nueva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Es_Nueva": {
+      "main": [
+        [
+          {
+            "node": "Actualizar Regatas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Verifica_Nueva": {
+      "main": [
+        [
+          {
+            "node": "IF_Es_Nueva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3a3d5c01-f849-4f18-9eb1-8efcca9cd937",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "8cm4zAwJEi0HWcvR",
+  "tags": []
+}

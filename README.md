@@ -12,7 +12,7 @@ El proyecto está construido utilizando HTML5, Tailwind CSS (a través de CDN in
 
 ### Archivos de la Aplicación (HTML)
 
-*   **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.0.1`.
+*   **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.1.0`.
 *   **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación hasta la consecución de la permanencia en la **Liga A en 2026** tras luchar contra el descenso directo y el play-off contra Bilbao.
 *   **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 *   **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario.
@@ -143,6 +143,13 @@ Permiten la gestión colectiva del club, diseño de alineaciones de las trainera
 ## 📈 Últimas Mejoras y Actualizaciones Visuales
 
 Recientemente hemos optimizado la interfaz y usabilidad de los paneles de usuario:
+
+*   **Versión V1.1.0 - Menú Desplegable de Usuario, Modal de Cambio de Contraseña y Reportes Deportivos (Plentzia 2026)**:
+    - **Menú Desplegable en Encabezado**: Se ha reemplazado la acción directa de cerrar sesión al hacer clic en el avatar por un menú desplegable interactivo (`#user-dropdown-menu`) con opciones estilizadas en Español y Euskera para "Cambiar Contraseña" y "Cerrar Sesión".
+    - **Modal de Cambio de Contraseña**: Se ha rediseñado la funcionalidad de "Cambiar Contraseña" que antes se encontraba como una sección colapsable al final de la página. Ahora se abre como un diálogo modal flotante de alta fidelidad (`#password-change-modal`), con desenfoque de fondo (`backdrop-blur-sm`), transiciones de escala y listeners globales para cierre al hacer clic fuera del diálogo.
+    - **Reportes Deportivos 2026 (Plentzia)**: Se han integrado los nuevos informes oficiales del club en la estructura pública (`/public/informes/2026/`):
+        - `Informe_Aizburua_Plentzia.html`: Informe oficial y detallado de la Regata de Veteranos de Plentzia.
+        - `Comparativa_Optimizacion_Plentzia.html`: Estudio de optimización táctica y comparativa de rendimiento entre remeros.
 
 *   **Versión V1.0.1 - Normalización de Roles y Acceso Administrador Silencioso**:
     *   **Normalización Flexible de Roles**: Se ha implementado un sistema robusto de normalización lingüística para los roles devueltos por el Webhook de inicio de sesión (`login` de n8n). Esto asegura compatibilidad total si el sistema devuelve el rol en minúsculas, mayúsculas o con variaciones (`Admin`, `admin`, `administrador`, `entrenador`, `remero`).

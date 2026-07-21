@@ -1,0 +1,225 @@
+{
+  "name": "Contacto_Club",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "contacto-club",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -624,
+        -32
+      ],
+      "id": "d1285f04-8153-42ca-9f85-7b1ad09b4591",
+      "name": "Webhook",
+      "webhookId": "62c1125a-996d-425d-a1b8-2829d35eb99a"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\n\nconst nombre = (body.nombre || '').toString().trim();\nconst email = (body.email || '').toString().trim();\nconst asunto = (body.asunto || 'Sin asunto / Gabe').toString().trim();\nconst mensaje = (body.mensaje || '').toString().trim();\n\nconst emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst valido = !!(nombre && email && mensaje && emailRegex.test(email));\n\nreturn [{\n  json: {\n    valido,\n    nombre,\n    email,\n    asunto,\n    mensaje\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        -32
+      ],
+      "id": "ca0d2a35-f3c6-4906-b59e-8708a0bb474e",
+      "name": "Valida_Contacto"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e5737237-4a53-4691-ac70-01ce92158d0d",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -208,
+        -32
+      ],
+      "id": "e920bbb3-f538-4e10-8864-2bda1445acee",
+      "name": "IF_Datos_Validos"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \n  \"code\": \"DATOS_INVALIDOS\" \n}",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        112
+      ],
+      "id": "455092e6-cd99-4b33-bc84-01966aee8de3",
+      "name": "Respond_Error"
+    },
+    {
+      "parameters": {
+        "sendTo": "ramonberzosa73@gmail.com",
+        "subject": "AIZBURUA — Kontaktu mezua / Nuevo mensaje de contacto",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n</head>\n<body style=\"margin:0;padding:0;background-color:#131313;font-family:Arial,sans-serif;\">\n  <div style=\"max-width:500px;margin:0 auto;\">\n    <div style=\"background-color:#e6231e;padding:24px;text-align:center;\">\n      <h1 style=\"color:white;margin:0;font-size:28px;letter-spacing:2px;\">AIZBURUA</h1>\n      <p style=\"color:rgba(255,255,255,0.8);margin:4px 0 0;font-size:12px;letter-spacing:1px;\">ARRAUN BETERANOEN KLUBA</p>\n    </div>\n    <div style=\"background-color:#1c1b1b;padding:32px;\">\n      <p style=\"color:#FFD700;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:0 0 16px;\"> Mensaje de contacto / Kontaktu mezua</p>\n      <h2 style=\"color:#e5e2e1;font-size:22px;margin:0 0 16px;\"> Mensaje de \n        {{ $json.nombre }} / {{ $json.nombre }}-(r) mezua\n      </h2>\n      <p style=\"color:#e7bdb7;font-size:15px;line-height:1.6;margin:0 0 4px;\">\n        <strong style=\"color:#FFD700;\">Email:</strong> {{ $json.email }}\n      </p>\n      <p style=\"color:#e7bdb7;font-size:15px;line-height:1.6;margin:0 0 24px;\">\n        <strong style=\"color:#FFD700;\">Asunto / Gaia:</strong> {{ $json.asunto }}\n      </p>\n      <div style=\"background-color:#131313;padding:16px;border-left:3px solid #FFD700;margin:0 0 24px;\">\n        <p style=\"color:#e5e2e1;font-size:14px;line-height:1.6;margin:0;white-space:pre-wrap;\">{{ $json.mensaje }}</p>\n      </div>\n      <p style=\"color:#8a8a8a;font-size:12px;line-height:1.6;margin:24px 0 0;border-top:1px solid #353534;padding-top:16px;\">\n       Enviado desde el formulario de contacto de la web /  Web-eko kontaktu formulariotik bidalia.<br>\n        AIZBURUA Arraun Beteranoen Kluba\n      </p>\n    </div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        -128
+      ],
+      "id": "ecd589e2-14e5-487e-b625-7d4700b54d3f",
+      "name": "Envia_Email_Contacto",
+      "webhookId": "c7f53e4d-5aaa-4a42-8955-62e395b261b3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Y4TOncaaq46RMqYZ",
+          "name": "Gmail_Ramon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"ok\", \n  \"code\": \"MENSAJE_ENVIADO\"\n}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        208,
+        -128
+      ],
+      "id": "4ec12c8c-8730-4ebc-8658-fe5568ec90a9",
+      "name": "éxito"
+    },
+    {
+      "parameters": {
+        "content": "## Viene de la pagina contacto.html\nSirve para que alguien pueda mandar un mail desde la pagina de contacto.html. Ha de estar activo siempre",
+        "height": 192,
+        "width": 688
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -768,
+        -336
+      ],
+      "typeVersion": 1,
+      "id": "3d867799-c9cc-4639-bc4f-7a22a08a5376",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Valida_Contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valida_Contacto": {
+      "main": [
+        [
+          {
+            "node": "IF_Datos_Validos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Datos_Validos": {
+      "main": [
+        [
+          {
+            "node": "Envia_Email_Contacto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envia_Email_Contacto": {
+      "main": [
+        [
+          {
+            "node": "éxito",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0e0060d8-1c33-410e-88dc-2af69a6dadd2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "ExEal45dTTgvk11z",
+  "tags": []
+}

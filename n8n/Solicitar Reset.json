@@ -1,0 +1,482 @@
+{
+  "name": "Solicitar Reset",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "solicitar-reset",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -688,
+        -16
+      ],
+      "id": "7ae8ee9c-be15-4bf1-95a1-35bcba6c36ff",
+      "name": "Webhook",
+      "webhookId": "982b1796-bf35-40ae-a9c2-fd9440b23754"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUmt0HlflqGe4US",
+          "mode": "list",
+          "cachedResultName": "Usuarios",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblUmt0HlflqGe4US"
+        },
+        "filterByFormula": "={Username} = \"{{ $json.body.email }}\"",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -480,
+        -16
+      ],
+      "id": "e8254215-5280-418c-85ba-6f8cda56a495",
+      "name": "Search records",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "41c78e04-3b48-41ac-b2fb-17b295a140bb",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -192,
+        -16
+      ],
+      "id": "347a28ec-4c11-4a40-9659-c3cb25a7a2ba",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"message\": \"Email no encontrado.\"\n}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        96,
+        160
+      ],
+      "id": "86420e5c-0d88-4b2b-9db6-81b8f16a1a8f",
+      "name": "Email no encontrado"
+    },
+    {
+      "parameters": {
+        "jsCode": "const email = $('Webhook').first().json.body.email;\nconst usuarioId = $input.first().json.id;\n\nconst tokenRaw = email + Date.now() + Math.random().toString(36);\nconst token = btoa(unescape(encodeURIComponent(tokenRaw))).replace(/[^a-zA-Z0-9]/g, '').substring(0, 32);\n\nconst expiracion = $now.setZone('Europe/Madrid').plus({hours: 1}).toFormat('yyyy-MM-dd HH:mm:ss');\n\nreturn [{\n  json: {\n    email: email,\n    usuario_id: usuarioId,\n    token: token,\n    token_expiracion: expiracion\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        -160
+      ],
+      "id": "25be75ad-6929-4484-84f4-a5816b02709b",
+      "name": "Generamos Token"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUmt0HlflqGe4US",
+          "mode": "list",
+          "cachedResultName": "Usuarios",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblUmt0HlflqGe4US"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.usuario_id }}",
+            "Reset_Token": "={{ $json.token }}",
+            "Token_Expiracion": "={{ $json.token_expiracion }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Username",
+              "displayName": "Username",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Password_Hash",
+              "displayName": "Password_Hash",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Rol",
+              "displayName": "Rol",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Admin",
+                  "value": "Admin"
+                },
+                {
+                  "name": "Entrenador",
+                  "value": "Entrenador"
+                },
+                {
+                  "name": "Remero",
+                  "value": "Remero"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Activo",
+              "displayName": "Activo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Si",
+                  "value": "Si"
+                },
+                {
+                  "name": "No",
+                  "value": "No"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Remero",
+              "displayName": "Remero",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Email (from Remero)",
+              "displayName": "Email (from Remero)",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Ultimo_Acceso",
+              "displayName": "Ultimo_Acceso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Intentos_Fallidos",
+              "displayName": "Intentos_Fallidos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Total_Accesos",
+              "displayName": "Total_Accesos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Historial_Accesos",
+              "displayName": "Historial_Accesos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Reset_Token",
+              "displayName": "Reset_Token",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Token_Expiracion",
+              "displayName": "Token_Expiracion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        -160
+      ],
+      "id": "1f7d4ff7-58e3-4139-891e-4290359d8103",
+      "name": "Guardamos_Token",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Generamos Token').item.json.email }}",
+        "subject": "Recuperación de contraseña - Aizburua",
+        "message": "=<div style=\"font-family: Montserrat, sans-serif; max-width: 500px; margin: 0 auto;\">\n  <div style=\"background-color: #dc2626; padding: 20px; text-align: center;\">\n    <h1 style=\"color: white; margin: 0;\">AIZBURUA</h1>\n  </div>\n  <div style=\"padding: 30px; background-color: #f4f4f4;\">\n    <h2>Recuperación de contraseña</h2>\n    <p>Has solicitado restablecer tu contraseña. Haz clic en el botón para continuar:</p>\n    <div style=\"text-align: center; margin: 30px 0;\">\n      <a href=\"https://appia.mi-lab.es/webhook/confirmar-reset?token={{ $('Generamos Token').first().json.token }}\" \n         style=\"background-color: #dc2626; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold;\">\n        Restablecer contraseña\n      </a>\n    </div>\n    <p style=\"color: #666; font-size: 12px;\">Este link expira en 1 hora. Si no has solicitado este cambio ignora este email.</p>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        -160
+      ],
+      "id": "39c371d9-e454-4a5c-9fbb-83669b8bd6b0",
+      "name": "Send a message",
+      "webhookId": "51f175d0-d783-4752-8dcb-7a296c278644",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Y4TOncaaq46RMqYZ",
+          "name": "Gmail_Ramon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"ok\",\n  \"message\": \"Te hemos enviado un email con las instrucciones para restablecer tu contraseña.\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        -160
+      ],
+      "id": "82e2550b-5709-4797-a442-cad7a34c0286",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "## SOLICITAR CAMBIO DE PASSWORD DESDE LA APP\n**Siempre Activo** Es el flujo que se invoca cuando pulsamos Olvide mi contraseña desde la Web",
+        "width": 768
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -704,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "47382b50-8da0-4b59-921f-420789395173",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Generamos Token",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email no encontrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generamos Token": {
+      "main": [
+        [
+          {
+            "node": "Guardamos_Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardamos_Token": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d37cf053-5e43-4224-8064-94ad6b9935a8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "grdGefIFUFaOMmtF",
+  "tags": []
+}
