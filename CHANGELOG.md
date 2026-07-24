@@ -5,6 +5,14 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-07-24
+
+### Añadido
+- **Control de Borrado por Autor en Entrenadores**: Restricción visual del botón de borrado de comunicados en `dashboard-entrenador.html` para que solo se muestre si el autor del aviso coincide con el usuario en sesión.
+- **Acceso de Administración Global**: Permiso global para el rol Administrador en `dashboard-admin.html` para borrar cualquier aviso sin restricción de autoría.
+- **Payload de Borrado Enriquecido**: Envío de `solicitante_nombre` y `solicitante_rol` (`"Entrenador"` o `"Admin"`) en la petición a `POST https://appia.mi-lab.es/webhook/borrar-aviso`.
+- **Gestión Defensiva de Errores (403 Forbidden)**: Mensaje de error estilizado y emergente en rojo `#e6231e` en Español y Euskera si la petición de borrado devuelve un estado `403`.
+
 ## [1.1.0] - 2026-07-21
 
 ### Añadido

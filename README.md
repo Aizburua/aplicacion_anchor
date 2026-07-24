@@ -12,7 +12,7 @@ El proyecto está construido utilizando HTML5, Tailwind CSS (a través de CDN in
 
 ### Archivos de la Aplicación (HTML)
 
-*   **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.1.0`.
+*   **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.2.0`.
 *   **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación hasta la consecución de la permanencia en la **Liga A en 2026** tras luchar contra el descenso directo y el play-off contra Bilbao.
 *   **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 *   **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario.
@@ -144,6 +144,12 @@ Permiten la gestión colectiva del club, diseño de alineaciones de las trainera
 
 Recientemente hemos optimizado la interfaz y usabilidad de los paneles de usuario:
 
+*   **Versión V1.2.0 - Autorización y Gestión de Borrado de Avisos en Webhook**:
+    - **Control de Borrado por Autor en Entrenadores**: En el panel de entrenador (`dashboard-entrenador.html`), el botón de borrar (icono de papelera) se muestra **únicamente si el autor del aviso coincide con el nombre del usuario con el que se ha iniciado sesión**. Si un comunicado fue publicado por otro técnico (por ejemplo, Javier) o por el Administrador, no aparecerá la papelera al acceder con una cuenta distinta. Cuando el usuario actual publica un aviso desde su propia cuenta, dicho aviso llevará su nombre como autor y mostrará el icono de borrar.
+    - **Rol de Administrador (Acceso Global)**: En el panel de administración (`dashboard-admin.html`), el usuario con rol Administrador sí tiene permisos globales y verá el botón de borrado visible en todos los comunicados, pudiendo eliminar cualquier aviso de la lista independientemente de quién lo haya publicado.
+    - **Nuevos Campos en Payload de Borrado**: Se actualizó la solicitud `POST https://appia.mi-lab.es/webhook/borrar-aviso` desde `dashboard-entrenador.html` y `dashboard-admin.html` para incluir los parámetros `solicitante_nombre` (obtenido dinámicamente de la sesión o perfil) y `solicitante_rol` (`"Entrenador"` o `"Admin"`).
+    - **Gestión Defensiva de Respuestas HTTP 403 (Forbidden)**: En caso de que el webhook devuelva una respuesta de error `403`, el sistema muestra una notificación emergente estilizada en rojo `#e6231e` en el idioma seleccionado (Español o Euskera: *"No tienes permiso para borrar este aviso."* / *"Ez duzu ohar hau ezabatzeko baimenik."*), manteniendo el aviso en la lista sin alterarlo.
+
 *   **Versión V1.1.0 - Menú Desplegable de Usuario, Modal de Cambio de Contraseña y Reportes Deportivos (Plentzia 2026)**:
     - **Menú Desplegable en Encabezado**: Se ha reemplazado la acción directa de cerrar sesión al hacer clic en el avatar por un menú desplegable interactivo (`#user-dropdown-menu`) con opciones estilizadas en Español y Euskera para "Cambiar Contraseña" y "Cerrar Sesión".
     - **Modal de Cambio de Contraseña**: Se ha rediseñado la funcionalidad de "Cambiar Contraseña" que antes se encontraba como una sección colapsable al final de la página. Ahora se abre como un diálogo modal flotante de alta fidelidad (`#password-change-modal`), con desenfoque de fondo (`backdrop-blur-sm`), transiciones de escala y listeners globales para cierre al hacer clic fuera del diálogo.
@@ -179,3 +185,39 @@ Si deseas realizar una limpieza manual o quieres saber qué archivos no son nece
 *   `build.js`: El script encargado de empaquetar, crear rutas absolutas en la carpeta `dist`, unificar el directorio `public` y garantizar que las mayúsculas/minúsculas de los archivos funcionen de forma insensible al caso en servidores Unix.
 *   `package.json`: Contiene la configuración del script de construcción de Node que Vercel necesita para ejecutar `build.js`.
 *   Directorio `public/` y `assets/`: Contienen todas las imágenes, logotipos oficiales, documentos y gráficos que la web necesita.
+
+---
+
+## 🚀 Configuración de Despliegue en Vercel (Evitar compilar carpeta `n8n`)
+
+Si deseas mantener los archivos de flujos y respaldos de **n8n** en tu repositorio de GitHub para tener un control de versiones centralizado, pero **NO** quieres que Vercel los suba al entorno de producción ni desencadene compilaciones innecesarias cada vez que edites un flujo, hemos configurado dos mecanismos robustos:
+
+### 1. Filtro local con `.vercelignore`
+El archivo `.vercelignore` en la raíz del proyecto está configurado para que la CLI de Vercel y el compilador ignoren completamente la carpeta `n8n/` y sus archivos JSON durante el empaquetado:
+```text
+# Evitar que los archivos de respaldo de n8n se suban a la compilación de Vercel
+n8n/
+n8n-workflows/
+*.json
+!package.json
+!metadata.json
+```
+
+### 2. Omitir compilación en Vercel ante cambios exclusivos en `n8n`
+Para evitar que Vercel lance un nuevo despliegue en la nube cada vez que subas cambios a la carpeta `n8n` de tu repositorio de GitHub, configura el paso de compilación omitida (**Ignored Build Step**) siguiendo estos pasos:
+
+1. En el panel principal del proyecto en **Vercel**, pulsa en el botón de los tres puntos suspensivos (`...`) de la tarjeta de tu proyecto (`desarrollo-aizburua`) y selecciona **Settings**.
+2. En el menú lateral izquierdo de configuración, selecciona **Build and Deployment**.
+3. Desplázate hacia abajo hasta la sección **Ignored Build Step**.
+4. En el desplegable de **Behavior**, cambia la opción de *None* a **Custom**.
+5. En el cuadro de texto de **Command** que aparece, introduce el siguiente comando Git:
+   ```bash
+   git diff --quiet HEAD^ HEAD -- . ':!n8n'
+   ```
+6. Pulsa en el botón **Save**.
+
+**¿Qué hace este comando?**
+Este comando compara el último commit (`HEAD`) con el anterior (`HEAD^`) ignorando todos los cambios ocurridos dentro del directorio `n8n`. 
+* Si se han modificado archivos de la web (HTML, CSS, JS), el comando devuelve un código de salida `1` (lo que indica a Vercel que **SÍ** debe compilar).
+* Si únicamente se han modificado archivos dentro de la carpeta `n8n`, el comando devuelve un código de salida `0` (lo que indica a Vercel que **NO** hay cambios relevantes para la web y omite de forma segura la compilación de ese despliegue).
+

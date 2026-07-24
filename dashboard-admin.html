@@ -563,7 +563,7 @@
                     <span data-text-es="AVISOS DE LA DIRECCIÓN TÉCNICA" data-text-eu="ZUZENDARITZA TEKNIKOAREN OHARRAK">AVISOS DE LA DIRECCIÓN TÉCNICA</span>
                 </h3>
                 
-                <div id="notices-container" class="space-y-6">
+                <div id="notices-container" class="space-y-6 max-h-[550px] overflow-y-auto pr-2 scrollbar-thin">
                     <!-- Populated dynamically -->
                 </div>
             </div>
@@ -742,8 +742,8 @@
             </div>
         </div>
 
-        <!-- BLOCK 6 — Gestión de Comunicados -->
-        <div id="block-comunicados" class="glass-card rounded p-6 sm:p-8 border border-[#222222] bg-black/50 scroll-mt-24 mb-8">
+        <!-- BLOCK 4: Gestión de Comunicados y Avisos -->
+        <div id="block-comunicados" class="glass-card rounded p-6 sm:p-8 border border-[#222222] bg-black/50 scroll-mt-24">
             <h3 class="text-xl text-yellow-500 uppercase tracking-wider font-extrabold mb-6 flex items-center gap-3 border-b border-[#222222]/50 pb-4">
                 <span class="material-symbols-outlined text-3xl text-yellow-500">campaign</span>
                 <span data-text-es="EMITIR COMUNICADO Y GESTIÓN DE AVISOS" data-text-eu="OHARRAK EMATEA ETA KUDEAKETA">EMITIR COMUNICADO Y GESTIÓN DE AVISOS</span>
@@ -783,7 +783,7 @@
                     <div class="bg-black/30 border border-[#222]/60 rounded-xl p-5 h-full flex flex-col">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-4 pb-2 border-b border-[#222]" data-text-es="HISTORIAL DE AVISOS PUBLICADOS" data-text-eu="ARGITARATUTAKO OHARREN HISTORIALA">HISTORIAL DE AVISOS PUBLICADOS</h4>
                         
-                        <div id="trainer-announcements-list" class="space-y-4 max-h-[360px] overflow-y-auto pr-2 scrollbar-thin">
+                        <div id="trainer-announcements-list" class="space-y-4 max-h-[500px] overflow-y-auto pr-2 scrollbar-thin">
                             <!-- Populated dynamically -->
                         </div>
                     </div>
@@ -989,7 +989,56 @@
             </div>
         </div>
 
-        <!-- BLOCK 4: Alta de Remero Form -->
+        <!-- BLOCK 4: Gestión de Comunicados y Avisos -->
+        <div id="admin-comunicados" class="glass-card rounded p-6 sm:p-8 border border-[#222222] bg-black/50 scroll-mt-24">
+            <h3 class="text-xl text-yellow-500 uppercase tracking-wider font-extrabold mb-6 flex items-center gap-3 border-b border-[#222222]/50 pb-4">
+                <span class="material-symbols-outlined text-3xl text-yellow-500">campaign</span>
+                <span data-text-es="EMITIR COMUNICADO Y GESTIÓN DE AVISOS" data-text-eu="OHARRAK EMATEA ETA KUDEAKETA">EMITIR COMUNICADO Y GESTIÓN DE AVISOS</span>
+            </h3>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Emitir Comunicado Form -->
+                <div class="lg:col-span-5 bg-black/40 border border-[#222] p-6 rounded-xl">
+                    <p class="text-gray-400 text-xs sm:text-sm mb-6" data-text-es="Escribe un comunicado técnico. Al presionar el botón se propagará al panel de todos los remadores." data-text-eu="Idatzi ohar tekniko bat. Botoia sakatzean arraunlari guztien panelera zabalduko da.">
+                        Escribe un comunicado técnico. Al presionar el botón se propagará al panel de todos los remadores.
+                    </p>
+                    
+                    <form onsubmit="publishAnnouncement(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-yellow-500 font-bold uppercase tracking-widest mb-2" data-text-es="TÍTULO DEL AVISO" data-text-eu="OHARRAREN IZENBURUA">TÍTULO DEL AVISO</label>
+                            <input type="text" required placeholder="Regata de Mutriku..." data-placeholder-es="Regata de Mutriku..." data-placeholder-eu="Mutrikuko estropada..." class="w-full bg-[#111] border border-[#222] rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-yellow-500 transition-all font-mono">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-yellow-500 font-bold uppercase tracking-widest mb-2" data-text-es="CONTENIDO DEL MENSAJE" data-text-eu="MEZUAREN EDUKIA">CONTENIDO DEL MENSAJE</label>
+                            <textarea rows="4" required placeholder="Sábado a las 8:00 todos en la rampa..." data-placeholder-es="Sábado a las 8:00 todos en la rampa..." data-placeholder-eu="Larunbatean 8:00etan denok rampara..." class="w-full bg-[#111] border border-[#222] rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-yellow-500 transition-all font-mono resize-none"></textarea>
+                        </div>
+
+                        <div class="flex items-center gap-3 bg-[#111] border border-[#222] p-3 rounded-lg">
+                            <input type="checkbox" class="w-4 h-4 text-red-500 bg-[#111] border-[#222] rounded focus:ring-red-500 focus:ring-2 focus:ring-offset-black">
+                            <label class="text-xs sm:text-sm text-gray-300 font-bold uppercase cursor-pointer select-none" data-text-es="¿Marcar como urgente / importante?" data-text-eu="Garrantzitsua / urgentzat jo?">¿Marcar como urgente / importante?</label>
+                        </div>
+
+                        <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold uppercase tracking-widest py-3 rounded-lg text-xs sm:text-sm transition-all shadow-lg shadow-yellow-500/10 active:scale-[0.98]">
+                            <span data-text-es="PUBLICAR AVISO" data-text-eu="OHARRA ARGITARATU">PUBLICAR AVISO</span>
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Gestión de Avisos List -->
+                <div class="lg:col-span-7 flex flex-col justify-between">
+                    <div class="bg-black/30 border border-[#222]/60 rounded-xl p-5 h-full flex flex-col">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-4 pb-2 border-b border-[#222]" data-text-es="HISTORIAL DE AVISOS PUBLICADOS" data-text-eu="ARGITARATUTAKO OHARREN HISTORIALA">HISTORIAL DE AVISOS PUBLICADOS</h4>
+                        
+                        <div id="admin-announcements-list" class="space-y-4 max-h-[500px] overflow-y-auto pr-2 scrollbar-thin">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BLOCK 5: Alta de Remero Form -->
         <div id="admin-alta-remero" class="glass-card rounded p-6 md:p-8 border border-[#222222] bg-black/50 scroll-mt-24">
             <h3 class="text-xl text-yellow-500 uppercase tracking-wider font-extrabold mb-6 pb-4 border-b border-[#222222]/50 flex items-center gap-3">
                 <span class="material-symbols-outlined text-2xl text-yellow-500">person_add</span>
@@ -1165,7 +1214,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V1.1.0
+                V1.2.0
             </span>
         </div>
         
@@ -1472,53 +1521,51 @@
         }
     }
 
-    // Dynamic Announcements management
-    function loadAndRenderNotices() {
-        let notices = JSON.parse(localStorage.getItem('club_remo_avisos'));
-        if (notices) {
-            let changed = false;
-            notices = notices.map(notice => {
-                if (notice.author && notice.author.includes("Javier M.")) {
-                    notice.author = notice.author.replace("Javier M.", "Javier");
-                    changed = true;
-                }
-                return notice;
-            });
-            if (changed) {
-                localStorage.setItem('club_remo_avisos', JSON.stringify(notices));
-            }
-        }
-        if (!notices) {
-            // Seed default notices matching static ones
-            notices = [
-                {
-                    id: "default-1",
-                    titleEs: "Próxima Regata: Liga Vasca de Veteranos",
-                    titleEu: "Hurrengo estropada: Beteranoen Euskal Liga",
-                    contentEs: "Este sábado nos mediremos en Mutriku. Es imprescindible confirmar la disponibilidad antes de mañana a las 20:00. Se anunciará la alineación definitiva el viernes por la mañana.",
-                    contentEu: "Larunbat honetan Mutrikun lehiatuko gara. Beharrezkoa da eskuragarritasuna berrestea bihar 20:00ak baino lehen. Behin betiko zerrenda ostiral goizean iragarriko da.",
-                    date: "18/06/2026",
-                    author: "Javier (Entrenador Principal)",
-                    urgent: true
-                },
-                {
-                    id: "default-2",
-                    titleEs: "Cambio de horario de entrenamiento",
-                    titleEu: "Entrenamendu ordutegiaren aldaketa",
-                    contentEs: "Debido a la marea baja pronunciada del jueves, adelantamos la botadura de la trainera a las 18:30. Rogamos puntualidad en el puerto.",
-                    contentEu: "Osteguneko itsasgora baxua dela eta, traineruaren itsasoratzea 18:30era aurreratuko dugu. Portuan puntualtasuna eskatzen dizuegu.",
-                    date: "16/06/2026",
-                    author: "Joseba A. (Coordinador)",
-                    urgent: false
-                }
-            ];
-            localStorage.setItem('club_remo_avisos', JSON.stringify(notices));
+    let globalAvisosData = [];
+
+    function formatAvisoDate(dateStr) {
+        if (!dateStr) return '';
+        const str = String(dateStr).trim();
+
+        // ISO format match: YYYY-MM-DDThh:mm:ss
+        const isoMatch = str.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})/);
+        if (isoMatch) {
+            return `${isoMatch[1]} ${isoMatch[2]}`;
         }
 
+        // DD/MM/YYYY match
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) {
+            const [day, month, year] = str.split('/');
+            return `${year}-${month}-${day}`;
+        }
+
+        const d = new Date(str);
+        if (!isNaN(d.getTime())) {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            const hours = String(d.getHours()).padStart(2, '0');
+            const minutes = String(d.getMinutes()).padStart(2, '0');
+            const seconds = String(d.getSeconds()).padStart(2, '0');
+            if (hours === '00' && minutes === '00' && seconds === '00' && !str.includes(':')) {
+                return `${year}-${month}-${day}`;
+            }
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+        return str;
+    }
+
+    function formatAvisoAuthor(authorStr) {
+        if (!authorStr) return '';
+        return String(authorStr).replace(/\s*\([^)]*\)/g, '').trim();
+    }
+
+    // Dynamic Announcements management
+    function loadAndRenderNotices() {
         const container = document.getElementById('notices-container');
         if (!container) return;
 
-        if (notices.length === 0) {
+        if (!globalAvisosData || globalAvisosData.length === 0) {
             container.innerHTML = `
                 <div class="text-center text-gray-500 py-8 text-sm uppercase">
                     ${currentLang === 'eu' ? 'Ez dago ohar argitaraturik' : 'No hay avisos publicados'}
@@ -1527,18 +1574,26 @@
             return;
         }
 
-        container.innerHTML = notices.map(notice => {
-            const title = currentLang === 'eu' ? (notice.titleEu || notice.titleEs) : notice.titleEs;
-            const content = currentLang === 'eu' ? (notice.contentEu || notice.contentEs) : notice.contentEs;
+        container.innerHTML = globalAvisosData.map(notice => {
+            const titleEs = notice.titulo || notice.titulo_es || notice.titleEs || '';
+            const titleEu = notice.titulo_eu || notice.titleEu || titleEs;
+            const contentEs = notice.mensaje || notice.contenido_es || notice.contentEs || notice.contenido || '';
+            const contentEu = notice.contenido_eu || notice.contentEu || contentEs;
+            const title = currentLang === 'eu' ? titleEu : titleEs;
+            const content = currentLang === 'eu' ? contentEu : contentEs;
             const badgeText = currentLang === 'eu' ? 'GARRANTZITSUA' : 'IMPORTANTE';
+            const isUrgent = notice.urgente === true || notice.urgente === 'true' || notice.es_urgente === true || notice.es_urgente === 'true' || notice.urgent === true;
+            const rawAuthor = notice.autor_nombre || notice.author || notice.autor || '';
+            const author = formatAvisoAuthor(rawAuthor);
+            const date = formatAvisoDate(notice.fecha || notice.date || '');
             
             return `
-                <div class="${notice.urgent ? 'bg-red-950/20 border-l-4 border-l-red-600 border-y border-r border-red-900/40' : 'bg-[#161616]/30 border-l-4 border-l-yellow-500/80 border-y border-r border-[#222222]' } p-6 rounded-r shadow-lg relative transition-all hover:translate-x-1 duration-200">
-                    ${notice.urgent ? `<span class="absolute right-4 top-4 text-[10px] font-mono text-red-500 uppercase font-bold tracking-widest bg-red-950/40 px-2 py-0.5 rounded border border-red-900/30">${badgeText}</span>` : ''}
+                <div class="${isUrgent ? 'bg-red-950/20 border-l-4 border-l-red-600 border-y border-r border-red-900/40' : 'bg-[#161616]/30 border-l-4 border-l-yellow-500/80 border-y border-r border-[#222222]' } p-6 rounded-r shadow-lg relative transition-all hover:translate-x-1 duration-200">
+                    ${isUrgent ? `<span class="absolute right-4 top-4 text-[10px] font-mono text-red-500 uppercase font-bold tracking-widest bg-red-950/40 px-2 py-0.5 rounded border border-red-900/30">${badgeText}</span>` : ''}
                     <h4 class="text-white font-extrabold mb-3 uppercase text-base sm:text-lg tracking-wide pr-24">${title}</h4>
                     <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-4 whitespace-pre-wrap">${content}</p>
                     <div class="border-t border-[#222222]/60 pt-3">
-                        <span class="text-xs text-gray-400 font-mono block">${notice.date} — ${notice.author}</span>
+                        <span class="text-xs text-gray-400 font-mono block">${date}${author ? ' — ' + author : ''}</span>
                     </div>
                 </div>
             `;
@@ -1546,103 +1601,172 @@
     }
 
     function loadAndRenderTrainerAnnouncements() {
-        let notices = JSON.parse(localStorage.getItem('club_remo_avisos')) || [];
-        const listContainer = document.getElementById('trainer-announcements-list');
-        if (!listContainer) return;
+        const containers = [
+            document.getElementById('trainer-announcements-list'),
+            document.getElementById('admin-announcements-list')
+        ].filter(Boolean);
 
-        if (notices.length === 0) {
-            listContainer.innerHTML = `
+        if (!containers.length) return;
+
+        if (!globalAvisosData || globalAvisosData.length === 0) {
+            const emptyHtml = `
                 <div class="text-center text-gray-500 py-12 text-xs uppercase font-mono">
                     ${currentLang === 'eu' ? 'Ez dago ohar aktiborik' : 'No hay comunicados activos'}
                 </div>
             `;
+            containers.forEach(c => c.innerHTML = emptyHtml);
             return;
         }
 
-        listContainer.innerHTML = notices.map(notice => {
-            const title = currentLang === 'eu' ? (notice.titleEu || notice.titleEs) : notice.titleEs;
-            const content = currentLang === 'eu' ? (notice.contentEu || notice.contentEs) : notice.contentEs;
+        const html = globalAvisosData.map(notice => {
+            const noticeId = notice.id || notice.aviso_id || notice.record_id || notice._id;
+            const titleEs = notice.titulo || notice.titulo_es || notice.titleEs || '';
+            const titleEu = notice.titulo_eu || notice.titleEu || titleEs;
+            const contentEs = notice.mensaje || notice.contenido_es || notice.contentEs || notice.contenido || '';
+            const contentEu = notice.contenido_eu || notice.contentEu || contentEs;
+            const title = currentLang === 'eu' ? titleEu : titleEs;
+            const content = currentLang === 'eu' ? contentEu : contentEs;
+            const isUrgent = notice.urgente === true || notice.urgente === 'true' || notice.es_urgente === true || notice.es_urgente === 'true' || notice.urgent === true;
+            const rawAuthor = notice.autor_nombre || notice.author || notice.autor || 'Admin';
+            const author = formatAvisoAuthor(rawAuthor);
+            const date = formatAvisoDate(notice.fecha || notice.date || '');
             const urgentText = currentLang === 'eu' ? 'GARRANTZITSUA' : 'URGENTE';
             
             return `
-                <div class="bg-[#111] border border-[#222] p-4 rounded-lg flex items-start justify-between gap-4">
+                <div class="bg-[#111] border border-[#222] p-5 rounded-xl flex items-start justify-between gap-4 transition-all hover:border-[#333]">
                     <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2 mb-1.5 flex-wrap">
-                            <span class="text-xs font-black text-white uppercase truncate">${title}</span>
-                            ${notice.urgent ? `<span class="bg-red-500/10 text-red-500 border border-red-500/20 px-1.5 py-0.5 rounded text-[9px] font-black tracking-wider uppercase">${urgentText}</span>` : ''}
+                        <div class="flex items-center gap-2 mb-2 flex-wrap">
+                            <span class="text-sm sm:text-base font-extrabold text-white uppercase tracking-wide">${title}</span>
+                            ${isUrgent ? `<span class="bg-red-500/20 text-red-400 border border-red-500/30 px-2 py-0.5 rounded text-[10px] font-black tracking-wider uppercase">${urgentText}</span>` : ''}
                         </div>
-                        <p class="text-gray-400 text-xs line-clamp-2 mb-2 whitespace-pre-wrap">${content}</p>
-                        <span class="text-[10px] text-gray-500 font-mono block">${notice.date} - ${notice.author}</span>
+                        <p class="text-gray-300 text-xs sm:text-sm leading-relaxed mb-3 whitespace-pre-wrap">${content}</p>
+                        <span class="text-xs text-gray-400 font-mono block">${date}${author ? ' — ' + author : ''}</span>
                     </div>
-                    <button onclick="deleteAnnouncement('${notice.id}')" class="flex-shrink-0 text-red-500 hover:text-white bg-red-500/10 hover:bg-red-600 border border-red-500/20 hover:border-transparent p-2 rounded transition-all flex items-center justify-center" title="Eliminar / Ezabatu">
-                        <span class="material-symbols-outlined text-sm">delete</span>
+                    <button onclick="deleteAnnouncement('${noticeId}')" class="flex-shrink-0 text-red-500 hover:text-white bg-red-500/10 hover:bg-red-600 border border-red-500/20 hover:border-transparent p-2.5 rounded-lg transition-all flex items-center justify-center mt-1" title="Eliminar / Ezabatu">
+                        <span class="material-symbols-outlined text-base">delete</span>
                     </button>
                 </div>
             `;
         }).join('');
+
+        containers.forEach(c => c.innerHTML = html);
     }
 
     function publishAnnouncement(event) {
         event.preventDefault();
-        const titleEs = document.getElementById('announcement-title-es').value.trim();
-        const contentEs = document.getElementById('announcement-content-es').value.trim();
-        const isUrgent = document.getElementById('announcement-urgent').checked;
+        const form = event.target;
+        const titleEl = form.querySelector('input[type="text"]');
+        const contentEl = form.querySelector('textarea');
+        const urgentEl = form.querySelector('input[type="checkbox"]');
+
+        const titleEs = titleEl ? titleEl.value.trim() : '';
+        const contentEs = contentEl ? contentEl.value.trim() : '';
+        const isUrgent = urgentEl ? urgentEl.checked : false;
         
         if (!titleEs || !contentEs) return;
 
-        let trainerName = sessionStorage.getItem('nombre') || 'Javier';
+        let trainerName = sessionStorage.getItem('nombre') || 'Administrador';
         if (trainerName.includes('Javier M.')) {
             trainerName = 'Javier';
         } else if (trainerName === 'Javier M') {
             trainerName = 'Javier';
         }
-        const formattedDate = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-        let notices = JSON.parse(localStorage.getItem('club_remo_avisos')) || [];
-        
-        const newNotice = {
-            id: 'notice-' + Date.now(),
-            titleEs: titleEs,
-            titleEu: titleEs, 
-            contentEs: contentEs,
-            contentEu: contentEs,
-            date: formattedDate,
-            author: trainerName + ' (Entrenador)',
-            urgent: isUrgent
+        const payload = {
+            titulo: titleEs,
+            mensaje: contentEs,
+            urgente: isUrgent,
+            autor_nombre: trainerName,
+            autor_rol: "Admin"
         };
 
-        notices.unshift(newNotice);
-        localStorage.setItem('club_remo_avisos', JSON.stringify(notices));
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
 
-        document.getElementById('announcement-form').reset();
+        fetch('https://appia.mi-lab.es/webhook/publicar-aviso', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (submitBtn) submitBtn.disabled = false;
+            form.reset();
 
-        loadAndRenderNotices();
-        loadAndRenderTrainerAnnouncements();
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 right-5 z-50 bg-green-500 text-black text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300';
+            toast.textContent = currentLang === 'eu' ? 'OHARRA ARRASTALDEZ ARGITARATU DA' : 'COMUNICADO PUBLICADO CON ÉXITO';
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('translate-y-10', 'opacity-0'); }, 100);
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
 
-        const toast = document.createElement('div');
-        toast.className = 'fixed bottom-5 right-5 z-50 bg-green-500 text-black text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300';
-        toast.textContent = currentLang === 'eu' ? 'OHARRA ARRASTALDEZ ARGITARATU DA' : 'COMUNICADO PUBLICADO CON ÉXITO';
-        document.body.appendChild(toast);
-        setTimeout(() => {
-            toast.classList.remove('translate-y-10', 'opacity-0');
-        }, 100);
-        setTimeout(() => {
-            toast.classList.add('translate-y-10', 'opacity-0');
-            setTimeout(() => toast.remove(), 300);
-        }, 3000);
+            if (typeof loadTrainerDashboardData === 'function') {
+                loadTrainerDashboardData(selectedTrainerSeason || '2026');
+            }
+        })
+        .catch(err => {
+            if (submitBtn) submitBtn.disabled = false;
+            console.error('Error publishing announcement:', err);
+            alert(currentLang === 'eu' ? 'Errorea oharra argitaratzean.' : 'Error al publicar el comunicado.');
+        });
     }
 
     function deleteAnnouncement(id) {
+        if (!id) return;
         if (!confirm(currentLang === 'eu' ? 'Ziur zaude ohar hau ezabatu nahi duzula?' : '¿Estás seguro de que deseas eliminar este comunicado?')) {
             return;
         }
 
-        let notices = JSON.parse(localStorage.getItem('club_remo_avisos')) || [];
-        notices = notices.filter(n => n.id !== id);
-        localStorage.setItem('club_remo_avisos', JSON.stringify(notices));
+        const solicitanteNombre = sessionStorage.getItem('nombre') 
+            || sessionStorage.getItem('remero_nombre') 
+            || (window.dashboardData && window.dashboardData.remero && window.dashboardData.remero.nombre) 
+            || 'Administrador';
 
-        loadAndRenderNotices();
-        loadAndRenderTrainerAnnouncements();
+        fetch('https://appia.mi-lab.es/webhook/borrar-aviso', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                aviso_id: id,
+                solicitante_nombre: solicitanteNombre,
+                solicitante_rol: 'Admin'
+            })
+        })
+        .then(res => {
+            if (res.status === 403) {
+                const err = new Error('403');
+                err.status = 403;
+                throw err;
+            }
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+        })
+        .then(() => {
+            if (typeof loadTrainerDashboardData === 'function') {
+                loadTrainerDashboardData(selectedTrainerSeason || '2026');
+            }
+        })
+        .catch(err => {
+            console.error('Error deleting aviso:', err);
+            const isForbidden = err.status === 403 || err.message === '403';
+            const errorMsg = isForbidden
+                ? (typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Ez duzu ohar hau ezabatzeko baimenik.' : 'No tienes permiso para borrar este aviso.')
+                : (typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Errorea oharra ezabatzean.' : 'Error al borrar el aviso.');
+
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 right-5 z-50 bg-[#e6231e] text-white text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300';
+            toast.textContent = errorMsg;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            }, 100);
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        });
     }
 
     // Tab cross-syncing
@@ -1928,6 +2052,14 @@
                 <a href="#admin-registro-accesos" class="flex-shrink-0 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2.5 rounded-md text-gray-400 hover:text-white hover:bg-[#161616] transition-all flex items-center gap-2" data-text-es="Accesos" data-text-eu="Sarbideak">
                     <span class="material-symbols-outlined text-sm sm:text-base">history</span>
                     <span data-text-es="Accesos" data-text-eu="Sarbideak">Accesos</span>
+                </a>
+                <a href="#admin-comunicados" class="flex-shrink-0 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2.5 rounded-md text-gray-400 hover:text-white hover:bg-[#161616] transition-all flex items-center gap-2" data-text-es="Avisos" data-text-eu="Oharrak">
+                    <span class="material-symbols-outlined text-sm sm:text-base">campaign</span>
+                    <span data-text-es="Avisos" data-text-eu="Oharrak">Avisos</span>
+                </a>
+                <a href="#admin-alta-remero" class="flex-shrink-0 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2.5 rounded-md text-gray-400 hover:text-white hover:bg-[#161616] transition-all flex items-center gap-2" data-text-es="Alta Remero" data-text-eu="Alta Arraunlari">
+                    <span class="material-symbols-outlined text-sm sm:text-base">person_add</span>
+                    <span data-text-es="Alta Remero" data-text-eu="Alta Arraunlari">Alta Remero</span>
                 </a>
             `;
         } else if (tabId === 'equipo') {
@@ -3401,8 +3533,15 @@
         .then(data => {
             trainerDataCache = data;
             selectedTrainerSeason = data.temporada;
+            if (data && data.avisos && Array.isArray(data.avisos)) {
+                globalAvisosData = data.avisos;
+            } else {
+                globalAvisosData = [];
+            }
             renderTrainerDashboard(data);
             renderAdministracion(data);
+            if (typeof loadAndRenderNotices === 'function') loadAndRenderNotices();
+            if (typeof loadAndRenderTrainerAnnouncements === 'function') loadAndRenderTrainerAnnouncements();
 
             document.getElementById('loading-spinner').classList.add('hidden');
             if (currentActiveTab === 'equipo') {
@@ -4709,11 +4848,35 @@
         const adminBlocks = [
             'admin-alertas',
             'admin-gestion-usuarios',
-            'admin-registro-accesos'
+            'admin-registro-accesos',
+            'admin-comunicados',
+            'admin-alta-remero'
         ];
         adminBlocks.forEach(id => {
             const el = document.getElementById(id);
             if (el) observer.observe(el);
+        });
+
+        // Global delegate for anchor link smooth tab navigation
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a[href^="#"]');
+            if (!link) return;
+            const targetId = link.getAttribute('href').substring(1);
+            if (!targetId) return;
+
+            if (adminBlocks.includes(targetId)) {
+                if (currentActiveTab !== 'administracion') {
+                    switchTab('administracion');
+                }
+            } else if (equipoBlocks.includes(targetId)) {
+                if (currentActiveTab !== 'equipo') {
+                    switchTab('equipo');
+                }
+            } else if (profilePanels.includes(targetId)) {
+                if (currentActiveTab !== 'mis-datos') {
+                    switchTab('mis-datos');
+                }
+            }
         });
     });
 

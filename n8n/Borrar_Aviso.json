@@ -1,0 +1,528 @@
+{
+  "name": "Borrar_Aviso",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "borrar-aviso",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -880,
+        -16
+      ],
+      "id": "de7c730d-f300-4b5d-bc15-04c06da6547e",
+      "name": "Webhook",
+      "webhookId": "8d09e53b-33f7-489a-b8ff-a6ce1ce044d6"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"ID_INVALIDO\" }",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -176,
+        192
+      ],
+      "id": "66e4b777-b5de-406a-810c-28a833eb3472",
+      "name": "Respond_Error"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"ok\", \"code\": \"AVISO_DESACTIVADO\" }",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        704,
+        -320
+      ],
+      "id": "326e85d6-9cd8-4ac7-9d4e-d0caff8d3b55",
+      "name": "Respond_OK"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst avisoId = (body.aviso_id || '').toString().trim();\nconst solicitanteNombre = (body.solicitante_nombre || '').toString().trim();\nconst solicitanteRol = (body.solicitante_rol || '').toString().trim();\n\nconst valido = !!(avisoId && solicitanteNombre && solicitanteRol);\n\nreturn [{ json: { valido, avisoId, solicitanteNombre, solicitanteRol } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        -16
+      ],
+      "id": "e709d4e2-6ed6-441a-aec1-fa7be0b887b1",
+      "name": "Valida_Aviso_Id"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7e15f5b2-567b-47a0-89d1-715319abd8a2",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -464,
+        -16
+      ],
+      "id": "83881781-07f2-4cee-8b8d-321c255cbfe1",
+      "name": "IF_Id_Valido"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbleKQsn9qt6V3CwW",
+          "mode": "list",
+          "cachedResultName": "Avisos",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tbleKQsn9qt6V3CwW"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Activo": "No",
+            "id": "={{ $json.id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Titulo",
+              "displayName": "Titulo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Mensaje",
+              "displayName": "Mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Urgente",
+              "displayName": "Urgente",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Si",
+                  "value": "Si"
+                },
+                {
+                  "name": "No",
+                  "value": "No"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Autor_Nombre",
+              "displayName": "Autor_Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Autor_Rol",
+              "displayName": "Autor_Rol",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Entrenador",
+                  "value": "Entrenador"
+                },
+                {
+                  "name": "Admin",
+                  "value": "Admin"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Fecha_Publicacion",
+              "displayName": "Fecha_Publicacion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Activo",
+              "displayName": "Activo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Si",
+                  "value": "Si"
+                },
+                {
+                  "name": "No",
+                  "value": "No"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ID_Aviso",
+              "displayName": "ID_Aviso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        -320
+      ],
+      "id": "0c0c9ab6-1680-488d-b0d6-b5e9c001a35d",
+      "name": "Desactiva_Aviso",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## BORRAR AVISO\n**Siempre Activo** Es el flujo que se invoca cuando se borra un aviso desde el dashboard del entrenador o admin.",
+        "width": 960
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -880,
+        -384
+      ],
+      "typeVersion": 1,
+      "id": "66dbe233-f606-4e4c-9561-2ddf8520991a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbleKQsn9qt6V3CwW",
+          "mode": "list",
+          "cachedResultName": "Avisos",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tbleKQsn9qt6V3CwW"
+        },
+        "id": "={{ $json.avisoId }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -256,
+        -176
+      ],
+      "id": "91780324-9881-49b4-af53-ec53fb45b058",
+      "name": "Busca_Aviso_Original",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7e596ec3-1aca-479f-8441-10f93e0a0af9",
+              "leftValue": "={{ $json.tienePermiso }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        176,
+        -176
+      ],
+      "id": "d70c13cf-e7a9-4f7b-9a2e-60df28675882",
+      "name": "IF_Tiene_Permiso"
+    },
+    {
+      "parameters": {
+        "jsCode": "const solicitante = $('Valida_Aviso_Id').first().json;\nconst avisoOriginal = $input.first().json;\n\nconst tienePermiso = solicitante.solicitanteRol === 'Admin' ||\n                      avisoOriginal.fields?.Autor_Nombre === solicitante.solicitanteNombre;\n\nreturn [{ json: { ...avisoOriginal, tienePermiso } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        -176
+      ],
+      "id": "840df654-71f1-4da6-b161-04c8c3b14655",
+      "name": "Calcula_Permiso"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"SIN_PERMISO\" }",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        464,
+        0
+      ],
+      "id": "409be535-fcde-4eae-afc9-943da51ec9d9",
+      "name": "Respond_Sin_Permiso"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Valida_Aviso_Id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valida_Aviso_Id": {
+      "main": [
+        [
+          {
+            "node": "IF_Id_Valido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Id_Valido": {
+      "main": [
+        [
+          {
+            "node": "Busca_Aviso_Original",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desactiva_Aviso": {
+      "main": [
+        [
+          {
+            "node": "Respond_OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Aviso_Original": {
+      "main": [
+        [
+          {
+            "node": "Calcula_Permiso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcula_Permiso": {
+      "main": [
+        [
+          {
+            "node": "IF_Tiene_Permiso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Tiene_Permiso": {
+      "main": [
+        [
+          {
+            "node": "Desactiva_Aviso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_Sin_Permiso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "6d1bf747-7d81-4209-b953-9dee0068efb1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "Z89dGBoXVYd4NAkM",
+  "tags": []
+}

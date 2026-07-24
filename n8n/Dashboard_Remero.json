@@ -277,13 +277,13 @@
     },
     {
       "parameters": {
-        "jsCode": "// Temporada determinada por Code_Determina_Temporada\nconst temporada = $('Code_Determina_Temporada').first().json.temporada;\nconst temporadasDisponibles = $('Code_Determina_Temporada').first().json.temporadasDisponibles;\n\nconst remero = $('Busca_Remero').first().json.fields;\nconst plantillaItem = $('Busca_Plantilla_Remero').first().json;\nconst plantilla = plantillaItem.fields;\nconst plantillaId = plantillaItem.id;\nconst todasParticipaciones = $('Busca_Participaciones_Remero').all();\nconst todosPesos = $('Busca_Pesos_Remero').all();\nconst equipo = $('Busca_Equipo_Completo').all();\nconst regatas = $('Busca_Regatas_Temporada').all();\nconst calendario = $('Busca_Calendario').all();\nconst asistencias = $('Busca_Asistencias_Remero').all();\n\n// Filtrar participaciones y pesos en memoria\nconst participaciones = todasParticipaciones.filter(p =>\n  p.json.fields?.Remero_Temporada?.[0] === plantillaId\n);\nconst pesos = todosPesos.filter(p =>\n  p.json.fields?.Remero_Temporada?.[0] === plantillaId\n);\n\n// Datos personales\nconst nombreRemero = remero['Nombre Completo'];\nconst foto_url = `/remeros/${temporada}/${nombreRemero}.jpg`;\n\n// Temporadas disponibles\nconst temporadasDisponiblesRemero = $('Busca_Temporadas_Remero').all()\n  .map(t => {\n    const idUnico = t.json.fields?.ID_Unico || '';\n    const match = idUnico.match(/Temp\\. (\\d{4})/);\n    return match ? match[1] : null;\n  })\n  .filter(Boolean)\n  .sort((a, b) => Number(b) - Number(a));\n\n// Datos temporada\nconst temporadaData = {\n  pilar_a: plantilla?.Score_Pilar_A || 0,\n  puntos_anios: plantilla?.Puntos_Anios || 0,\n  puntos_nivel: plantilla?.Puntos_Nivel || 0,\n  puntos_entreno: plantilla?.Puntos_Entreno || 0,\n  calidad_entrenamiento: plantilla?.Calidad_Entrenamiento || 0,\n  bio_proa: plantilla?.Bio_Proa || 0,\n  bio_b1: plantilla?.Bio_B1_Marca || 0,\n  bio_b2: plantilla?.Bio_B2_Contramarca || 0,\n  bio_b3b4b5: plantilla?.Bio_B3B4B5_Motor || 0,\n  bio_b6: plantilla?.Bio_B6_Cobres || 0,\n  bio_patron: plantilla?.Bio_Patron || 0,\n  regatas_remadas: plantilla?.['Regatas Remadas'] || 0,\n  posicion: plantilla?.Posicion || ''\n};\n\n// Historial completo — todas las regatas de la temporada\nconst historialRegatas = regatas.map(r => {\n  const regataId = r.json.id;\n  const regataFields = r.json.fields;\n\n  const participacion = participaciones.find(p =>\n    p.json.fields?.Regata?.[0] === regataId\n  );\n\n  return {\n    regata: regataFields?.Nombre_Corto || '',\n    fecha: regataFields?.Fecha || '',\n    lugar: regataFields?.Lugar || '',\n    puesto_tripulacion: participacion\n      ? participacion.json.fields?.Puesto_Tripulacion || ''\n      : 'NR',\n    puntos_aizburua: regataFields?.Puntos_Aizburua || 0,\n    posicion_regata: regataFields?.Posicion_Regata || 0,\n    remado: participacion ? true : false\n  };\n}).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));\n\n// Historial pesos ordenado por fecha\nconst historialPesos = pesos.map(p => ({\n  fecha: p.json.fields?.Fecha || '',\n  peso: p.json.fields?.Peso || 0,\n  notas: p.json.fields?.Notas || ''\n})).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));\n\n// Equipo para rankings\nconst equipoData = equipo.map(e => ({\n  pilar_a: e.json.fields?.Score_Pilar_A || 0,\n  regatas_remadas: e.json.fields?.['Regatas Remadas'] || 0,\n  posicion: e.json.fields?.Posicion || '',\n  esElRemero: e.json.id === plantillaId\n}));\n\n// Calendario completo con asistencia del remero\nconst hoy = new Date();\nconst calendarioCompleto = calendario.map(c => {\n  const calendarioId = c.json.id;\n  const calendarioFields = c.json.fields;\n  const fechaRegata = new Date(calendarioFields?.Fecha);\n  const esFutura = fechaRegata > hoy;\n\n  // Buscar asistencia del remero para esta regata\n  const asistencia = asistencias.find(a =>\n    a.json.fields?.Remero_Temporada?.[0] === plantillaId &&\n    a.json.fields?.Regata_Calendario?.[0] === calendarioId\n  );\n\n  return {\n    id_calendario: calendarioFields?.ID_Calendario || '',\n    nombre_corto: calendarioFields?.Nombre_Corto || '',\n    fecha: calendarioFields?.Fecha || '',\n    lugar: calendarioFields?.Lugar || '',\n    es_futura: esFutura,\n    asistencia: asistencia ? asistencia.json.fields?.Asistencia || null : null\n  };\n}).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));\n\nconst totalRegatas = regatas.filter(r => r.json.id).length;\n\nreturn [{\n  json: {\n    remero: {\n      nombre: nombreRemero,\n      foto_url,\n      posicion: plantilla?.Posicion || '',\n      altura: remero?.Altura || 0,\n      anios_remando: remero?.Remando_Total || 0\n    },\n    temporada: {\n      anio: temporada,\n      ...temporadaData,\n      total_regatas_temporada: totalRegatas,\n      porcentaje_participacion: totalRegatas > 0\n        ? Math.round((temporadaData.regatas_remadas / totalRegatas) * 100)\n        : 0\n    },\n    historial_regatas: historialRegatas,\n    historial_pesos: historialPesos,\n    equipo: equipoData,\n    calendario: calendarioCompleto,\n    temporadas_disponibles: temporadasDisponiblesRemero,\n    temporada_activa: temporada\n  }\n}];"
+        "jsCode": "// Temporada determinada por Code_Determina_Temporada\nconst temporada = $('Code_Determina_Temporada').first().json.temporada;\nconst temporadasDisponibles = $('Code_Determina_Temporada').first().json.temporadasDisponibles;\n\nconst remero = $('Busca_Remero').first().json.fields;\nconst plantillaItem = $('Busca_Plantilla_Remero').first().json;\nconst plantilla = plantillaItem.fields;\nconst plantillaId = plantillaItem.id;\nconst todasParticipaciones = $('Busca_Participaciones_Remero').all();\nconst todosPesos = $('Busca_Pesos_Remero').all();\nconst equipo = $('Busca_Equipo_Completo').all();\nconst regatas = $('Busca_Regatas_Temporada').all();\nconst calendario = $('Busca_Calendario').all();\nconst asistencias = $('Busca_Asistencias_Remero').all();\n\n// Filtrar participaciones y pesos en memoria\nconst participaciones = todasParticipaciones.filter(p =>\n  p.json.fields?.Remero_Temporada?.[0] === plantillaId\n);\nconst pesos = todosPesos.filter(p =>\n  p.json.fields?.Remero_Temporada?.[0] === plantillaId\n);\n\n// Datos personales\nconst nombreRemero = remero['Nombre Completo'];\nconst foto_url = `/remeros/${temporada}/${nombreRemero}.jpg`;\n\n// Temporadas disponibles\nconst temporadasDisponiblesRemero = $('Busca_Temporadas_Remero').all()\n  .map(t => {\n    const idUnico = t.json.fields?.ID_Unico || '';\n    const match = idUnico.match(/Temp\\. (\\d{4})/);\n    return match ? match[1] : null;\n  })\n  .filter(Boolean)\n  .sort((a, b) => Number(b) - Number(a));\n\n// Datos temporada\nconst temporadaData = {\n  pilar_a: plantilla?.Score_Pilar_A || 0,\n  puntos_anios: plantilla?.Puntos_Anios || 0,\n  puntos_nivel: plantilla?.Puntos_Nivel || 0,\n  puntos_entreno: plantilla?.Puntos_Entreno || 0,\n  calidad_entrenamiento: plantilla?.Calidad_Entrenamiento || 0,\n  bio_proa: plantilla?.Bio_Proa || 0,\n  bio_b1: plantilla?.Bio_B1_Marca || 0,\n  bio_b2: plantilla?.Bio_B2_Contramarca || 0,\n  bio_b3b4b5: plantilla?.Bio_B3B4B5_Motor || 0,\n  bio_b6: plantilla?.Bio_B6_Cobres || 0,\n  bio_patron: plantilla?.Bio_Patron || 0,\n  regatas_remadas: plantilla?.['Regatas Remadas'] || 0,\n  posicion: plantilla?.Posicion || ''\n};\n\n// Historial completo — todas las regatas de la temporada\nconst historialRegatas = regatas.map(r => {\n  const regataId = r.json.id;\n  const regataFields = r.json.fields;\n\n  const participacion = participaciones.find(p =>\n    p.json.fields?.Regata?.[0] === regataId\n  );\n\n  return {\n    regata: regataFields?.Nombre_Corto || '',\n    fecha: regataFields?.Fecha || '',\n    lugar: regataFields?.Lugar || '',\n    puesto_tripulacion: participacion\n      ? participacion.json.fields?.Puesto_Tripulacion || ''\n      : 'NR',\n    puntos_aizburua: regataFields?.Puntos_Aizburua || 0,\n    posicion_regata: regataFields?.Posicion_Regata || 0,\n    remado: participacion ? true : false\n  };\n}).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));\n\n// Historial pesos ordenado por fecha\nconst historialPesos = pesos.map(p => ({\n  fecha: p.json.fields?.Fecha || '',\n  peso: p.json.fields?.Peso || 0,\n  notas: p.json.fields?.Notas || ''\n})).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));\n\n// Equipo para rankings\nconst equipoData = equipo.map(e => ({\n  pilar_a: e.json.fields?.Score_Pilar_A || 0,\n  regatas_remadas: e.json.fields?.['Regatas Remadas'] || 0,\n  posicion: e.json.fields?.Posicion || '',\n  esElRemero: e.json.id === plantillaId\n}));\n\n// Calendario completo con asistencia del remero\nconst hoy = new Date();\nconst calendarioCompleto = calendario.map(c => {\n  const calendarioId = c.json.id;\n  const calendarioFields = c.json.fields;\n  const fechaRegata = new Date(calendarioFields?.Fecha);\n  const esFutura = fechaRegata > hoy;\n\n  // Buscar asistencia del remero para esta regata\n  const asistencia = asistencias.find(a =>\n    a.json.fields?.Remero_Temporada?.[0] === plantillaId &&\n    a.json.fields?.Regata_Calendario?.[0] === calendarioId\n  );\n\n  return {\n    id_calendario: calendarioFields?.ID_Calendario || '',\n    nombre_corto: calendarioFields?.Nombre_Corto || '',\n    fecha: calendarioFields?.Fecha || '',\n    lugar: calendarioFields?.Lugar || '',\n    es_futura: esFutura,\n    asistencia: asistencia ? asistencia.json.fields?.Asistencia || null : null\n  };\n}).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));\n\nconst totalRegatas = regatas.filter(r => r.json.id).length;\n\n\n\nconst avisos = $('Busca_Avisos').all()\n  .filter(a => a.json.id) // descarta el item vacío que genera \"Always Output Data\" cuando no hay avisos\n  .map(a => ({\n    id: a.json.id,\n    titulo: a.json.fields?.Titulo || '',\n    mensaje: a.json.fields?.Mensaje || '',\n    urgente: a.json.fields?.Urgente === 'Si',\n    autor: `${a.json.fields?.Autor_Nombre || ''} (${a.json.fields?.Autor_Rol || ''})`,\n    fecha: a.json.fields?.Fecha_Publicacion || ''\n  }));\n\n\n\nreturn [{\n  json: {\n    remero: {\n      nombre: nombreRemero,\n      foto_url,\n      posicion: plantilla?.Posicion || '',\n      altura: remero?.Altura || 0,\n      anios_remando: remero?.Remando_Total || 0\n    },\n    temporada: {\n      anio: temporada,\n      ...temporadaData,\n      total_regatas_temporada: totalRegatas,\n      porcentaje_participacion: totalRegatas > 0\n        ? Math.round((temporadaData.regatas_remadas / totalRegatas) * 100)\n        : 0\n    },\n    historial_regatas: historialRegatas,\n    historial_pesos: historialPesos,\n    equipo: equipoData,\n    calendario: calendarioCompleto,\n    temporadas_disponibles: temporadasDisponiblesRemero,\n    temporada_activa: temporada,\n    avisos: avisos\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1520,
-        -16
+        1680,
+        -304
       ],
       "id": "024c0f7c-8428-4efe-9aa4-db517718a5c8",
       "name": " Code_Construye_Response"
@@ -299,8 +299,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1728,
-        -256
+        1904,
+        0
       ],
       "id": "de934d4a-fce6-4577-89fb-014380798e0c",
       "name": "Respond to Webhook"
@@ -436,7 +436,7 @@
     },
     {
       "parameters": {
-        "content": "## CAMBIO PASSWORD\n**Siempre Activo** Es el flujo que se invoca cuando desde la página web del dashboard del remero, desde una sección de \"Mi perfil\" o \"Configuración\" donde el usuario introduce su contraseña actual y la nueva",
+        "content": "## DASHBOARD_REMERO\n**Siempre Activo** Es el flujo que se invoca cuando se loga con el rol de remero y carga el dashboard. Tambien con el rol de admin y entrenador.",
         "width": 960
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -447,6 +447,51 @@
       "typeVersion": 1,
       "id": "7101ca5a-1c90-447e-9c6b-a3ec6512eb00",
       "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbleKQsn9qt6V3CwW",
+          "mode": "list",
+          "cachedResultName": "Avisos",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tbleKQsn9qt6V3CwW"
+        },
+        "filterByFormula": "{Activo} = \"Si\"",
+        "options": {},
+        "sort": {
+          "property": [
+            {
+              "field": "Fecha_Publicacion",
+              "direction": "desc"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1488,
+        -16
+      ],
+      "id": "784c08e5-431f-4f28-89ca-18e6f5f752a1",
+      "name": "Busca_Avisos",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -587,6 +632,17 @@
       "main": [
         [
           {
+            "node": "Busca_Avisos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Avisos": {
+      "main": [
+        [
+          {
             "node": " Code_Construye_Response",
             "type": "main",
             "index": 0
@@ -598,9 +654,13 @@
   "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
-  "versionId": "6e508cc8-b149-464b-ba81-05aba75ca788",
+  "versionId": "16ea278f-5136-4c55-9e06-06f0fc321644",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
