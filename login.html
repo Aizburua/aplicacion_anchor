@@ -223,7 +223,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V1.2.0
+                V1.3.0
             </span>
         </div>
         
@@ -352,6 +352,14 @@
                     sessionStorage.setItem('usuario_id', data.usuario_id || '');
                     sessionStorage.setItem('nombre', data.nombre || '');
                     sessionStorage.setItem('foto_url', data.foto_url || '');
+
+                    const nowIso = new Date().toISOString();
+                    const userEmail = (data.email || email || '').toLowerCase().trim();
+                    const userName = (data.nombre || '').toLowerCase().trim();
+                    if (userEmail) localStorage.setItem('last_access_' + userEmail, nowIso);
+                    if (userName) localStorage.setItem('last_access_' + userName, nowIso);
+                    if (data.remero_record_id) localStorage.setItem('last_access_' + data.remero_record_id, nowIso);
+                    if (data.usuario_id) localStorage.setItem('last_access_' + data.usuario_id, nowIso);
 
                     // redirect based on rol
                     if (finalRol === 'Remero') {

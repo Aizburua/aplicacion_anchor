@@ -12,7 +12,7 @@ El proyecto está construido utilizando HTML5, Tailwind CSS (a través de CDN in
 
 ### Archivos de la Aplicación (HTML)
 
-*   **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.2.0`.
+*   **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.3.0`.
 *   **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación hasta la consecución de la permanencia en la **Liga A en 2026** tras luchar contra el descenso directo y el play-off contra Bilbao.
 *   **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 *   **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario.
@@ -143,6 +143,11 @@ Permiten la gestión colectiva del club, diseño de alineaciones de las trainera
 ## 📈 Últimas Mejoras y Actualizaciones Visuales
 
 Recientemente hemos optimizado la interfaz y usabilidad de los paneles de usuario:
+
+*   **Versión V1.3.0 - Registro de Accesos, Nueva Columna de Total Accesos y Legibilidad de Tablas**:
+    - **Nueva Columna "Total Accesos"**: Se ha incorporado una columna dedicada en la tabla de *Registro de Accesos* del panel de administración (`dashboard-admin.html`), que extrae y visualiza dinámicamente la propiedad `total_accesos` del objeto de remeros retornado por el JSON.
+    - **Contraste y Diferenciación Visual en Encabezados**: Se han rediseñado los encabezados (`<thead>`) de las tablas de usuarios y registro de accesos en el panel de administración utilizando un fondo oscuro contrastado (`bg-[#18181c]`), borde inferior dorado (`border-b-2 border-yellow-500/50`) y tipografía dorada en negrita (`text-yellow-400 font-black`), permitiendo una clara separación visual respecto a las filas de datos.
+    - **Formateo y Persistencia de Último Acceso**: Se ha optimizado la función de formateo y extracción de fechas de *Último Acceso*, agregando compatibilidad con múltiples formatos de fecha/ISO y almacenamiento local de marcas temporales al iniciar sesión en `login.html`.
 
 *   **Versión V1.2.0 - Autorización y Gestión de Borrado de Avisos en Webhook**:
     - **Control de Borrado por Autor en Entrenadores**: En el panel de entrenador (`dashboard-entrenador.html`), el botón de borrar (icono de papelera) se muestra **únicamente si el autor del aviso coincide con el nombre del usuario con el que se ha iniciado sesión**. Si un comunicado fue publicado por otro técnico (por ejemplo, Javier) o por el Administrador, no aparecerá la papelera al acceder con una cuenta distinta. Cuando el usuario actual publica un aviso desde su propia cuenta, dicho aviso llevará su nombre como autor y mostrará el icono de borrar.

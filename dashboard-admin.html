@@ -949,13 +949,13 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm font-mono">
-                    <thead>
-                        <tr class="border-b border-[#2c2c2c] text-gray-400 uppercase tracking-wider">
-                            <th class="py-3 px-2" data-text-es="FOTO" data-text-eu="FOTOA">FOTO</th>
-                            <th class="py-3 px-2" data-text-es="NOMBRE" data-text-eu="IZENA">NOMBRE</th>
-                            <th class="py-3 px-2 text-center" data-text-es="ESTADO CUENTA" data-text-eu="KONTU EGOERA">ESTADO CUENTA</th>
-                            <th class="py-3 px-2 text-center" data-text-es="ÚLTIMO ACCESO" data-text-eu="AZKEN SARBIDEA">ÚLTIMO ACCESO</th>
-                            <th class="py-3 px-2 text-center" data-text-es="ACCIONES" data-text-eu="EKINTZAK">ACCIONES</th>
+                    <thead class="bg-[#18181c] border-b-2 border-yellow-500/50">
+                        <tr class="text-yellow-400 uppercase tracking-widest text-xs font-black">
+                            <th class="py-3.5 px-3" data-text-es="FOTO" data-text-eu="FOTOA">FOTO</th>
+                            <th class="py-3.5 px-3" data-text-es="NOMBRE" data-text-eu="IZENA">NOMBRE</th>
+                            <th class="py-3.5 px-3 text-center" data-text-es="ESTADO CUENTA" data-text-eu="KONTU EGOERA">ESTADO CUENTA</th>
+                            <th class="py-3.5 px-3 text-center" data-text-es="ÚLTIMO ACCESO" data-text-eu="AZKEN SARBIDEA">ÚLTIMO ACCESO</th>
+                            <th class="py-3.5 px-3 text-center" data-text-es="ACCIONES" data-text-eu="EKINTZAK">ACCIONES</th>
                         </tr>
                     </thead>
                     <tbody id="admin-user-management-body" class="divide-y divide-[#222222] text-[#e5e2e1]">
@@ -974,12 +974,13 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm font-mono">
-                    <thead>
-                        <tr class="border-b border-[#2c2c2c] text-gray-400 uppercase tracking-wider">
-                            <th class="py-3 px-2" data-text-es="FOTO" data-text-eu="FOTOA">FOTO</th>
-                            <th class="py-3 px-2" data-text-es="NOMBRE" data-text-eu="IZENA">NOMBRE</th>
-                            <th class="py-3 px-2 text-center" data-text-es="ÚLTIMO ACCESO" data-text-eu="AZKEN SARBIDEA">ÚLTIMO ACCESO</th>
-                            <th class="py-3 px-2 text-center" data-text-es="ESTADO CUENTA" data-text-eu="KONTU EGOERA">ESTADO CUENTA</th>
+                    <thead class="bg-[#18181c] border-b-2 border-yellow-500/50">
+                        <tr class="text-yellow-400 uppercase tracking-widest text-xs font-black">
+                            <th class="py-3.5 px-3" data-text-es="FOTO" data-text-eu="FOTOA">FOTO</th>
+                            <th class="py-3.5 px-3" data-text-es="NOMBRE" data-text-eu="IZENA">NOMBRE</th>
+                            <th class="py-3.5 px-3 text-center" data-text-es="ÚLTIMO ACCESO" data-text-eu="AZKEN SARBIDEA">ÚLTIMO ACCESO</th>
+                            <th class="py-3.5 px-3 text-center" data-text-es="TOTAL ACCESOS" data-text-eu="SARBIDE GUZTIRA">TOTAL ACCESOS</th>
+                            <th class="py-3.5 px-3 text-center" data-text-es="ESTADO CUENTA" data-text-eu="KONTU EGOERA">ESTADO CUENTA</th>
                         </tr>
                     </thead>
                     <tbody id="admin-access-log-body" class="divide-y divide-[#222222] text-[#e5e2e1]">
@@ -1214,7 +1215,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V1.2.0
+                V1.3.0
             </span>
         </div>
         
@@ -4881,11 +4882,71 @@
     });
 
     // Administrator Consola / Panel Helper Functions
-    function formatLastAccess(dateStr) {
-        if (!dateStr) return "N/A";
+    function getRawLastAccess(r) {
+        if (!r) return null;
+        let val = r.ultimo_acceso 
+            || r.ultimo_acceso_fecha 
+            || r.fecha_ultimo_acceso 
+            || r.last_access 
+            || r.last_login 
+            || r.ultimo_login 
+            || r.fecha_acceso 
+            || r.acceso 
+            || r.ult_acceso 
+            || r.fecha_registro 
+            || r.created_at;
+
+        if (!val || val === 'N/A' || val === 'null' || val === 'undefined') {
+            if (r.email) {
+                val = localStorage.getItem('last_access_' + r.email.toLowerCase().trim());
+            }
+            if (!val && r.nombre) {
+                val = localStorage.getItem('last_access_' + r.nombre.toLowerCase().trim());
+            }
+            if (!val && r.usuario_id) {
+                val = localStorage.getItem('last_access_' + r.usuario_id);
+            }
+            if (!val && r.remero_id) {
+                val = localStorage.getItem('last_access_' + r.remero_id);
+            }
+        }
+        return val;
+    }
+
+    function formatLastAccess(dateInput) {
+        if (!dateInput) return "N/A";
+        if (typeof dateInput === 'string' && (dateInput.trim() === '' || dateInput.toLowerCase() === 'n/a' || dateInput === 'null' || dateInput === 'undefined')) {
+            return "N/A";
+        }
+        
         try {
-            const d = new Date(dateStr.replace(/-/g, '/'));
-            if (isNaN(d.getTime())) return "N/A";
+            let d;
+            if (dateInput instanceof Date) {
+                d = dateInput;
+            } else if (typeof dateInput === 'number') {
+                d = new Date(dateInput);
+            } else if (typeof dateInput === 'string') {
+                const str = dateInput.trim();
+                // Check DD/MM/YYYY HH:mm or DD/MM/YYYY format
+                const ddmmyyyyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+                if (ddmmyyyyMatch) {
+                    const day = parseInt(ddmmyyyyMatch[1], 10);
+                    const month = parseInt(ddmmyyyyMatch[2], 10) - 1;
+                    const year = parseInt(ddmmyyyyMatch[3], 10);
+                    const hours = ddmmyyyyMatch[4] ? parseInt(ddmmyyyyMatch[4], 10) : 0;
+                    const minutes = ddmmyyyyMatch[5] ? parseInt(ddmmyyyyMatch[5], 10) : 0;
+                    d = new Date(year, month, day, hours, minutes);
+                } else {
+                    d = new Date(str);
+                    if (isNaN(d.getTime())) {
+                        d = new Date(str.replace(/-/g, '/'));
+                    }
+                }
+            } else {
+                d = new Date(dateInput);
+            }
+
+            if (!d || isNaN(d.getTime())) return "N/A";
             
             const pad = (n) => String(n).padStart(2, '0');
             const dd = pad(d.getDate());
@@ -4982,7 +5043,7 @@
                 `;
                 
                 // Last access formatted
-                const lastAccessText = formatLastAccess(r.ultimo_acceso);
+                const lastAccessText = formatLastAccess(getRawLastAccess(r));
                 const lastAccessHtml = `
                     <td class="py-3 px-2 text-center font-mono text-gray-300">
                         ${lastAccessText}
@@ -5037,11 +5098,17 @@
             
             // Filter only rowers with account
             const rowersWithAccount = equipo.filter(r => r.tiene_cuenta === true);
-            // Sort by ultimo_acceso descending
+            // Sort by last access descending
             rowersWithAccount.sort((a, b) => {
-                if (!a.ultimo_acceso) return 1;
-                if (!b.ultimo_acceso) return -1;
-                return new Date(b.ultimo_acceso) - new Date(a.ultimo_acceso);
+                const dateA = getRawLastAccess(a);
+                const dateB = getRawLastAccess(b);
+                if (!dateA) return 1;
+                if (!dateB) return -1;
+                const timeA = new Date(dateA).getTime();
+                const timeB = new Date(dateB).getTime();
+                if (isNaN(timeA)) return 1;
+                if (isNaN(timeB)) return -1;
+                return timeB - timeA;
             });
             
             rowersWithAccount.forEach(r => {
@@ -5065,10 +5132,24 @@
                 `;
                 
                 // Last access formatted
-                const lastAccessText = formatLastAccess(r.ultimo_acceso);
+                const lastAccessText = formatLastAccess(getRawLastAccess(r));
                 const lastAccessHtml = `
                     <td class="py-3 px-2 text-center font-mono text-gray-300">
                         ${lastAccessText}
+                    </td>
+                `;
+
+                // Total accesos from json
+                const totalAccesosNum = (r.total_accesos !== undefined && r.total_accesos !== null)
+                    ? r.total_accesos
+                    : ((r.accesos_totales !== undefined && r.accesos_totales !== null)
+                        ? r.accesos_totales
+                        : (r.num_accesos || 0));
+                const totalAccesosHtml = `
+                    <td class="py-3 px-2 text-center font-mono font-bold text-yellow-400 text-sm">
+                        <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-yellow-500/10 text-yellow-400 border border-yellow-500/30">
+                            ${totalAccesosNum}
+                        </span>
                     </td>
                 `;
                 
@@ -5093,7 +5174,7 @@
                     </td>
                 `;
                 
-                tr.innerHTML = photoHtml + nameHtml + lastAccessHtml + statusHtml;
+                tr.innerHTML = photoHtml + nameHtml + lastAccessHtml + totalAccesosHtml + statusHtml;
                 accessLogBody.appendChild(tr);
             });
         }

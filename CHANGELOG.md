@@ -5,6 +5,15 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-07-26
+
+### Añadido
+- **Nueva Columna "Total Accesos"**: Columna dedicada en la tabla de *Registro de Accesos* del panel de administración (`dashboard-admin.html`) para visualizar dinámicamente la propiedad `total_accesos` de los usuarios.
+
+### Cambiado
+- **Contraste y Diferenciación Visual en Encabezados**: Rediseño de los encabezados (`<thead>`) de las tablas de usuarios y registro de accesos en `dashboard-admin.html` con fondo oscuro (`bg-[#18181c]`), borde inferior dorado (`border-b-2 border-yellow-500/50`) y tipografía dorada en negrita (`text-yellow-400 font-black`).
+- **Formateo y Persistencia de Último Acceso**: Optimización de la función de formateo de fechas de *Último Acceso* para soportar múltiples formatos de fecha/ISO y almacenamiento local de marcas temporales en `login.html`.
+
 ## [1.2.0] - 2026-07-24
 
 ### Añadido
