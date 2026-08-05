@@ -1,0 +1,396 @@
+{
+  "name": "Registrar_Peso",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "registrar-peso",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -656,
+        -32
+      ],
+      "id": "370fbdf4-b41e-47ab-b708-6f868b35bb57",
+      "name": "Registro_Peso_Web",
+      "webhookId": "c58232d6-ebd3-48d8-ba42-330236e66870"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "={ID_Unico}=\"{{ $('Busca_Nombre_Remero').first().json.fields['Nombre Completo'] }} - Temp. {{ $('Registro_Peso_Web').first().json.body.temporada }}\"",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        -32
+      ],
+      "id": "a20a6e91-4583-47a1-b0e3-9cdce3b6fffe",
+      "name": "Busca_Plantilla",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5afb09d5-fb5e-40b1-af63-1d926c8d4a8d",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -16,
+        -32
+      ],
+      "id": "4d9e4e3b-d0d6-478d-9805-4f6144718917",
+      "name": "IF_Plantilla Existe"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"code\": \"REMERO_NO_ENCONTRADO\",\n  \"message\": \"No se encontró la ficha del remero para esta temporada.\"\n}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        320,
+        176
+      ],
+      "id": "6b178310-3f5e-4253-90c8-d9b85486c7a0",
+      "name": "Error_Plantilla"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblmuir3gXdfXuxaY",
+          "mode": "list",
+          "cachedResultName": "Historial_Pesos",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblmuir3gXdfXuxaY"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Remero_Temporada": "={{ [$('Busca_Plantilla').first().json.id] }}",
+            "Peso": "={{ $('Registro_Peso_Web').item.json.body.peso }}",
+            "Notas": "={{ $('Registro_Peso_Web').item.json.body.notas }}",
+            "Fecha": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID_Registro",
+              "displayName": "ID_Registro",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Remero_Temporada",
+              "displayName": "Remero_Temporada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Peso",
+              "displayName": "Peso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Notas",
+              "displayName": "Notas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha_Referencia",
+              "displayName": "Fecha_Referencia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "¿Es el ultimo?",
+              "displayName": "¿Es el ultimo?",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Temporada_Calculada",
+              "displayName": "Temporada_Calculada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        -208
+      ],
+      "id": "70ca3970-0a2e-41ef-9eb2-e8d8203d6279",
+      "name": "Create_Peso",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"ok\",\n  \"code\": \"PESO_REGISTRADO\",\n  \"message\": \"Peso registrado correctamente.\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        640,
+        -208
+      ],
+      "id": "f02b9812-60e4-4b7a-8efa-ac28aafebad8",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbloWzze757093JEY",
+          "mode": "list",
+          "cachedResultName": "Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tbloWzze757093JEY"
+        },
+        "id": "={{ $json.body.remero_record_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -448,
+        -32
+      ],
+      "id": "d4c82f00-b7e9-4a08-be81-2e54d833d679",
+      "name": "Busca_Nombre_Remero",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## REGISTRO_Peso\n**Siempre Activo** Es el flujo que se invoca cuando desde la página web del dashboard del remero, introducimos un peso.",
+        "width": 960
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -832,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "e8ba945a-0995-423f-9074-eeaa47c09358",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Registro_Peso_Web": {
+      "main": [
+        [
+          {
+            "node": "Busca_Nombre_Remero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Plantilla": {
+      "main": [
+        [
+          {
+            "node": "IF_Plantilla Existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Plantilla Existe": {
+      "main": [
+        [
+          {
+            "node": "Create_Peso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error_Plantilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create_Peso": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Nombre_Remero": {
+      "main": [
+        [
+          {
+            "node": "Busca_Plantilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false
+  },
+  "versionId": "b549f9ee-0ece-482c-b4eb-fe122943aaad",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "K3QxVCH0R5EjBgAL",
+  "tags": []
+}

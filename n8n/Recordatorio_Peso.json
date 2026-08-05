@@ -111,8 +111,8 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        144,
-        -32
+        432,
+        -208
       ],
       "id": "1ac700c8-f348-4c92-b600-0d9bad874312",
       "name": "Busca_Email_Remero",
@@ -128,14 +128,14 @@
       "parameters": {
         "sendTo": "={{ $json.fields.Email }}",
         "subject": "AIZBURUA — Pisua erregistratu / Registra tu peso",
-        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <style>\n    body { margin: 0; padding: 0; background-color: #131313; font-family: 'Arial', sans-serif; }\n  </style>\n</head>\n<body>\n  <div style=\"max-width: 500px; margin: 0 auto;\">\n    <div style=\"background-color: #e6231e; padding: 24px; text-align: center;\">\n      <h1 style=\"color: white; margin: 0; font-size: 28px; letter-spacing: 2px;\">AIZBURUA</h1>\n      <p style=\"color: rgba(255,255,255,0.8); margin: 4px 0 0; font-size: 12px; letter-spacing: 1px;\">ARRAUN BETERANOEN KLUBA</p>\n    </div>\n    <div style=\"background-color: #1c1b1b; padding: 32px;\">\n      <p style=\"color: #FFD700; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 16px;\">Gogorarazlea / Recordatorio</p>\n      <h2 style=\"color: #e5e2e1; font-size: 22px; margin: 0 0 16px;\">\n        Kaixo, {{ $('Busca_Email_Remero').item.json.fields['Nombre Completo'] }}!\n      </h2>\n      <p style=\"color: #e7bdb7; font-size: 15px; line-height: 1.6; margin: 0 0 12px;\">\n        {{ $('Busca_Remeros_Inactivos').item.json.fields.Alerta_Inactividad }} egun igaro dira zure azken pisua erregistratu zenuenetik.\n      </p>\n      <p style=\"color: #ae8882; font-size: 14px; line-height: 1.6; margin: 0 0 24px;\">\n        Han pasado {{ $('Busca_Remeros_Inactivos').item.json.fields.Alerta_Inactividad }} días desde que registraste tu último peso. Recuerda mantener el seguimiento para la temporada.\n      </p>\n      <div style=\"text-align: center; margin: 32px 0;\">\n        <a href=\"https://desarrollo-aizburua.vercel.app/login.html\" \n           style=\"background-color: #e6231e; color: white; padding: 16px 32px; text-decoration: none; font-size: 14px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; display: inline-block;\">\n          PISUA ERREGISTRATU / REGISTRAR PESO\n        </a>\n      </div>\n      <p style=\"color: #5d3f3b; font-size: 12px; line-height: 1.6; margin: 24px 0 0; border-top: 1px solid #353534; padding-top: 16px;\">\n        Mezu hau automatikoki bidali da / Este mensaje ha sido enviado automáticamente.<br>\n        AIZBURUA Arraun Beteranoen Kluba\n      </p>\n    </div>\n  </div>\n</body>\n</html>",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <style>\n    body { margin: 0; padding: 0; background-color: #131313; font-family: 'Arial', sans-serif; }\n  </style>\n</head>\n<body>\n  <div style=\"max-width: 500px; margin: 0 auto;\">\n    <div style=\"background-color: #e6231e; padding: 24px; text-align: center;\">\n      <h1 style=\"color: white; margin: 0; font-size: 28px; letter-spacing: 2px;\">AIZBURUA</h1>\n      <p style=\"color: rgba(255,255,255,0.8); margin: 4px 0 0; font-size: 12px; letter-spacing: 1px;\">ARRAUN BETERANOEN KLUBA</p>\n    </div>\n    <div style=\"background-color: #1c1b1b; padding: 32px;\">\n      <p style=\"color: #FFD700; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 16px;\">Gogorarazlea / Recordatorio</p>\n      <h2 style=\"color: #e5e2e1; font-size: 22px; margin: 0 0 16px;\">\n        Kaixo, {{ $('Busca_Email_Remero').item.json.fields['Nombre Completo'] }}!\n      </h2>\n      <p style=\"color: #e7bdb7; font-size: 15px; line-height: 1.6; margin: 0 0 12px;\">\n        {{ $('Busca_Remeros_Inactivos').item.json.fields.Alerta_Inactividad }} egun igaro dira zure azken pisua erregistratu zenuenetik.\n      </p>\n      <p style=\"color: #ae8882; font-size: 14px; line-height: 1.6; margin: 0 0 24px;\">\n        Han pasado {{ $('Busca_Remeros_Inactivos').item.json.fields.Alerta_Inactividad }} días desde que registraste tu último peso. Recuerda mantener el seguimiento para la temporada.\n      </p>\n      <div style=\"text-align: center; margin: 32px 0;\">\n        <a href=\"https://desarrollo-aizburua.vercel.app/login.html\" \n           style=\"background-color: #e6231e; color: white; padding: 16px 32px; text-decoration: none; font-size: 14px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; display: inline-block;\">\n          PISUA ERREGISTRATU / REGISTRAR PESO\n        </a>\n      </div>\n        <p style=\"color: #8a7570; font-size: 12px; line-height: 1.6; margin: 24px 0 0; border-top: 1px solid #353534; padding-top: 16px;\">\n  Mezu hau automatikoki bidali da / Este mensaje ha sido enviado automáticamente.<br>\n  AIZBURUA Arraun Beteranoen Kluba\n      </p>\n    </div>\n  </div>\n</body>\n</html>",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        656,
-        -112
+        960,
+        -224
       ],
       "id": "7b2738b3-6f65-406a-9b12-363b650c6195",
       "name": "Envia_Email",
@@ -155,7 +155,7 @@
       "type": "n8n-nodes-base.stickyNote",
       "position": [
         -768,
-        -288
+        -432
       ],
       "typeVersion": 1,
       "id": "bc85d649-7c0b-4b40-8663-b95a64573872",
@@ -189,11 +189,36 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        400,
-        -32
+        704,
+        -208
       ],
       "id": "94b518b1-0fea-4ef1-b95e-31b142fdd903",
       "name": "IF_Tiene_Email1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        128,
+        -224
+      ],
+      "id": "948bd92d-065c-4939-868f-8420155a0a6e",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        -224
+      ],
+      "id": "8dde5c84-b6f3-4567-b766-836acf8ab049",
+      "name": "Wait",
+      "webhookId": "c2af0d62-ae89-4f85-abe9-7d460815728e"
     }
   ],
   "pinData": {},
@@ -224,7 +249,7 @@
       "main": [
         [
           {
-            "node": "Busca_Email_Remero",
+            "node": "Loop Over Items",
             "type": "main",
             "index": 0
           }
@@ -250,6 +275,47 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Busca_Email_Remero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envia_Email": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     }
@@ -260,7 +326,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "337a128c-ca33-4252-88db-f6022c74ba00",
+  "versionId": "d2ddbb07-56b8-4fc7-a3ba-40dadca4893e",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

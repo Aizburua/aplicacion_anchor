@@ -97,7 +97,7 @@
             </div>
             <div id="profile-picture-container" class="relative flex items-center">
                 <div id="profile-picture-inner-container">
-                    <div onclick="toggleUserDropdown(event)" class="relative group cursor-pointer w-10 h-10 rounded-full border-2 border-yellow-500 hover:border-red-500 transition-all duration-300 shadow-md flex items-center justify-center bg-[#111111]" title="Menú de usuario / Erabiltzaile menua">
+                    <div onclick="toggleUserDropdown(event)" class="relative group cursor-pointer w-10 h-10 rounded-full border-2 border-yellow-500 hover:border-red-500 transition-all duration-300 shadow-md flex items-center justify-center bg-[#111111]" data-title-es="Menú de usuario" data-title-eu="Erabiltzaile menua" title="Menú de usuario">
                         <!-- Profile Icon Fallback -->
                         <span class="material-symbols-outlined text-yellow-400 text-2xl group-hover:brightness-50 transition-all duration-300">account_circle</span>
                         
@@ -495,6 +495,23 @@
             </div>
         </div>
 
+        <!-- Row 2a2: Próximos Entrenamientos (Full Width) -->
+        <div id="panel-proximos-entrenamientos" class="glass-card rounded p-6 sm:p-8 md:p-12 border border-[#222222] flex flex-col justify-between scroll-mt-24 w-full mt-8">
+            <div>
+                <h3 class="text-xl sm:text-2xl md:text-3xl text-red-500 uppercase tracking-wider font-extrabold mb-8 flex items-center gap-3 border-b border-[#222222]/50 pb-5">
+                    <span class="material-symbols-outlined text-3xl md:text-4xl text-red-500">fitness_center</span>
+                    <span data-text-es="PRÓXIMOS ENTRENAMIENTOS" data-text-eu="HURRENGO ENTRENAMENDUAK">PRÓXIMOS ENTRENAMIENTOS</span>
+                </h3>
+                
+                <div id="entrenamientos-list-body" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- Populated dynamically -->
+                </div>
+                <div id="no-entrenamientos-msg" class="hidden text-center text-gray-500 py-12 font-mono uppercase text-base" data-text-es="NO HAY PRÓXIMOS ENTRENAMIENTOS PROGRAMADOS" data-text-eu="EZ DAGO HURRENGO ENTRENAMENDURIK PROGRAMATUTA">
+                    NO HAY PRÓXIMOS ENTRENAMIENTOS PROGRAMADOS
+                </div>
+            </div>
+        </div>
+
         <!-- Row 2b: Weight History & Control Block (Full Width) -->
         <div id="panel-control-peso" class="glass-card rounded p-6 sm:p-8 md:p-10 border border-[#222222] flex flex-col justify-between scroll-mt-24 w-full">
             <div>
@@ -692,7 +709,7 @@
         <div id="block-asistencia" class="glass-card rounded p-6 sm:p-8 border border-[#222222] bg-black/50 scroll-mt-24">
             <h3 class="text-xl text-yellow-500 uppercase tracking-wider font-extrabold mb-6 flex items-center gap-3 border-b border-[#222222]/50 pb-4">
                 <span class="material-symbols-outlined text-3xl text-yellow-500">check_circle</span>
-                <span data-text-es="MATRIZ DE ASISTENCIA Y CONVOCATORIAS" data-text-eu="ASISTENTZIA MATRIZEA ETA DEIALDIAK">MATRIZ DE ASISTENCIA Y CONVOCATORIAS</span>
+                <span data-text-es="ASISTENCIA Y CONVOCATORIAS A REGATAS" data-text-eu="ASISTENTZIA ETA ESTROPADETAKO DEIALDIAK">ASISTENCIA Y CONVOCATORIAS A REGATAS</span>
             </h3>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-sm sm:text-base">
@@ -739,6 +756,59 @@
                         <!-- Populated dynamically -->
                     </tbody>
                 </table>
+            </div>
+        </div>
+
+        <!-- BLOCK — Gestión de Entrenamientos -->
+        <div id="block-entrenamientos" class="glass-card rounded p-6 sm:p-8 border border-[#222222] bg-black/50 scroll-mt-24 mb-8">
+            <h3 class="text-xl text-yellow-500 uppercase tracking-wider font-extrabold mb-6 flex items-center gap-3 border-b border-[#222222]/50 pb-4">
+                <span class="material-symbols-outlined text-3xl text-yellow-500">fitness_center</span>
+                <span data-text-es="GESTIÓN DE ENTRENAMIENTOS" data-text-eu="ENTRENAMENDUEN KUDEAKETA">GESTIÓN DE ENTRENAMIENTOS</span>
+            </h3>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Publicar Entrenamiento Form -->
+                <div class="lg:col-span-5 bg-black/40 border border-[#222] p-6 rounded-xl">
+                    <p class="text-gray-400 text-xs sm:text-sm mb-6" data-text-es="Programa una nueva sesión de entrenamiento para el equipo. Se mostrará en las convocatorias próximas." data-text-eu="Programatu taldearen entrenamendu saio berri bat. Hurrengo deialdietan agertuko da.">
+                        Programa una nueva sesión de entrenamiento para el equipo. Se mostrará en las convocatorias próximas.
+                    </p>
+                    
+                    <form id="trainer-training-session-form" onsubmit="publishAdminTrainingSession(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-yellow-500 font-bold uppercase tracking-widest mb-2" data-text-es="FECHA Y HORA" data-text-eu="DATA ETA ORDUA">FECHA Y HORA</label>
+                            <input id="trainer-training-date" type="datetime-local" required class="w-full bg-[#111] border border-[#222] rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-yellow-500 transition-all font-mono">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-yellow-500 font-bold uppercase tracking-widest mb-2" data-text-es="TIPO DE SESIÓN" data-text-eu="SAIO MOTA">TIPO DE SESIÓN</label>
+                            <select id="trainer-training-type" required class="w-full bg-[#111] border border-[#222] rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-yellow-500 transition-all font-mono">
+                                <option value="Gimnasio">Gimnasio</option>
+                                <option value="Agua">Agua</option>
+                                <option value="Ambas">Ambas</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-yellow-500 font-bold uppercase tracking-widest mb-2" data-text-es="NOTAS" data-text-eu="OHARRAK">NOTAS</label>
+                            <textarea id="trainer-training-notes" rows="3" placeholder="Notas opcionales..." data-placeholder-es="Notas opcionales..." data-placeholder-eu="Aukerako oharrak..." class="w-full bg-[#111] border border-[#222] rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-yellow-500 transition-all font-mono resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold uppercase tracking-widest py-3 rounded-lg text-xs sm:text-sm transition-all shadow-lg shadow-yellow-500/10 active:scale-[0.98]">
+                            <span data-text-es="PUBLICAR ENTRENAMIENTO" data-text-eu="ENTRENAMENDUA ARGITARATU">PUBLICAR ENTRENAMIENTO</span>
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Próximos Entrenamientos List -->
+                <div class="lg:col-span-7 flex flex-col justify-between">
+                    <div class="bg-black/30 border border-[#222]/60 rounded-xl p-5 h-full flex flex-col">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-4 pb-2 border-b border-[#222]" data-text-es="PRÓXIMOS ENTRENAMIENTOS" data-text-eu="HURRENGO ENTRENAMENDUAK">PRÓXIMOS ENTRENAMIENTOS</h4>
+                        
+                        <div id="trainer-entrenamientos-list" class="space-y-4 max-h-[500px] overflow-y-auto pr-2 scrollbar-thin">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1215,7 +1285,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V1.3.0
+                V1.5.0
             </span>
         </div>
         
@@ -1235,7 +1305,7 @@
     let remeroDataCache = null;
     let trainerDataCache = null;
     let selectedRowerSeason = null;
-    let selectedTrainerSeason = "2026";
+    let selectedTrainerSeason = null;
     let lineupState = {}; // Seat ID -> Rower ID
 
     // Chart.js object pointers to allow destroying & recreating cleanly on refresh
@@ -1498,6 +1568,10 @@
             const val = el.getAttribute(`data-placeholder-${lang}`);
             if (val) el.setAttribute('placeholder', val);
         });
+        document.querySelectorAll('[data-title-es]').forEach(el => {
+            const val = el.getAttribute(`data-title-${lang}`);
+            if (val) el.setAttribute('title', val);
+        });
         
         // Active selector styling
         document.querySelectorAll('.lang-selector').forEach(s => {
@@ -1633,6 +1707,7 @@
             const date = formatAvisoDate(notice.fecha || notice.date || '');
             const urgentText = currentLang === 'eu' ? 'GARRANTZITSUA' : 'URGENTE';
             
+            const deleteNoticeTitle = typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Ezabatu' : 'Eliminar';
             return `
                 <div class="bg-[#111] border border-[#222] p-5 rounded-xl flex items-start justify-between gap-4 transition-all hover:border-[#333]">
                     <div class="min-w-0 flex-1">
@@ -1643,7 +1718,7 @@
                         <p class="text-gray-300 text-xs sm:text-sm leading-relaxed mb-3 whitespace-pre-wrap">${content}</p>
                         <span class="text-xs text-gray-400 font-mono block">${date}${author ? ' — ' + author : ''}</span>
                     </div>
-                    <button onclick="deleteAnnouncement('${noticeId}')" class="flex-shrink-0 text-red-500 hover:text-white bg-red-500/10 hover:bg-red-600 border border-red-500/20 hover:border-transparent p-2.5 rounded-lg transition-all flex items-center justify-center mt-1" title="Eliminar / Ezabatu">
+                    <button onclick="deleteAnnouncement('${noticeId}')" class="flex-shrink-0 text-red-500 hover:text-white bg-red-500/10 hover:bg-red-600 border border-red-500/20 hover:border-transparent p-2.5 rounded-lg transition-all flex items-center justify-center mt-1" title="${deleteNoticeTitle}">
                         <span class="material-symbols-outlined text-base">delete</span>
                     </button>
                 </div>
@@ -1705,7 +1780,7 @@
             }, 3000);
 
             if (typeof loadTrainerDashboardData === 'function') {
-                loadTrainerDashboardData(selectedTrainerSeason || '2026');
+                loadTrainerDashboardData(selectedTrainerSeason);
             }
         })
         .catch(err => {
@@ -1746,7 +1821,7 @@
         })
         .then(() => {
             if (typeof loadTrainerDashboardData === 'function') {
-                loadTrainerDashboardData(selectedTrainerSeason || '2026');
+                loadTrainerDashboardData(selectedTrainerSeason);
             }
         })
         .catch(err => {
@@ -1767,6 +1842,592 @@
                 toast.classList.add('translate-y-10', 'opacity-0');
                 setTimeout(() => toast.remove(), 300);
             }, 4000);
+        });
+    }
+
+    // --- GESTIÓN DE ENTRENAMIENTOS (ADMIN) ---
+    function formatAdminTrainingDateTime(dateStr) {
+        if (!dateStr) return '--';
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return dateStr;
+        const dateFormatted = d.toLocaleDateString(typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'eu-ES' : 'es-ES', {
+            weekday: 'short',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        });
+        const timeFormatted = d.toLocaleTimeString(typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'eu-ES' : 'es-ES', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        return `${dateFormatted} - ${timeFormatted}`;
+    }
+
+    window.trainingRowerListsMap = {};
+
+    function toggleTrainingRowerList(safeId, type, btnEl) {
+        let container = null;
+        if (btnEl && btnEl.closest) {
+            const card = btnEl.closest('.bg-black\\/50') || btnEl.parentElement.parentElement;
+            if (card) {
+                container = card.querySelector('.training-rower-box') || card.querySelector(`[id^="training-rowers-"]`);
+            }
+        }
+        if (!container) {
+            container = document.getElementById(`training-rowers-${safeId}`);
+        }
+        if (!container) return;
+
+        const data = (window.trainingRowerListsMap && window.trainingRowerListsMap[safeId]) || { siList: [], noList: [], pendienteList: [] };
+
+        if (!container.classList.contains('hidden') && container.dataset.activeType === type) {
+            container.classList.add('hidden');
+            container.dataset.activeType = '';
+            return;
+        }
+
+        container.dataset.activeType = type;
+        container.classList.remove('hidden');
+
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        let title = '';
+        let badgeClass = '';
+        let names = [];
+
+        if (type === 'si') {
+            title = isEu ? '✅ BAI (ETORRIKO DIRA)' : '✅ SÍ (ASISTIRÁN)';
+            badgeClass = 'bg-green-950/60 text-green-400 border-green-500/30';
+            names = data.siList || [];
+        } else if (type === 'no') {
+            title = isEu ? '❌ EZ (EZ DIRA ETORRIKO)' : '❌ NO (NO ASISTIRÁN)';
+            badgeClass = 'bg-red-950/60 text-red-400 border-red-500/30';
+            names = data.noList || [];
+        } else {
+            title = isEu ? '❓ ERANTZUN GABE' : '❓ SIN RESPONDER';
+            badgeClass = 'bg-gray-900 text-gray-300 border-gray-700';
+            names = data.pendienteList || [];
+        }
+
+        let namesHtml = '';
+        if (names.length === 0) {
+            namesHtml = `<p class="text-gray-500 italic py-1 font-mono">${isEu ? 'Ez dago remerorik zerrenda honetan.' : 'No hay remeros en esta lista.'}</p>`;
+        } else {
+            namesHtml = `
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                    ${names.map(name => `
+                        <span class="inline-block ${badgeClass} border px-2.5 py-1 rounded text-xs font-bold font-mono">
+                            ${name}
+                        </span>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        container.innerHTML = `
+            <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-[#222]">
+                <span class="font-bold text-xs uppercase tracking-wider text-yellow-500">${title} (${names.length})</span>
+                <button type="button" onclick="this.closest('.training-rower-box, [id^=\\'training-rowers-\\']').classList.add('hidden')" class="text-gray-400 hover:text-white text-xs px-1 font-bold">✕</button>
+            </div>
+            ${namesHtml}
+        `;
+    }
+
+    function renderAdminEntrenamientos(entrenamientosList) {
+        const listContainers = [
+            document.getElementById('admin-entrenamientos-list'),
+            document.getElementById('trainer-entrenamientos-list')
+        ].filter(Boolean);
+
+        if (listContainers.length === 0) return;
+
+        if (!entrenamientosList || entrenamientosList.length === 0) {
+            const emptyHtml = `
+                <div class="text-center text-gray-500 italic py-8 text-xs sm:text-sm font-mono uppercase" data-text-es="No hay próximos entrenamientos programados." data-text-eu="Ez dago hurrengo entrenamendurik programatuta.">
+                    ${typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Ez dago hurrengo entrenamendurik programatuta.' : 'No hay próximos entrenamientos programados.'}
+                </div>
+            `;
+            listContainers.forEach(c => c.innerHTML = emptyHtml);
+            return;
+        }
+
+        const futureSessions = entrenamientosList
+            .filter(s => s && (s.es_futura === true || s.es_futura === 'true' || s.es_futura === 1))
+            .sort((a, b) => new Date(a.fecha || 0) - new Date(b.fecha || 0));
+
+        if (futureSessions.length === 0) {
+            const emptyHtml = `
+                <div class="text-center text-gray-500 italic py-8 text-xs sm:text-sm font-mono uppercase" data-text-es="No hay próximos entrenamientos programados." data-text-eu="Ez dago hurrengo entrenamendurik programatuta.">
+                    ${typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Ez dago hurrengo entrenamendurik programatuta.' : 'No hay próximos entrenamientos programados.'}
+                </div>
+            `;
+            listContainers.forEach(c => c.innerHTML = emptyHtml);
+            return;
+        }
+
+        const fullTeam = (typeof trainerDataCache !== 'undefined' && trainerDataCache && Array.isArray(trainerDataCache.equipo)) 
+            ? trainerDataCache.equipo 
+            : ((window.dashboardData && Array.isArray(window.dashboardData.equipo)) ? window.dashboardData.equipo : []);
+
+        window.trainingRowerListsMap = window.trainingRowerListsMap || {};
+
+        const html = futureSessions.map(s => {
+            const id = s.id_entrenamiento || s.id || '';
+            const safeId = String(id).replace(/[^a-zA-Z0-9]/g, '-');
+            const fechaStr = formatAdminTrainingDateTime(s.fecha);
+            const tipo = s.tipo_sesion || s.tipo || 'Gimnasio';
+            const notas = s.notas || '';
+
+            let rawConfirmados = s.remeros_confirmados || s.asistencias || s.confirmaciones || s.respuestas || s.remeros || s.asistencia_remeros || [];
+            if (typeof rawConfirmados === 'string') {
+                try { rawConfirmados = JSON.parse(rawConfirmados); } catch (e) {}
+            }
+
+            const siList = [];
+            const noList = [];
+            const answeredSet = new Set();
+
+            if (Array.isArray(s.si_lista)) s.si_lista.forEach(n => { if (typeof n === 'string' && n.trim()) { const name = n.trim(); siList.push(name); answeredSet.add(name.toLowerCase()); } });
+            if (Array.isArray(s.no_lista)) s.no_lista.forEach(n => { if (typeof n === 'string' && n.trim()) { const name = n.trim(); noList.push(name); answeredSet.add(name.toLowerCase()); } });
+
+            if (Array.isArray(rawConfirmados)) {
+                rawConfirmados.forEach(r => {
+                    if (!r) return;
+                    if (typeof r === 'string') {
+                        const name = r.trim();
+                        if (name && !siList.includes(name)) siList.push(name);
+                        if (name) answeredSet.add(name.toLowerCase());
+                        return;
+                    }
+                    const val = (r.asistencia || r.estado || r.respuesta || r.confirmacion || r.valor || '').toString().toLowerCase();
+                    let rName = (r.nombre || r.remero || r.remero_nombre || r.usuario || r.name || (r.id_unico ? r.id_unico.split(' - ')[0] : '') || '').trim();
+                    if (val === 'si' || val === 'sí' || val === 'yes') {
+                        if (rName && !siList.includes(rName)) siList.push(rName);
+                        if (rName) answeredSet.add(rName.toLowerCase());
+                    } else if (val === 'no') {
+                        if (rName && !noList.includes(rName)) noList.push(rName);
+                        if (rName) answeredSet.add(rName.toLowerCase());
+                    }
+                });
+            }
+
+            const pendienteList = [];
+            fullTeam.forEach(member => {
+                const mName = (member.nombre || member.remero || '').trim();
+                if (mName && !answeredSet.has(mName.toLowerCase())) {
+                    pendienteList.push(mName);
+                }
+            });
+
+            siList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+            noList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+            pendienteList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
+            const countSi = siList.length || s.count_si || s.si || 0;
+            const countNo = noList.length || s.count_no || s.no || 0;
+            let countPendiente = fullTeam.length ? pendienteList.length : (s.count_pendiente !== undefined ? s.count_pendiente : (s.pendiente || 0));
+
+            window.trainingRowerListsMap[safeId] = {
+                siList: siList,
+                noList: noList,
+                pendienteList: pendienteList
+            };
+
+            const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+            const yesLabel = isEu ? 'Bai' : 'Sí';
+            const noLabel = isEu ? 'Ez' : 'No';
+            const pendingLabel = isEu ? 'Erantzun gabe' : 'Sin responder';
+            const editBtnTitle = isEu ? 'Editatu' : 'Editar';
+            const deleteBtnTitle = isEu ? 'Ezabatu' : 'Eliminar';
+            const titleSi = isEu ? 'Ikus Bai erantzun duten arraunlariak' : 'Ver remeros que confirmaron Sí';
+            const titleNo = isEu ? 'Ikus Ez erantzun duten arraunlariak' : 'Ver remeros que confirmaron No';
+            const titlePending = isEu ? 'Ikus erantzun gabe dauden arraunlariak' : 'Ver remeros pendientes';
+
+            return `
+                <div class="bg-black/50 border border-[#222] p-4 rounded-xl hover:border-yellow-500/30 transition-all flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap mb-1">
+                                <span class="text-sm sm:text-base font-extrabold text-white uppercase tracking-wide font-mono">${fechaStr}</span>
+                                <span class="bg-yellow-500/10 text-yellow-400 border border-yellow-500/30 px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider">${tipo}</span>
+                            </div>
+                            ${notas ? `<p class="text-gray-300 text-xs sm:text-sm mt-1 whitespace-pre-wrap">${notas}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="openAdminTrainingEditModal('${id}')" class="text-yellow-500 hover:text-white bg-yellow-500/10 hover:bg-yellow-500/30 border border-yellow-500/20 p-2 rounded-lg transition-all flex items-center justify-center" title="${editBtnTitle}">
+                                <span class="material-symbols-outlined text-base">edit</span>
+                            </button>
+                            <button onclick="deleteAdminTrainingSession('${id}')" class="text-red-500 hover:text-white bg-red-500/10 hover:bg-red-600 border border-red-500/20 hover:border-transparent p-2 rounded-lg transition-all flex items-center justify-center" title="${deleteBtnTitle}">
+                                <span class="material-symbols-outlined text-base">delete</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center gap-2 pt-2 border-t border-[#222]/80 text-xs font-mono flex-wrap">
+                            <button type="button" onclick="toggleTrainingRowerList('${safeId}', 'si', this)" class="text-green-400 bg-green-950/40 hover:bg-green-900/60 border border-green-500/30 px-2.5 py-1 rounded font-bold transition-all flex items-center gap-1 cursor-pointer" title="${titleSi}">
+                                ✓ ${yesLabel}: ${countSi}
+                            </button>
+                            <button type="button" onclick="toggleTrainingRowerList('${safeId}', 'no', this)" class="text-red-400 bg-red-950/40 hover:bg-red-900/60 border border-red-500/30 px-2.5 py-1 rounded font-bold transition-all flex items-center gap-1 cursor-pointer" title="${titleNo}">
+                                ✗ ${noLabel}: ${countNo}
+                            </button>
+                            <button type="button" onclick="toggleTrainingRowerList('${safeId}', 'pending', this)" class="text-gray-400 bg-gray-900 hover:bg-gray-800 border border-gray-700/50 px-2.5 py-1 rounded font-bold transition-all flex items-center gap-1 cursor-pointer" title="${titlePending}">
+                                ? ${pendingLabel}: ${countPendiente}
+                            </button>
+                        </div>
+                        <div id="training-rowers-${safeId}" class="training-rower-box hidden mt-2 p-3 bg-[#111] border border-[#222] rounded-lg text-xs font-mono"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        listContainers.forEach(c => c.innerHTML = html);
+    }
+
+    function publishAdminTrainingSession(event) {
+        event.preventDefault();
+        const form = event.target;
+        const dateInput = form ? form.querySelector('input[type="datetime-local"]') : document.getElementById('admin-training-date');
+        const typeInput = form ? form.querySelector('select') : document.getElementById('admin-training-type');
+        const notesInput = form ? form.querySelector('textarea') : document.getElementById('admin-training-notes');
+
+        const fecha = dateInput ? dateInput.value : '';
+        const tipo = typeInput ? typeInput.value : 'Gimnasio';
+        const notas = notesInput ? notesInput.value.trim() : '';
+
+        if (!fecha) return;
+
+        let adminName = sessionStorage.getItem('nombre') 
+            || sessionStorage.getItem('remero_nombre') 
+            || (window.dashboardData && window.dashboardData.remero && window.dashboardData.remero.nombre) 
+            || 'Administrador';
+
+        const submitBtn = form ? form.querySelector('button[type="submit"]') : document.querySelector('#admin-training-session-form button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
+        fetch('https://appia.mi-lab.es/webhook/publicar-entrenamiento', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                fecha: fecha,
+                tipo_sesion: tipo,
+                notas: notas,
+                autor_nombre: adminName,
+                autor_rol: 'Admin'
+            })
+        })
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+        })
+        .then(() => {
+            const form = document.getElementById('admin-training-session-form');
+            if (form) form.reset();
+
+            if (typeof loadTrainerDashboardData === 'function') {
+                loadTrainerDashboardData(selectedTrainerSeason);
+            }
+
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 right-5 z-50 bg-green-500 text-black text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300';
+            toast.textContent = typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'ENTRENAMENDUA ARRASTALDEZ ARGITARATU DA' : 'ENTRENAMIENTO PUBLICADO CON ÉXITO';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-10', 'opacity-0'), 100);
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        })
+        .catch(err => {
+            console.error('Error publishing training session:', err);
+            alert(typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Errorea entrenamendua argitaratzean.' : 'Error al publicar el entrenamiento.');
+        })
+        .finally(() => {
+            if (submitBtn) submitBtn.disabled = false;
+        });
+    }
+
+    function openAdminTrainingEditModal(id) {
+        if (!trainerDataCache || !trainerDataCache.entrenamientos) return;
+        const session = trainerDataCache.entrenamientos.find(s => (s.id_entrenamiento || s.id) == id);
+        if (!session) return;
+
+        document.getElementById('admin-edit-training-id').value = id;
+        
+        if (session.fecha) {
+            const d = new Date(session.fecha);
+            if (!isNaN(d.getTime())) {
+                const pad = num => String(num).padStart(2, '0');
+                const localIso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+                document.getElementById('admin-edit-training-date').value = localIso;
+            } else {
+                document.getElementById('admin-edit-training-date').value = session.fecha;
+            }
+        } else {
+            document.getElementById('admin-edit-training-date').value = '';
+        }
+
+        document.getElementById('admin-edit-training-type').value = session.tipo_sesion || session.tipo || 'Gimnasio';
+        document.getElementById('admin-edit-training-notes').value = session.notas || '';
+
+        const modal = document.getElementById('admin-training-edit-modal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('div').classList.remove('scale-95');
+            }, 50);
+        }
+    }
+
+    function closeAdminTrainingEditModal() {
+        const modal = document.getElementById('admin-training-edit-modal');
+        if (modal) {
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+    }
+
+    function submitAdminTrainingEdit(event) {
+        event.preventDefault();
+        const id = document.getElementById('admin-edit-training-id').value;
+        const fecha = document.getElementById('admin-edit-training-date').value;
+        const tipo = document.getElementById('admin-edit-training-type').value;
+        const notas = document.getElementById('admin-edit-training-notes').value.trim();
+
+        if (!id || !fecha) return;
+
+        let adminName = sessionStorage.getItem('nombre') 
+            || sessionStorage.getItem('remero_nombre') 
+            || (window.dashboardData && window.dashboardData.remero && window.dashboardData.remero.nombre) 
+            || 'Administrador';
+
+        const submitBtn = document.querySelector('#admin-training-edit-form button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
+        fetch('https://appia.mi-lab.es/webhook/editar-entrenamiento', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id_entrenamiento: id,
+                entrenamiento_id: id,
+                fecha: fecha,
+                tipo_sesion: tipo,
+                notas: notas,
+                solicitante_nombre: adminName,
+                solicitante_rol: 'Admin'
+            })
+        })
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+        })
+        .then(() => {
+            closeAdminTrainingEditModal();
+            if (typeof loadTrainerDashboardData === 'function') {
+                loadTrainerDashboardData(selectedTrainerSeason);
+            }
+
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 right-5 z-50 bg-green-500 text-black text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300';
+            toast.textContent = typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'ENTRENAMENDUA EGOKI EDITATU DA' : 'ENTRENAMIENTO EDITADO CON ÉXITO';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-10', 'opacity-0'), 100);
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        })
+        .catch(err => {
+            console.error('Error editing training session:', err);
+            alert(typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Errorea entrenamendua editatzean.' : 'Error al editar el entrenamiento.');
+        })
+        .finally(() => {
+            if (submitBtn) submitBtn.disabled = false;
+        });
+    }
+
+    function deleteAdminTrainingSession(id) {
+        if (!id) return;
+        if (!confirm(typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Ziur zaude entrenamendu hau ezabatu nahi duzula?' : '¿Estás seguro de que deseas eliminar este entrenamiento?')) {
+            return;
+        }
+
+        let adminName = sessionStorage.getItem('nombre') 
+            || sessionStorage.getItem('remero_nombre') 
+            || (window.dashboardData && window.dashboardData.remero && window.dashboardData.remero.nombre) 
+            || 'Administrador';
+
+        fetch('https://appia.mi-lab.es/webhook/borrar-entrenamiento', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id_entrenamiento: id,
+                entrenamiento_id: id,
+                solicitante_nombre: adminName,
+                solicitante_rol: 'Admin'
+            })
+        })
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+        })
+        .then(() => {
+            if (typeof loadTrainerDashboardData === 'function') {
+                loadTrainerDashboardData(selectedTrainerSeason);
+            }
+
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 right-5 z-50 bg-green-500 text-black text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300';
+            toast.textContent = typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'ENTRENAMENDUA EZABATU DA' : 'ENTRENAMIENTO ELIMINADO CON ÉXITO';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-10', 'opacity-0'), 100);
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        })
+        .catch(err => {
+            console.error('Error deleting training session:', err);
+            alert(typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Errorea entrenamendua ezabatzean.' : 'Error al borrar el entrenamiento.');
+        });
+    }
+
+    // --- PROXIMOS ENTRENAMIENTOS (MIS DATOS / ROWER VIEW) ---
+    function formatTrainingDateTime(dateStr) {
+        return formatAdminTrainingDateTime(dateStr);
+    }
+
+    function renderProximosEntrenamientos(entrenamientosList) {
+        const listContainer = document.getElementById('entrenamientos-list-body');
+        const noEntrenamientosMsg = document.getElementById('no-entrenamientos-msg');
+        
+        if (!listContainer) return;
+        
+        listContainer.innerHTML = '';
+        
+        const futureSessions = (entrenamientosList || [])
+            .filter(s => s && (s.es_futura === true || s.es_futura === 'true' || s.es_futura === 1))
+            .sort((a, b) => {
+                const dA = a && a.fecha ? new Date(a.fecha).getTime() : 0;
+                const dB = b && b.fecha ? new Date(b.fecha).getTime() : 0;
+                return (isNaN(dA) ? 0 : dA) - (isNaN(dB) ? 0 : dB);
+            });
+
+        if (futureSessions.length === 0) {
+            if (noEntrenamientosMsg) noEntrenamientosMsg.classList.remove('hidden');
+            return;
+        }
+
+        if (noEntrenamientosMsg) noEntrenamientosMsg.classList.add('hidden');
+
+        futureSessions.forEach(session => {
+            const id = session.id_entrenamiento || session.id || '';
+            const safeId = String(id).replace(/[^a-zA-Z0-9]/g, '-');
+            const fechaStr = formatTrainingDateTime(session.fecha);
+            const tipo = session.tipo_sesion || session.tipo || 'Gimnasio';
+            const notas = session.notas || '';
+            const asistenciaVal = session.mi_asistencia;
+
+            const isSi = asistenciaVal === 'Si' || asistenciaVal === 'Sí' || asistenciaVal === 'Yes';
+            const isNo = asistenciaVal === 'No';
+
+            const btnSiClass = isSi
+                ? 'bg-green-600 text-white border border-green-500 font-extrabold shadow-lg shadow-green-900/40 px-4 py-2 rounded-lg text-xs sm:text-sm uppercase tracking-wider transition-all scale-[1.02]'
+                : 'bg-green-950/40 text-green-400 border border-green-500/30 hover:bg-green-900/60 font-bold px-4 py-2 rounded-lg text-xs sm:text-sm uppercase tracking-wider transition-all';
+
+            const btnNoClass = isNo
+                ? 'bg-red-600 text-white border border-red-500 font-extrabold shadow-lg shadow-red-900/40 px-4 py-2 rounded-lg text-xs sm:text-sm uppercase tracking-wider transition-all scale-[1.02]'
+                : 'bg-red-950/40 text-red-400 border border-red-500/30 hover:bg-red-900/60 font-bold px-4 py-2 rounded-lg text-xs sm:text-sm uppercase tracking-wider transition-all';
+
+            const yesLabelEs = "✅ SÍ ASISTIRÉ";
+            const yesLabelEu = "✅ ETORRIKO NAIZ";
+            const noLabelEs = "❌ NO ASISTIRÉ";
+            const noLabelEu = "❌ EZ NAIZ ETORRIKO";
+
+            const card = document.createElement('div');
+            card.className = "bg-black/50 border border-[#222] p-5 sm:p-6 rounded-xl hover:border-red-500/30 transition-all flex flex-col justify-between gap-4";
+            card.innerHTML = `
+                <div>
+                    <div class="flex items-center justify-between gap-3 flex-wrap mb-2">
+                        <span class="text-base sm:text-lg font-extrabold text-white uppercase tracking-wide font-mono">${fechaStr}</span>
+                        <span class="bg-red-500/10 text-red-400 border border-red-500/30 px-3 py-1 rounded text-xs font-bold uppercase tracking-wider">${tipo}</span>
+                    </div>
+                    ${notas ? `<p class="text-gray-300 text-xs sm:text-sm mt-2 whitespace-pre-wrap font-sans bg-[#111] p-3 rounded border border-[#222]">${notas}</p>` : ''}
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-3 pt-3 border-t border-[#222]" id="training-actions-${safeId}">
+                        <button onclick="confirmTrainingAsistencia('${String(id).replace(/'/g, "\\'")}', 'Si')" class="${btnSiClass}">
+                            ${typeof currentLang !== 'undefined' && currentLang === 'eu' ? yesLabelEu : yesLabelEs}
+                        </button>
+                        <button onclick="confirmTrainingAsistencia('${String(id).replace(/'/g, "\\'")}', 'No')" class="${btnNoClass}">
+                            ${typeof currentLang !== 'undefined' && currentLang === 'eu' ? noLabelEu : noLabelEs}
+                        </button>
+                    </div>
+                    <p id="training-error-${safeId}" class="hidden text-red-500 text-xs font-mono uppercase mt-2"></p>
+                </div>
+            `;
+
+            listContainer.appendChild(card);
+        });
+    }
+
+    function confirmTrainingAsistencia(entrenamientoId, asistencia) {
+        const rowerRecordId = sessionStorage.getItem('remero_record_id') || '';
+        const nombre = sessionStorage.getItem('nombre') || (window.dashboardData && window.dashboardData.remero && window.dashboardData.remero.nombre) || '';
+        const activeSeasonSelect = document.getElementById('season-selector');
+        const season = activeSeasonSelect ? activeSeasonSelect.value : (window.dashboardData && window.dashboardData.temporada && window.dashboardData.temporada.anio) || '2026';
+        
+        const id_unico = `${nombre} - Temp. ${season}`;
+        const safeId = String(entrenamientoId).replace(/[^a-zA-Z0-9]/g, '-');
+        const container = document.getElementById(`training-actions-${safeId}`);
+        const originalHtml = container ? container.innerHTML : '';
+        
+        if (container) {
+            container.innerHTML = `<span class="text-xs text-gray-400 italic animate-pulse font-bold uppercase tracking-wider font-mono">${typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Gordetzen...' : 'Guardando...'}</span>`;
+        }
+
+        fetch('https://appia.mi-lab.es/webhook/confirmar-asistencia-entrenamiento', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                remero_record_id: rowerRecordId,
+                id_unico: id_unico,
+                entrenamiento_id: entrenamientoId,
+                asistencia: asistencia
+            })
+        })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error('HTTP ' + res.status);
+            }
+            return res.json().catch(() => ({}));
+        })
+        .then(() => {
+            if (window.dashboardData && Array.isArray(window.dashboardData.entrenamientos)) {
+                const item = window.dashboardData.entrenamientos.find(e => (e.id || e.id_entrenamiento) == entrenamientoId);
+                if (item) {
+                    item.mi_asistencia = asistencia;
+                }
+            }
+            renderProximosEntrenamientos((window.dashboardData && window.dashboardData.entrenamientos) || []);
+        })
+        .catch(err => {
+            console.error('Error confirming training attendance:', err);
+            if (container) {
+                container.innerHTML = originalHtml;
+            }
+            const errorMsgEl = document.getElementById(`training-error-${safeId}`);
+            if (errorMsgEl) {
+                errorMsgEl.textContent = typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Errorea asistentzia baieztatzean' : 'Error al confirmar asistencia';
+                errorMsgEl.classList.remove('hidden');
+                setTimeout(() => errorMsgEl.classList.add('hidden'), 4000);
+            } else {
+                alert(typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Errorea asistentzia baieztatzean' : 'Error al confirmar asistencia');
+            }
         });
     }
 
@@ -1800,7 +2461,7 @@
             const container = document.getElementById('profile-picture-inner-container');
             if (container) {
                 container.innerHTML = `
-                    <div onclick="toggleUserDropdown(event)" class="relative group cursor-pointer w-10 h-10 rounded-full border-2 border-yellow-500 hover:border-red-500 transition-all duration-300 shadow-md flex items-center justify-center bg-[#111111]" title="Menú de usuario / Erabiltzaile menua">
+                    <div onclick="toggleUserDropdown(event)" class="relative group cursor-pointer w-10 h-10 rounded-full border-2 border-yellow-500 hover:border-red-500 transition-all duration-300 shadow-md flex items-center justify-center bg-[#111111]" data-title-es="Menú de usuario" data-title-eu="Erabiltzaile menua" title="Menú de usuario">
                         <!-- Profile Image -->
                         <img class="h-full w-full rounded-full object-cover transition-all duration-300 group-hover:brightness-50 shadow-md" 
                              src="${formattedPhoto}" 
@@ -1837,7 +2498,7 @@
                     const container = document.getElementById('profile-picture-inner-container');
                     if (container) {
                         container.innerHTML = `
-                            <div onclick="toggleUserDropdown(event)" class="relative group cursor-pointer w-10 h-10 rounded-full border-2 border-yellow-500 hover:border-red-500 transition-all duration-300 shadow-md flex items-center justify-center bg-[#111111]" title="Menú de usuario / Erabiltzaile menua">
+                            <div onclick="toggleUserDropdown(event)" class="relative group cursor-pointer w-10 h-10 rounded-full border-2 border-yellow-500 hover:border-red-500 transition-all duration-300 shadow-md flex items-center justify-center bg-[#111111]" data-title-es="Menú de usuario" data-title-eu="Erabiltzaile menua" title="Menú de usuario">
                                 <img class="h-full w-full rounded-full object-cover transition-all duration-300 group-hover:brightness-50 shadow-md" 
                                      src="${formattedPhoto}" 
                                      alt="Avatar" 
@@ -2081,6 +2742,10 @@
                     <span class="material-symbols-outlined text-sm sm:text-base">sports_score</span>
                     <span data-text-es="Regatas" data-text-eu="Estropadak">Regatas</span>
                 </a>
+                <a href="#block-entrenamientos" class="flex-shrink-0 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2.5 rounded-md text-gray-400 hover:text-white hover:bg-[#161616] transition-all flex items-center gap-2" data-text-es="Entrenamientos" data-text-eu="Entrenamenduak">
+                    <span class="material-symbols-outlined text-sm sm:text-base">fitness_center</span>
+                    <span data-text-es="Entrenamientos" data-text-eu="Entrenamenduak">Entrenamientos</span>
+                </a>
                 <a href="#block-comunicados" class="flex-shrink-0 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2.5 rounded-md text-gray-400 hover:text-white hover:bg-[#161616] transition-all flex items-center gap-2" data-text-es="Comunicados" data-text-eu="Oharrak">
                     <span class="material-symbols-outlined text-sm sm:text-base">campaign</span>
                     <span data-text-es="Comunicados" data-text-eu="Oharrak">Comunicados</span>
@@ -2100,9 +2765,13 @@
                     <span class="material-symbols-outlined text-sm sm:text-base">directions_boat</span>
                     <span data-text-es="Regatas" data-text-eu="Estropadak">Regatas</span>
                 </a>
-                <a href="#panel-calendario-asistencia" class="flex-shrink-0 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2.5 rounded-md text-gray-400 hover:text-white hover:bg-[#161616] transition-all flex items-center gap-2" data-text-es="Calendario" data-text-eu="Egutegia">
+                <a href="#panel-calendario-asistencia" class="flex-shrink-0 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2.5 rounded-md text-gray-400 hover:text-white hover:bg-[#161616] transition-all flex items-center gap-2" data-text-es="Asistencia Regatas" data-text-eu="Estropada Asistentzia">
                     <span class="material-symbols-outlined text-sm sm:text-base">calendar_month</span>
-                    <span data-text-es="Calendario" data-text-eu="Egutegia">Calendario</span>
+                    <span data-text-es="Asistencia Regatas" data-text-eu="Estropada Asistentzia">Asistencia Regatas</span>
+                </a>
+                <a href="#panel-proximos-entrenamientos" class="flex-shrink-0 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2.5 rounded-md text-gray-400 hover:text-white hover:bg-[#161616] transition-all flex items-center gap-2" data-text-es="Entrenamientos" data-text-eu="Entrenamenduak">
+                    <span class="material-symbols-outlined text-sm sm:text-base">fitness_center</span>
+                    <span data-text-es="Entrenamientos" data-text-eu="Entrenamenduak">Entrenamientos</span>
                 </a>
                 <a href="#panel-control-peso" class="flex-shrink-0 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2.5 rounded-md text-gray-400 hover:text-white hover:bg-[#161616] transition-all flex items-center gap-2" data-text-es="Peso" data-text-eu="Pisua">
                     <span class="material-symbols-outlined text-sm sm:text-base">monitor_weight</span>
@@ -2278,7 +2947,7 @@
         const topNavAvatar = document.getElementById('profile-picture-inner-container');
         if (topNavAvatar && photoUrl) {
             topNavAvatar.innerHTML = `
-                <div onclick="toggleUserDropdown(event)" class="relative group cursor-pointer w-10 h-10 rounded-full border-2 border-yellow-500 hover:border-red-500 transition-all duration-300 shadow-md flex items-center justify-center bg-[#111111]" title="Menú de usuario / Erabiltzaile menua">
+                <div onclick="toggleUserDropdown(event)" class="relative group cursor-pointer w-10 h-10 rounded-full border-2 border-yellow-500 hover:border-red-500 transition-all duration-300 shadow-md flex items-center justify-center bg-[#111111]" data-title-es="Menú de usuario" data-title-eu="Erabiltzaile menua" title="Menú de usuario">
                     <!-- Profile Image -->
                     <img class="h-full w-full rounded-full object-cover transition-all duration-300 group-hover:brightness-50 shadow-md" 
                          src="${photoUrl}" 
@@ -2384,6 +3053,7 @@
         // Load workouts & RSVPs
         loadWorkoutLogs();
         renderRowerRsvps(data.convocatorias || []);
+        renderProximosEntrenamientos(data.entrenamientos || []);
 
         // Tables & Charts
         renderRowerRacesTable(data.historial_regatas || [], remero.nombre, team, temp.anio || '');
@@ -2706,9 +3376,7 @@
                 const safeId = r.id_calendario.replace(/[^a-zA-Z0-9]/g, '-');
                 const containerId = `calendar-actions-${safeId}`;
 
-                if (!isFuture) {
-                    attendanceContent = `<span class="text-gray-600 font-mono">-</span>`;
-                } else if (isSuccess) {
+                if (isSuccess) {
                     const successTextEs = "¡GUARDADO! ✓";
                     const successTextEu = "GORDE DA! ✓";
                     attendanceContent = `
@@ -2718,24 +3386,8 @@
                             </span>
                         </div>
                     `;
-                } else if (!hasAttendance || isEditing) {
-                    const labelYesEs = "✅ ASISTIRÉ";
-                    const labelYesEu = "✅ ETORRIKO NAIZ";
-                    const labelNoEs = "❌ NO ASISTIRÉ";
-                    const labelNoEu = "❌ EZ NAIZ ETORRIKO";
-                    
-                    attendanceContent = `
-                        <div class="flex gap-2 justify-center items-center" id="${containerId}">
-                            <button onclick="confirmCalendarAsistencia('${r.id_calendario.replace(/'/g, "\\'")}', 'Si')" class="bg-green-950/40 text-green-400 border border-green-500/30 hover:bg-green-900/60 transition-colors px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider">
-                                ${currentLang === 'eu' ? labelYesEu : labelYesEs}
-                            </button>
-                            <button onclick="confirmCalendarAsistencia('${r.id_calendario.replace(/'/g, "\\'")}', 'No')" class="bg-red-950/40 text-red-400 border border-red-500/30 hover:bg-red-900/60 transition-colors px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider">
-                                ${currentLang === 'eu' ? labelNoEu : labelNoEs}
-                            </button>
-                        </div>
-                    `;
-                } else {
-                    // Confirmed Si or No
+                } else if (hasAttendance && !isEditing) {
+                    // Confirmed Si or No (shown for both past and future races)
                     const isSi = r.asistencia === 'Si' || r.asistencia === 'Sí' || r.asistencia === 'Yes';
                     const badgeClass = isSi 
                         ? 'bg-green-950/40 text-green-400 border border-green-500/30' 
@@ -2754,6 +3406,26 @@
                             </button>
                         </div>
                     `;
+                } else if (isFuture) {
+                    // Future race without attendance or being edited
+                    const labelYesEs = "✅ ASISTIRÉ";
+                    const labelYesEu = "✅ ETORRIKO NAIZ";
+                    const labelNoEs = "❌ NO ASISTIRÉ";
+                    const labelNoEu = "❌ EZ NAIZ ETORRIKO";
+                    
+                    attendanceContent = `
+                        <div class="flex gap-2 justify-center items-center" id="${containerId}">
+                            <button onclick="confirmCalendarAsistencia('${r.id_calendario.replace(/'/g, "\\'")}', 'Si')" class="bg-green-950/40 text-green-400 border border-green-500/30 hover:bg-green-900/60 transition-colors px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider">
+                                ${currentLang === 'eu' ? labelYesEu : labelYesEs}
+                            </button>
+                            <button onclick="confirmCalendarAsistencia('${r.id_calendario.replace(/'/g, "\\'")}', 'No')" class="bg-red-950/40 text-red-400 border border-red-500/30 hover:bg-red-900/60 transition-colors px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider">
+                                ${currentLang === 'eu' ? labelNoEu : labelNoEs}
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    // Past race with no attendance
+                    attendanceContent = `<span class="text-gray-600 font-mono">-</span>`;
                 }
 
                 mainTr.innerHTML = `
@@ -3350,7 +4022,23 @@
                     x: { grid: { color: '#222' }, ticks: { color: '#888', font: { size: 8 } } },
                     y: { grid: { color: '#222' }, ticks: { color: '#888', font: { size: 9 } } }
                 },
-                plugins: { legend: { display: false } }
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return (currentLang === 'eu' ? 'Pisua: ' : 'Peso: ') + context.parsed.y + ' kg';
+                            },
+                            afterLabel: function(context) {
+                                const item = weights[context.dataIndex];
+                                if (item && item.notas && String(item.notas).trim()) {
+                                    return (currentLang === 'eu' ? 'Oharrak: ' : 'Notas: ') + String(item.notas).trim();
+                                }
+                                return '';
+                            }
+                        }
+                    }
+                }
             }
         });
     }
@@ -3506,6 +4194,13 @@
                         callbacks: {
                             label: function(context) {
                                 return `${currentLang === 'eu' ? 'Pisua' : 'Peso'}: ${context.parsed.y} kg`;
+                            },
+                            afterLabel: function(context) {
+                                const item = sortedWeights[context.dataIndex];
+                                if (item && item.notas && String(item.notas).trim()) {
+                                    return `${currentLang === 'eu' ? 'Oharrak' : 'Notas'}: ${String(item.notas).trim()}`;
+                                }
+                                return '';
                             }
                         }
                     }
@@ -3516,16 +4211,18 @@
 
 
     // ----------------- TAB 2 (EQUIPO / COACH API) -----------------
-    function loadTrainerDashboardData(season = "2026") {
+    function loadTrainerDashboardData(season = null) {
         document.getElementById('loading-spinner').classList.remove('hidden');
         document.getElementById('tab-content-equipo').classList.add('hidden');
         document.getElementById('tab-content-administracion').classList.add('hidden');
         document.getElementById('error-card').classList.add('hidden');
 
+        const bodyData = season ? { temporada: season } : {};
+
         fetch('https://appia.mi-lab.es/webhook/dashboard-entrenador', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ temporada: season })
+            body: JSON.stringify(bodyData)
         })
         .then(res => {
             if (!res.ok) throw new Error();
@@ -3615,6 +4312,32 @@
         renderTrainerWeightTable(data.equipo || []);
         renderTrainerAttendanceTable(data.equipo || [], data.calendario || []);
         renderTrainerSimulator(data.equipo || []);
+        renderAdminEntrenamientos(data.entrenamientos || []);
+    }
+
+    function formatResumenEntrenamientos(resumen) {
+        if (!resumen) return '';
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        const parts = [];
+
+        const aguaLabel = isEu ? 'Ura' : 'Agua';
+        const gymLabel = isEu ? 'Gimnasioa' : 'Gimnasio';
+        const ambasLabel = isEu ? 'Biak' : 'Ambas';
+
+        if (resumen.agua && typeof resumen.agua.total !== 'undefined' && Number(resumen.agua.total) > 0) {
+            parts.push(`${aguaLabel}: ${resumen.agua.asistidos || 0}/${resumen.agua.total}`);
+        }
+
+        if (resumen.gimnasio && typeof resumen.gimnasio.total !== 'undefined' && Number(resumen.gimnasio.total) > 0) {
+            parts.push(`${gymLabel}: ${resumen.gimnasio.asistidos || 0}/${resumen.gimnasio.total}`);
+        }
+
+        if (resumen.ambas && typeof resumen.ambas.total !== 'undefined' && Number(resumen.ambas.total) > 0) {
+            parts.push(`${ambasLabel}: ${resumen.ambas.asistidos || 0}/${resumen.ambas.total}`);
+        }
+
+        if (parts.length === 0) return '';
+        return parts.join(' · ');
     }
 
     // Block 2 Ranking with editable technical level
@@ -3637,13 +4360,19 @@
                 rowClass = 'bg-red-950/15 text-red-100 hover:bg-red-900/10';
             }
 
+            const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
+            const resumenHtml = resumenStr ? `<div class="text-[11px] text-gray-400 font-mono font-normal mt-0.5">${resumenStr}</div>` : '';
+
             return `
                 <tr class="${rowClass} transition-colors border-b border-[#222222]">
                     <td class="py-4 px-3 sm:px-4 relative pl-6">
                         ${indicatorBar}
                         <img src="${r.foto_url}" class="h-10 w-10 rounded-full object-cover border-2 border-yellow-500/20 shadow-md" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                     </td>
-                    <td class="py-4 px-3 sm:px-4 font-bold text-white text-sm sm:text-base">${r.nombre}</td>
+                    <td class="py-4 px-3 sm:px-4 font-bold text-white text-sm sm:text-base">
+                        <div>${r.nombre}</div>
+                        ${resumenHtml}
+                    </td>
                     <td class="py-4 px-3 sm:px-4 text-gray-300 text-sm sm:text-base">${r.posicion || '-'}</td>
                     <td class="py-4 px-3 sm:px-4 text-center font-mono text-sm sm:text-base">${r.regatas_remadas || 0}</td>
                     <td id="tech-level-cell-${r.remero_id || r.plantilla_id}" class="py-4 px-3 sm:px-4 text-center font-extrabold text-sm sm:text-base bg-yellow-500/5 border-x border-yellow-500/10">
@@ -4007,13 +4736,19 @@
             const alertText = r.alerta_inactividad ? `${r.alerta_inactividad} d` : '-';
             const rId = r.remero_record_id || r.record_id || r.remero_id || r.plantilla_id || '';
 
+            const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
+            const resumenHtml = resumenStr ? `<div class="text-[11px] text-gray-400 font-mono font-normal mt-0.5">${resumenStr}</div>` : '';
+
             return `
                 <tr class="${rowClass} transition-colors border-b border-[#222222]">
                     <td class="py-4 px-3 sm:px-4 relative pl-6">
                         ${indicatorBar}
                         <img src="${r.foto_url}" class="h-10 w-10 rounded-full object-cover border-2 border-yellow-500/20 shadow-md" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                     </td>
-                    <td class="py-4 px-3 sm:px-4 font-bold text-white text-sm sm:text-base">${r.nombre}</td>
+                    <td class="py-4 px-3 sm:px-4 font-bold text-white text-sm sm:text-base">
+                        <div>${r.nombre}</div>
+                        ${resumenHtml}
+                    </td>
                     <td class="py-4 px-3 sm:px-4 text-center text-white font-mono font-bold text-sm sm:text-base">${lastWeight}</td>
                     <td class="py-4 px-3 sm:px-4 text-center text-gray-300 font-mono text-sm sm:text-base">${lastDate}</td>
                     <td class="py-4 px-3 sm:px-4 text-center font-bold text-yellow-500 font-mono text-sm sm:text-base">${alertText}</td>
@@ -4102,19 +4837,19 @@
                 if (asistenciaVal === 'Si' || asistenciaVal === 'SÍ' || asistenciaVal === 'si' || asistenciaVal === 'sí') {
                     cellContent = `
                         <div class="flex items-center justify-center">
-                            <span class="material-symbols-outlined text-green-500 font-black text-2xl sm:text-3xl" title="Sí / Bai">check_circle</span>
+                            <span class="material-symbols-outlined text-green-500 font-black text-2xl sm:text-3xl" title="${currentLang === 'eu' ? 'Bai' : 'Sí'}">check_circle</span>
                         </div>
                     `;
                 } else if (asistenciaVal === 'No' || asistenciaVal === 'no' || asistenciaVal === 'NO') {
                     cellContent = `
                         <div class="flex items-center justify-center">
-                            <span class="material-symbols-outlined text-red-500 font-black text-2xl sm:text-3xl" title="No / Ez">cancel</span>
+                            <span class="material-symbols-outlined text-red-500 font-black text-2xl sm:text-3xl" title="${currentLang === 'eu' ? 'Ez' : 'No'}">cancel</span>
                         </div>
                     `;
                 } else {
                     cellContent = `
                         <div class="flex items-center justify-center">
-                            <span class="material-symbols-outlined text-gray-500 font-black text-2xl sm:text-3xl opacity-40" title="Pendiente / Zain">help_outline</span>
+                            <span class="material-symbols-outlined text-gray-500 font-black text-2xl sm:text-3xl opacity-40" title="${currentLang === 'eu' ? 'Zain' : 'Pendiente'}">help_outline</span>
                         </div>
                     `;
                 }
@@ -4126,11 +4861,17 @@
                 `;
             });
 
+            const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
+            const resumenHtml = resumenStr ? `<span class="text-[11px] text-gray-400 font-mono font-normal block mt-0.5">${resumenStr}</span>` : '';
+
             tbodyHtml += `
                 <tr class="hover:bg-white/5 transition-colors border-b border-[#222222]">
                     <td class="py-4 px-3 sm:px-4 flex items-center gap-3">
                         <img src="${r.foto_url}" class="h-10 w-10 rounded-full object-cover border-2 border-yellow-500/20 shadow-md" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
-                        <span class="font-bold text-white text-sm sm:text-base truncate">${r.nombre}</span>
+                        <div>
+                            <span class="font-bold text-white text-sm sm:text-base truncate block">${r.nombre}</span>
+                            ${resumenHtml}
+                        </div>
                     </td>
                     ${rowerCellsHtml}
                 </tr>
@@ -4386,12 +5127,16 @@
         }
 
         container.innerHTML = list.map(r => {
+            const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
+            const resumenHtml = resumenStr ? `<span class="text-[11px] text-yellow-500/80 block leading-normal mt-1 font-mono">${resumenStr}</span>` : '';
+
             return `
                 <div draggable="true" ondragstart="handleDragStart(event, '${r.remero_id || r.plantilla_id}', 'available')" class="bg-black/60 border border-[#222] hover:border-yellow-500/50 p-4 rounded-lg shadow-md flex items-center gap-4 cursor-grab active:cursor-grabbing transition-all select-none">
                     <img src="${r.foto_url}" class="h-16 w-16 rounded-full object-cover border-2 border-[#2c2c2c] shadow-md flex-shrink-0" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                     <div class="flex-grow min-w-0">
                         <span class="font-extrabold text-sm sm:text-base text-white block uppercase truncate leading-tight tracking-wide">${r.nombre}</span>
                         <span class="text-[11px] sm:text-xs text-gray-300 block leading-normal mt-1.5 font-mono">${r.posicion || 'Remero'} | ${r.altura || '-'}cm | ${r.ultimo_peso || '-'}kg | ${getRowerAge(r)} años</span>
+                        ${resumenHtml}
                     </div>
                 </div>
             `;
@@ -4823,6 +5568,7 @@
             'panel-perfil-biomecanico',
             'panel-historial-regatas',
             'panel-calendario-asistencia',
+            'panel-proximos-entrenamientos',
             'panel-control-peso',
             'panel-avisos'
         ];
@@ -4837,6 +5583,7 @@
             'block-vigilancia-pesos',
             'block-asistencia',
             'block-historial-regatas',
+            'block-entrenamientos',
             'block-comunicados',
             'block-simulador'
         ];
@@ -4964,6 +5711,8 @@
     function renderAdministracion(data) {
         if (!data || !data.equipo) return;
         
+        renderAdminEntrenamientos(data.entrenamientos || []);
+        
         // Clone and sort alphabetically by name
         const equipo = [...(data.equipo || [])];
         equipo.sort((a, b) => {
@@ -5008,10 +5757,14 @@
                 `;
                 
                 // Name & Email
+                const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
+                const resumenHtml = resumenStr ? `<div class="text-[10px] text-gray-400 font-mono mt-0.5">${resumenStr}</div>` : '';
+
                 const nameHtml = `
                     <td class="py-3 px-2">
                         <div class="font-bold text-white uppercase">${r.nombre || 'Remero'}</div>
                         <div class="text-[10px] text-gray-500 font-mono">${r.email || ''}</div>
+                        ${resumenHtml}
                     </td>
                 `;
                 
@@ -5124,10 +5877,14 @@
                 `;
                 
                 // Name & Email
+                const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
+                const resumenHtml = resumenStr ? `<div class="text-[10px] text-gray-400 font-mono mt-0.5">${resumenStr}</div>` : '';
+
                 const nameHtml = `
                     <td class="py-3 px-2">
                         <div class="font-bold text-white uppercase">${r.nombre || 'Remero'}</div>
                         <div class="text-[10px] text-gray-500 font-mono">${r.email || ''}</div>
+                        ${resumenHtml}
                     </td>
                 `;
                 
@@ -5424,5 +6181,45 @@
         </div>
     `);
 </script>
+<!-- Admin Training Edit Modal -->
+<div id="admin-training-edit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-all duration-300 opacity-0" onclick="closeAdminTrainingEditModal()">
+    <div class="bg-[#1c1b1b] rounded p-6 sm:p-8 border border-[#222222] flex flex-col w-full max-w-lg shadow-2xl relative transition-transform duration-300 scale-95" onclick="event.stopPropagation()">
+        <button onclick="closeAdminTrainingEditModal()" class="absolute right-4 top-4 text-gray-400 hover:text-white transition-colors" type="button">
+            <span class="material-symbols-outlined text-2xl">close</span>
+        </button>
+
+        <h3 class="text-xl text-yellow-500 uppercase tracking-wider font-extrabold flex items-center gap-3 mb-6">
+            <span class="material-symbols-outlined text-3xl text-yellow-500">edit_calendar</span>
+            <span data-text-es="EDITAR ENTRENAMIENTO" data-text-eu="ENTRENAMENDUA EDITATU">EDITAR ENTRENAMIENTO</span>
+        </h3>
+
+        <form id="admin-training-edit-form" onsubmit="submitAdminTrainingEdit(event)" class="space-y-4">
+            <input type="hidden" id="admin-edit-training-id">
+            <div>
+                <label class="block text-xs text-yellow-500 font-bold uppercase tracking-widest mb-2" data-text-es="FECHA Y HORA" data-text-eu="DATA ETA ORDUA">FECHA Y HORA</label>
+                <input id="admin-edit-training-date" type="datetime-local" required class="w-full bg-[#111] border border-[#222] rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-yellow-500 transition-all font-mono">
+            </div>
+
+            <div>
+                <label class="block text-xs text-yellow-500 font-bold uppercase tracking-widest mb-2" data-text-es="TIPO DE SESIÓN" data-text-eu="SAIO MOTA">TIPO DE SESIÓN</label>
+                <select id="admin-edit-training-type" required class="w-full bg-[#111] border border-[#222] rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-yellow-500 transition-all font-mono">
+                    <option value="Gimnasio">Gimnasio</option>
+                    <option value="Agua">Agua</option>
+                    <option value="Ambas">Ambas</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs text-yellow-500 font-bold uppercase tracking-widest mb-2" data-text-es="NOTAS" data-text-eu="OHARRAK">NOTAS</label>
+                <textarea id="admin-edit-training-notes" rows="3" class="w-full bg-[#111] border border-[#222] rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:border-yellow-500 transition-all font-mono resize-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold uppercase tracking-widest py-3 rounded-lg text-xs sm:text-sm transition-all shadow-lg shadow-yellow-500/10 active:scale-[0.98]">
+                <span data-text-es="GUARDAR CAMBIOS" data-text-eu="ALDAKETAK GORDE">GUARDAR CAMBIOS</span>
+            </button>
+        </form>
+    </div>
+</div>
+
 </body>
 </html>

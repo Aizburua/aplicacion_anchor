@@ -5,6 +5,26 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-08-05
+
+### Añadido
+- **Persistencia Visual de Asistencia en Regatas Finalizadas**: La confirmación de asistencia del remero ("✅ SÍ ASISTIRÉ" / "❌ NO ASISTIRÉ") se mantiene visible mediante badges de estado incluso tras haber pasado la regata, en lugar de mostrar un guion neutro.
+- **Visualización de Notas en Gráfica de Pesaje**: Tooltip emergente (hover) en `lineChart` y `modalWeightChart` para mostrar notas u observaciones del pesaje directamente sobre la gráfica.
+- **Documentación Técnica de Flujos en README.md**: Incorporación de la Sección 6 en la documentación detallando el funcionamiento de los flujos automáticos de n8n (`Recordatorio_Peso`, `Recordatorio_Asistencia` y `Recordatorio_Asistencia_Entrenamientos`).
+
+### Cambiado
+- **Carga Dinámica de Temporada Activa**: Eliminación de la temporada fija "2026" hardcodeada en `loadTrainerDashboardData()`. El sistema carga la temporada actual activa en curso devuelta por el backend de manera dinámica, consultando históricas solo por interacción explícita del usuario.
+- **Simplificación de la Consola de Administración**: Eliminación del módulo duplicado de `GESTIÓN DE ENTRENAMIENTOS` en `dashboard-admin.html`. La programación de entrenamientos queda exclusivamente en el panel de Equipo/Entrenador, manteniendo la administración limpia y enfocada a usuarios, logs, avisos y embarcaciones.
+- **Renombrado de Sección de Asistencia**: El título del bloque de asistencia de regatas pasa a ser **"ASISTENCIA Y CONVOCATORIAS A REGATAS"** (`data-text-es`) / **"ASISTENTZIA ETA ESTROPADETAKO DEIALDIAK"** (`data-text-eu`) en `dashboard-admin.html` (pestaña Equipo) y `dashboard-entrenador.html`.
+- **Actualización de Navegación Pública (CONTACTO)**: Reemplazo del enlace "CLUB" por **"CONTACTO"** (`data-text-es="CONTACTO"` / `data-text-eu="HARREMANA"`) en la barra de navegación de todas las páginas públicas de acceso y registro.
+
+## [1.4.0] - 2026-08-01
+
+### Añadido
+- **Módulo de Próximos Entrenamientos en Vista de Remero**: Nueva sección "PRÓXIMOS ENTRENAMIENTOS" de ancho completo en la pestaña "Mis Datos" (`dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`) que permite a los deportistas responder mediante botones de confirmación rápido.
+- **Desglose Interactivo de Asistencia en Entrenamientos**: Menú desplegable dinámico para el cuerpo técnico que lista los nombres de los remeros clasificados según su estado de confirmación ("✓ Sí: N", "✗ No: N", "? Sin responder: N").
+- **Robustez en Parsing de Datos**: Mapeo y procesamiento robusto de los nombres de la plantilla a cada lista de confirmación de asistencia, resolviendo casos donde los nombres vengan como strings o dentro de objetos JSON.
+
 ## [1.3.0] - 2026-07-26
 
 ### Añadido
