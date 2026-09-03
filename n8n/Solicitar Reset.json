@@ -11,7 +11,7 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -688,
+        -880,
         -16
       ],
       "id": "7ae8ee9c-be15-4bf1-95a1-35bcba6c36ff",
@@ -41,7 +41,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        -480,
+        -672,
         -16
       ],
       "id": "e8254215-5280-418c-85ba-6f8cda56a495",
@@ -382,12 +382,62 @@
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        -704,
-        -272
+        -1264,
+        -256
       ],
       "typeVersion": 1,
       "id": "47382b50-8da0-4b59-921f-420789395173",
       "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9d91c9f7-d70f-460b-b7dd-1662d7dfc468",
+              "leftValue": "={{ $json.fields.Bloqueado_Por_Admin }}",
+              "rightValue": "Si",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -464,
+        -16
+      ],
+      "id": "054f768c-73e3-4e22-a2de-6129ff93a323",
+      "name": "IF_Bloqueado_Por_Admin"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"code\": \"CUENTA_BLOQUEADA_ADMIN\",\n  \"message\": \"Tu cuenta ha sido bloqueada por el administrador. Contacta con el club.\"\n}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -176,
+        -288
+      ],
+      "id": "7aa95ada-2872-4f25-990c-f6a65e86d1bf",
+      "name": "Bloqueado_Admin"
     }
   ],
   "pinData": {},
@@ -407,7 +457,7 @@
       "main": [
         [
           {
-            "node": "If",
+            "node": "IF_Bloqueado_Por_Admin",
             "type": "main",
             "index": 0
           }
@@ -464,6 +514,24 @@
           }
         ]
       ]
+    },
+    "IF_Bloqueado_Por_Admin": {
+      "main": [
+        [
+          {
+            "node": "Bloqueado_Admin",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -471,7 +539,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "d37cf053-5e43-4224-8064-94ad6b9935a8",
+  "versionId": "4f418252-a0b1-4eaf-a866-98faffa63603",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

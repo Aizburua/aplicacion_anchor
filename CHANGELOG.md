@@ -5,14 +5,57 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-08-19
+
+### Añadido en 1.7.0
+
+- **Formato Completo de Fecha y Hora en Calendario de Regatas y Competiciones**:
+  - En la sección "CALENDARIO Y ASISTENCIA DE COMPETICIONES" / "ASISTENCIA Y CONVOCATORIAS A REGATAS" de los tres paneles de control ([`dashboard-remero.html`](file:///c:/Proyectos/Desarrollo_Aizburua/dashboard-remero.html), [`dashboard-entrenador.html`](file:///c:/Proyectos/Desarrollo_Aizburua/dashboard-entrenador.html), [`dashboard-admin.html`](file:///c:/Proyectos/Desarrollo_Aizburua/dashboard-admin.html)), la columna de fecha ha sido actualizada a "FECHA Y HORA" (`data-text-es="FECHA Y HORA"` / `data-text-eu="DATA ETA ORDUA"`).
+  - Implementación del formateador unificado `formatCalendarRaceDate(rawDate)` que procesa de manera inteligente formatos ISO, fechas con hora (`YYYY-MM-DD HH:mm:ss`, `YYYY-MM-DDTHH:mm`), cadenas estándar o fechas simples, asegurando el renderizado uniforme en formato `DD/MM/YYYY - HH:mm` (o `DD/MM/YYYY` en caso de no especificarse hora).
+- **Documentación Técnica Word Integrada**:
+  - Disponibilidad del documento técnico oficial [`Aizburua_Documentacion_Tecnica.docx`](file:///c:/Proyectos/Desarrollo_Aizburua/Aizburua_Documentacion_Tecnica.docx), estructurando la arquitectura de la plataforma, integración con Airtable y n8n, modelo de datos y manuales operativos.
+
+### Cambiado en 1.7.0
+
+- **Sincronización Transversal de Dashboards (Remero, Entrenador y Administrador)**:
+  - Soporte para creación y edición de regatas en el calendario con selector `datetime-local` en los paneles de gestión, garantizando que la hora de salida al agua/convocatoria quede registrada y visible para todos los remeros convocados.
+  - Coherencia total de estilos, badges y tipografías doradas/carmesí entre las tablas de entrenamientos y las tablas de regatas en todos los roles.
+- **Actualización de Versión en Pie de Página**:
+  - Incremento de versión global a `V1.7.0` en todas las páginas web de la aplicación (`index.html`, `login.html`, `registro.html`, `contacto.html`, `historia.html`, `terminos.html`, `solicitar-reset.html` y paneles de usuario).
+
+## [1.6.0] - 2026-08-14
+
+### Añadido en 1.6.0
+
+- **Sistema de Intensidad de Entrenamientos**:
+  - Incorporación del campo y medición de intensidad (`Normal` / `Intenso` o *Normale* / *Intxentsua*) para sesiones deportivas.
+  - Badges dinámicos de colores para la visualización del tipo de esfuerzo (azul para entrenamiento normal, carmesí para alta intensidad).
+  - Conexión y persistencia de este campo mediante webhooks en los flujos de n8n correspondientes (`Publicar_Entrenamiento.json`, `Editar_Entrenamiento.json`, `Dashboard_Remero.json`).
+- **Banner Superior Contextual Inteligente**:
+  - Panel superior adaptativo en los dashboards que evalúa eventos deportivos en tiempo real y despliega 4 configuraciones basadas en las próximas sesiones/competiciones (entreno estándar, sesión intensa, regata inminente y modo de mantenimiento base).
+- **Calculadora Nutricional Interactiva**:
+  - Implementación de un selector deslizante (slider) y control numérico bidireccional de peso corporal (50 kg a 115 kg).
+  - Cálculo automático en tiempo real de la reposición de carbohidratos (0.8, 1.2 o 1.5 g/kg de peso según intensidad), aporte de proteína de absorción rápida, recomendación de ingesta proteica diaria total (1.6 a 2.2 g/kg) y necesidades de rehidratación según la pérdida estimada.
+- **Guía Nutricional y FAQ Deportiva Multilenguaje**:
+  - Documentación bilingüe (Español / Euskera) interactiva con pautas de alimentación y tiempos (pre, durante y post-entreno en agua, ergómetro y gimnasio), alimentos recomendados/a evitar y suplementación contrastada científicamente (creatina, beta-alanina, cafeína, etc.).
+- **Soporte Multidisciplinar y Doble Iconografía**:
+  - Detección visual automática del tipo de disciplina deportiva (Agua, Gimnasio, Ergómetro, Carrera, Ciclismo) y representación gráfica múltiple para sesiones mixtas o combinadas (ej. "Agua y Gimnasio", "AMBAS", "Mixto").
+
+### Cambiado en 1.6.0
+
+- **Actualización de Versión en Pie de Página**:
+  - Incremento de versión global a `V1.6.0` en todas las páginas web de la aplicación (`index.html`, `login.html`, `registro.html`, `contacto.html`, `historia.html`, `terminos.html`, `solicitar-reset.html` y paneles de usuario).
+
 ## [1.5.0] - 2026-08-05
 
-### Añadido
+### Añadido en 1.5.0
+
 - **Persistencia Visual de Asistencia en Regatas Finalizadas**: La confirmación de asistencia del remero ("✅ SÍ ASISTIRÉ" / "❌ NO ASISTIRÉ") se mantiene visible mediante badges de estado incluso tras haber pasado la regata, en lugar de mostrar un guion neutro.
 - **Visualización de Notas en Gráfica de Pesaje**: Tooltip emergente (hover) en `lineChart` y `modalWeightChart` para mostrar notas u observaciones del pesaje directamente sobre la gráfica.
 - **Documentación Técnica de Flujos en README.md**: Incorporación de la Sección 6 en la documentación detallando el funcionamiento de los flujos automáticos de n8n (`Recordatorio_Peso`, `Recordatorio_Asistencia` y `Recordatorio_Asistencia_Entrenamientos`).
 
-### Cambiado
+### Cambiado en 1.5.0
+
 - **Carga Dinámica de Temporada Activa**: Eliminación de la temporada fija "2026" hardcodeada en `loadTrainerDashboardData()`. El sistema carga la temporada actual activa en curso devuelta por el backend de manera dinámica, consultando históricas solo por interacción explícita del usuario.
 - **Simplificación de la Consola de Administración**: Eliminación del módulo duplicado de `GESTIÓN DE ENTRENAMIENTOS` en `dashboard-admin.html`. La programación de entrenamientos queda exclusivamente en el panel de Equipo/Entrenador, manteniendo la administración limpia y enfocada a usuarios, logs, avisos y embarcaciones.
 - **Renombrado de Sección de Asistencia**: El título del bloque de asistencia de regatas pasa a ser **"ASISTENCIA Y CONVOCATORIAS A REGATAS"** (`data-text-es`) / **"ASISTENTZIA ETA ESTROPADETAKO DEIALDIAK"** (`data-text-eu`) en `dashboard-admin.html` (pestaña Equipo) y `dashboard-entrenador.html`.
@@ -20,23 +63,27 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ## [1.4.0] - 2026-08-01
 
-### Añadido
+### Añadido en 1.4.0
+
 - **Módulo de Próximos Entrenamientos en Vista de Remero**: Nueva sección "PRÓXIMOS ENTRENAMIENTOS" de ancho completo en la pestaña "Mis Datos" (`dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`) que permite a los deportistas responder mediante botones de confirmación rápido.
 - **Desglose Interactivo de Asistencia en Entrenamientos**: Menú desplegable dinámico para el cuerpo técnico que lista los nombres de los remeros clasificados según su estado de confirmación ("✓ Sí: N", "✗ No: N", "? Sin responder: N").
 - **Robustez en Parsing de Datos**: Mapeo y procesamiento robusto de los nombres de la plantilla a cada lista de confirmación de asistencia, resolviendo casos donde los nombres vengan como strings o dentro de objetos JSON.
 
 ## [1.3.0] - 2026-07-26
 
-### Añadido
+### Añadido en 1.3.0
+
 - **Nueva Columna "Total Accesos"**: Columna dedicada en la tabla de *Registro de Accesos* del panel de administración (`dashboard-admin.html`) para visualizar dinámicamente la propiedad `total_accesos` de los usuarios.
 
-### Cambiado
+### Cambiado en 1.3.0
+
 - **Contraste y Diferenciación Visual en Encabezados**: Rediseño de los encabezados (`<thead>`) de las tablas de usuarios y registro de accesos en `dashboard-admin.html` con fondo oscuro (`bg-[#18181c]`), borde inferior dorado (`border-b-2 border-yellow-500/50`) y tipografía dorada en negrita (`text-yellow-400 font-black`).
 - **Formateo y Persistencia de Último Acceso**: Optimización de la función de formateo de fechas de *Último Acceso* para soportar múltiples formatos de fecha/ISO y almacenamiento local de marcas temporales en `login.html`.
 
 ## [1.2.0] - 2026-07-24
 
-### Añadido
+### Añadido en 1.2.0
+
 - **Control de Borrado por Autor en Entrenadores**: Restricción visual del botón de borrado de comunicados en `dashboard-entrenador.html` para que solo se muestre si el autor del aviso coincide con el usuario en sesión.
 - **Acceso de Administración Global**: Permiso global para el rol Administrador en `dashboard-admin.html` para borrar cualquier aviso sin restricción de autoría.
 - **Payload de Borrado Enriquecido**: Envío de `solicitante_nombre` y `solicitante_rol` (`"Entrenador"` o `"Admin"`) en la petición a `POST https://appia.mi-lab.es/webhook/borrar-aviso`.
@@ -44,21 +91,22 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ## [1.1.0] - 2026-07-21
 
-### Añadido
+### Añadido en 1.1.0
+
 - **Menú desplegable de usuario**: Menú interactivo en el encabezado con opciones multilenguaje (Español/Euskera) para "Cambiar Contraseña" y "Cerrar Sesión".
 - **Modal de cambio de contraseña**: Diálogo modal flotante (`#password-change-modal`) con desenfoque de fondo y transiciones.
 - **Reportes deportivos 2026 (Plentzia)**: Documentos de informe oficial y estudio de optimización táctica para la Regata de Plentzia en `/public/informes/2026/`.
 
 ## [1.0.1] - 2026-07-17
 
-### Corregido
+### Corregido en 1.0.1
 
 - **Redirección de administrador**: El webhook de login devolvía el rol en minúsculas (`"admin"`), pero la comparación en `login.html` era sensible a mayúsculas (`"Admin"`), lo que causaba una redirección incorrecta al panel de remeros. Se normalizó la comparación de roles para que sea insensible a mayúsculas/minúsculas y se añadió soporte de validación por `usuario_id` como alternativa en el panel de administración cuando no existe `remero_record_id`.
 - **Sistema de avisos sin contenido**: Corregidas las inconsistencias en la inicialización del sistema de avisos que utiliza `localStorage` (clave `club_remo_avisos`). Se unificaron los métodos de renderizado y se añade una pre-carga de avisos por defecto cuando el navegador no tiene datos almacenados, con soporte de traducción multilenguaje (Español/Euskera) en todos los paneles (`dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`).
 
 ## [1.0.0] - 2026-07-17
 
-### Añadido
+### Añadido en 1.0.0
 
 - Landing page principal e interactiva (`index.html`) con visualización de tripulación, noticias y pie de página unificado.
 - Panel privado del remero (`dashboard-remero.html`) con métricas individuales, gráficos de ergómetro en D3/Recharts, registro diario de peso y control de asistencia.

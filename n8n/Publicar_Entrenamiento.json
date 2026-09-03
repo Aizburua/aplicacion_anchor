@@ -20,7 +20,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body || $input.first().json;\n\nconst fecha = body.fecha\n  ? DateTime.fromISO(body.fecha, { zone: 'Europe/Madrid' }).toUTC().toISO()\n  : '';\nconst tipoSesion = (body.tipo_sesion || '').toString().trim();\nconst notas = (body.notas || '').toString().trim();\nconst autorNombre = (body.autor_nombre || '').toString().trim();\nconst autorRol = (body.autor_rol || 'Entrenador').toString().trim();\n\nconst tiposValidos = ['Gimnasio', 'Agua', 'Ambas'];\nconst valido = !!(fecha && tiposValidos.includes(tipoSesion) && autorNombre);\n\nreturn [{\n  json: { valido, fecha, tipoSesion, notas, autorNombre, autorRol }\n}];"
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\n\nconst rawFecha = (body.fecha || '').toString().trim();\nconst fechaNormalizada = rawFecha.replace(' ', 'T');\nconst dt = fechaNormalizada\n  ? DateTime.fromISO(fechaNormalizada, { zone: 'Europe/Madrid' })\n  : null;\nconst fecha = (dt && dt.isValid) ? dt.toUTC().toISO() : '';\n\nconst tipoSesion = (body.tipo_sesion || '').toString().trim();\nconst notas = (body.notas || '').toString().trim();\nconst autorNombre = (body.autor_nombre || '').toString().trim();\nconst autorRol = (body.autor_rol || 'Entrenador').toString().trim();\nconst intensidad = (body.intensidad || '').toString().trim();\n\nconst tiposValidos = ['Gimnasio', 'Agua', 'Ambas'];\nconst intensidadesValidas = ['Normal', 'Intenso'];\n\nconst valido = !!(\n  fecha &&\n  tiposValidos.includes(tipoSesion) &&\n  autorNombre &&\n  intensidadesValidas.includes(intensidad)\n);\n\nreturn [{\n  json: { valido, fecha, tipoSesion, notas, autorNombre, autorRol, intensidad }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -167,7 +167,8 @@
             "Tipo_Sesion": "={{ $('Valida_Entrenamiento').first().json.tipoSesion }}",
             "Notas": "={{ $('Valida_Entrenamiento').first().json.notas }}",
             "Temporada": "={{ $json.id }}",
-            "Activo": "Si"
+            "Activo": "Si",
+            "Intensidad": "={{ $('Valida_Entrenamiento').item.json.intensidad }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -202,6 +203,27 @@
                 {
                   "name": "Ambas",
                   "value": "Ambas"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intensidad",
+              "displayName": "Intensidad",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Normal",
+                  "value": "Normal"
+                },
+                {
+                  "name": "Intenso",
+                  "value": "Intenso"
                 }
               ],
               "readOnly": false,
@@ -344,7 +366,51 @@
       "name": "Sticky Note"
     }
   ],
-  "pinData": {},
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "appia.mi-lab.es",
+            "x-forwarded-scheme": "https",
+            "x-forwarded-proto": "https",
+            "x-forwarded-for": "85.87.119.101",
+            "x-real-ip": "85.87.119.101",
+            "content-length": "150",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+            "sec-ch-ua": "\"Not=A?Brand\";v=\"99\", \"Google Chrome\";v=\"151\", \"Chromium\";v=\"151\"",
+            "content-type": "application/json",
+            "sec-ch-ua-mobile": "?0",
+            "accept": "*/*",
+            "origin": "https://ais-dev-twx7o3is3qlk7akeqjbbli-538580656212.europe-west1.run.app",
+            "sec-fetch-site": "cross-site",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-dest": "empty",
+            "referer": "https://ais-dev-twx7o3is3qlk7akeqjbbli-538580656212.europe-west1.run.app/",
+            "accept-encoding": "gzip, deflate, br, zstd",
+            "accept-language": "es-ES,es;q=0.9,en;q=0.8",
+            "priority": "u=1, i"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "fecha": "2026-08-15 11:17",
+            "tipo_sesion": "Gimnasio",
+            "intensidad": "Normal",
+            "notas": "Series seguidas",
+            "autor_nombre": "JAVIER",
+            "autor_rol": "Entrenador"
+          },
+          "webhookUrl": "https://appia.mi-lab.es/webhook/publicar-entrenamiento",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
   "connections": {
     "Webhook": {
       "main": [
@@ -418,7 +484,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "1f11436e-df1f-4123-ab54-25af01dcf3b8",
+  "versionId": "91ad466e-478c-46cd-87ef-9fdf2757f947",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

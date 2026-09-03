@@ -1,615 +1,1001 @@
 # Club de Remo de Veteranos de AIZBURUA - Sistema de Análisis y Gestión
 
-Este repositorio contiene la aplicación web del **Club de Remo de Veteranos de AIZBURUA**, un sistema de análisis estratégico y gestión deportiva adaptado para remeros, entrenadores y administradores. 
+Este repositorio contiene la aplicación web del **Club de Remo de Veteranos de AIZBURUA**, un sistema integral de análisis estratégico, optimización deportiva y gestión de club adaptado para remeros, entrenadores y administradores. 
 
-La plataforma está diseñada con una estética premium, moderna y de alto rendimiento (tema oscuro con acentos dorados y rojos), utilizando un diseño responsivo adaptado tanto para dispositivos móviles como para pantallas de escritorio.
-
----
-
-## 📂 Estructura del Proyecto
-
-El proyecto está construido utilizando HTML5, Tailwind CSS (a través de CDN interactivo y dinámico) y Vanilla JavaScript. No requiere frameworks pesados como React o Angular, lo que garantiza una velocidad de carga óptima y un despliegue inmediato.
-
-### Archivos de la Aplicación (HTML)
-
-*   **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.5.0`.
-*   **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación hasta la consecución de la permanencia en la **Liga A en 2026** tras luchar contra el descenso directo y el play-off contra Bilbao.
-*   **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
-*   **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario.
-*   **`registro.html`**: Formulario de registro de nuevos remeros y aspirantes al club.
-*   **`solicitar-reset.html`**: Formulario de recuperación de contraseña.
-*   **`terminos.html`**: Página legal que detalla los Términos de Servicio y la Política de Privacidad del club.
-*   **`dashboard-remero.html`**: Panel privado del deportista. Muestra métricas individuales de rendimiento (asistencia a entrenamientos, test de ergómetro de 2000m, vatios de potencia, estadísticas físicas y calendario de regatas).
-*   **`dashboard-entrenador.html`**: Panel de control del cuerpo técnico. Permite el análisis avanzado de la plantilla, la monitorización de marcas grupales, la selección de tripulaciones y la planificación de entrenamientos.
-*   **`dashboard-admin.html`**: Panel de control de administración. Permite gestionar roles, dar de alta embarcaciones, editar noticias de la portada, administrar inventario y supervisar logs de sistema.
+La plataforma está diseñada con una estética premium, moderna y de alto rendimiento (tema oscuro con acentos dorados y rojos carmesí), utilizando un diseño responsivo adaptado tanto para dispositivos móviles como para pantallas de escritorio.
 
 ---
 
-## 🔌 Integraciones con n8n (Automatización Completa)
+## 🏛️ 1. Arquitectura General del Sistema
 
-Toda la lógica dinámica de la plataforma (autenticación, registro, recuperación de contraseñas, envío de formularios y sincronización de datos de los paneles) está integrada de manera nativa con flujos de trabajo de **n8n** alojados en tu servidor de automatización (`https://appia.mi-lab.es/webhook/...`).
+El sistema de gestión del Club Aizburua está compuesto por tres capas interconectadas:
 
-A continuación se detallan todos los webhooks activos en la aplicación y sus respectivos flujos:
+1. **DATOS**: **Airtable** (Base: *Rendimiento Remeros*, ID: `appjGIh7zfanBTTSs`) — Almacena toda la información del club (plantilla, historiales, regatas, entrenamientos, usuarios, pesajes y avisos).
+2. **BACKEND & ORQUESTACIÓN**: **n8n** (Instancia self-hosted: `https://appia.mi-lab.es`) — Orquesta la lógica de negocio, cálculos de seguridad, envío de correos y persistencia mediante flujos de trabajo (workflows).
+3. **FRONTEND**: **Web HTML5 / CSS3 / Vanilla JS** — Interfaz de usuario de alta velocidad sin dependencias pesadas, alojada y desplegada en **Vercel**.
 
----
+### 1.1 Stack Tecnológico y Servicios
 
-### 1. Gestión de Contacto
-*   **Webhook**: `POST https://appia.mi-lab.es/webhook/contacto-club`
-*   **Origen**: `contacto.html`
-*   **Funcionamiento**:
-    *   **Validación**: JavaScript valida en cliente que *Nombre*, *Email* y *Mensaje* no estén vacíos y tengan un formato de correo correcto.
-    *   **Estado de Envío (Loading)**: El botón se deshabilita y pasa a mostrar `ENVIANDO...`.
-    *   **Payload (JSON)**:
-        ```json
-        {
-          "nombre": "Nombre del usuario",
-          "email": "correo@ejemplo.com",
-          "asunto": "Asunto del mensaje",
-          "mensaje": "Cuerpo del mensaje"
-        }
-        ```
-    *   **Respuesta**: Si devuelve HTTP 200, muestra confirmación verde ("Mensaje enviado correctamente"), vacía los campos y restaura el botón. Si falla, muestra error rojo sin borrar los campos.
+* **n8n Self-Hosted**: `https://appia.mi-lab.es` (Versión 2.19.4).
+* **Airtable API**: Base *Rendimiento Remeros* (`appjGIh7zfanBTTSs`), Credencial: `Ramon_Aizburua` (Token ID: `d9KfAlvFBgrq4Dd7`).
+* **Google Drive**: Almacenamiento de ficheros JSON de entrada (`plantilla_remeros.json`, `historico-regatas.json`, `scorings_base_remeros.json`), Credencial: `Ramon_Drive`.
+* **Gmail**: Envío de emails automáticos y recuperación de accesos, Credencial: `Gmail_Ramon`.
+* **Hosting Frontend**: Vercel (distribución estática ultrarrápida).
+* **Zona Horaria del Sistema**: `Europe/Madrid` (UTC+1 invierno, UTC+2 verano).
 
 ---
 
-### 2. Autenticación, Registro y Seguridad (Flujos de Autenticación)
-Estos flujos manejan la verificación y gestión de accesos al sistema mediante las automatizaciones en n8n:
+### 1.2 Archivos de la Aplicación (HTML)
 
-#### 2.1 Login_Web
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/login`
-*   **Activación**: Automático — Es el flujo que se invoca cuando hacemos login desde la web.
-*   **Body recibido**: `{ email, password }` *(ya hasheado desde la web — NO hashear en n8n)*
-*   **Respuesta 200**: `{ status, code: LOGIN_OK, rol, email, remero_record_id, usuario_id }`
-*   **Redirección**: Remero → `dashboard-remero.html` | Entrenador → `dashboard-entrenador.html` | Admin → `dashboard-admin.html`
+* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.7.0`.
+* **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación hasta la consecución de la permanencia en la **Liga A en 2026** tras luchar contra el descenso directo y el play-off contra Bilbao.
+* **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
+* **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario con protección contra ataques de fuerza bruta.
+* **`registro.html`**: Formulario de registro de nuevos remeros y aspirantes al club con validación contra la base de datos de remeros autorizados.
+* **`solicitar-reset.html`**: Formulario de solicitud para la recuperación y restablecimiento seguro de contraseñas.
+* **`terminos.html`**: Página legal que detalla los Términos de Servicio y la Política de Privacidad del club.
+* **`dashboard-remero.html`**: Panel privado del deportista. Muestra métricas individuales de rendimiento (asistencia a entrenamientos, test de ergómetro de 2000m, vatios de potencia, estadísticas físicas, histórico de peso, bio-radar y calendario de regatas con confirmación de asistencia).
+* **`dashboard-entrenador.html`**: Panel de control del cuerpo técnico. Permite el análisis avanzado de la plantilla, monitorización de marcas grupales, selección y optimización de tripulaciones (Simulador de 14 bancadas con trimado y hándicap), convocatorias y gestión de sesiones.
+* **`dashboard-admin.html`**: Panel de control de administración global. Permite gestionar roles, bloquear/desbloquear accesos, dar de alta deportistas, publicar comunicados y administrar el calendario de regatas.
 
-| Nodo | Tipo | Acción |
+---
+
+## 🗄️ 2. Base de Datos: Tablas de Airtable
+
+Base de Airtable: **Rendimiento Remeros** | ID: `appjGIh7zfanBTTSs`
+
+### 2.1 Tabla: Remeros
+* **ID Airtable**: `tbloWzze757093JEY`
+* **Descripción**: Tabla maestra de todos los remeros del club. Un registro por persona, independientemente de la temporada.
+
+| Campo | Tipo | Descripción |
 | :--- | :--- | :--- |
-| `Webhook` | Webhook POST | Recibe email y password |
-| `Buscar_Usuarios` | Airtable Search | Busca usuario por Username. Si no existe → 404 USUARIO_NO_ENCONTRADO |
-| `IF_Bloqueado_Por_Admin` | IF | Verifica Activo === "No". Si bloqueado → 401 CUENTA_BLOQUEADA_ADMIN |
-| `IF_Bloqueado` | IF | Verifica Activo === "No". Si bloqueado → 401 CUENTA_BLOQUEADA |
-| `Verifica_password` | Code JS | Compara password recibido con Password_Hash. Calcula intentos_fallidos, bloqueado, usuario_activo. |
-| `IF_Password_Correcta` | IF | Si password correcta → rama login OK. Si no → gestión de fallos. |
-| `gestion_fallo` | Code JS | Incrementa intentos+1. Si >=3 bloquea. Genera mensaje con intentos restantes. Devuelve code: PASSWORD_INCORRECTA o CUENTA_BLOQUEADA |
-| `Update_Intentos` | Airtable Update | Actualiza Intentos_Fallidos y Activo según resultado |
-| `Respond_Error` | Respond to Webhook | 401 con code y mensaje |
-| `Update_Login_OK` | Airtable Update | Actualiza Ultimo_Acceso, Total_Accesos+1, Historial_Accesos, Intentos_Fallidos=0 |
-| `Respond_OK` | Respond to Webhook | 200 con rol, email, remero_record_id, usuario_id |
+| `Nombre Completo` | Single line text (PK) | Campo principal. Siempre en MAYÚSCULAS (ej. `CLAUDIO`). |
+| `Foto` | Attachment | Fotografía oficial del remero. |
+| `Altura` | Number | Altura del deportista en centímetros. |
+| `Fecha de Nacimiento` | Date | Fecha de nacimiento para el cálculo de veteranía. |
+| `Email` | Email | Correo electrónico — se usa como identificador único (`username`) de login. |
+| `Telefono` | Phone number | Teléfono de contacto. |
+| `Edad` | Formula | Calculada automáticamente desde `Fecha de Nacimiento`. |
+| `Anios_Previos` | Number | Años remando antes de entrar al club. |
+| `Fecha_Alta_Sistema` | Date | Fecha de registro inicial en el sistema. |
+| `Remando_Total` | Formula | `Anios_Previos + Contador_Temporadas`. |
+| `Contador_Temporadas` | Count | Cuenta automática de temporadas vinculadas en `Plantilla_Temporadas`. |
+| `Plantilla_Temporadas` | Link to Plantilla_Temporadas | Linked record — Fichas anuales por temporada. |
+| `Usuarios` | Link to Usuarios | Linked record — Cuenta de acceso web vinculada. |
 
-#### 2.2 RegistroWeb
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/registro`
-*   **Activación**: Automático — Se invoca cuando pulsamos "Eres Nuevo/Registrate" desde la página web principal
-*   **Body recibido**: `{ email, password }` *(ya hasheado desde la web)*
-*   **Respuestas**: `200 OK` | `404 email no en Remeros` | `409 ya tiene cuenta`
+---
+
+### 2.2 Tabla: Historial_Pesos
+* **ID Airtable**: `tblmuir3gXdfXuxaY`
+* **Descripción**: Registro histórico de pesajes de cada remero. Se añaden registros vía `dashboard-remero.html` o formulario n8n.
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `ID_Registro` | Formula (PK) | Identificador único auto-generado del pesaje. |
+| `Remero_Temporada` | Link to Plantilla_Temporadas | Linked record — Ficha anual del remero. |
+| `Peso` | Number | Peso corporal registrado en kilogramos (con decimales). |
+| `Fecha` | Date | Fecha y hora exacta del pesaje. |
+| `Notas` | Long text | Observaciones (ej. pesaje en ayunas, post-entreno, etc.). |
+| `Fecha_Referencia` | Lookup | Lookup de `Remero_Temporada` -> `Fecha Ultimo Peso`. |
+| `¿Es el ultimo?` | Single select | `Si` / `No`. |
+| `Temporada_Calculada` | Formula | Año del pesaje. |
+
+---
+
+### 2.3 Tabla: Plantilla_Temporadas
+* **ID Airtable**: `tblvxfclnfFhW5MI4`
+* **Descripción**: Ficha anual de cada remero. Un registro por remero por temporada. Es el núcleo de cálculo deportivo: contiene scores neurológicos, biomecánicos, estados y estadísticas.
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `ID_Plantilla` | Formula (PK) | Auto: `{Nombre_Corto} & ' - Temp. ' & {Temporada}` (ej. `CLAUDIO - Temp. 2026`). |
+| `ID_Unico` | Single line text | Igual que `ID_Plantilla` pero editable. Usado para match clave en n8n upserts. |
+| `Remero` | Link to Remeros | Linked record al remero maestro (desactivar múltiples). |
+| `Temporada` | Link to Temporadas | Linked record a la temporada deportiva. |
+| `Posicion` | Single select | `Babor` / `Estribor` / `Babor y Estribor` / `Patron`. |
+| `Estado_Ficha` | Single select | `Activo` / `Baja` / `Lesionado`. |
+| `Estado_Temporada` | Single select | `Abierta` / `Cerrado`. |
+| `Remando_Total_Congelado` | Number | Congela `Remando_Total` al cerrar temporada (Protocolo Fase 1). |
+| `Anios_Remando_Temporada` | Formula | `IF(Estado_Temporada="Cerrado", Remando_Total_Congelado, Remando_Total_Lookup)`. Campo leído por dashboards para histórico. |
+| `Regatas Remadas` | Number | Número total de regatas oficiales remadas en la temporada. |
+| `Fecha Ultimo Peso` | Single line text | Fecha del último pesaje registrado en `Historial_Pesos`. |
+| `Alerta_Inactividad` | Formula | Días sin pesarse (0 si `Estado_Temporada="Baja"` o cerrada). |
+| `Nivel_Tecnico` | Number | Nivel técnico del remero (0-10), editable por el entrenador. |
+| `Calidad_Entrenamiento` | Number | Calidad de entrenamiento (0-10), importado de Antigravity o editado. |
+| `Puntos_Anios` | Formula | `MIN(Remando_Total_Lookup, 15) * 2`. Máximo 30 puntos. |
+| `Puntos_Anios_Congelado` | Number | Congela `Puntos_Anios` al cerrar temporada. |
+| `Puntos_Nivel` | Formula | `MIN(Nivel_Tecnico * 2, 20)`. Máximo 20 puntos. |
+| `Puntos_Entreno` | Formula | `Calidad_Entrenamiento * 2`. Máximo 20 puntos. |
+| `Score_Pilar_A` | Formula | `Puntos_Anios + Puntos_Nivel + Puntos_Entreno` (Máximo 70 puntos). |
+| `Bio_Proa` | Number | Score biomecánico para posición Proa (0-10). |
+| `Bio_B1_Marca` | Number | Score biomecánico para Bancada 1 (Marca). |
+| `Bio_B2_Contramarca` | Number | Score biomecánico para Bancada 2 (Contramarca). |
+| `Bio_B3B4B5_Motor` | Number | Score biomecánico para Bancadas 3, 4 y 5 (Motor). |
+| `Bio_B6_Cobres` | Number | Score biomecánico para Bancada 6 (Cobres). |
+| `Bio_Patron` | Number | Score biomecánico para Patrón. |
+| `Remando_Total_Lookup` | Lookup | Lookup de `Remando_Total` desde tabla `Remeros`. |
+| `Historial_Pesos` | Link to Historial_Pesos | Linked record con los pesajes históricos. |
+| `Participaciones_Regatas` | Link to Participaciones_Regatas | Linked record con las regatas oficiales disputadas. |
+| `Asistencia_Regatas` | Link to Asistencia_Regatas | Confirmaciones de asistencia al calendario de regatas. |
+
+---
+
+### 2.4 Tabla: Temporadas
+* **ID Airtable**: `tblAKJwBbno0ikUh6`
+* **Descripción**: Una fila por temporada deportiva del club.
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `Nombre_Temporada` | Single line text (PK) | Año de la temporada (ej. `2026`, `2027`). |
+| `Fecha_Inicio` | Date | Fecha de inicio oficial de la temporada (ej. `01/10/2025`). |
+| `Fecha_Fin` | Date | Fecha de fin oficial de la temporada (ej. `31/07/2026`). |
+| `Estado` | Single select | `Activa` / `Cerrada`. |
+| `Plantilla_Temporadas` | Link to Plantilla_Temporadas | Linked record con las fichas de esa temporada. |
+
+---
+
+### 2.5 Tabla: Regatas
+* **ID Airtable**: `tblYN88eGDrAn1wpy`
+* **Descripción**: Resultados técnicos y meteorológicos de regatas pasadas ya disputadas. Rellenada vía flujo `Actualizar_Regatas` con datos de Antigravity.
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `ID_Regata` | Formula (PK) | Auto: `{Nombre_Corto} & ' (' & YEAR(Fecha) & ')'` (ej. `Getxo (2026)`). |
+| `Nombre_Corto` | Single line text | Nombre corto de la bandera/regata (ej. `Getxo`, `Plentzia`). |
+| `Fecha` | Date | Fecha de celebración de la prueba. |
+| `Lugar` | Single line text | Campo de regatas / Localidad. |
+| `Temporada_Calculada` | Formula | `YEAR(Fecha)` — Año calculado automáticamente. |
+| `Puntos_Aizburua` | Number | Puntos obtenidos por Aizburua en esa regata. |
+| `Posicion_Regata` | Number | Posición clasificatoria de Aizburua en su tanda/grupo. |
+| `Distancia_m` | Number | Distancia de la regata en metros (ej. `5556`). |
+| `Num_Largos` | Number | Número de largos de la prueba. |
+| `Num_Ciabogas` | Number | Número de ciabogas realizadas. |
+| `Modalidad` | Single select | `contrareloj` / `calles`. |
+| `Tanda` | Number | Número de tanda en la que compitió Aizburua. |
+| `Calle` | Number | Calle asignada a la trainera de Aizburua. |
+| `Calle_Optima` | Number | Calle óptima según análisis técnico. |
+| `Hora_Salida` | Single line text | Hora de salida de Aizburua. |
+| `Tiempo_Raw` | Single line text | Tiempo bruto de la trainera (ej. `20:45.32`). |
+| `Tiempo_Final` | Single line text | Tiempo final con hándicap por edad aplicado. |
+| `Handicap` | Single line text | Hándicap en segundos bonificado/penalizado. |
+| `Total_En_Grupo` | Number | Total de traineras participantes en el grupo. |
+| `Temperatura_Aire_C` | Number | Temperatura del aire en ºC. |
+| `Viento_Kmh` | Number | Velocidad del viento en km/h. |
+| `Viento_Direccion` | Single line text | Dirección del viento (ej. `NE`, `SW`). |
+| `Olas_m` | Number | Altura de la ola en metros. |
+| `Estado_Marea` | Single line text | Estado de la marea (ej. `Vaciante Fuerte`, `Pleamar`). |
+| `Participaciones_Regatas` | Link to Participaciones_Regatas | Linked records con la tripulación de la regata. |
+
+---
+
+### 2.6 Tabla: Participaciones_Regatas
+* **ID Airtable**: `tblVqmbwszJ23EdoO`
+* **Descripción**: Tabla intermedia que vincula qué remero compitió en cada regata y en qué puesto de la trainera.
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `ID_Participacion` | Formula (PK) | Auto: `{Remero_Temporada} & ' -> ' & {Regata}`. |
+| `Remero_Temporada` | Link to Plantilla_Temporadas | Linked record a la ficha del remero. |
+| `Regata` | Link to Regatas | Linked record a la regata disputada. |
+| `Puesto_Tripulacion` | Single line text | Posición en el bote (`Patron`, `Proa`, `1B`, `1E` ... `6E`). |
+| `Puntos_Regata` | Lookup | Puntos logrados por la trainera en esa regata. |
+
+---
+
+### 2.7 Tabla: Usuarios
+* **ID Airtable**: `tblUmt0HlflqGe4US`
+* **Descripción**: Gestión de credenciales, seguridad y control de acceso web.
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `Username` | Single line text (PK) | Email del usuario — identificador de login. |
+| `Password_Hash` | Single line text | Contraseña hasheada en cliente con algoritmo seguro Base64 (`password + email`). |
+| `Rol` | Single select | `Remero` / `Entrenador` / `Admin`. |
+| `Activo` | Single select | `Si` / `No` (Pasa a `No` si se bloquea por >=3 intentos fallidos). |
+| `Bloqueado_Por_Admin` | Single select | `Si` / `No` (Bloqueo administrativo manual independiente). |
+| `Remero` | Link to Remeros | Linked record al remero correspondiente. |
+| `Email (from Remero)` | Lookup | Email del remero vía lookup. |
+| `Ultimo_Acceso` | Single line text | Fecha y hora del último acceso exitoso (`yyyy-MM-dd HH:mm:ss`). |
+| `Intentos_Fallidos` | Number | Contador de intentos fallidos consecutivos (bloqueo al llegar a 3). |
+| `Total_Accesos` | Number | Contador acumulativo de accesos exitosos a la plataforma. |
+| `Historial_Accesos` | Long text | Log de accesos: fecha \| Login OK (una línea por acceso). |
+| `Reset_Token` | Single line text | Token temporal criptográfico de 32 caracteres para restablecer clave. |
+| `Token_Expiracion` | Single line text | Marca temporal de expiración del token (validez: 1 hora). |
+
+---
+
+### 2.8 Tabla: Calendario_Regatas
+* **ID Airtable**: `tblgyeD9vB94vXL4w`
+* **Descripción**: Planificación de regatas futuras. Gestionada mediante los flujos n8n de publicación, edición y borrado.
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `Nombre_Corto` | Single line text (PK) | Nombre corto de la regata (debe coincidir con tabla `Regatas`). |
+| `Fecha` | Date | Fecha y hora prevista de la regata. |
+| `Lugar` | Single line text | Localidad / Campo de regatas. |
+| `Temporada` | Link to Temporadas | Linked record a la temporada correspondiente. |
+| `Temporada_Calculada` | Formula | `({Temporada})`. |
+| `ID_Calendario` | Formula | `{Nombre_Corto} & ' (' & YEAR({Fecha}) & ')'` (ej. `Getxo (2026)`). |
+| `Asistencia_Regatas` | Link to Asistencia_Regatas | Confirmaciones de asistencia de los deportistas. |
+
+---
+
+### 2.9 Tabla: Asistencia_Regatas
+* **ID Airtable**: `tblxdebBHmkqyYME3`
+* **Descripción**: Registro de asistencia de cada remero a las regatas del calendario futuro.
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `ID_Asistencia` | Formula (PK) | Identificador único auto-generado. |
+| `Remero_Temporada` | Link to Plantilla_Temporadas | Ficha anual del remero. |
+| `Regata_Calendario` | Link to Calendario_Regatas | Regata del calendario a la que responde. |
+| `Asistencia` | Single select | `Si` / `No`. |
+| `Fecha_Confirmacion` | DateTime | Fecha y hora exacta de la última respuesta. |
+
+---
+
+### 2.10 Tabla: Avisos
+* **ID Airtable**: `tbleKQsn9qt6V3CwW`
+* **Descripción**: Comunicados oficiales del cuerpo técnico o administración para toda la plantilla. Utiliza *soft delete* (`Activo = "No"`).
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `Titulo` | Single line text (PK) | Título del comunicado. |
+| `Mensaje` | Long text | Cuerpo y detalles del aviso. |
+| `Urgente` | Single select | `Si` / `No` (aplica distintivo rojo prioritario). |
+| `Autor_Nombre` | Single line text | Nombre del autor que redactó el aviso. |
+| `Autor_Rol` | Single select | `Entrenador` / `Admin`. |
+| `Fecha_Publicacion` | Date | Fecha y hora generada por n8n en zona `Europe/Madrid`. |
+| `Activo` | Single select | `Si` / `No` (Soft delete para preservar histórico). |
+| `ID_Aviso` | Formula | `{Titulo} & ' (' & DATETIME_FORMAT({Fecha_Publicacion}, 'DD/MM/YYYY') & ')'`. |
+
+---
+
+### 2.11 Tabla: Entrenamientos
+* **ID Airtable**: `tbl7JOPqGWrFCKzxI`
+* **Descripción**: Sesiones de entrenamiento planificadas. Gestionadas por el cuerpo técnico con control de tipo e intensidad.
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `Fecha` | Date con hora (PK) | Fecha y hora exacta programada para la sesión. |
+| `Tipo_Sesion` | Single select | `Gimnasio` / `Agua` / `Ambas`. |
+| `Intensidad` | Single select | `Normal` / `Intenso` (determina pautas de recuperación y nutrición). |
+| `Notas` | Long text | Indicaciones técnicas, material o punto de encuentro. |
+| `Temporada` | Link to Temporadas | Linked record simple a la temporada correspondiente. |
+| `Activo` | Single select | `Si` / `No` (Soft delete). |
+| `ID_Entrenamiento` | Formula | `DATETIME_FORMAT({Fecha}, 'DD/MM/YYYY') & ' - ' & {Tipo_Sesion}`. |
+
+---
+
+### 2.12 Tabla: Asistencia_Entrenamientos
+* **ID Airtable**: `tblY4eXaFljLsEd9C`
+* **Descripción**: Respuestas de asistencia de los remeros a cada sesión de entrenamiento planificada.
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `ID_Asistencia` | Single line text (PK) | Campo primario simple. |
+| `Remero_Temporada` | Link to Plantilla_Temporadas | Ficha anual del remero convocado. |
+| `Entrenamiento` | Link to Entrenamientos | Sesión de entrenamiento asociada. |
+| `Asistencia` | Single select | `Si` / `No`. |
+| `Fecha_Confirmacion` | Date con hora | Fecha y hora de la confirmación. |
+
+---
+
+## 🔌 3. Integraciones con n8n (Automatización Completa)
+
+Toda la lógica dinámica de la plataforma (autenticación, registro, recuperación de contraseñas, envío de formularios, publicación de avisos/sesiones/regatas y sincronización de datos) está integrada de manera nativa con flujos de trabajo de **n8n** alojados en `https://appia.mi-lab.es/webhook/...`.
+
+---
+
+### 3.1 Gestión de Contacto
+
+#### 3.1.1 Contacto_Club
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/contacto-club`
+* **Origen**: `contacto.html`
+* **Funcionamiento**:
+  * **Validación**: JavaScript valida en cliente que *Nombre*, *Email* y *Mensaje* no estén vacíos y tengan un formato de correo correcto.
+  * **Estado de Envío**: El botón muestra estado de carga (`ENVIANDO...`).
+  * **Payload (JSON)**:
+    ```json
+    {
+      "nombre": "Nombre del usuario",
+      "email": "correo@ejemplo.com",
+      "asunto": "Asunto del mensaje",
+      "mensaje": "Cuerpo del mensaje"
+    }
+    ```
+  * **Respuesta**: HTTP 200 devuelve confirmación visual verde, limpia los campos y restaura el botón. Si falla, notifica en rojo sin borrar el texto.
+
+---
+
+### 3.2 Autenticación, Registro y Seguridad (Flujos de Autenticación)
+
+#### 3.2.1 Login_Web
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/login`
+* **Activación**: Automático — Invocado al enviar el formulario de inicio de sesión desde `login.html` o `index.html`.
+* **Body recibido**: `{ email, password }` *(password ya hasheado desde el navegador)*
+* **Respuesta 200**: `{ status: "ok", code: "LOGIN_OK", rol: "Remero"|"Entrenador"|"Admin", email, remero_record_id, usuario_id }`
+* **Redirección**: Remero -> `dashboard-remero.html` | Entrenador -> `dashboard-entrenador.html` | Admin -> `dashboard-admin.html`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
 | `Webhook` | Webhook POST | Recibe email y password hasheado |
-| `Buscamos en Remeros` | Airtable Search | Busca email en tabla Remeros. Si no existe → 404 |
-| `Buscamos en Usuarios` | Airtable Search | Verifica que no tenga ya cuenta. Si existe → 409 |
-| `Crea Usuario` | Airtable Create | Crea en Usuarios: Username=email, Password_Hash, Rol=Remero, Activo=Si, Bloqueado_Por_Admin=No, Intentos_Fallidos=0, Total_Accesos=0 |
-| `Respond OK` | Respond to Webhook | 200 `{ status: ok, code: REGISTRO_OK }` |
+| `Buscar_Usuarios` | Airtable Search | Busca usuario por Username. Si no existe -> 404 `USUARIO_NO_ENCONTRADO` |
+| `IF_Bloqueado_Por_Admin` | IF | Verifica `Bloqueado_Por_Admin === "Si"`. Si bloqueado -> 401 `CUENTA_BLOQUEADA_ADMIN` |
+| `IF_Bloqueado` | IF | Verifica `Activo === "No"`. Si bloqueado -> 401 `CUENTA_BLOQUEADA` |
+| `Verifica_password` | Code JS | Compara password recibido con `Password_Hash`. Calcula `intentos_fallidos`, `bloqueado`, `usuario_activo`. |
+| `IF_Password_Correcta` | IF | Si password correcta -> rama login OK. Si no -> gestión de fallos. |
+| `gestion_fallo` | Code JS | Incrementa intentos+1. Si >=3 bloquea cuenta (`Activo="No"`). Devuelve `PASSWORD_INCORRECTA` o `CUENTA_BLOQUEADA`. |
+| `Update_Intentos` | Airtable Update | Actualiza `Intentos_Fallidos` y `Activo` según resultado. |
+| `Respond_Error` | Respond to Webhook | 401 con código de error y mensaje contextual bilingüe. |
+| `Update_Login_OK` | Airtable Update | Actualiza `Ultimo_Acceso`, `Total_Accesos + 1`, `Historial_Accesos`, `Intentos_Fallidos = 0`. |
+| `Respond_OK` | Respond to Webhook | 200 con rol, email, `remero_record_id`, `usuario_id`. |
 
-#### 2.3 Solicitar_Reset
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/solicitar-reset`
-*   **Activación**: Automático — Es el flujo que se invoca cuando pulsamos Olvidé mi contraseña desde la Web
-*   **Body recibido**: `{ email }`
-*   **Respuestas**: `200 email enviado` | `404 email no encontrado`
+#### 3.2.2 RegistroWeb
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/registro`
+* **Activación**: Automático — Formulario de registro en `registro.html`.
+* **Body recibido**: `{ email, password }` *(hasheado en cliente)*
+* **Respuestas**: `200 OK` | `404 email no en Remeros` | `409 ya tiene cuenta`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `Webhook` | Webhook POST | Recibe email |
-| `Busca_Usuario` | Airtable Search | Busca email en Usuarios. Si no existe → 404 |
-| `Genera_Token` | Code JS | Genera token aleatorio 32 chars. Calcula expiración: ahora+1h zona Europe/Madrid |
-| `Guarda_Token` | Airtable Update | Actualiza Reset_Token y Token_Expiracion en Usuarios |
-| `Envia_Email` | Gmail | Envía email HTML con botón → `https://appia.mi-lab.es/webhook/confirmar-reset?token=XXXXX` |
-| `Respond_OK` | Respond to Webhook | 200 email enviado |
+| `Webhook` | Webhook POST | Recibe email y password hasheado |
+| `Buscamos en Remeros` | Airtable Search | Busca email en tabla `Remeros`. Si no existe -> 404 |
+| `Buscamos en Usuarios` | Airtable Search | Verifica que no exista cuenta previa. Si existe -> 409 |
+| `Crea Usuario` | Airtable Create | Crea en `Usuarios`: `Username=email`, `Password_Hash`, `Rol=Remero`, `Activo=Si`, `Bloqueado_Por_Admin=No`, `Intentos_Fallidos=0`, `Total_Accesos=0` |
+| `Respond OK` | Respond to Webhook | 200 `{ status: "ok", code: "REGISTRO_OK" }` |
 
-#### 2.4 Confirmar_Reset
-*   **Endpoint**: `GET https://appia.mi-lab.es/webhook/confirmar-reset?token=XXXXX`
-*   **Activación**: Automática — Es el flujo que se invoca cuando recibimos el mail para cambiar la contraseña debido a demasiados intentos de logado fallidos o también cuando desde la Web le pedimos Cambiar el password
-*   **Respuesta**: Formulario HTML completo con diseño Aizburua bilingüe EU/ES
-*   **IMPORTANTE**: Header `Content-Type: text/html; charset=utf-8`. El formulario llama a `/confirmar-reset-password`
+#### 3.2.3 Solicitar_Reset
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/solicitar-reset`
+* **Activación**: Automático — Formulario en `solicitar-reset.html`.
+* **Body recibido**: `{ email }`
+* **Respuestas**: `200 email enviado` | `404 email no encontrado`
+
+| Nodo | Tipo | Acción |
+| :--- | :--- | :--- |
+| `Webhook` | Webhook POST | Recibe email del solicitante |
+| `Busca_Usuario` | Airtable Search | Busca email en tabla `Usuarios`. Si no existe -> 404 |
+| `Genera_Token` | Code JS | Genera token aleatorio seguro de 32 chars. Calcula expiración: `ahora + 1h` en `Europe/Madrid`. |
+| `Guarda_Token` | Airtable Update | Actualiza `Reset_Token` y `Token_Expiracion` en `Usuarios`. |
+| `Envia_Email` | Gmail | Envía correo HTML oficial con enlace -> `https://appia.mi-lab.es/webhook/confirmar-reset?token=XXXXX` |
+| `Respond_OK` | Respond to Webhook | 200 email enviado correctamente |
+
+#### 3.2.4 Confirmar_Reset
+* **Endpoint**: `GET https://appia.mi-lab.es/webhook/confirmar-reset?token=XXXXX`
+* **Activación**: Automática — Al pulsar el enlace recibido en el correo de recuperación.
+* **Respuesta**: Formulario HTML interactivo con diseño Aizburua bilingüe EU/ES.
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
 | `Webhook` | Webhook GET | Recibe token por query string |
-| `Formato_Valido` | IF | Valida formato token con regex (32 chars alfanuméricos) |
-| `Search records` | Airtable Search | Busca Reset_Token en Usuarios |
-| `Token_Valido` | IF | Verifica que el token existe en Airtable |
-| `Code in JavaScript` | Code JS | Verifica Token_Expiracion vs ahora. Extrae email y token. |
-| `Token_Vigente` | IF | Verifica que no ha expirado |
-| `Respond to Webhook` | Respond to Webhook | Devuelve HTML del formulario con token y email embebidos |
+| `Formato_Valido` | IF | Valida formato token con expresión regular (32 chars alfanuméricos) |
+| `Search records` | Airtable Search | Busca `Reset_Token` en tabla `Usuarios` |
+| `Token_Valido` | IF | Verifica existencia del token |
+| `Code in JavaScript` | Code JS | Verifica si `Token_Expiracion >= ahora`. Extrae email y token. |
+| `Token_Vigente` | IF | Verifica que no haya expirado |
+| `Respond to Webhook` | Respond to Webhook | Devuelve HTML del formulario con token y email embebidos (`Content-Type: text/html`) |
 | `No Valido / Link Expiro` | Respond to Webhook | 400 con mensaje de error |
 
-#### 2.5 Confirmar_Reset_Password
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/confirmar-reset-password`
-*   **Activación**: Automática — Es el flujo que se invoca cuando configuramos la nueva contraseña una vez que recibimos el mail para cambiar la contraseña debido a demasiados intentos de logado fallidos.
-*   **Body recibido**: `{ email, password_nuevo, token }` *(password_nuevo ya hasheado)*
-*   **Tras éxito**: Muestra tick, cuenta atrás 5s y redirige a `login.html`
+#### 3.2.5 Confirmar_Reset_Password
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/confirmar-reset-password`
+* **Activación**: Automática — Envío de la nueva contraseña desde el formulario de reset.
+* **Body recibido**: `{ email, password_nuevo, token }`
+* **Comportamiento**: Actualiza contraseña, limpia token, resetea intentos fallidos a 0, activa la cuenta (`Activo="Si"`) y redirige a `login.html`.
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
 | `Webhook` | Webhook POST | Recibe email, password_nuevo hasheado y token |
-| `Busca_Token` | Airtable Search | Busca Reset_Token en Usuarios. Si no existe → 400 |
-| `Code_Hash` | Code JS | El password llega ya hasheado, se pasa directamente |
-| `Update_Password` | Airtable Update | Actualiza Password_Hash, Reset_Token=" ", Token_Expiracion=" ", Activo=Si, Intentos_Fallidos=0 |
+| `Busca_Token` | Airtable Search | Busca `Reset_Token` en `Usuarios`. Si no existe -> 400 |
+| `Code_Hash` | Code JS | Valida y procesa el hash |
+| `Update_Password` | Airtable Update | Actualiza `Password_Hash`, `Reset_Token=" "`, `Token_Expiracion=" "`, `Activo=Si`, `Intentos_Fallidos=0` |
 | `Respond_OK` | Respond to Webhook | 200 contraseña actualizada |
 
-#### 2.6 Cambio_Password
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/cambio-password`
-*   **Activación**: Automático — Es el flujo que se invoca cuando desde la página web del dashboard del remero, desde una sección de "Mi perfil" o "Configuración" donde el usuario introduce su contraseña actual y la nueva
-*   **Body recibido**: `{ email, password_actual, password_nuevo }`
+#### 3.2.6 Cambio_Password
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/cambio-password`
+* **Activación**: Automático — Invocado desde el modal flotante de "Cambiar Contraseña" en la barra superior de los dashboards.
+* **Body recibido**: `{ email, password_actual, password_nuevo }`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
 | `Webhook` | Webhook POST | Recibe credenciales |
 | `Busca_Usuario` | Airtable Search | Busca usuario por email |
-| `Verifica_Password_Actual` | Code JS | Compara password_actual con Password_Hash guardado |
-| `IF_Correcta` | IF | Si correcta → actualiza. Si no → 401 |
-| `Update_Password` | Airtable Update | Actualiza Password_Hash con nueva contraseña |
-| `Respond_OK` | Respond to Webhook | 200 contraseña actualizada |
+| `Verifica_Password_Actual` | Code JS | Compara `password_actual` hasheado con `Password_Hash` |
+| `IF_Correcta` | IF | Si coincide -> actualiza. Si no -> 401 `PASSWORD_INCORRECTA` |
+| `Update_Password` | Airtable Update | Actualiza `Password_Hash` con el nuevo hash |
+| `Respond_OK` | Respond to Webhook | 200 contraseña actualizada con éxito |
 
 ---
 
-### 3 Flujos de datos manuales
+### 3.3 Flujos de Datos Manuales
 
-#### 3.1 Actualizar_Regatas
-
-*   **Tipo**: Flujo manual con 3 subflujos paralelos
-*   **Activación**: Automático — Lo ejecuto manualmente paso a paso para actualizar los datos, procesando los json de historico_regatas, plantilla remeros y scoring obtenidos de Antigravity
-*   **Prerrequisito**: El entrenador sube los 3 JSONs de Antigravity a Google Drive
-*   **JSONs**: `plantilla_remeros.json` | `historico-regatas.json` | `scorings_base_remeros.json`
+#### 3.3.1 Actualizar_Regatas
+* **Tipo**: Flujo manual con 3 subflujos paralelos ejecutados para procesar los JSONs exportados de Antigravity.
+* **Prerrequisito**: Subida de JSONs a Google Drive (`plantilla_remeros.json`, `historico-regatas.json`, `scorings_base_remeros.json`).
 
 ##### SUBFLUJO A — Regatas Remadas
-
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
 | `plantilla_remeros.json` | Google Drive | Descarga JSON de Google Drive |
-| `Extract_from_file` | Extract_JSON | Extraemos el fichero descargado |
+| `Extract_from_file` | Extract_JSON | Extrae el archivo JSON |
 | `Busca_temporada` | Airtable Search | Busca la temporada activa |
 | `Code JS` | Code JS | Extrae número de regatas remadas por remero |
-| `Busca_Plantilla` | Airtable Search | Carga toda Plantilla_Temporadas (Execute Once) |
-| `Code Cruce` | Code JS | Cruza en memoria por ID_Unico |
-| `Update record` | Airtable Update | Actualiza campo "Regatas Remadas" en Plantilla_Temporadas |
+| `Busca_Plantilla` | Airtable Search | Carga toda `Plantilla_Temporadas` (Execute Once) |
+| `Code Cruce` | Code JS | Cruza en memoria por `ID_Unico` |
+| `Update record` | Airtable Update | Actualiza campo `Regatas Remadas` en `Plantilla_Temporadas` |
 
 ##### SUBFLUJO B — Regatas y Participaciones
-
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `Historico_regatas.json` | Google Drive | Descarga JSON historico-regatas.json |
+| `Historico_regatas.json` | Google Drive | Descarga JSON de regatas históricas |
 | `Convertimos` | Extract From JSON | Extrae el JSON |
-| `Code in JavaScript` | Code JS | Extrae datos de regata (nombre, fecha, lugar, puntos, posición) y alineación completa (patrón, proa, bancadas). Mapea modalidad: tandas→calles. Extrae condiciones meteorológicas. |
-| `Switch` | Switch | Separa items por tipo: _tipo=regata o _tipo=remero |
-| `Busca_Regatas_Existentes` | Airtable Search | Carga todas las Regatas existentes (Execute Once) |
-| `Code_Verifica_Nueva` | Code JS | Verifica si cada regata ya existe en Airtable |
+| `Code in JavaScript` | Code JS | Extrae datos de regata (nombre, fecha, lugar, puntos, posición) y alineación completa (patrón, proa, bancadas). Mapea modalidad y meteorología. |
+| `Switch` | Switch | Separa items por tipo: `_tipo=regata` o `_tipo=remero` |
+| `Busca_Regatas_Existentes` | Airtable Search | Carga todas las regatas existentes (Execute Once) |
+| `Code_Verifica_Nueva` | Code JS | Verifica si la regata ya existe en Airtable |
 | `IF_Es_Nueva` | IF | Solo procesa regatas nuevas |
-| `Actualizar Regatas` | Airtable Upsert | Create or Update en Regatas. Match por Nombre_Corto. Incluye todos los campos meteorológicos y de carrera. |
-| `Busca_Plantilla_Temporadas` | Airtable Search | Carga toda Plantilla_Temporadas (Execute Once) |
-| `Busca_Regatas` | Airtable Search | Carga todas las Regatas (Execute Once) |
-| `Busca_Participaciones` | Airtable Search | Carga todas las Participaciones existentes (Execute Once) |
-| `Solo no existentes` | Code JS | Cruza en memoria. Solo devuelve participaciones nuevas no existentes en Airtable. |
-| `IF` | IF | Si skip=true no crea nada |
-| `Create a record` | Airtable Create | Crea participación en Participaciones_Regatas |
+| `Actualizar Regatas` | Airtable Upsert | Create or Update en `Regatas`. Match por `Nombre_Corto`. |
+| `Busca_Plantilla_Temporadas` | Airtable Search | Carga `Plantilla_Temporadas` (Execute Once) |
+| `Busca_Regatas` | Airtable Search | Carga `Regatas` (Execute Once) |
+| `Busca_Participaciones` | Airtable Search | Carga `Participaciones_Regatas` (Execute Once) |
+| `Solo no existentes` | Code JS | Cruza en memoria y devuelve solo participaciones no existentes en Airtable |
+| `IF` | IF | Si `skip=true` no crea nada |
+| `Create a record` | Airtable Create | Inserta participación en `Participaciones_Regatas` |
 
 ##### SUBFLUJO C — Scorings
-
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `scoring.json` | Google Drive | Descarga JSON de scorings de Antigravity |
+| `scoring.json` | Google Drive | Descarga `scorings_base_remeros.json` de Drive |
 | `Extraemos` | Extract From JSON | Extrae el JSON |
 | `Busca_temporada` | Airtable Search | Busca la temporada activa |
-| `Codificamos` | Code JS | Extrae por remero: id_unico, nivel_tecnico, calidad_entrenamiento (campo Entrenamiento del JSON), bio scores de todas las posiciones |
-| `Buscamos Remeros` | Airtable Search | Carga toda Plantilla_Temporadas |
-| `Code Cruce Scorings` | Code JS | Cruza en memoria por ID_Unico |
-| `Update Scorings` | Airtable Update | Actualiza Nivel_Tecnico, Calidad_Entrenamiento y todos los campos Bio en Plantilla_Temporadas |
+| `Codificamos` | Code JS | Extrae por remero: `id_unico`, `nivel_tecnico`, `calidad_entrenamiento` y bio scores de todas las bancadas |
+| `Buscamos Remeros` | Airtable Search | Carga `Plantilla_Temporadas` |
+| `Code Cruce Scorings` | Code JS | Cruza en memoria por `ID_Unico` |
+| `Update Scorings` | Airtable Update | Actualiza `Nivel_Tecnico`, `Calidad_Entrenamiento` y scores `Bio_*` en `Plantilla_Temporadas` |
 
 ---
 
-### 4. Panel de Control del Remero
+### 3.4 Panel de Control del Remero
 
-#### 4.1 Dashboard_Remero
-
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/dashboard-remero`
-*   **Activación**: Automática — Es el flujo que se invoca cuando se loga con el rol de remero y carga el dashboard. También con el rol de admin y entrenador.
-*   **Body recibido**: `{ remero_record_id, temporada (opcional — si no se envía coge la más reciente del remero) }`
+#### 3.4.1 Dashboard_Remero
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/dashboard-remero`
+* **Activación**: Automática — Carga inicial del panel de remero (y consultas individuales desde el panel de entrenador/admin).
+* **Body recibido**: `{ remero_record_id, temporada (opcional) }`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
 | `Webhook` | Webhook POST | Recibe `remero_record_id` y `temporada` opcional |
-| `Busca_Ultima_Temporada` | Airtable Search | Carga temporada más reciente de tabla Temporadas (sort desc, limit 1, Execute Once) |
+| `Busca_Ultima_Temporada` | Airtable Search | Carga temporada más reciente (sort desc, limit 1, Execute Once) |
 | `Busca_Remero` | Airtable Get | Obtiene datos del remero por `remero_record_id` |
-| `Busca_Temporadas_Remero` | Airtable Search | Busca todas las fichas del remero en Plantilla_Temporadas usando FIND en ID_Unico |
-| `Code_Determina_Temporada` | Code JS | Determina temporada a usar: recibida en body O más reciente del remero en Plantilla_Temporadas. Devuelve temporada, nombreRemero, temporadasDisponibles |
-| `Busca_Plantilla_Remero` | Airtable Search | Busca ficha del remero en Plantilla_Temporadas por `ID_Unico="NOMBRE - Temp. AÑO"` |
-| `Busca_Participaciones_Remero` | Airtable Search | Carga TODAS las participaciones sin filtro (Execute Once). Filtra en Code. |
-| `Busca_Pesos_Remero` | Airtable Search | Carga TODOS los pesos sin filtro (Execute Once). Filtra en Code. |
-| `Busca_Equipo_Completo` | Airtable Search | Busca toda la Plantilla_Temporadas usando `FIND("Temp. AÑO")` en ID_Unico. Para rankings anónimos. |
+| `Busca_Temporadas_Remero` | Airtable Search | Busca todas las fichas del remero en `Plantilla_Temporadas` usando `FIND` en `ID_Unico` |
+| `Code_Determina_Temporada` | Code JS | Determina temporada a usar (recibida o más reciente). Devuelve `temporada`, `nombreRemero`, `temporadasDisponibles`. |
+| `Busca_Plantilla_Remero` | Airtable Search | Busca ficha del remero en `Plantilla_Temporadas` por `ID_Unico="NOMBRE - Temp. AÑO"` |
+| `Busca_Participaciones_Remero` | Airtable Search | Carga participaciones del remero filtradas por fórmula `SEARCH(ID_Unico, ARRAYJOIN({Remero_Temporada})) > 0` |
+| `Busca_Pesos_Remero` | Airtable Search | Carga pesos del remero filtrados por fórmula `SEARCH(ID_Unico, ARRAYJOIN({Remero_Temporada})) > 0` |
+| `Busca_Equipo_Completo` | Airtable Search | Busca toda la plantilla (`FIND("Temp. AÑO")` en `ID_Unico`) para rankings anónimos de equipo |
 | `Busca_Regatas_Temporada` | Airtable Search | Busca regatas por `Temporada_Calculada=AÑO` (Always Output Data: ON) |
-| `Busca_Calendario` | Airtable Search | Busca regatas del Calendario_Regatas por `Temporada_Calculada=AÑO` (Always Output Data: ON) |
-| `Busca_Asistencias_Remero` | Airtable Search | Carga TODAS las asistencias sin filtro (Execute Once). Filtra en Code. |
-| `Busca_Entrenamientos` | Airtable Search | Carga TODOS los entrenamientos sin filtro (Execute Once). Filtra en Code. |
-| `Busca_Mis_Asistencias_entrenamientos` | Airtable Search | Carga TODAS las asistencias a los entrenamientos sin filtro (Execute Once). Filtra en Code. |
-| `Busca_Avisos` | Airtable Search | Busca si hay avisos con el flag `activo = Si` |
-| `Code_Construye_Response` | Code JS | Cruza todos los datos en memoria. Construye respuesta completa. |
-| `Respond_OK` | Respond to Webhook | 200 con JSON completo |
+| `Busca_Calendario` | Airtable Search | Busca regatas del `Calendario_Regatas` por `Temporada_Calculada=AÑO` (Always Output Data: ON) |
+| `Busca_Asistencias_Remero` | Airtable Search | Carga asistencias del remero filtradas por fórmula (Always Output Data: ON) |
+| `Busca_Entrenamientos` | Airtable Search | Carga todos los entrenamientos de la temporada (Execute Once) |
+| `Busca_Mis_Asistencias_entrenamientos` | Airtable Search | Carga asistencias del remero a entrenamientos |
+| `Busca_Avisos` | Airtable Search | Busca comunicados oficiales con `Activo="Si"` |
+| `Code_Construye_Response` | Code JS | Cruza datos en memoria. Filtra placeholders vacíos con `.filter(x => x.json.id)` y construye JSON completo. |
+| `Respond_OK` | Respond to Webhook | 200 con JSON completo del dashboard |
 
-#### 4.2 Registrar_Peso
-
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/registrar-peso`
-*   **Activación**: Automático — Es el flujo que se invoca cuando desde la página web del dashboard del remero, introducimos un peso.
-*   **Body recibido**: `{ remero_record_id, id_unico, temporada, peso, notas }`
+#### 3.4.2 Registrar_Peso
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/registrar-peso`
+* **Activación**: Automático — Al registrar un nuevo pesaje desde `dashboard-remero.html`.
+* **Body recibido**: `{ remero_record_id, id_unico, temporada, peso, notas }`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `Webhook` | Webhook POST | Recibe datos del peso |
+| `Webhook` | Webhook POST | Recibe datos del peso y notas |
 | `Busca_Nombre_Remero` | Airtable Get | Obtiene nombre del remero por `remero_record_id` |
-| `Busca_Plantilla` | Airtable Search | Busca ficha en Plantilla_Temporadas por `ID_Unico` |
-| `IF_Plantilla_Existe` | IF | Verifica que existe la ficha. Si no → 404 |
-| `Create_Peso` | Airtable Create | Crea registro en Historial_Pesos con Remero_Temporada, Peso, Fecha=$now, Notas |
-| `Respond_OK` | Respond to Webhook | 200 `{ status: ok, code: PESO_REGISTRADO }` |
+| `Busca_Plantilla` | Airtable Search | Busca ficha en `Plantilla_Temporadas` por `ID_Unico` |
+| `IF_Plantilla_Existe` | IF | Verifica que existe la ficha. Si no -> 404 |
+| `Create_Peso` | Airtable Create | Crea registro en `Historial_Pesos` con `Remero_Temporada`, `Peso`, `Fecha=$now`, `Notas` |
+| `Respond_OK` | Respond to Webhook | 200 `{ status: "ok", code: "PESO_REGISTRADO" }` |
 
-#### 4.3 Confirmar_Asistencia
-
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/confirmar-asistencia`
-*   **Activación**: Automático — Es el flujo que se invoca cuando desde la página web del dashboard del remero, confirmamos la asistencia a una regata
-*   **Body recibido**: `{ remero_record_id, id_unico, id_calendario, asistencia ("Si"/"No") }`
+#### 3.4.3 Confirmar_Asistencia
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/confirmar-asistencia`
+* **Activación**: Automático — Al confirmar asistencia a una regata del calendario ("✅ SÍ ASISTIRÉ" / "❌ NO ASISTIRÉ").
+* **Body recibido**: `{ remero_record_id, id_unico, id_calendario, asistencia ("Si"/"No") }`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
 | `Webhook` | Webhook POST | Recibe confirmación de asistencia |
-| `Busca_Plantilla` | Airtable Search | Busca ficha en Plantilla_Temporadas por `ID_Unico` |
-| `Busca_Regata_Calendario` | Airtable Search | Busca regata en Calendario_Regatas por `ID_Calendario` |
-| `Busca_Asistencia_Existente` | Airtable Search | Carga toda la tabla Asistencia_Regatas (sin filtro, Execute Once) |
-| `Code_Busca_Existente` | Code JS | Filtra en memoria buscando combinación Remero_Temporada + Regata_Calendario. Devuelve existe:true/false e id del registro si existe. |
-| `IF_Ya_Existe` | IF | Si existe → actualiza. Si no → crea nuevo. |
-| `Actualiza_Asistencia` | Airtable Update | Actualiza Asistencia y Fecha_Confirmacion |
-| `Crea_Asistencia` | Airtable Create | Crea nuevo registro con Remero_Temporada, Regata_Calendario, Asistencia, Fecha_Confirmacion |
-| `Respond_OK` | Respond to Webhook | 200 `{ status: ok, code: ASISTENCIA_CONFIRMADA }` |
+| `Busca_Plantilla` | Airtable Search | Busca ficha en `Plantilla_Temporadas` por `ID_Unico` |
+| `Busca_Regata_Calendario` | Airtable Search | Busca regata en `Calendario_Regatas` por `ID_Calendario` |
+| `Busca_Asistencia_Existente` | Airtable Search | Carga tabla `Asistencia_Regatas` (Execute Once) |
+| `Code_Busca_Existente` | Code JS | Cruza en memoria por `Remero_Temporada + Regata_Calendario`. Devuelve `existe: true/false` e id. |
+| `IF_Ya_Existe` | IF | Si existe -> actualiza; si no -> crea nuevo |
+| `Actualiza_Asistencia` | Airtable Update | Actualiza `Asistencia` y `Fecha_Confirmacion` |
+| `Crea_Asistencia` | Airtable Create | Crea nuevo registro en `Asistencia_Regatas` |
+| `Respond_OK` | Respond to Webhook | 200 `{ status: "ok", code: "ASISTENCIA_CONFIRMADA" }` |
 
-#### 4.4 Confirmar_Asistencia_Entrenamiento
-
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/confirmar-asistencia-entrenamiento`
-*   **Activación**: Automático — El remero confirma o rechaza su asistencia a una sesión concreta
-*   **Body recibido**: `{ remero_record_id, id_unico, entrenamiento_id, asistencia ("Si"/"No") }`
+#### 3.4.4 Confirmar_Asistencia_Entrenamiento
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/confirmar-asistencia-entrenamiento`
+* **Activación**: Automático — Respuesta de asistencia a una sesión de entrenamiento planificada.
+* **Body recibido**: `{ remero_record_id, id_unico, entrenamiento_id, asistencia ("Si"/"No") }`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `Webhook` | Webhook POST | Recibe: `remero_record_id`, `id_unico`, `entrenamiento_id`, `asistencia` ("Si"/"No") |
+| `Webhook` | Webhook POST | Recibe: `remero_record_id`, `id_unico`, `entrenamiento_id`, `asistencia` |
 | `Valida_Confirmacion` | Code JS | Valida `id_unico`, `entrenamiento_id` y `asistencia` (contra "Si"/"No") |
 | `IF_Datos_Validos` | IF | `valido === true` |
-| `Respond_Error` | Respond to Webhook | 400, DATOS_INVALIDOS, CORS |
-| `Busca_Plantilla_Por_IdUnico` | Airtable Search | Plantilla_Temporadas, Return All ON — carga todo y filtra en memoria por `ID_Unico` |
-| `Busca_Asistencias_Entreno_Existentes` | Airtable Search | Asistencia_Entrenamientos, Return All ON. Execute Once + Always Output Data: ON |
-| `Code_Crea_O_Actualiza` | Code JS | Busca match remero+entrenamiento en memoria, determina si existe o hay que crear |
-| `IF_Plantilla_Encontrada` | IF | Si no se encuentra el remero → 404 REMERO_NO_ENCONTRADO |
-| `IF_Existe_Asistencia` | IF | Si ya existe fila → Update; si no → Create |
-| `Actualiza_Asistencia / Crea_Asistencia` | Airtable Update/Create | Actualiza o crea Asistencia + Fecha_Confirmacion (Europe/Madrid) |
-| `Respond_OK` | Respond to Webhook | 200, ASISTENCIA_CONFIRMADA, CORS |
+| `Respond_Error` | Respond to Webhook | 400, `DATOS_INVALIDOS`, CORS |
+| `Busca_Plantilla_Por_IdUnico` | Airtable Search | Carga `Plantilla_Temporadas` y filtra en memoria por `ID_Unico` |
+| `Busca_Asistencias_Entreno_Existentes` | Airtable Search | Carga `Asistencia_Entrenamientos` (Execute Once + Always Output Data: ON) |
+| `Code_Crea_O_Actualiza` | Code JS | Busca match remero+entrenamiento en memoria |
+| `IF_Plantilla_Encontrada` | IF | Si no se encuentra el remero -> 404 `REMERO_NO_ENCONTRADO` |
+| `IF_Existe_Asistencia` | IF | Si existe -> Update; si no -> Create |
+| `Actualiza_Asistencia / Crea_Asistencia` | Airtable Update/Create | Actualiza o crea `Asistencia` + `Fecha_Confirmacion` (`Europe/Madrid`) |
+| `Respond_OK` | Respond to Webhook | 200, `ASISTENCIA_CONFIRMADA`, CORS |
 
 ---
 
-### 5. Paneles de Entrenador y Administrador
-Permiten la gestión colectiva del club, diseño de alineaciones de las traineras (bancadas) y control de usuarios.
+### 3.5 Paneles de Entrenador y Administrador
 
-#### 5.1 Dashboard_Entrenador
+Permiten la gestión colectiva del club, diseño táctico de alineaciones de las traineras (Simulador de Bancadas), publicación de comunicados, entrenamientos y regatas de calendario.
 
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/dashboard-entrenador`
-*   **Activación**: Automática — al cargar pestaña EQUIPO en `dashboard-entrenador.html` o `dashboard-admin.html`
-*   **Body recibido**: `{ temporada (opcional) }`
+#### 3.5.1 Dashboard_Entrenador
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/dashboard-entrenador`
+* **Activación**: Automática — Al cargar pestaña EQUIPO en `dashboard-entrenador.html` o `dashboard-admin.html`.
+* **Body recibido**: `{ temporada (opcional) }`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
 | `Webhook` | Webhook POST | Recibe temporada opcional |
 | `Busca_Temporadas` | Airtable Search | Carga todas las temporadas ordenadas desc (Execute Once) |
-| `Code_Determina_Temporada` | Code JS | Determina temporada: recibida O más reciente. Devuelve temporada y temporadasDisponibles |
-| `Busca_Plantilla_Equipo` | Airtable Search | Busca fichas de temporada usando `FIND("Temp. AÑO")` en ID_Unico (Execute Once) |
-| `Busca_Remeros` | Airtable Search | Carga todos los remeros (Execute Once) |
+| `Code_Determina_Temporada` | Code JS | Determina temporada (recibida o más reciente). Devuelve `temporada` y `temporadasDisponibles`. |
+| `Busca_Plantilla_Equipo` | Airtable Search | Busca fichas de temporada usando `FIND("Temp. AÑO")` en `ID_Unico` (Execute Once) |
+| `Busca_Remeros` | Airtable Search | Carga todos los remeros maestros (Execute Once) |
 | `Busca_Usuarios` | Airtable Search | Carga todos los usuarios (Execute Once) |
-| `Busca_Regatas_Temporada` | Airtable Search | Regatas por Temporada_Calculada (Always Output Data: ON, Execute Once) |
+| `Busca_Regatas_Temporada` | Airtable Search | Regatas por `Temporada_Calculada` (Always Output Data: ON, Execute Once) |
 | `Busca_Participaciones` | Airtable Search | Carga todas las participaciones (Always Output Data: ON, Execute Once) |
-| `Busca_Pesos_Equipo` | Airtable Search | Carga todos los pesos (Always Output Data: ON, Execute Once) |
-| `Busca_Calendario_Entrenador` | Airtable Search | Regatas del calendario por Temporada_Calculada (Always Output Data: ON, Execute Once) |
-| `Busca_Asistencias_Equipo` | Airtable Search | Carga todas las asistencias (Always Output Data: ON, Execute Once) |
-| `Busca_Avisos` | Airtable Search | Busca si hay avisos con el flag `activo = Si` |
-| `Busca_Entrenamientos` | Airtable Search | Carga todos los entrenamientos (Always Output Data: ON, Execute Once) |
-| `Busca_Asistencias_Entrenamientos_Equipo` | Airtable Search | Carga todas las asistencias (Always Output Data: ON, Execute Once) |
-| `Code_Construye_Response` | Code JS | Cruza todos los datos en memoria. Construye equipo completo con asistencias, regatas con alineaciones, KPIs, calendario. |
-| `Respond_OK` | Respond to Webhook | 200 con JSON completo |
+| `Busca_Pesos_Equipo` | Airtable Search | Carga todos los pesos de la plantilla (Always Output Data: ON, Execute Once) |
+| `Busca_Calendario_Entrenador` | Airtable Search | Regatas del calendario por `Temporada_Calculada` (Always Output Data: ON, Execute Once) |
+| `Busca_Asistencias_Equipo` | Airtable Search | Carga todas las confirmaciones de regatas (Always Output Data: ON, Execute Once) |
+| `Busca_Avisos` | Airtable Search | Carga avisos activos con `Activo="Si"` |
+| `Busca_Entrenamientos` | Airtable Search | Carga todas las sesiones de entrenamiento (Always Output Data: ON, Execute Once) |
+| `Busca_Asistencias_Entrenamientos_Equipo` | Airtable Search | Carga todas las confirmaciones a entrenamientos (Always Output Data: ON, Execute Once) |
+| `Code_Construye_Response` | Code JS | Cruza todos los datos en memoria. Construye equipo completo con asistencias, regatas con alineaciones, KPIs y calendario. |
+| `Respond_OK` | Respond to Webhook | 200 con JSON completo del panel técnico |
 
-#### 5.2 Actualizar_Nivel_Tecnico (también Calidad_Entrenamiento)
-
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/actualizar-nivel-tecnico`
-*   **Activación**: Automático — Es el flujo que se invoca cuando desde el `dashboard_entrenador` actualizamos el nivel técnico o calidad entrenamiento de un remero
-*   **Body recibido**: `{ id_unico, campo ("nivel_tecnico" o "calidad_entrenamiento"), valor }`
-*   **Nota**: Un solo webhook gestiona ambos campos usando el parámetro "campo"
+#### 3.5.2 Actualizar_Nivel_Tecnico (también Calidad_Entrenamiento)
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/actualizar-nivel-tecnico`
+* **Activación**: Automático — Al modificar el slider/input de nivel técnico o calidad de entrenamiento de un remero desde la tabla de plantilla.
+* **Body recibido**: `{ id_unico, campo ("nivel_tecnico" o "calidad_entrenamiento"), valor }`
+* **Nota**: Un solo webhook gestiona ambos campos de forma dinámica mediante el parámetro `campo`.
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `Webhook` | Webhook POST | Recibe id_unico, campo y valor |
-| `Busca_Plantilla` | Airtable Search | Busca ficha en Plantilla_Temporadas por ID_Unico. Si no existe → 404 |
+| `Webhook` | Webhook POST | Recibe `id_unico`, `campo` y `valor` |
+| `Busca_Plantilla` | Airtable Search | Busca ficha en `Plantilla_Temporadas` por `ID_Unico`. Si no existe -> 404 |
 | `IF_Existe` | IF | Verifica que la ficha existe |
-| `Actualiza_Nivel` | Airtable Update | Actualiza campo indicado con expresión condicional: `Nivel_Tecnico={{ campo==="nivel_tecnico" ? valor : undefined }}` y `Calidad_Entrenamiento={{ campo==="calidad_entrenamiento" ? valor : undefined }}` |
-| `Respond_OK` | Respond to Webhook | 200 `{ status: ok, code: NIVEL_ACTUALIZADO }` |
+| `Actualiza_Nivel` | Airtable Update | Actualiza el campo correspondiente con expresión condicional: `Nivel_Tecnico={{ campo==="nivel_tecnico" ? valor : undefined }}` y `Calidad_Entrenamiento={{ campo==="calidad_entrenamiento" ? valor : undefined }}` |
+| `Respond_OK` | Respond to Webhook | 200 `{ status: "ok", code: "NIVEL_ACTUALIZADO" }` |
 
-#### 5.3 Desbloquear_Usuario
-
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/desbloquear-usuario`
-*   **Activación**: Automático — Es el flujo que se invoca cuando desbloqueamos la cuenta de un usuario desde `dashboard-admin.html`
-*   **Body recibido**: `{ usuario_id }`
+#### 3.5.3 Desbloquear_Usuario
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/desbloquear-usuario`
+* **Activación**: Automático — Al pulsar "Desbloquear" en la tabla de usuarios del panel de administración (`dashboard-admin.html`).
+* **Body recibido**: `{ usuario_id }`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `Webhook` | Webhook POST | Recibe usuario_id |
-| `Busca_Usuario` | Airtable Get | Obtiene usuario por ID. Si no existe → 404 |
+| `Webhook` | Webhook POST | Recibe `usuario_id` |
+| `Busca_Usuario` | Airtable Get | Obtiene usuario por ID. Si no existe -> 404 |
 | `IF_Existe` | IF | Verifica que el usuario existe |
-| `Desbloquea_Usuario` | Airtable Update | Actualiza Activo=Si, Intentos_Fallidos=0 |
-| `Respond_OK` | Respond to Webhook | 200 `{ status: ok, code: USUARIO_DESBLOQUEADO }` |
+| `Desbloquea_Usuario` | Airtable Update | Actualiza `Activo=Si`, `Intentos_Fallidos=0` |
+| `Respond_OK` | Respond to Webhook | 200 `{ status: "ok", code: "USUARIO_DESBLOQUEADO" }` |
 
-#### 5.4 Bloquear_Usuario
-
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/bloquear-usuario`
-*   **Activación**: Manual — Es el flujo que se invoca cuando bloqueamos la cuenta de un usuario desde `dashboard-admin.html`
-*   **Body recibido**: `{ usuario_id }`
+#### 3.5.4 Bloquear_Usuario
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/bloquear-usuario`
+* **Activación**: Manual — Al pulsar "Bloquear" en la tabla de usuarios de `dashboard-admin.html`.
+* **Body recibido**: `{ usuario_id }`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `Webhook` | Webhook POST | Recibe usuario_id |
-| `Busca_Usuario` | Airtable Get | Obtiene usuario por ID. Si no existe → 404 |
+| `Webhook` | Webhook POST | Recibe `usuario_id` |
+| `Busca_Usuario` | Airtable Get | Obtiene usuario por ID. Si no existe -> 404 |
 | `IF_Existe` | IF | Verifica que el usuario existe |
-| `Bloquea_Usuario` | Airtable Update | Actualiza Activo=No, Intentos_Fallidos=3 |
-| `Respond_OK` | Respond to Webhook | 200 `{ status: ok, code: USUARIO_BLOQUEADO }` |
+| `Bloquea_Usuario` | Airtable Update | Actualiza `Activo=No`, `Intentos_Fallidos=3` |
+| `Respond_OK` | Respond to Webhook | 200 `{ status: "ok", code: "USUARIO_BLOQUEADO" }` |
 
-#### 5.5 Alta_Remeros_Formulario
-
-*   **Tipo**: Formulario web de n8n con estilo Aizburua
-*   **Activación**: Automático/Manual — Hemos de pasar el link del formulario. Si solo precisamos actualizar el mail con rellenar el nombre y mail es suficiente
-*   **URL formulario**: `https://appia.mi-lab.es/form/77de42e6-9ddb-4eeb-b02a-be1f49a122c9`
-*   **Uso**: Alta de nuevos remeros y actualización de datos existentes
+#### 3.5.5 Alta_Remeros_Formulario
+* **Tipo**: Formulario web de n8n con diseño corporativo Aizburua.
+* **Activación**: Automático / Manual vía enlace público.
+* **URL formulario**: `https://appia.mi-lab.es/form/77de42e6-9ddb-4eeb-b02a-be1f49a122c9`
+* **Uso**: Alta de nuevos remeros y actualización parcial de datos personales.
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `On form submission` | Form Trigger | Recibe: nombre, email, telefono, altura, fecha nacimiento, posicion, años remando |
-| `Code` | Code JS | Filtra campos vacíos para no borrar datos existentes al actualizar parcialmente. Solo incluye campos con valor. |
-| `Remero` | Airtable Upsert | Create or Update en tabla Remeros. Match por Nombre Completo. |
-| `Search records` | Airtable Search | Busca la temporada actual en tabla Temporadas |
-| `Temporadas` | Airtable Upsert | Create or Update en Plantilla_Temporadas. Match por ID_Unico. |
-| `Form` | Form | Muestra "¡Eskerrik asko!" como confirmación |
+| `On form submission` | Form Trigger | Recibe: `nombre`, `email`, `telefono`, `altura`, `fecha_nacimiento`, `posicion`, `anios_remando` |
+| `Code` | Code JS | Filtra campos vacíos para no sobreescribir datos existentes en actualizaciones parciales |
+| `Remero` | Airtable Upsert | Create or Update en tabla `Remeros`. Match por `Nombre Completo`. |
+| `Search records` | Airtable Search | Busca la temporada actual en tabla `Temporadas` |
+| `Temporadas` | Airtable Upsert | Create or Update en `Plantilla_Temporadas`. Match por `ID_Unico`. |
+| `Form` | Form | Muestra pantalla de agradecimiento y confirmación (*"¡Eskerrik asko!"*) |
 
-#### 5.6 Alta_Remero
-
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/alta-remero`
-*   **Activación**: Automático — Lo usamos para dar de alta a remeros nuevos desde el `dashboard-admin`
-*   **Body recibido**: `{ nombre, email, altura, anios_previos, nivel_tecnico, calidad_entrenamiento, temporada }`
+#### 3.5.6 Alta_Remero
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/alta-remero`
+* **Activación**: Automático — Formulario modal de alta de remero en `dashboard-admin.html`.
+* **Body recibido**: `{ nombre, email, altura, anios_previos, nivel_tecnico, calidad_entrenamiento, temporada }`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
 | `Webhook` | Webhook POST | Recibe datos del nuevo remero |
-| `Busca_Temporada` | Airtable Search | Busca la temporada en tabla Temporadas. Si no existe → 404 |
+| `Busca_Temporada` | Airtable Search | Busca la temporada en tabla `Temporadas`. Si no existe -> 404 |
 | `IF_Temporada_Existe` | IF | Verifica que la temporada existe |
-| `Upsert_Remero` | Airtable Upsert | Create or Update en Remeros. Match por Nombre Completo. Campos: nombre (uppercase), email, altura, Anios_Previos, Fecha_Alta_Sistema=$now |
-| `Upsert_Plantilla` | Airtable Upsert | Create or Update en Plantilla_Temporadas. Match por ID_Unico. Campos: ID_Unico, Remero, Temporada, Nivel_Tecnico, Calidad_Entrenamiento, Estado_Temporada=Activo |
-| `Respond_OK` | Respond to Webhook | 200 `{ status: ok, code: REMERO_DADO_DE_ALTA }` |
+| `Upsert_Remero` | Airtable Upsert | Create or Update en `Remeros`. Match por `Nombre Completo`. Campos: `nombre` (uppercase), `email`, `altura`, `Anios_Previos`, `Fecha_Alta_Sistema=$now` |
+| `Upsert_Plantilla` | Airtable Upsert | Create or Update en `Plantilla_Temporadas`. Match por `ID_Unico`. Campos: `ID_Unico`, `Remero`, `Temporada`, `Nivel_Tecnico`, `Calidad_Entrenamiento`, `Estado_Temporada=Activo` |
+| `Respond_OK` | Respond to Webhook | 200 `{ status: "ok", code: "REMERO_DADO_DE_ALTA" }` |
 
-#### 5.7 Publicar_Aviso
-
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/publicar-aviso`
-*   **Activación**: Automático — Al pulsar "PUBLICAR AVISO" desde `dashboard-entrenador.html` o `dashboard-admin.html`
-*   **Body recibido**: `{ titulo, mensaje, urgente, autor_nombre, autor_rol }`
+#### 3.5.7 Publicar_Aviso
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/publicar-aviso`
+* **Activación**: Automático — Al pulsar "PUBLICAR AVISO" en `dashboard-entrenador.html` o `dashboard-admin.html`.
+* **Body recibido**: `{ titulo, mensaje, urgente, autor_nombre, autor_rol }`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `Webhook` | Webhook POST | Recibe: titulo, mensaje, urgente, autor_nombre, autor_rol. Respond mode: "responseNode" |
-| `Valida_Aviso` | Code JS | Extrae y limpia (trim) los campos. Convierte urgente (boolean) a "Si"/"No". Valida que titulo, mensaje y autor_nombre no estén vacíos. Genera fecha en zona Europe/Madrid. Devuelve valido: true/false |
+| `Webhook` | Webhook POST | Recibe: `titulo`, `mensaje`, `urgente`, `autor_nombre`, `autor_rol`. Respond mode: `responseNode` |
+| `Valida_Aviso` | Code JS | Extrae y limpia (`trim`) los campos. Convierte `urgente` booleano a `"Si"`/`"No"`. Valida campos obligatorios. Genera marca temporal en `Europe/Madrid`. |
 | `IF_Datos_Validos` | IF | Comprueba `{{ $json.valido }} === true` |
-| `Respond_Error` | Respond to Webhook | (Rama FALSE) 400, `{ status: "error", code: "DATOS_INVALIDOS" }`. Headers CORS incluidos |
-| `Crea_Aviso` | Airtable (Create) | (Rama TRUE) Crea registro en Avisos con Titulo, Mensaje, Urgente, Autor_Nombre, Autor_Rol, Fecha_Publicacion, y Activo = "Si" fijo |
-| `Respond_OK` | Respond to Webhook | 200, `{ status: "ok", code: "AVISO_PUBLICADO", aviso_id: {{ $json.id }} }` (campo en modo expresión fx). Headers CORS incluidos |
+| `Respond_Error` | Respond to Webhook | (Rama FALSE) 400, `{ status: "error", code: "DATOS_INVALIDOS" }`, CORS |
+| `Crea_Aviso` | Airtable Create | (Rama TRUE) Crea registro en `Avisos` con `Titulo`, `Mensaje`, `Urgente`, `Autor_Nombre`, `Autor_Rol`, `Fecha_Publicacion`, y `Activo="Si"` |
+| `Respond_OK` | Respond to Webhook | 200, `{ status: "ok", code: "AVISO_PUBLICADO", aviso_id: {{ $json.id }} }`, CORS |
 
-#### 5.8 Borrar_Aviso
-
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/borrar-aviso`
-*   **Activación**: Automático — al pulsar el icono de papelera sobre un aviso, desde `dashboard-entrenador.html` o `dashboard-admin.html`
-*   **Body recibido**: `{ aviso_id, solicitante_nombre, solicitante_rol }`
-
-| Nodo | Tipo | Acción |
-| :--- | :--- | :--- |
-| `Webhook` | Webhook POST | Recibe: aviso_id. Respond mode: "responseNode" |
-| `Valida_Aviso` | Code JS | Extrae y limpia aviso_id. Valida que no esté vacío |
-| `IF_Id_Valido` | IF | Comprueba `{{ $json.valido }} === true` |
-| `Respond_Error` | Respond to Webhook | (Rama FALSE) 400, `{ status: "error", code: "ID_INVALIDO" }`. Headers CORS incluidos |
-| `Busca_Aviso_Original` | Airtable (Get) | Obtiene el aviso por el aviso_id |
-| `Calcula_Permiso` | Code JS | Calcula si tiene permiso |
-| `IF_Tiene_Permiso` | IF | Verifica si tiene permiso |
-| `Desactiva_Aviso` | Airtable (Update) | (Rama TRUE) Update, no Delete — pone Activo = "No" en el registro indicado por aviso_id. El registro nunca se borra físicamente |
-| `Respond_OK` | Respond to Webhook | 200, `{ status: "ok", code: "AVISO_DESACTIVADO" }`. Headers CORS incluidos |
-
-#### 5.9 Publicar_Entrenamiento
-
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/publicar-entrenamiento`
-*   **Activación**: Automático — al pulsar "Publicar" en el panel de entrenamientos del entrenador/admin
-*   **Body recibido**: `{ fecha, tipo_sesion, notas, autor_nombre, autor_rol }`
+#### 3.5.8 Borrar_Aviso
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/borrar-aviso`
+* **Activación**: Automático — Al pulsar la papelera de un comunicado en los dashboards.
+* **Body recibido**: `{ aviso_id, solicitante_nombre, solicitante_rol }`
+* **Comportamiento**: Realiza *soft delete* (`Activo="No"`) validando permisos de autoría (Entrenador solo borra sus propios avisos; Administrador tiene permisos globales).
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `Webhook` | Webhook POST | Recibe: fecha, tipo_sesion, notas, autor_nombre, autor_rol |
-| `Valida_Entrenamiento` | Code JS | Valida fecha, tipo_sesion (contra Gimnasio/Agua/Ambas) y autor_nombre no vacíos |
-| `IF_Datos_Validos` | IF | Comprueba valido === true |
-| `Respond_Error` | Respond to Webhook | (Rama FALSE) 400, DATOS_INVALIDOS, CORS |
-| `Busca_Temporada_Activa` | Airtable Search | (Rama TRUE) Temporadas, Return All OFF, Limit 1, Sort Nombre_Temporada DESC |
-| `Crea_Entrenamiento` | Airtable Create | Crea en Entrenamientos: Fecha, Tipo_Sesion, Notas, Temporada (enlazada), Activo="Si" |
-| `Respond_OK` | Respond to Webhook | 200, ENTRENAMIENTO_PUBLICADO + entrenamiento_id (modo expresión fx), CORS |
+| `Webhook` | Webhook POST | Recibe: `aviso_id`, `solicitante_nombre`, `solicitante_rol`. Respond mode: `responseNode` |
+| `Valida_Aviso` | Code JS | Valida `aviso_id` no vacío |
+| `IF_Id_Valido` | IF | Comprueba validez del ID |
+| `Respond_Error` | Respond to Webhook | (Rama FALSE) 400, `{ status: "error", code: "ID_INVALIDO" }`, CORS |
+| `Busca_Aviso_Original` | Airtable Get | Obtiene el aviso por `aviso_id` |
+| `Calcula_Permiso` | Code JS | Verifica si el solicitante es autor del aviso o tiene rol Administrador |
+| `IF_Tiene_Permiso` | IF | Si no tiene permiso -> 403 Forbidden |
+| `Desactiva_Aviso` | Airtable Update | (Rama TRUE) Update: actualiza `Activo="No"`. El registro se conserva en base de datos. |
+| `Respond_OK` | Respond to Webhook | 200, `{ status: "ok", code: "AVISO_DESACTIVADO" }`, CORS |
 
-#### 5.10 Editar_Entrenamiento
-
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/editar-entrenamiento`
-*   **Activación**: Automático — Modificar fecha/tipo/notas de una sesión existente. Sin restricción de autor: cualquier Entrenador o Admin puede editar cualquier sesión
-*   **Body recibido**: `{ entrenamiento_id, fecha, tipo_sesion, notas }`
-
-| Nodo | Tipo | Acción |
-| :--- | :--- | :--- |
-| `Webhook` | Webhook POST | Recibe: entrenamiento_id, fecha, tipo_sesion, notas |
-| `Valida_Edicion` | Code JS | Valida entrenamiento_id, fecha y tipo_sesion (contra lista válida) |
-| `IF_Datos_Validos` | IF | valido === true |
-| `Respond_Error` | Respond to Webhook | 400, DATOS_INVALIDOS, CORS |
-| `Actualiza_Entrenamiento` | Airtable Update | Match por id. Actualiza Fecha, Tipo_Sesion, Notas |
-| `Respond_OK` | Respond to Webhook | 200, ENTRENAMIENTO_ACTUALIZADO, CORS |
-
-#### 5.11 Borrar_Entrenamiento
-
-*   **Endpoint**: `POST https://appia.mi-lab.es/webhook/borrar-entrenamiento`
-*   **Activación**: Automático — Borrado real (no soft delete) de una sesión, con cascada sobre sus asistencias asociadas. Sin restricción de autor
-*   **Body recibido**: `{ entrenamiento_id }`
+#### 3.5.9 Publicar_Entrenamiento
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/publicar-entrenamiento`
+* **Activación**: Automático — Al programar una sesión en el panel de entrenamientos.
+* **Body recibido**: `{ fecha, tipo_sesion, intensidad, notas, autor_nombre, autor_rol }`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `Webhook` | Webhook POST | Recibe: entrenamiento_id |
-| `Valida_Entrenamiento_Id` | Code JS | Valida entrenamiento_id no vacío |
-| `IF_Id_Valido` | IF | valido === true |
-| `Respond_Error` | Respond to Webhook | 400, ID_INVALIDO, CORS |
-| `Busca_Asistencias_Huerfanas` | Airtable Search | Todas las filas de Asistencia_Entrenamientos vinculadas a ese entrenamiento (filtra en memoria, no con filterByFormula sobre linked). Execute Once + Always Output Data: ON |
-| `Prepara_Borrado_Asistencias` | Code JS | Filtra items vacíos, prepara array de IDs a borrar (o skip:true si no hay ninguna) |
-| `IF_Hay_Asistencias_Que_Borrar` | IF | Comprueba si hay algo que borrar |
-| `Borra_Asistencias_Huerfanas` | Airtable Delete | (Rama TRUE) Borra cada fila de asistencia asociada — sin Execute Once, se ejecuta una vez por cada una |
-| `Borra_Entrenamiento` | Airtable Delete | Borra el registro de Entrenamientos. Execute Once: ON (para no duplicar si llegan varios items desde el borrado en cascada) |
-| `Respond_OK` | Respond to Webhook | 200, ENTRENAMIENTO_BORRADO, CORS |
+| `Webhook` | Webhook POST | Recibe: `fecha`, `tipo_sesion`, `intensidad`, `notas`, `autor_nombre`, `autor_rol` |
+| `Valida_Entrenamiento` | Code JS | Valida `fecha`, `tipo_sesion` (contra `Gimnasio`/`Agua`/`Ambas`), `intensidad` (`Normal`/`Intenso`) |
+| `IF_Datos_Validos` | IF | `valido === true` |
+| `Respond_Error` | Respond to Webhook | (Rama FALSE) 400, `DATOS_INVALIDOS`, CORS |
+| `Busca_Temporada_Activa` | Airtable Search | (Rama TRUE) Busca la temporada activa en tabla `Temporadas` (limit 1, sort desc) |
+| `Crea_Entrenamiento` | Airtable Create | Crea en `Entrenamientos`: `Fecha`, `Tipo_Sesion`, `Intensidad`, `Notas`, `Temporada` (linked array), `Activo="Si"` |
+| `Respond_OK` | Respond to Webhook | 200, `ENTRENAMIENTO_PUBLICADO` + `entrenamiento_id`, CORS |
+
+#### 3.5.10 Editar_Entrenamiento
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/editar-entrenamiento`
+* **Activación**: Automático — Modificación de fecha, tipo, intensidad o notas de una sesión existente. Sin restricción de autor (Entrenador o Admin).
+* **Body recibido**: `{ entrenamiento_id, fecha, tipo_sesion, intensidad, notas }`
+
+| Nodo | Tipo | Acción |
+| :--- | :--- | :--- |
+| `Webhook` | Webhook POST | Recibe: `entrenamiento_id`, `fecha`, `tipo_sesion`, `intensidad`, `notas` |
+| `Valida_Edicion` | Code JS | Valida `entrenamiento_id`, `fecha`, `tipo_sesion` e `intensidad` |
+| `IF_Datos_Validos` | IF | `valido === true` |
+| `Respond_Error` | Respond to Webhook | 400, `DATOS_INVALIDOS`, CORS |
+| `Actualiza_Entrenamiento` | Airtable Update | Match por ID. Actualiza `Fecha`, `Tipo_Sesion`, `Intensidad`, `Notas` |
+| `Respond_OK` | Respond to Webhook | 200, `ENTRENAMIENTO_ACTUALIZADO`, CORS |
+
+#### 3.5.11 Borrar_Entrenamiento
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/borrar-entrenamiento`
+* **Activación**: Automático — Borrado real con cascada sobre sus asistencias asociadas en `Asistencia_Entrenamientos`.
+* **Body recibido**: `{ entrenamiento_id }`
+
+| Nodo | Tipo | Acción |
+| :--- | :--- | :--- |
+| `Webhook` | Webhook POST | Recibe: `entrenamiento_id` |
+| `Valida_Entrenamiento_Id` | Code JS | Valida `entrenamiento_id` no vacío |
+| `IF_Id_Valido` | IF | `valido === true` |
+| `Respond_Error` | Respond to Webhook | 400, `ID_INVALIDO`, CORS |
+| `Busca_Asistencias_Huerfanas` | Airtable Search | Carga asistencias vinculadas a esa sesión (Execute Once + Always Output Data: ON) |
+| `Prepara_Borrado_Asistencias` | Code JS | Prepara array de IDs a borrar (o `skip: true` si no hay) |
+| `IF_Hay_Asistencias_Que_Borrar` | IF | Comprueba si existen filas asociadas |
+| `Borra_Asistencias_Huerfanas` | Airtable Delete | (Rama TRUE) Elimina cada registro de asistencia vinculado |
+| `Borra_Entrenamiento` | Airtable Delete | Elimina el registro de `Entrenamientos` (Execute Once: ON) |
+| `Respond_OK` | Respond to Webhook | 200, `ENTRENAMIENTO_BORRADO`, CORS |
+
+#### 3.5.12 Publicar_Calendario_Regata
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/publicar-calendario-regata`
+* **Activación**: Automático — Publica una nueva regata en el calendario. Calcula automáticamente la Temporada correspondiente según el rango de fechas `[Fecha_Inicio, Fecha_Fin]` de las temporadas en Airtable.
+* **Body recibido**: `{ nombre_corto, fecha, lugar }`
+
+| Nodo | Tipo | Acción |
+| :--- | :--- | :--- |
+| `Webhook` | Webhook POST | Recibe: `nombre_corto`, `fecha`, `lugar` |
+| `Valida_Calendario` | Code JS | Valida que `nombre_corto`, `fecha` y `lugar` no estén vacíos |
+| `IF_Datos_Validos` | IF | `valido === true` |
+| `Respond_Error_Validacion` | Respond to Webhook | 400, `DATOS_INVALIDOS`, CORS |
+| `Busca_Temporada_Por_Fecha` | Airtable Search | Busca en `Temporadas` la fila cuyo rango `[Fecha_Inicio, Fecha_Fin]` contiene la fecha de la regata (`AND(NOT(IS_AFTER({Fecha_Inicio}, fecha)), NOT(IS_BEFORE({Fecha_Fin}, fecha)))`). Always Output Data: ON |
+| `Code_Verifica_Temporada` | Code JS | Filtra item vacío (`guard x.json.id`), marca `temporada_encontrada: true/false` y guarda `temporada_id` |
+| `IF_Temporada_Encontrada` | IF | `temporada_encontrada === true` |
+| `Respond_Error_Temporada` | Respond to Webhook | 404, `TEMPORADA_NO_ENCONTRADA`, CORS |
+| `Crea_Calendario` | Airtable Create | Crea el registro en `Calendario_Regatas`: `Nombre_Corto`, `Fecha`, `Lugar`, `Temporada` (linked array) |
+| `Respond_OK` | Respond to Webhook | 200, `CALENDARIO_PUBLICADO`, CORS |
+
+#### 3.5.13 Editar_Calendario_Regata
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/editar-calendario-regata`
+* **Activación**: Automático — Edita una regata existente identificada por `id_calendario` (campo Formula `ID_Calendario`). Recalcula siempre la Temporada vinculada según la nueva fecha para mantener coherencia temporal global.
+* **Body recibido**: `{ id_calendario, nombre_corto, fecha, lugar }`
+
+| Nodo | Tipo | Acción |
+| :--- | :--- | :--- |
+| `Webhook` | Webhook POST | Recibe: `id_calendario`, `nombre_corto`, `fecha`, `lugar` |
+| `Valida_Editar_Calendario` | Code JS | Valida los 4 campos no vacíos |
+| `IF_Datos_Validos` | IF | `valido === true` |
+| `Respond_Error_Validacion` | Respond to Webhook | 400, `DATOS_INVALIDOS`, CORS |
+| `Busca_Calendario_Por_ID` | Airtable Search | Busca en `Calendario_Regatas` por `{ID_Calendario} = id_calendario`. Always Output Data: ON |
+| `Code_Verifica_Calendario_Encontrado` | Code JS | Filtra item vacío, marca `calendario_encontrado` y guarda `record_id` |
+| `IF_Calendario_Encontrado` | IF | `calendario_encontrado === true` |
+| `Respond_Error_No_Encontrado` | Respond to Webhook | 404, `CALENDARIO_NO_ENCONTRADO`, CORS |
+| `Busca_Temporada_Por_Fecha` | Airtable Search | Busca temporada correspondiente a la nueva fecha (`[Fecha_Inicio, Fecha_Fin]`). Always Output Data: ON |
+| `Code_Verifica_Temporada` | Code JS | Filtra item vacío, marca `temporada_encontrada` y guarda `temporada_id`, arrastrando `record_id` |
+| `IF_Temporada_Encontrada` | IF | `temporada_encontrada === true` |
+| `Respond_Error_Temporada` | Respond to Webhook | 404, `TEMPORADA_NO_ENCONTRADA`, CORS |
+| `Edita_Calendario` | Airtable Update | Columns to match: `id`. Actualiza `Nombre_Corto`, `Fecha`, `Lugar`, `Temporada` (linked). `id = record_id`. |
+| `Respond_OK` | Respond to Webhook | 200, `CALENDARIO_ACTUALIZADO`, CORS |
+
+#### 3.5.14 Borrar_Calendario_Regata
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/borrar-calendario-regata`
+* **Activación**: Automático — Borrado real de una regata del calendario con borrado en cascada de sus confirmaciones asociadas en `Asistencia_Regatas`.
+* **Body recibido**: `{ id_calendario }`
+
+| Nodo | Tipo | Acción |
+| :--- | :--- | :--- |
+| `Webhook` | Webhook POST | Recibe: `id_calendario` |
+| `Valida_Id_Calendario` | Code JS | Valida `id_calendario` no vacío |
+| `IF_Id_Valido` | IF | `valido === true` |
+| `Respond_Error_Validacion` | Respond to Webhook | 400, `ID_INVALIDO`, CORS |
+| `Busca_Calendario_Por_ID` | Airtable Search | Busca en `Calendario_Regatas` por `{ID_Calendario} = id_calendario`. Always Output Data: ON |
+| `Code_Verifica_Calendario_Encontrado` | Code JS | Filtra item vacío, marca `calendario_encontrado` y guarda `record_id` |
+| `IF_Calendario_Encontrado` | IF | `calendario_encontrado === true` |
+| `Respond_Error_No_Encontrado` | Respond to Webhook | 404, `CALENDARIO_NO_ENCONTRADO`, CORS |
+| `Busca_Asistencias_Huerfanas` | Airtable Search | Todas las filas de `Asistencia_Regatas` (`Return All: ON`). El filtrado real se realiza en memoria en el siguiente nodo. Execute Once + Always Output Data: ON |
+| `Prepara_Borrado_Asistencias` | Code JS | Filtra items vacíos, prepara array de IDs a borrar (o `skip: true` si no hay ninguna) |
+| `IF_Hay_Asistencias_Que_Borrar` | IF | Comprueba si hay registros de asistencia que borrar |
+| `Borra_Asistencias_Huerfanas` | Airtable Delete | (Rama TRUE) Elimina cada fila de confirmación de asistencia asociada |
+| `Borra_Calendario` | Airtable Delete | Elimina el registro de `Calendario_Regatas` (Execute Once: ON) |
+| `Respond_OK` | Respond to Webhook | 200, `CALENDARIO_BORRADO`, CORS |
 
 ---
 
-### 6. Flujos Automáticos
+### 3.6 Flujos Automáticos (Tareas Programadas)
 
-#### 6.1 Recordatorio_Peso
-
-*   **Tipo**: Schedule Trigger
-*   **Frecuencia**: Cada día a las 9:00 Europe/Madrid
-*   **Objetivo**: Es el flujo que se ejecuta diariamente y busca los remeros que llevan más de x días de inactividad en el peso y les manda un mail recordatorio de actualizar el peso.
-
-| Nodo | Tipo | Acción |
-| :--- | :--- | :--- |
-| `Schedule` | Schedule Trigger | Se ejecuta cada día a las 9:00 |
-| `Busca_Remeros_Inactivos` | Airtable Search | Busca en Plantilla_Temporadas donde Alerta_Inactividad >= 25 |
-| `Loop` | Loop | Cogemos 1 a 1 |
-| `IF_Hay_Inactivos` | IF | Si no hay inactivos → fin |
-| `Busca_Email_Remero` | Airtable Get | Obtiene datos del remero por Remero[0] |
-| `IF_Tiene_Email` | IF | Solo continúa si el remero tiene email. Si no → fin |
-| `Envia_Email` | Gmail | Envía email HTML bilingüe EU/ES con botón de registro de peso → `https://appia.mi-lab.es/form/pesos` *(cambiar a URL del dashboard cuando esté desplegado)* |
-| `Wait` | Wait | 5 segundos espera |
-
-#### 6.2 Recordatorio_Asistencia
-
-*   **Tipo**: Schedule Trigger
-*   **Frecuencia**: Cada día a las 9:00 Europe/Madrid
-*   **Objetivo**: Es el flujo que se ejecuta diariamente y busca los remeros que no han confirmado asistencia a regatas en los próximos 7 días
+#### 3.6.1 Recordatorio_Peso
+* **Tipo**: Schedule Trigger
+* **Frecuencia**: Todos los días a las 9:00 AM (`Europe/Madrid`)
+* **Objetivo**: Detecta remeros activos que llevan más de 25 días sin registrar su peso corporal en `Plantilla_Temporadas` y les envía un correo electrónico recordatorio.
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `Schedule` | Schedule Trigger | Se ejecuta cada día a las 9:00 |
-| `Busca_Regatas_Proximas` | Airtable Search | Busca en Calendario_Regatas donde Fecha entre HOY y HOY+10 días |
-| `IF_Hay_Regatas` | IF | Si no hay regatas próximas → fin |
-| `Busca_Plantilla_Equipo` | Airtable Search | Carga toda Plantilla_Temporadas sin filtro (Execute Once) |
-| `Busca_Asistencias` | Airtable Search | Carga toda Asistencia_Regatas sin filtro (Execute Once) |
-| `Busca_Remeros` | Airtable Search | Carga todos los remeros (Execute Once) |
-| `Code_Filtra_Sin_Confirmar` | Code JS | Para cada regata próxima y cada remero de la temporada: verifica si ya confirmó asistencia filtrando en memoria. Filtra plantilla por ID_Unico que contenga el año de la regata. Devuelve lista de `{email, nombre, nombreRegata, fechaRegata}` de los que no han confirmado y tienen email. |
-| `Loop` | Loop | Cogemos 1 a 1 |
-| `Envia_Recordatorio` | Gmail | Envía email HTML bilingüe EU/ES con botón → `login.html` *(cambiar a URL definitiva cuando esté desplegado)* |
-| `Wait` | Wait | 5 segundos espera |
+| `Schedule` | Schedule Trigger | Se ejecuta diariamente a las 9:00 AM |
+| `Busca_Remeros_Inactivos` | Airtable Search | Busca en `Plantilla_Temporadas` con fórmula `=AND({Alerta_Inactividad}>=25, {Estado_Temporada}="Abierta", {Estado_Ficha}="Activo")` |
+| `IF_Hay_Inactivos` | IF | Verifica si la búsqueda devolvió remeros inactivos |
+| `Busca_Remeros_Master` | Airtable Search | Carga tabla maestra `Remeros` para obtener nombres y correos (Execute Once) |
+| `Code_Cruce_Emails` | Code JS | Cruza en memoria las fichas inactivas con la tabla `Remeros` por ID de remero. Devuelve lista de `{ email, nombre, diasSinPesar }`. |
+| `Loop` | Loop | Itera uno a uno sobre los remeros a notificar |
+| `Envia_Email_Recordatorio` | Gmail | Envía correo HTML bilingüe oficial con enlace directo a `login.html` |
+| `Wait` | Wait | Espera defensiva de 5 segundos entre envíos de correo para evitar rate limits |
 
-#### 6.3 Recordatorio_Asistencia_Entrenamientos
-
-*   **Tipo**: Schedule Trigger
-*   **Frecuencia**: Cada día a las 9:00 Europe/Madrid
-*   **Objetivo**: Es el flujo que se ejecuta diariamente y busca los remeros que no han confirmado asistencia a los entrenamientos en los próximos 7 días
+#### 3.6.2 Recordatorio_Asistencia
+* **Tipo**: Schedule Trigger
+* **Frecuencia**: Todos los días a las 9:00 AM (`Europe/Madrid`)
+* **Objetivo**: Busca remeros que no han confirmado su asistencia a regatas oficiales programadas en los próximos 7-10 días.
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `Schedule` | Schedule Trigger | Se ejecuta cada día a las 9:00 |
-| `Busca_Entrenamientos_Proximas` | Airtable Search | Busca en Entrenamientos donde Fecha entre HOY y HOY+7 días |
-| `IF_Hay_Entrenamiento` | IF | Si no hay regatas próximas → fin |
-| `Busca_Plantilla_Equipo_Actual` | Airtable Search | Carga toda Plantilla_Temporadas con filtro `=AND({Estado_Temporada}="Abierta", {Estado_Ficha}="Activo")` |
-| `Busca_Asistencias_Entrenamientos` | Airtable Search | Carga toda Asistencia_Entrenamientos sin filtro (Execute Once) |
-| `Busca_Remeros` | Airtable Search | Carga todos los remeros (Execute Once) |
-| `Code_Filtra_Sin_Confirmar_Entrenamiento` | Code JS | Para cada próximo entrenamiento y cada remero de la temporada: verifica si ya confirmó asistencia filtrando en memoria. Filtra plantilla por ID_Unico que contenga el año de la regata. Devuelve lista de `{email, nombre, nombreEntrenamiento, fechaEntrenamiento}` de los que no han confirmado y tienen email. |
-| `Loop` | Loop | Cogemos 1 a 1 |
-| `Envia_Recordatorio` | Gmail | Envía email HTML bilingüe EU/ES con botón → `login.html` *(cambiar a URL definitiva cuando esté desplegado)* |
-| `Wait` | Wait | 5 segundos espera |
+| `Schedule` | Schedule Trigger | Se ejecuta diariamente a las 9:00 AM |
+| `Busca_Regatas_Proximas` | Airtable Search | Busca en `Calendario_Regatas` regatas entre HOY y HOY+10 días |
+| `IF_Hay_Regatas` | IF | Si no hay competiciones próximas -> finaliza ejecución |
+| `Busca_Plantilla_Equipo` | Airtable Search | Carga toda `Plantilla_Temporadas` (Execute Once) |
+| `Busca_Asistencias` | Airtable Search | Carga toda `Asistencia_Regatas` (Execute Once) |
+| `Busca_Remeros` | Airtable Search | Carga todos los remeros maestros (Execute Once) |
+| `Code_Filtra_Sin_Confirmar` | Code JS | Para cada regata próxima y cada remero de la temporada: verifica si ya confirmó. Devuelve lista `{ email, nombre, nombreRegata, fechaRegata }` de los pendientes. |
+| `Loop` | Loop | Itera uno a uno sobre los destinatarios |
+| `Envia_Recordatorio` | Gmail | Envía correo HTML bilingüe EU/ES con llamada a la acción hacia `login.html` |
+| `Wait` | Wait | Pausa de 5 segundos entre correos |
+
+#### 3.6.3 Recordatorio_Asistencia_Entrenamientos
+* **Tipo**: Schedule Trigger
+* **Frecuencia**: Todos los días a las 9:00 AM (`Europe/Madrid`)
+* **Objetivo**: Notifica diariamente a los deportistas que no han respondido a convocatorias de entrenamientos en los próximos 7 días.
+
+| Nodo | Tipo | Acción |
+| :--- | :--- | :--- |
+| `Schedule` | Schedule Trigger | Se ejecuta diariamente a las 9:00 AM |
+| `Busca_Entrenamientos_Proximas` | Airtable Search | Busca en `Entrenamientos` sesiones entre HOY y HOY+7 días con `Activo="Si"` |
+| `IF_Hay_Entrenamiento` | IF | Si no hay entrenamientos programados -> fin |
+| `Busca_Plantilla_Equipo_Actual` | Airtable Search | Carga `Plantilla_Temporadas` con filtro `=AND({Estado_Temporada}="Abierta", {Estado_Ficha}="Activo")` |
+| `Busca_Asistencias_Entrenamientos` | Airtable Search | Carga `Asistencia_Entrenamientos` (Execute Once) |
+| `Busca_Remeros` | Airtable Search | Carga todos los remeros maestros (Execute Once) |
+| `Code_Filtra_Sin_Confirmar_Entrenamiento` | Code JS | Filtra en memoria los remeros que no han emitido respuesta para cada sesión. Devuelve `{ email, nombre, nombreEntrenamiento, fechaEntrenamiento }`. |
+| `Loop` | Loop | Procesa los envíos de forma secuencial |
+| `Envia_Recordatorio` | Gmail | Envía email HTML bilingüe oficial |
+| `Wait` | Wait | Pausa de seguridad de 5 segundos |
 
 ---
 
-## 📈 Últimas Mejoras y Actualizaciones Visuales
+## 🚣 4. Desarrollo Web, Simulador y Scores en Tiempo Real
 
-Recientemente hemos optimizado la interfaz y usabilidad de los paneles de usuario:
+### 4.1 Cálculo Dinámico de Scores en el Simulador de Bancadas
+El Simulador de Tripulaciones en `dashboard-entrenador.html` evalúa en tiempo real cuatro pilares fundamentales para optimizar el rendimiento del bote:
 
-*   **Versión V1.5.0 - Simplificación de Consola de Administración, Carga Dinámica de Temporada Activa y Mejoras de Usabilidad**:
-    - **Carga Dinámica de Temporada Activa (Sin Hardcode 2026)**: Se ha eliminado el valor por defecto "2026" hardcodeado en la función de carga inicial (`loadTrainerDashboardData()`). En la petición inicial (tanto para administrador como para entrenador), el cliente no fuerza una temporada fija, dejando que el backend devuelva automáticamente la **temporada activa actual en curso** (ej. 2027) y su plantilla correspondiente. Solo cuando el usuario interactúa explícitamente con el desplegable de temporadas se consulta una temporada histórica concreta.
-    - **Depuración y Simplificación de Consola de Administración**: Se ha eliminado el módulo duplicado de `GESTIÓN DE ENTRENAMIENTOS` y la navegación asociada en la pestaña **Administración** (`dashboard-admin.html`). La Consola de Administración queda como un módulo global y limpio (no dependiente de temporadas) dedicado exclusivamente a la supervisión de usuarios, bloqueos de cuenta, registros de acceso, avisos del club y altas de remeros. La programación de entrenamientos permanece concentrada en la pestaña técnica de **Equipo/Entrenador**.
-    - **Persistencia Visual de Asistencia en Regatas Finalizadas**: En la sección "CALENDARIO Y ASISTENCIA DE COMPETICIONES" (sección "Mis Datos" en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`), la confirmación de asistencia realizada por el remero ("✅ SÍ ASISTIRÉ" / "❌ NO ASISTIRÉ") se mantiene visible y destacada mediante etiquetas/badges de estado incluso cuando la regata o competición ya ha pasado. Esto permite consultar el historial completo de elecciones en lugar de mostrar un guion neutro (`-`).
-    - **Visualización de Notas al Pasar el Ratón por la Gráfica de Pesaje**: En las gráficas de control y evolución de peso (`lineChart` y `modalWeightChart`), al posicionar el ratón (hover) sobre cada punto de registro de peso, el tooltip emergente muestra la nota u observación asociada al pesaje (`Notas: ...` / `Oharrak: ...`), permitiendo una lectura directa del contexto del pesaje sin salir de la gráfica.
-    - **Renombrado de Sección de Asistencia**: Se ha actualizado el título del bloque de asistencia de regatas a **"ASISTENCIA Y CONVOCATORIAS A REGATAS"** (`data-text-es`) / **"ASISTENTZIA ETA ESTROPADETAKO DEIALDIAK"** (`data-text-eu`) tanto en `dashboard-admin.html` (pestaña Equipo) como en `dashboard-entrenador.html`.
-    - **Actualización de Navegación Pública (CONTACTO)**: Se ha reemplazado el enlace superfluo "CLUB" en la barra de navegación superior por **"CONTACTO"** (`data-text-es="CONTACTO"` / `data-text-eu="HARREMANA"`), redirigiendo directamente a la página de contacto (`contacto.html`) en todas las páginas públicas de acceso y registro (`login.html`, `index.html`, `historia.html`, `contacto.html`, `registro.html`, `solicitar-reset.html` y `terminos.html`).
-    - **Sección 6 en Documentación Técnica (Flujos Automáticos)**: Documentación completa de los flujos de n8n/automáticos (`Recordatorio_Peso`, `Recordatorio_Asistencia` y `Recordatorio_Asistencia_Entrenamientos`).
+1. **Pilar A (Neurológico / Trayectoria)**: Guardado en Airtable en `Score_Pilar_A` (Máx 70 pts = Años remando hasta 30 + Nivel Técnico hasta 20 + Calidad Entrenamiento hasta 20). Se lee directamente de la base de datos.
+2. **Pilar B (Biomecánico por Puesto)**: Guardado por bancada en Airtable (`Bio_Proa`, `Bio_B1_Marca`, `Bio_B2_Contramarca`, `Bio_B3B4B5_Motor`, `Bio_B6_Cobres`, `Bio_Patron`). Al situar al remero en una posición de la trainera, el simulador asigna su score correspondiente.
+3. **Pilar C (Hándicap por Edad)**: Dinámico. Calculado en JavaScript en el navegador en función de la media de edad exacta de los 14 tripulantes seleccionados en la trainera.
+4. **Pilar D (Trimado y Distribución de Pesos)**: Dinámico. Calculado en JavaScript en tiempo real comparando el peso acumulado en la banda de Babor frente a la banda de Estribor para minimizar inercias laterales y optimizar el asiento del bote.
+* **Score Total de Trainera**: Suma ponderada de los 4 pilares calculada instantáneamente al arrastrar o cambiar remeros de posición.
 
-*   **Versión V1.4.0 - Módulo de Próximos Entrenamientos y Desglose Interactivo de Asistencia**:
-    - **Sección de Próximos Entrenamientos en Vista de Remero**: Se ha añadido la tarjeta de ancho completo "PRÓXIMOS ENTRENAMIENTOS" en la pestaña "Mis Datos" tanto del panel de entrenador como de administración y remero (`dashboard-entrenador.html`, `dashboard-admin.html`, `dashboard-remero.html`). Permite a los deportistas consultar las sesiones programadas en tiempo real y responder de forma rápida mediante los botones de confirmación ("✅ SÍ ASISTIRÉ" / "❌ NO ASISTIRÉ") vinculados al webhook `confirmar-asistencia-entrenamiento`.
-    - **Menú Desplegable con Participantes por Estado en Entrenamientos**: En las tarjetas de entrenamientos del cuerpo técnico y administración, al pulsar sobre los botones de estado ("✓ Sí: N", "✗ No: N", "? Sin responder: N"), se despliega dinámicamente un panel interior estilizado que muestra el listado completo con los nombres de los remeros que han confirmado, rechazado o no han respondido aún a la convocatoria.
-    - **Robustez en Parsing de Datos**: Se ha reforzado la función de extracción y filtrado de confirmaciones (`remeros_confirmados`, `asistencias`, `si_lista`, `no_lista`) permitiendo mapear correctamente los nombres de la plantilla a cada lista incluso cuando los nombres vengan como strings o dentro de objetos JSON.
-
-*   **Versión V1.3.0 - Registro de Accesos, Nueva Columna de Total Accesos y Legibilidad de Tablas**:
-    - **Nueva Columna "Total Accesos"**: Se ha incorporado una columna dedicada en la tabla de *Registro de Accesos* del panel de administración (`dashboard-admin.html`), que extrae y visualiza dinámicamente la propiedad `total_accesos` del objeto de remeros retornado por el JSON.
-    - **Contraste y Diferenciación Visual en Encabezados**: Se han rediseñado los encabezados (`<thead>`) de las tablas de usuarios y registro de accesos en el panel de administración utilizando un fondo oscuro contrastado (`bg-[#18181c]`), borde inferior dorado (`border-b-2 border-yellow-500/50`) y tipografía dorada en negrita (`text-yellow-400 font-black`), permitiendo una clara separación visual respecto a las filas de datos.
-    - **Formateo y Persistencia de Último Acceso**: Se ha optimizado la función de formateo y extracción de fechas de *Último Acceso*, agregando compatibilidad con múltiples formatos de fecha/ISO y almacenamiento local de marcas temporales al iniciar sesión en `login.html`.
-
-*   **Versión V1.2.0 - Autorización y Gestión de Borrado de Avisos en Webhook**:
-    - **Control de Borrado por Autor en Entrenadores**: En el panel de entrenador (`dashboard-entrenador.html`), el botón de borrar (icono de papelera) se muestra **únicamente si el autor del aviso coincide con el nombre del usuario con el que se ha iniciado sesión**. Si un comunicado fue publicado por otro técnico (por ejemplo, Javier) o por el Administrador, no aparecerá la papelera al acceder con una cuenta distinta. Cuando el usuario actual publica un aviso desde su propia cuenta, dicho aviso llevará su nombre como autor y mostrará el icono de borrar.
-    - **Rol de Administrador (Acceso Global)**: En el panel de administración (`dashboard-admin.html`), el usuario con rol Administrador sí tiene permisos globales y verá el botón de borrado visible en todos los comunicados, pudiendo eliminar cualquier aviso de la lista independientemente de quién lo haya publicado.
-    - **Nuevos Campos en Payload de Borrado**: Se actualizó la solicitud `POST https://appia.mi-lab.es/webhook/borrar-aviso` desde `dashboard-entrenador.html` y `dashboard-admin.html` para incluir los parámetros `solicitante_nombre` (obtenido dinámicamente de la sesión o perfil) y `solicitante_rol` (`"Entrenador"` o `"Admin"`).
-    - **Gestión Defensiva de Respuestas HTTP 403 (Forbidden)**: En caso de que el webhook devuelva una respuesta de error `403`, el sistema muestra una notificación emergente estilizada en rojo `#e6231e` en el idioma seleccionado (Español o Euskera: *"No tienes permiso para borrar este aviso."* / *"Ez duzu ohar hau ezabatzeko baimenik."*), manteniendo el aviso en la lista sin alterarlo.
-
-*   **Versión V1.1.0 - Menú Desplegable de Usuario, Modal de Cambio de Contraseña y Reportes Deportivos (Plentzia 2026)**:
-    - **Menú Desplegable en Encabezado**: Se ha reemplazado la acción directa de cerrar sesión al hacer clic en el avatar por un menú desplegable interactivo (`#user-dropdown-menu`) con opciones estilizadas en Español y Euskera para "Cambiar Contraseña" y "Cerrar Sesión".
-    - **Modal de Cambio de Contraseña**: Se ha rediseñado la funcionalidad de "Cambiar Contraseña" que antes se encontraba como una sección colapsable al final de la página. Ahora se abre como un diálogo modal flotante de alta fidelidad (`#password-change-modal`), con desenfoque de fondo (`backdrop-blur-sm`), transiciones de escala y listeners globales para cierre al hacer clic fuera del diálogo.
-    - **Reportes Deportivos 2026 (Plentzia)**: Se han integrado los nuevos informes oficiales del club en la estructura pública (`/public/informes/2026/`):
-        - `Informe_Aizburua_Plentzia.html`: Informe oficial y detallado de la Regata de Veteranos de Plentzia.
-        - `Comparativa_Optimizacion_Plentzia.html`: Estudio de optimización táctica y comparativa de rendimiento entre remeros.
-
-*   **Versión V1.0.1 - Normalización de Roles y Acceso Administrador Silencioso**:
-    *   **Normalización Flexible de Roles**: Se ha implementado un sistema robusto de normalización lingüística para los roles devueltos por el Webhook de inicio de sesión (`login` de n8n). Esto asegura compatibilidad total si el sistema devuelve el rol en minúsculas, mayúsculas o con variaciones (`Admin`, `admin`, `administrador`, `entrenador`, `remero`).
-    *   **Acceso Unificado**: Los administradores (`Admin` / `Administrador`) ahora tienen acceso directo y transparente para visualizar y navegar por los paneles de deportistas (`dashboard-remero.html`), técnicos (`dashboard-entrenador.html`) y administración (`dashboard-admin.html`), facilitando la supervisión deportiva global.
-    *   **Análisis de Solicitudes en Red**: Se clarificó la carga de recursos en la consola de red de Chrome (F12). Al estar en el panel de control del administrador, el navegador realiza llamadas en segundo plano (`Fetch/XHR`) a los webhooks `/dashboard-remero` y `/dashboard-entrenador` para compilar de forma unificada la información que el administrador necesita monitorizar, lo cual es el comportamiento esperado y óptimo de la aplicación.
-*   **Avisos de la Dirección Técnica (Rediseño de Anchura Completa)**: 
-    *   Se ha reestructurado el panel de avisos en los tres tableros (`dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`) para ocupar el ancho completo de la sección inferior, mejorando drásticamente la legibilidad de mensajes largos.
-    *   Se han añadido bordes con código de color dinámico y micro-animaciones en hover (`hover:translate-x-1`) para destacar avisos urgentes (rojo) frente a informativos (amarillo).
-    *   Se eliminó el enlace antiguo de "Ver todos los avisos pasados" para focalizar la experiencia en las notificaciones vigentes de forma más limpia.
-*   **Gestión de Cuentas Bloqueadas por Administración**:
-    *   Se ha implementado soporte completo para el nuevo código de respuesta `CUENTA_BLOQUEADA_ADMIN` en el portal de acceso (`login.html`), informando al usuario en Español o Euskera según su selección lingüística ("Tu cuenta ha sido bloqueada por el administrador. Contacta con el club." / "Zure kontua administratzaileak blokeatu du. Jarri harremanetan klubarekin.").
-*   **Robustez del Código**: Se han añadido salvaguardas JavaScript (`null guards`) en los formularios y contenedores de los tableros para garantizar un renderizado libre de errores dinámicos.
+### 4.2 Seguridad y Cifrado de Contraseñas
+* Para garantizar que las contraseñas nunca viajen en texto claro a través de la red, el hashing se realiza **en el lado del cliente (en el navegador)** utilizando el email como *salt* único:
+  ```javascript
+  const passwordHash = btoa(unescape(encodeURIComponent(password + email)));
+  ```
+* La API key de Airtable nunca se expone en el frontend; todas las operaciones de escritura y consultas complejas se realizan a través de los webhooks de n8n con cabeceras CORS controladas.
 
 ---
 
-## 🧹 Limpieza y Archivos Omitibles
+## 🖼️ 5. Gestión de Fotos e Informes Técnicos
 
-Si deseas realizar una limpieza manual o quieres saber qué archivos no son necesarios para tu hosting en Vercel, aquí tienes la lista de lo que puedes omitir o eliminar sin riesgo:
+### 5.1 Estructura de Fotos de Remeros
+* Ruta: `/remeros/AÑO/NOMBRE.jpg` (ej. `/remeros/2026/CLAUDIO.jpg`).
+* Convención de nombres: En mayúsculas y sin espacios (ej. `MAITE_ZARRA.jpg`).
 
-### Archivos de Desarrollo (Omitibles / Eliminables en producción):
-*   `dev-server.js`: Este es el servidor Express de desarrollo local que simula el entorno de AI Studio. **No es necesario en Vercel**, ya que Vercel sirve los archivos de forma estática directamente.
-*   `metadata.json`: Metadatos específicos de la plataforma de desarrollo AI Studio. Puedes borrarlo o ignorarlo.
-*   `.env.example`: Únicamente sirve para documentar variables de entorno en desarrollo si fuesen necesarias.
-*   Carpeta `backups/`: Contiene copias de seguridad de versiones previas tomadas durante el desarrollo. **Puedes borrarla por completo** antes de subir el proyecto a GitHub.
-
-### Archivos que SÍ deben mantenerse:
-*   `build.js`: El script encargado de empaquetar, crear rutas absolutas en la carpeta `dist`, unificar el directorio `public` y garantizar que las mayúsculas/minúsculas de los archivos funcionen de forma insensible al caso en servidores Unix.
-*   `package.json`: Contiene la configuración del script de construcción de Node que Vercel necesita para ejecutar `build.js`.
-*   Directorio `public/` y `assets/`: Contienen todas las imágenes, logotipos oficiales, documentos y gráficos que la web necesita.
+### 5.2 Informes Oficiales de Regata
+* **Informe de Regata**: `/public/informes/AÑO/Informe_Aizburua_NOMBRE.html` (ej. `Informe_Aizburua_Plentzia.html`).
+* **Comparativa de Optimización**: `/public/informes/AÑO/Comparativa_Optimizacion_NOMBRE.html` (ej. `Comparativa_Optimizacion_Plentzia.html`).
 
 ---
 
-## 🚀 Configuración de Despliegue en Vercel (Evitar compilar carpeta `n8n`)
+## 🔄 6. Protocolo de Cambio de Temporada
 
-Si deseas mantener los archivos de flujos y respaldos de **n8n** en tu repositorio de GitHub para tener un control de versiones centralizado, pero **NO** quieres que Vercel los suba al entorno de producción ni desencadene compilaciones innecesarias cada vez que edites un flujo, hemos configurado dos mecanismos robustos:
+Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la base de datos se actualizará siguiendo este estricto protocolo de tres fases:
 
-### 1. Filtro local con `.vercelignore`
-El archivo `.vercelignore` en la raíz del proyecto está configurado para que la CLI de Vercel y el compilador ignoren completamente la carpeta `n8n/` y sus archivos JSON durante el empaquetado:
+### 6.1 Fase 1: Cierre de la Temporada Anterior
+1. **Acceder a `Plantilla_Temporadas`**: Entra en la tabla `Plantilla_Temporadas` correspondiente al año que termina.
+2. **Congelar puntuaciones y veteranía**: Para cada ficha de esa temporada, copia el valor actual de `Puntos_Anios` al campo `Puntos_Anios_Congelado`, y el valor actual de `Remando_Total_Lookup` al campo `Remando_Total_Congelado`.
+   > ⚠️ **Crítico**: Este paso debe hacerse **ANTES** de abrir la nueva temporada, mientras la ficha sigue *"Abierta"* y el valor todavía es el correcto para ese año.
+3. **Cerrar estado de temporada**: Selecciona la columna `Estado_Temporada` para todos los integrantes de esa temporada y cambia el estado de `"Abierta"` a `"Cerrado"`. Este es el campo que marca si la ficha pertenece a la temporada activa o al histórico (no confundir con `Estado_Ficha`, que indica si el remero sigue dado de alta o activo/lesionado/baja en el club).
+4. **Efecto del sistema e integridad de recordatorios**:
+   - Al haber copiado previamente `Puntos_Anios` y `Remando_Total_Lookup` a sus campos `_Congelado`, esos valores quedan fijados para siempre en la ficha de esta temporada, inmunes a las renovaciones de años futuros.
+   - **Nota sobre flujos automáticos**: Cambiar `Estado_Temporada` a `"Cerrado"` no detiene por sí solo los correos de recordatorio de peso si el flujo no estuviera filtrado — por ello, el flujo n8n `Recordatorio_Peso` filtra explícitamente por `{Estado_Temporada} = "Abierta"` y `{Estado_Ficha} = "Activo"` en su búsqueda de remeros inactivos, evitando avisar sobre fichas ya cerradas o deportistas de baja.
+
+---
+
+### 6.2 Fase 2: Apertura del Nuevo Año Deportivo
+1. **Acceder a `Temporadas`**: Dirígete a la tabla `Temporadas`.
+2. **Crear nueva temporada**: Crea una fila nueva introduciendo el año entrante en la columna `Nombre_Temporada` (ej. `2027`).
+3. **Configurar fechas y estado**: Configura sus respectivas fechas de inicio y fin (ej. *Fecha de inicio:* `01/10/2026` - *Fecha de fin:* `31/07/2027`) y marca su `Estado` en `"Activa"`.
+
+---
+
+### 6.3 Fase 3: Gestión de Altas, Bajas y Renovaciones
+
+#### A. Para dar de ALTA a un remero completamente NUEVO en el club:
+1. Ve primero a la tabla maestra `Remeros` y añade su nombre y datos personales (nombre siempre en mayúsculas).
+2. Pon su fecha de alta y deja su campo `Anios_Previos` en `0` (salvo que traiga experiencia externa previa verificada en otros clubes).
+3. Ve a la tabla `Plantilla_Temporadas`, crea una línea nueva, selecciona su nombre recién creado en la columna `Remero` y el nuevo año (ej. `2027`) en la columna `Temporada`.
+4. Rellena el campo `ID_Unico` con el formato `NOMBRE - Temp. 2027` (ej. `MIKEL - Temp. 2027`).
+5. Por último, pon su `Estado_Temporada` en `"Abierta"` y su `Estado_Ficha` en `"Activo"`. Su contador de veteranía empezará a computar correctamente.
+
+#### B. Para RENOVACIONES (Remeros que continúan este año):
+1. **No toques nada en la tabla maestra `Remeros`**.
+2. Ve directamente a la tabla `Plantilla_Temporadas` y crea una fila para este año.
+3. Vincula su registro de remero existente en la columna `Remero` con el nuevo año (`2027`) en la columna `Temporada`.
+4. Configura su `Estado_Temporada` en `"Abierta"` y `Estado_Ficha` en `"Activo"`.
+5. **Rellena también a mano el campo `ID_Unico` con el formato `NOMBRE - Temp. AÑO`** (igual que `ID_Plantilla`, ej. `CLAUDIO - Temp. 2027`) — es un campo de texto libre editable, no se actualiza solo, y todos los flujos n8n y cruces dependen de que esté exactamente bien escrito.
+6. En cuanto exista esta nueva ficha vinculada, `Contador_Temporadas` (en la tabla maestra `Remeros`) subirá en `+1` automáticamente, y con ello `Remando_Total`.
+
+#### C. Para deportistas que causan BAJA (No reman la nueva temporada):
+1. **No debes borrar su ficha de la tabla `Remeros` ni hacer modificaciones en sus registros pasados**.
+2. Simplemente, al confeccionar la lista de la nueva temporada en la tabla `Plantilla_Temporadas`, **no crees ninguna fila para él en el nuevo año**.
+3. Al no crearse ninguna ficha nueva, `Contador_Temporadas` (que cuenta automáticamente las fichas vinculadas a ese remero) deja de subir para siempre, y su `Remando_Total` queda fijado en su valor histórico real de forma natural. Sus datos, marcas y participaciones se conservarán para siempre en el archivo histórico del club de forma limpia.
+
+---
+
+## 🔑 7. Credenciales y Configuración del Sistema
+
+| Servicio | Identificador / Credencial | Notas |
+| :--- | :--- | :--- |
+| **n8n Instance** | `https://appia.mi-lab.es` | Self-hosted, v2.19.4 |
+| **Airtable Base** | `appjGIh7zfanBTTSs` | Base: *Rendimiento Remeros* |
+| **Airtable Token** | `d9KfAlvFBgrq4Dd7` | Credencial: `Ramon_Aizburua` |
+| **Google Drive** | `oIR7VB0YBqttwh4n` | Credencial: `Ramon_Drive` |
+| **Gmail** | `Gmail_Ramon` | Envío de correos y recordatorios |
+| **JSON Plantilla Remeros** | `1rjibNrLPNQFvBYRfHd4gKbwjOQqPZ2A5` | Drive ID — `plantilla_remeros.json` |
+| **JSON Histórico Regatas** | `1rxbA0b3nCxR3oZ4LXLZl1B-_wS_6FVQ8` | Drive ID — `historico-regatas.json` |
+| **JSON Scorings Base** | `10Rh3XdqfUalYIdC7xC7gxwn8nJf6f1yI` | Drive ID — `scorings_base_remeros.json` |
+
+* **Formato de Fechas n8n/Airtable**: `$now.setZone('Europe/Madrid').toFormat('yyyy-MM-dd HH:mm:ss')`
+* **Formato de Linked Records en n8n**: Siempre pasar en array: `{{ [recordId] }}`
+* **Algoritmo de Hash**: `btoa(unescape(encodeURIComponent(password + email)))`
+
+---
+
+## 📈 8. Últimas Mejoras y Actualizaciones Visuales
+
+* **Versión V1.7.0 - Visualización Completa de Fecha y Hora en Competiciones y Sincronización Transversal**:
+  - **Formato Completo de Fecha y Hora en Calendario de Regatas y Competiciones**:
+    - En la sección *"CALENDARIO Y ASISTENCIA DE COMPETICIONES"* / *"ASISTENCIA Y CONVOCATORIAS A REGATAS"* de los tres paneles de control (`dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`), la columna de fecha ha sido actualizada a **"FECHA Y HORA"** (`data-text-es="FECHA Y HORA"` / `data-text-eu="DATA ETA ORDUA"`).
+    - Implementación del formateador unificado `formatCalendarRaceDate(rawDate)` que procesa de manera inteligente formatos ISO, fechas con hora (`YYYY-MM-DD HH:mm:ss`, `YYYY-MM-DDTHH:mm`), cadenas estándar o fechas simples, asegurando el renderizado uniforme en formato **`DD/MM/YYYY - HH:mm`** (o `DD/MM/YYYY` en caso de no especificarse hora).
+  - **Sincronización Transversal de Dashboards (Remero, Entrenador y Administrador)**:
+    - Soporte para creación y edición de regatas en el calendario con selector `datetime-local` en los paneles de gestión, garantizando que la hora de salida al agua/convocatoria quede registrada y visible para todos los remeros convocados.
+    - Coherencia total de estilos, badges y tipografías doradas/carmesí entre las tablas de entrenamientos y las tablas de regatas en todos los roles.
+  - **Documentación Técnica Word Integrada**:
+    - Disponibilidad del documento técnico oficial `/Aizburua_Documentacion_Tecnica.docx`, estructurando la arquitectura de la plataforma, integración con Airtable y n8n, modelo de datos y manuales operativos.
+
+* **Versión V1.6.0 - Sistema Integral de Nutrición Deportiva, Indicador de Intensidad de Entrenamientos, Calculadora de Macros/Hidratación y Banner Contextual Inteligente con Iconografía Dinámica**:
+  - **Nuevo Campo y Medición de Intensidad en Entrenamientos (`intensidad` / `intenso`)**:
+    - Control y visualización del nivel de Intensidad del Entrenamiento (Normal vs. Intenso / *Intxentsua*), leído directamente de la propiedad `intensidad` del JSON o deducido de las notas. Badges azul (`NORMAL / NORMALA`) y carmesí (`INTENSO / INTXENTSUA`).
+  - **Banner Superior Contextual Inteligente**:
+    - Evaluación en tiempo real de eventos: Entrenamientos próximos, entrenamientos intensos (<8h recuperación), regatas/competiciones (cuenta atrás y carga limpia 24-48h) o mantenimiento base.
+  - **Iconografía Dinámica y Sesiones Mixtas**:
+    - Detección de modalidades: Agua (`water`), Gimnasio (`fitness_center`), Ergo (`rowing`), Carrera (`directions_run`), Ciclismo (`directions_bike`) y soporte para dobles sesiones (`💧 + 🏋️`).
+  - **Calculadora Nutricional Interactiva**:
+    - Slider y campo numérico sincronizados de peso (50-115 kg) con cálculo en vivo de carbohidratos, proteínas e hidratación post-sesión.
+  - **Guía Nutricional y FAQ Bilingüe (ES / EU)**:
+    - Acordeón de 18 preguntas frecuentes desmintiendo mitos y detallando protocolos pre, durante y post-entreno en trainera.
+
+* **Versión V1.5.0 - Simplificación de Consola de Administración, Carga Dinámica de Temporada Activa y Mejoras de Usabilidad**:
+  - Carga dinámica de la temporada activa sin hardcode "2026".
+  - Consola de Administración optimizada para gestión de usuarios, roles y bloqueos.
+  - Persistencia visual de confirmaciones en regatas pasadas.
+  - Tooltips con observaciones y notas en gráficas de peso.
+
+* **Versión V1.4.0 - Módulo de Próximos Entrenamientos y Desglose Interactivo de Asistencia**:
+  - Tarjeta de próximos entrenamientos con confirmación rápida "✅ SÍ" / "❌ NO".
+  - Menú desplegable interactivo de participantes por estado (Sí, No, Sin responder).
+
+* **Versión V1.3.0 - Registro de Accesos, Nueva Columna de Total Accesos y Legibilidad de Tablas**:
+  - Columna `Total_Accesos` en la tabla de administración.
+  - Encabezados contrastados (`bg-[#18181c]`) con borde dorado y tipografía amarilla.
+
+* **Versión V1.2.0 - Autorización y Gestión de Borrado de Avisos en Webhook**:
+  - Control de borrado por autor para entrenadores y permisos globales para administradores.
+
+* **Versión V1.1.0 - Menú Desplegable de Usuario, Modal de Cambio de Contraseña y Reportes Deportivos (Plentzia 2026)**:
+  - Rediseño de avatar con menú interactivo y diálogo modal para cambio de clave.
+  - Integración de informes oficiales de Plentzia 2026.
+
+* **Versión V1.0.1 - Normalización de Roles y Acceso Administrador Silencioso**:
+  - Normalización flexible de roles devueltos por el webhook de login.
+
+---
+
+## 🧹 9. Limpieza y Archivos Omitibles
+
+### 9.1 Archivos de Desarrollo (Omitibles / Eliminables en producción)
+* `dev-server.js`: Servidor Express de desarrollo local para el entorno de AI Studio.
+* `metadata.json`: Metadatos específicos de AI Studio.
+* `.env.example`: Documentación de variables de entorno de desarrollo.
+* Carpeta `backups/`: Copias de seguridad históricas.
+
+### 9.2 Archivos que SÍ deben mantenerse
+* `build.js`: Script de empaquetado y compatibilidad de rutas Unix para Vercel.
+* `package.json`: Configuración de scripts de construcción.
+* Directorios `public/` y `assets/`: Imágenes, logotipos oficiales, documentos y gráficos.
+
+---
+
+## 🚀 10. Configuración de Despliegue en Vercel
+
+### 10.1 Filtro local con `.vercelignore`
 ```text
-# Evitar que los archivos de respaldo de n8n se suban a la compilación de Vercel
 n8n/
 n8n-workflows/
 *.json
@@ -617,20 +1003,8 @@ n8n-workflows/
 !metadata.json
 ```
 
-### 2. Omitir compilación en Vercel ante cambios exclusivos en `n8n`
-Para evitar que Vercel lance un nuevo despliegue en la nube cada vez que subas cambios a la carpeta `n8n` de tu repositorio de GitHub, configura el paso de compilación omitida (**Ignored Build Step**) siguiendo estos pasos:
-
-1. En el panel principal del proyecto en **Vercel**, pulsa en el botón de los tres puntos suspensivos (`...`) de la tarjeta de tu proyecto (`desarrollo-aizburua`) y selecciona **Settings**.
-2. En el menú lateral izquierdo de configuración, selecciona **Build and Deployment**.
-3. Desplázate hacia abajo hasta la sección **Ignored Build Step**.
-4. En el desplegable de **Behavior**, cambia la opción de *None* a **Custom**.
-5. En el cuadro de texto de **Command** que aparece, introduce el siguiente comando Git:
-   ```bash
-   git diff --quiet HEAD^ HEAD -- . ':!n8n'
-   ```
-6. Pulsa en el botón **Save**.
-
-**¿Qué hace este comando?**
-Este comando compara el último commit (`HEAD`) con el anterior (`HEAD^`) ignorando todos los cambios ocurridos dentro del directorio `n8n`. 
-* Si se han modificado archivos de la web (HTML, CSS, JS), el comando devuelve un código de salida `1` (lo que indica a Vercel que **SÍ** debe compilar).
-* Si únicamente se han modificado archivos dentro de la carpeta `n8n`, el comando devuelve un código de salida `0` (lo que indica a Vercel que **NO** hay cambios relevantes para la web y omite de forma segura la compilación de ese despliegue).
+### 10.2 Omitir compilación en Vercel ante cambios exclusivos en `n8n`
+En **Vercel** -> **Settings** -> **Build and Deployment** -> **Ignored Build Step** -> **Custom**:
+```bash
+git diff --quiet HEAD^ HEAD -- . ':!n8n'
+```\n

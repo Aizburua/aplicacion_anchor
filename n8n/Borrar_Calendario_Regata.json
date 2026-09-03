@@ -1,0 +1,543 @@
+{
+  "name": "Borrar_Calendario_Regata",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst id_calendario = (body.id_calendario || '').toString().trim();\nconst valido = !!id_calendario;\n\nreturn [{ json: { valido, id_calendario } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        -80
+      ],
+      "id": "e6b63de5-9ed2-4e04-8f3d-ddff39e2e478",
+      "name": "Valida_Id_Calendario"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "441ce880-15a7-46a9-bbb1-3a6b735b7728",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -144,
+        -80
+      ],
+      "id": "abd00025-be66-46b9-afa9-a8178c99d0fc",
+      "name": "IF_Id_Valido"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"ID_INVALIDO\" }",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        80,
+        96
+      ],
+      "id": "8bc39c6b-153f-4dec-9182-cc842017e179",
+      "name": "Respond_Error_Validacion"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "borrar-calendario-regata",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -608,
+        -80
+      ],
+      "id": "f31597f7-5fa5-4dfe-a565-d6b5ef861f0f",
+      "name": "Webhook",
+      "webhookId": "cff0d93a-0f5c-4e44-95ea-2dda2db96ee0"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblgyeD9vB94vXL4w",
+          "mode": "list",
+          "cachedResultName": "Calendario_Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblgyeD9vB94vXL4w"
+        },
+        "filterByFormula": "={ID_Calendario} = '{{ $json.id_calendario }}'",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        -176
+      ],
+      "id": "550b9f8a-93aa-4020-af71-9c819e736bc8",
+      "name": "Busca_Calendario_Por_ID",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst validos = items.filter(x => x.json.id);\n\nif (validos.length === 0) {\n  return [{ json: { calendario_encontrado: false } }];\n}\n\nreturn [{\n  json: {\n    calendario_encontrado: true,\n    record_id: validos[0].json.id\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        -176
+      ],
+      "id": "d6178f47-3cec-4054-a975-65db7d6d8b09",
+      "name": "Code_Verifica_Calendario_Encontrado"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e63e35ed-1e95-4627-b0ba-01feb7e8520b",
+              "leftValue": "={{ $json.calendario_encontrado }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        496,
+        -176
+      ],
+      "id": "89c8f7c1-5556-415c-82d7-965a32b8a758",
+      "name": "IF_Calendario_Encontrado"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"CALENDARIO_NO_ENCONTRADO\" }",
+        "options": {
+          "responseCode": 404,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        784,
+        64
+      ],
+      "id": "8019298e-3a68-429d-85d6-1d6c236b8e6a",
+      "name": "Respond_Error_No_Encontrado"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblxdebBHmkqyYME3",
+          "mode": "list",
+          "cachedResultName": "Asistencia_Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblxdebBHmkqyYME3"
+        },
+        "filterByFormula": "=",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        -288
+      ],
+      "id": "c6c91748-0274-4339-9664-36e076376351",
+      "name": "Busca_Asistencias_Huerfanas",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const record_id = $('Code_Verifica_Calendario_Encontrado').first().json.record_id;\nconst items = $input.all();\n\nconst relacionadas = items.filter(item => {\n  const linked = item.json.fields?.Regata_Calendario || [];\n  return Array.isArray(linked) && linked.includes(record_id);\n});\n\nconst ids = relacionadas.map(item => ({ json: { id: item.json.id } }));\n\nreturn ids.length > 0 ? ids : [{ json: { skip: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        -288
+      ],
+      "id": "b69e9fd6-be13-42c7-8062-3c9e179ae15a",
+      "name": "Prepara_Borrado_Asistencias"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1e587bb7-abe2-4119-9f1d-1735dfa7415e",
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1168,
+        -288
+      ],
+      "id": "019f23cc-e039-4ded-a672-dedce224099f",
+      "name": "IF_Hay_Asistencias_Que_Borrar"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRecord",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblxdebBHmkqyYME3",
+          "mode": "list",
+          "cachedResultName": "Asistencia_Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblxdebBHmkqyYME3"
+        },
+        "id": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        -496
+      ],
+      "id": "05bb54d9-c016-4840-9f78-8d67ae1fb9f7",
+      "name": "Borra_Asistencias_Huerfanas",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "deleteRecord",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblgyeD9vB94vXL4w",
+          "mode": "list",
+          "cachedResultName": "Calendario_Regatas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblgyeD9vB94vXL4w"
+        },
+        "id": "={{ $('Code_Verifica_Calendario_Encontrado').first().json.record_id }}"
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1648,
+        -272
+      ],
+      "id": "c8d66977-ffa7-42d9-9ca0-6593f53d90b9",
+      "name": "Borra_Calendario",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"ok\", \"code\": \"CALENDARIO_BORRADO\" }",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1936,
+        -272
+      ],
+      "id": "a40dced3-3822-4b3b-bd4c-c07aa3750684",
+      "name": "Respond_OK"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Valida_Id_Calendario": {
+      "main": [
+        [
+          {
+            "node": "IF_Id_Valido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Id_Valido": {
+      "main": [
+        [
+          {
+            "node": "Busca_Calendario_Por_ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_Error_Validacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Valida_Id_Calendario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Calendario_Por_ID": {
+      "main": [
+        [
+          {
+            "node": "Code_Verifica_Calendario_Encontrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Verifica_Calendario_Encontrado": {
+      "main": [
+        [
+          {
+            "node": "IF_Calendario_Encontrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Calendario_Encontrado": {
+      "main": [
+        [
+          {
+            "node": "Busca_Asistencias_Huerfanas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_Error_No_Encontrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Asistencias_Huerfanas": {
+      "main": [
+        [
+          {
+            "node": "Prepara_Borrado_Asistencias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepara_Borrado_Asistencias": {
+      "main": [
+        [
+          {
+            "node": "IF_Hay_Asistencias_Que_Borrar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Hay_Asistencias_Que_Borrar": {
+      "main": [
+        [
+          {
+            "node": "Borra_Asistencias_Huerfanas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Borra_Calendario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borra_Calendario": {
+      "main": [
+        [
+          {
+            "node": "Respond_OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borra_Asistencias_Huerfanas": {
+      "main": [
+        [
+          {
+            "node": "Borra_Calendario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "fcbdb240-5844-4554-923d-09a3444acbe9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "DqqJAce00hiF2LRj",
+  "tags": []
+}
