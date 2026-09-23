@@ -1,0 +1,370 @@
+{
+  "name": "Control_Pesos_Formulario",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "¡Eskerrik asko!",
+        "completionMessage": "=Tu peso ha sido registrados para la temporada 2026.\n\n¡Nos vemos en el agua, {{ $('Pesos').item.json.Remero.toUpperCase() }}!",
+        "options": {
+          "customCss": ":root {\n\t--font-family: 'Montserrat', 'Open Sans', sans-serif;\n\t--font-weight-normal: 600;\n\t--font-weight-bold: 900;\n\n\t--font-size-body: 14px;\n\t--font-size-label: 12px;\n\t--font-size-test-notice: 12px;\n\t--font-size-input: 14px;\n\t--font-size-header: 32px;\n\t--font-size-paragraph: 15px;\n\t--font-size-link: 12px;\n\t--font-size-error: 12px;\n\t--font-size-html-h1: 32px;\n\t--font-size-html-h2: 22px;\n\t--font-size-html-h3: 18px;\n\t--font-size-html-h4: 15px;\n\t--font-size-html-h5: 13px;\n\t--font-size-html-h6: 11px;\n\t--font-size-subheader: 12px;\n\n\t/* Colores */\n\t--color-background: #18181b;\n\t--color-test-notice-text: #92400e;\n\t--color-test-notice-bg: #fef3c7;\n\t--color-test-notice-border: #fcd34d;\n\n\t--color-card-bg: #111111;\n\t--color-card-border: #dc2626;\n\t--color-card-shadow: rgba(220, 38, 38, 0.2);\n\n\t--color-link: rgba(255,255,255,0.4);\n\t--color-header: #ffffff;\n\t--color-header-subtext: rgba(255,255,255,0.5);\n\t--color-label: #a1a1aa;\n\n\t--color-input-border: #3f3f46;\n\t--color-input-text: #ffffff;\n\t--color-focus-border: #dc2626;\n\n\t--color-submit-btn-bg: #dc2626;\n\t--color-submit-btn-text: #ffffff;\n\t--color-error: #f87171;\n\t--color-required: #dc2626;\n\t--color-clear-button-bg: #52525b;\n\n\t--color-html-text: #e4e4e7;\n\t--color-html-link: #dc2626;\n\n\t/* Bordes */\n\t--border-radius-card: 12px;\n\t--border-radius-input: 8px;\n\t--border-radius-clear-btn: 50%;\n\t--card-border-radius: 12px;\n\n\t/* Espacios */\n\t--padding-container-top: 48px;\n\t--padding-card: 40px 36px;\n\t--padding-test-notice-vertical: 10px;\n\t--padding-test-notice-horizontal: 20px;\n\t--margin-bottom-card: 0px;\n\t--padding-form-input: 14px;\n\t--card-padding: 40px 36px;\n\t--card-margin-bottom: 0px;\n\n\t/* Dimensiones */\n\t--container-width: 440px;\n\t--submit-btn-height: 54px;\n\t--checkbox-size: 20px;\n\n\t/* Sombra */\n\t--box-shadow-card: 0px 0px 0px 2px #dc2626, 0px 24px 48px -8px rgba(0,0,0,0.5), 0px 8px 24px -4px rgba(220,38,38,0.25);\n\t--opacity-placeholder: 0.4;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        -336,
+        -16
+      ],
+      "id": "b4d31481-f0c6-4155-aa56-6e60d36a1254",
+      "name": "Form",
+      "webhookId": "c256fcf9-6d3e-4610-a131-0b04bfdd9572"
+    },
+    {
+      "parameters": {
+        "formTitle": "Aizburua",
+        "formDescription": "Datos Remeros Aizburua 2026",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Remero",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Ainhoa"
+                  },
+                  {
+                    "option": "Aitor"
+                  },
+                  {
+                    "option": "Alberto"
+                  },
+                  {
+                    "option": "Antonio"
+                  },
+                  {
+                    "option": "Asier"
+                  },
+                  {
+                    "option": "Claudio"
+                  },
+                  {
+                    "option": "Ekaitz"
+                  },
+                  {
+                    "option": "F.Javier"
+                  },
+                  {
+                    "option": "Fernando"
+                  },
+                  {
+                    "option": "Gorka"
+                  },
+                  {
+                    "option": "Igor"
+                  },
+                  {
+                    "option": "Iker"
+                  },
+                  {
+                    "option": "Iñaki"
+                  },
+                  {
+                    "option": "Iratxe"
+                  },
+                  {
+                    "option": "J.Antonio"
+                  },
+                  {
+                    "option": "Javier"
+                  },
+                  {
+                    "option": "Jorge"
+                  },
+                  {
+                    "option": "Maite"
+                  },
+                  {
+                    "option": "Maite_Zarra"
+                  },
+                  {
+                    "option": "Miguel"
+                  },
+                  {
+                    "option": "Oskar"
+                  },
+                  {
+                    "option": "Pedro"
+                  },
+                  {
+                    "option": "Roberto"
+                  },
+                  {
+                    "option": "Rubens"
+                  },
+                  {
+                    "option": "Tomas"
+                  },
+                  {
+                    "option": "Txelo"
+                  },
+                  {
+                    "option": "Txema"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Peso (kg)",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Notas",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "useWorkflowTimezone": true,
+          "customCss": ":root {\n\t/* Tipografía más gruesa y moderna */\n\t--font-family: 'Montserrat', 'Roboto', 'Open Sans', sans-serif;\n\t--font-weight-normal: 500; /* Letras normales con un poco más de cuerpo */\n\t--font-weight-bold: 800; /* Títulos extra gruesos */\n\t\n\t--font-size-header: 36px; /* Título gigante y protagonista */\n\t--font-size-label: 15px; /* Etiquetas un poco más grandes */\n\t--font-size-input: 16px; /* Texto interior grande para que se lea fácil */\n\t--font-size-header-subtext: 16px;\n\n\t/* Colores */\n\t--color-background: #e4e4e7; /* Fondo general gris oscuro para que la tarjeta blanca explote visualmente */\n\t--color-card-bg: #ffffff;\n\t\n\t/* ROJO AIZBURUA (El color principal manda) */\n\t--color-header: #dc2626; /* Ahora el título grande es el rojo */\n\t--color-submit-btn-bg: #dc2626; \n\t--color-submit-btn-text: #ffffff;\n\t--color-focus-border: #dc2626; /* Al hacer clic se ilumina en rojo */\n\t--color-required: #dc2626; \n\t\n\t/* Textos neutros pero con fuerza */\n\t--color-header-subtext: #18181b; /* Subtítulo casi negro */\n\t--color-label: #18181b; /* Etiquetas negras para contraste máximo */\n\t--color-input-border: #a1a1aa; /* Bordes grises más marcados */\n\t--color-input-text: #18181b;\n\n\t/* Formas y Sombras (Efecto \"App Deportiva Flotante\") */\n\t--border-radius-card: 16px; /* Esquinas de la tarjeta muy redondeadas y modernas */\n\t--border-radius-input: 10px; /* Campos de texto más suaves */\n\t--card-border-radius: 16px;\n\t\n\t/* Sombra doble: Una oscura para la profundidad y una rojiza para el \"brillo\" del club */\n\t--box-shadow-card: 0px 20px 40px -10px rgba(220, 38, 38, 0.15), 0px 10px 20px -5px rgba(0, 0, 0, 0.1); \n\n\t/* Espacios - Más aire para que parezca de calidad */\n\t--padding-container-top: 40px;\n\t--padding-card: 40px 32px; /* Más espacio dentro de la tarjeta */\n\t--padding-form-input: 16px; /* Cajas de texto más altas */\n\t--submit-btn-height: 56px; /* Botón gigante, muy satisfactorio de pulsar */\n\n\t/* Dimensiones */\n\t--container-width: 520px; /* Un poco más ancho para que quepa todo bien */\n\t--checkbox-size: 22px;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -1024,
+        -16
+      ],
+      "id": "1d01de4c-ab33-4f01-88bc-9b2ec51ed864",
+      "name": "Pesos",
+      "webhookId": "581a03b4-8550-4ef7-97d0-028ad2fe29f0"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblmuir3gXdfXuxaY",
+          "mode": "list",
+          "cachedResultName": "Historial_Pesos",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblmuir3gXdfXuxaY"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Peso": "={{ $('Pesos').item.json['Peso (kg)'] }}",
+            "Fecha": "={{ $now }}",
+            "Notas": "={{ $('Pesos').item.json.Notas }}",
+            "Remero_Temporada": "={{ [$('Search records').first().json.id] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID_Registro",
+              "displayName": "ID_Registro",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Remero_Temporada",
+              "displayName": "Remero_Temporada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Peso",
+              "displayName": "Peso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Notas",
+              "displayName": "Notas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha_Referencia",
+              "displayName": "Fecha_Referencia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "¿Es el ultimo?",
+              "displayName": "¿Es el ultimo?",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Temporada_Calculada",
+              "displayName": "Temporada_Calculada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -592,
+        -16
+      ],
+      "id": "25863734-786a-4acb-8c1a-6d70246ddbd7",
+      "name": "Historial Pesos",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "={ID_Unico} = \"{{ $json.Remero.toUpperCase() }} - Temp. {{ $now.year >= 10 ? $now.year : $now.year + 1 }}\"",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -816,
+        -16
+      ],
+      "id": "a8f3f2df-8008-45ba-bf63-cffd3eadc795",
+      "name": "Search records",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Pesos": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Historial Pesos": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "Historial Pesos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6bb3d9d8-11a0-45bf-86d3-640d71b766ed",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "X7ScsOTvAIXzjHYb",
+  "tags": []
+}

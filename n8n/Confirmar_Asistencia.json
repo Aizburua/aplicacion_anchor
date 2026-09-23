@@ -450,6 +450,20 @@
       ],
       "id": "a7515162-eba7-45be-9ccf-521d0a9ba8cd",
       "name": "Code_Busca_Existente"
+    },
+    {
+      "parameters": {
+        "content": "## CONFIRMAR ASISTENCIA\n**Siempre Activo** Es el flujo que se invoca cuando desde la página web del dashboard del remero, confirmamos la asistencia a una regata",
+        "width": 960
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -672,
+        -448
+      ],
+      "typeVersion": 1,
+      "id": "a3783fce-8992-4e0b-bac7-3c9dc654c14d",
+      "name": "Sticky Note1"
     }
   ],
   "pinData": {},
@@ -556,7 +570,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "a0cea466-76fa-4b03-98ba-92bcc149cb0b",
+  "versionId": "a1474b5d-c6ef-4d14-a9fd-befa9aefb098",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

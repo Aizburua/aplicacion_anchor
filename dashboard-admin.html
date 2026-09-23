@@ -1445,10 +1445,29 @@
 
         <!-- BLOCK 2 — Team Ranking Table -->
         <div id="block-ranking" class="glass-card rounded p-6 sm:p-8 border border-[#222222] bg-black/50 scroll-mt-24">
-            <h3 class="text-xl text-yellow-500 uppercase tracking-wider font-extrabold mb-6 flex items-center gap-3 border-b border-[#222222]/50 pb-4">
-                <span class="material-symbols-outlined text-3xl text-yellow-500">list_alt</span>
-                <span data-text-es="MÉTRICAS CLAVE Y GESTIÓN DE REMEROS" data-text-eu="METRIKAK ETA ARRAUNLARIEN KUDEAKETA">MÉTRICAS CLAVE Y GESTIÓN DE REMEROS</span>
-            </h3>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#222222]/50 pb-4 mb-6">
+                <h3 class="text-xl text-yellow-500 uppercase tracking-wider font-extrabold flex items-center gap-3">
+                    <span class="material-symbols-outlined text-3xl text-yellow-500">list_alt</span>
+                    <span data-text-es="MÉTRICAS CLAVE Y GESTIÓN DE REMEROS" data-text-eu="METRIKAK ETA ARRAUNLARIEN KUDEAKETA">MÉTRICAS CLAVE Y GESTIÓN DE REMEROS</span>
+                </h3>
+                
+                <!-- Action Buttons for Metrics changes -->
+                <div id="metrics-actions-bar" class="flex items-center gap-2.5 flex-wrap">
+                    <span id="metrics-pending-badge" class="hidden text-xs font-mono font-bold px-2.5 py-1 rounded bg-cyan-950/80 border border-cyan-400 text-cyan-300 animate-pulse flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                        <span id="metrics-pending-count">0</span>
+                        <span data-text-es="cambio(s) sin guardar" data-text-eu="gorde gabeko aldaketa">cambio(s) sin guardar</span>
+                    </span>
+                    <button id="btn-cancelar-metricas" onclick="cancelPendingMetricChanges()" disabled class="px-3.5 py-1.5 rounded text-xs uppercase tracking-wider font-bold text-gray-500 border border-[#333333] cursor-not-allowed transition-all duration-200 flex items-center gap-1.5 opacity-50" title="Cancelar cambios pendientes">
+                        <span class="material-symbols-outlined text-base">close</span>
+                        <span data-text-es="Cancelar Cambios" data-text-eu="Aldaketak Utzi">Cancelar Cambios</span>
+                    </button>
+                    <button id="btn-aceptar-metricas" onclick="savePendingMetricChanges()" disabled class="px-4 py-1.5 rounded text-xs uppercase tracking-wider font-bold text-gray-500 bg-[#1c1c1c] border border-[#333333] cursor-not-allowed transition-all duration-200 flex items-center gap-1.5 opacity-50 shadow-none" title="Aceptar y guardar cambios">
+                        <span class="material-symbols-outlined text-base">check</span>
+                        <span id="btn-aceptar-metricas-text" data-text-es="Aceptar Cambios" data-text-eu="Aldaketak Onartu">Aceptar Cambios</span>
+                    </button>
+                </div>
+            </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-sm sm:text-base">
                     <thead>
@@ -2241,6 +2260,33 @@
             </form>
         </div>
     </div>
+
+    <!-- Modal for Unsaved Changes Warning -->
+    <div id="unsaved-changes-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[100] flex items-center justify-center hidden opacity-0 transition-opacity duration-200 p-4">
+        <div class="glass-card w-full max-w-md p-6 sm:p-8 rounded border-t-4 border-yellow-500 bg-[#111111] shadow-2xl relative">
+            <div class="flex items-center gap-3 mb-4 text-yellow-500">
+                <span class="material-symbols-outlined text-3xl sm:text-4xl text-yellow-500">warning</span>
+                <h3 class="text-lg sm:text-xl font-black uppercase tracking-wider text-white" data-text-es="Cambios sin guardar" data-text-eu="Gorde gabeko aldaketak">
+                    Cambios sin guardar
+                </h3>
+            </div>
+            <p class="text-gray-300 text-sm sm:text-base mb-6 leading-relaxed" data-text-es="Tienes modificaciones pendientes en las casillas de nivel técnico o entrenamiento que aún no se han guardado. ¿Qué deseas hacer antes de continuar?" data-text-eu="Maila teknikoan edo entrenamenduan gorde gabeko aldaketak dituzu. Zer egin nahi duzu jarraitu aurretik?">
+                Tienes modificaciones pendientes en las casillas de nivel técnico o entrenamiento que aún no se han guardado. ¿Qué deseas hacer antes de continuar?
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2.5 justify-end pt-4 border-t border-[#222222]">
+                <button type="button" onclick="closeUnsavedChangesModal()" class="px-4 py-2.5 rounded text-xs uppercase tracking-wider font-bold text-gray-400 hover:text-white border border-[#333333] hover:border-[#555555] transition-colors" data-text-es="Seguir Editando" data-text-eu="Editatzen Jarraitu">
+                    Seguir Editando
+                </button>
+                <button type="button" onclick="confirmDiscardUnsavedChanges()" class="px-4 py-2.5 rounded text-xs uppercase tracking-wider font-bold text-red-400 hover:text-red-300 border border-red-500/30 hover:bg-red-500/10 transition-colors" data-text-es="Descartar Cambios" data-text-eu="Aldaketak Baztertu">
+                    Descartar Cambios
+                </button>
+                <button type="button" onclick="confirmSaveUnsavedChanges()" class="px-5 py-2.5 rounded text-xs uppercase tracking-wider font-extrabold text-black bg-yellow-500 hover:bg-yellow-400 shadow-lg shadow-yellow-500/20 transition-all flex items-center justify-center gap-1.5" data-text-es="Guardar Cambios" data-text-eu="Aldaketak Gorde">
+                    <span class="material-symbols-outlined text-sm">save</span>
+                    <span data-text-es="Guardar Cambios" data-text-eu="Aldaketak Gorde">Guardar Cambios</span>
+                </button>
+            </div>
+        </div>
+    </div>
 </main>
 
 <!-- Footer -->
@@ -2254,7 +2300,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V1.7.0
+                V1.8.0
             </span>
         </div>
         
@@ -4091,6 +4137,13 @@
 
     // Handle logout
     function logout() {
+        if (typeof hasPendingMetricChanges === 'function' && hasPendingMetricChanges()) {
+            openUnsavedChangesModal(() => {
+                sessionStorage.clear();
+                window.location.href = 'login.html';
+            });
+            return;
+        }
         sessionStorage.clear();
         window.location.href = 'login.html';
     }
@@ -4390,6 +4443,14 @@
 
     // Tab Switcher logic
     function switchTab(tabId) {
+        if (tabId !== currentActiveTab && typeof hasPendingMetricChanges === 'function' && hasPendingMetricChanges()) {
+            openUnsavedChangesModal(() => doSwitchTab(tabId));
+            return;
+        }
+        doSwitchTab(tabId);
+    }
+
+    function doSwitchTab(tabId) {
         currentActiveTab = tabId;
         
         const divDatos = document.getElementById('tab-content-mis-datos');
@@ -6218,6 +6279,17 @@
     }
 
     function changeTrainerSeason(s) {
+        if (s !== selectedTrainerSeason && typeof hasPendingMetricChanges === 'function' && hasPendingMetricChanges()) {
+            const previousSeason = selectedTrainerSeason;
+            openUnsavedChangesModal(() => {
+                selectedTrainerSeason = s;
+                loadTrainerDashboardData(s);
+            });
+            const sel = document.getElementById('trainer-season-selector');
+            if (sel) sel.value = previousSeason;
+            return;
+        }
+        selectedTrainerSeason = s;
         loadTrainerDashboardData(s);
     }
 
@@ -6302,17 +6374,338 @@
         return parts.join(' · ');
     }
 
-    // Block 2 Ranking with editable technical level
+    // ==========================================
+    // BUFFERED METRICS SYSTEM (NIVEL TÉCNICO & ENTRENAMIENTO)
+    // ==========================================
+    let currentCrewData = [];
+    let originalCrewMetrics = {}; // rowerId -> { nivel_tecnico, calidad_entrenamiento, nombre }
+    let pendingMetricChanges = {}; // key: `${rowerId}_${campo}` -> { rowerId, nombre, campo, valor, originalVal }
+    let pendingNavigationAction = null;
+
+    function hasPendingMetricChanges() {
+        return Object.keys(pendingMetricChanges).length > 0;
+    }
+
+    function openUnsavedChangesModal(onProceedCallback) {
+        pendingNavigationAction = onProceedCallback || null;
+        const modal = document.getElementById('unsaved-changes-modal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+            }, 20);
+        }
+    }
+
+    function closeUnsavedChangesModal() {
+        const modal = document.getElementById('unsaved-changes-modal');
+        if (modal) {
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+        }
+        pendingNavigationAction = null;
+    }
+
+    async function confirmSaveUnsavedChanges() {
+        const success = await savePendingMetricChanges();
+        if (success) {
+            const nextAction = pendingNavigationAction;
+            closeUnsavedChangesModal();
+            if (nextAction && typeof nextAction === 'function') {
+                nextAction();
+            }
+        }
+    }
+
+    function confirmDiscardUnsavedChanges() {
+        cancelPendingMetricChanges();
+        const nextAction = pendingNavigationAction;
+        closeUnsavedChangesModal();
+        if (nextAction && typeof nextAction === 'function') {
+            nextAction();
+        }
+    }
+
+    function showToastNotification(msg, type = 'success') {
+        const toast = document.createElement('div');
+        let bgClass = 'bg-yellow-500 text-black shadow-yellow-500/20';
+        if (type === 'error') bgClass = 'bg-[#e6231e] text-white shadow-red-500/20';
+        else if (type === 'info') bgClass = 'bg-[#1e293b] text-cyan-300 border border-cyan-500/40';
+
+        toast.className = `fixed bottom-5 right-5 z-[110] ${bgClass} text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300 flex items-center gap-2`;
+        toast.innerHTML = `<span>${msg}</span>`;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.classList.remove('translate-y-10', 'opacity-0');
+        }, 50);
+        setTimeout(() => {
+            toast.classList.add('translate-y-10', 'opacity-0');
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+
+    function updateMetricActionButtons() {
+        const changesCount = Object.keys(pendingMetricChanges).length;
+        const btnAceptar = document.getElementById('btn-aceptar-metricas');
+        const btnCancelar = document.getElementById('btn-cancelar-metricas');
+        const badge = document.getElementById('metrics-pending-badge');
+        const countSpan = document.getElementById('metrics-pending-count');
+
+        if (badge && countSpan) {
+            if (changesCount > 0) {
+                countSpan.textContent = changesCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        if (btnAceptar) {
+            const textSpan = document.getElementById('btn-aceptar-metricas-text');
+            if (changesCount > 0) {
+                btnAceptar.disabled = false;
+                btnAceptar.className = "px-4 py-1.5 rounded text-xs uppercase tracking-wider font-extrabold text-black bg-yellow-500 hover:bg-yellow-400 border border-yellow-500 cursor-pointer transition-all duration-200 flex items-center gap-1.5 shadow-[0_0_12px_rgba(234,179,8,0.4)] hover:shadow-[0_0_16px_rgba(234,179,8,0.6)] active:scale-95";
+                if (textSpan) {
+                    const esText = `Aceptar Cambios (${changesCount})`;
+                    const euText = `Aldaketak Onartu (${changesCount})`;
+                    textSpan.setAttribute('data-text-es', esText);
+                    textSpan.setAttribute('data-text-eu', euText);
+                    textSpan.textContent = currentLang === 'eu' ? euText : esText;
+                }
+            } else {
+                btnAceptar.disabled = true;
+                btnAceptar.className = "px-4 py-1.5 rounded text-xs uppercase tracking-wider font-bold text-gray-500 bg-[#1c1c1c] border border-[#333333] cursor-not-allowed transition-all duration-200 flex items-center gap-1.5 opacity-50 shadow-none";
+                if (textSpan) {
+                    textSpan.setAttribute('data-text-es', 'Aceptar Cambios');
+                    textSpan.setAttribute('data-text-eu', 'Aldaketak Onartu');
+                    textSpan.textContent = currentLang === 'eu' ? 'Aldaketak Onartu' : 'Aceptar Cambios';
+                }
+            }
+        }
+
+        if (btnCancelar) {
+            if (changesCount > 0) {
+                btnCancelar.disabled = false;
+                btnCancelar.className = "px-3.5 py-1.5 rounded text-xs uppercase tracking-wider font-bold text-red-400 hover:text-red-300 border border-red-500/40 hover:bg-red-500/10 cursor-pointer transition-all duration-200 flex items-center gap-1.5 active:scale-95";
+            } else {
+                btnCancelar.disabled = true;
+                btnCancelar.className = "px-3.5 py-1.5 rounded text-xs uppercase tracking-wider font-bold text-gray-500 border border-[#333333] cursor-not-allowed transition-all duration-200 flex items-center gap-1.5 opacity-50";
+            }
+        }
+    }
+
+    function getMetricCellInnerHtml(rowerId, campo) {
+        const pendingKey = `${rowerId}_${campo}`;
+        const isPending = !!pendingMetricChanges[pendingKey];
+        const origVal = (originalCrewMetrics[rowerId] && originalCrewMetrics[rowerId][campo] !== undefined)
+            ? originalCrewMetrics[rowerId][campo]
+            : 0;
+        const currentVal = isPending ? pendingMetricChanges[pendingKey].valor : origVal;
+
+        const editFn = campo === 'nivel_tecnico' ? `editTechnicalLevel('${rowerId}')` : `editTrainingQuality('${rowerId}')`;
+
+        if (isPending) {
+            return `
+                <span class="cursor-pointer font-mono font-black text-cyan-300 block px-3 py-1.5 rounded bg-cyan-950/70 border-2 border-cyan-400 ring-1 ring-cyan-400/40 shadow-[0_0_10px_rgba(6,182,212,0.35)] hover:bg-cyan-900/60 transition-all flex items-center justify-center gap-1.5" onclick="${editFn}" title="${currentLang === 'eu' ? 'Aldatuta - Gorde gabe' : 'Modificado - Pendiente de guardar'}">
+                    <span>${currentVal}</span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" title="Pendiente de guardar"></span>
+                </span>
+            `;
+        }
+
+        return `
+            <span class="cursor-pointer font-mono text-yellow-500 block px-3 py-1.5 rounded bg-yellow-500/5 border border-yellow-500/15 hover:bg-yellow-500/15 hover:border-yellow-500/30 transition-all" onclick="${editFn}">${currentVal}</span>
+        `;
+    }
+
+    function renderSingleMetricCell(rowerId, campo) {
+        const cellId = campo === 'nivel_tecnico' ? `tech-level-cell-${rowerId}` : `training-quality-cell-${rowerId}`;
+        const cell = document.getElementById(cellId);
+        if (!cell) return;
+        cell.innerHTML = getMetricCellInnerHtml(rowerId, campo);
+    }
+
+    function openMetricInlineInput(rowerId, campo) {
+        const cellId = campo === 'nivel_tecnico' ? `tech-level-cell-${rowerId}` : `training-quality-cell-${rowerId}`;
+        const cell = document.getElementById(cellId);
+        if (!cell || cell.querySelector('input')) return;
+
+        const rower = (currentCrewData || []).find(x => String(x.remero_id || x.plantilla_id || x.nombre) === String(rowerId));
+        const rowerNombre = rower ? rower.nombre : (originalCrewMetrics[rowerId] ? originalCrewMetrics[rowerId].nombre : '');
+        
+        const origVal = (originalCrewMetrics[rowerId] && originalCrewMetrics[rowerId][campo] !== undefined)
+            ? originalCrewMetrics[rowerId][campo]
+            : 0;
+        const pendingKey = `${rowerId}_${campo}`;
+        const currentVal = pendingMetricChanges[pendingKey] ? pendingMetricChanges[pendingKey].valor : origVal;
+
+        cell.innerHTML = `
+            <input type="number" min="0" max="20" class="w-20 bg-[#161616] border-2 border-cyan-400 text-cyan-200 text-sm font-mono font-bold p-1.5 rounded text-center focus:outline-none focus:ring-2 focus:ring-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.4)]" value="${currentVal}">
+        `;
+        const input = cell.querySelector('input');
+        input.focus();
+        input.select();
+
+        let finished = false;
+        const finishEdit = () => {
+            if (finished) return;
+            finished = true;
+            let newVal = parseInt(input.value);
+            if (isNaN(newVal) || newVal < 0) newVal = 0;
+            if (newVal > 20) newVal = 20;
+
+            if (newVal !== origVal) {
+                pendingMetricChanges[pendingKey] = {
+                    rowerId: rowerId,
+                    nombre: rowerNombre,
+                    campo: campo,
+                    valor: newVal,
+                    originalVal: origVal
+                };
+            } else {
+                delete pendingMetricChanges[pendingKey];
+            }
+            renderSingleMetricCell(rowerId, campo);
+            updateMetricActionButtons();
+        };
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') finishEdit();
+            else if (e.key === 'Escape') {
+                finished = true;
+                renderSingleMetricCell(rowerId, campo);
+            }
+        });
+        input.addEventListener('blur', finishEdit);
+    }
+
+    // Inline edit technical level
+    function editTechnicalLevel(rowerId) {
+        openMetricInlineInput(rowerId, 'nivel_tecnico');
+    }
+
+    // Inline edit training quality
+    function editTrainingQuality(rowerId) {
+        openMetricInlineInput(rowerId, 'calidad_entrenamiento');
+    }
+
+    function cancelPendingMetricChanges() {
+        const activeInputs = document.querySelectorAll('#trainer-ranking-table-body input');
+        activeInputs.forEach(inp => inp.blur());
+
+        pendingMetricChanges = {};
+        if (currentCrewData && currentCrewData.length > 0) {
+            renderTrainerRankingTable(currentCrewData);
+        }
+        updateMetricActionButtons();
+        showToastNotification(
+            currentLang === 'eu' ? 'Aldaketak bertan behera utzi dira' : 'Cambios cancelados',
+            'info'
+        );
+    }
+
+    async function savePendingMetricChanges() {
+        const activeInputs = document.querySelectorAll('#trainer-ranking-table-body input');
+        activeInputs.forEach(inp => inp.blur());
+
+        const changes = Object.values(pendingMetricChanges);
+        if (changes.length === 0) return true;
+
+        const btnAceptar = document.getElementById('btn-aceptar-metricas');
+        const textSpan = document.getElementById('btn-aceptar-metricas-text');
+        const btnCancelar = document.getElementById('btn-cancelar-metricas');
+
+        if (btnAceptar) {
+            btnAceptar.disabled = true;
+            btnAceptar.classList.add('opacity-75');
+            if (textSpan) {
+                textSpan.textContent = currentLang === 'eu' ? 'Gordetzen...' : 'Guardando...';
+            }
+        }
+        if (btnCancelar) btnCancelar.disabled = true;
+
+        try {
+            await Promise.all(changes.map(ch => {
+                return fetch('https://appia.mi-lab.es/webhook/actualizar-nivel-tecnico', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id_unico: `${ch.nombre} - Temp. ${selectedTrainerSeason}`,
+                        campo: ch.campo,
+                        valor: ch.valor
+                    })
+                }).then(res => {
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res;
+                });
+            }));
+
+            // Successfully saved: update original metrics so cells stay in yellow with the new value
+            changes.forEach(ch => {
+                if (originalCrewMetrics[ch.rowerId]) {
+                    originalCrewMetrics[ch.rowerId][ch.campo] = ch.valor;
+                }
+                const rower = (currentCrewData || []).find(x => String(x.remero_id || x.plantilla_id || x.nombre) === String(ch.rowerId));
+                if (rower) {
+                    rower[ch.campo] = ch.valor;
+                }
+            });
+
+            pendingMetricChanges = {};
+            updateMetricActionButtons();
+
+            showToastNotification(
+                currentLang === 'eu' ? 'Aldaketak behar bezala gorde dira!' : '¡Cambios guardados correctamente!',
+                'success'
+            );
+
+            // Reload data to recalculate Pilar A and table ranking
+            loadTrainerDashboardData(selectedTrainerSeason);
+            return true;
+        } catch (err) {
+            console.error('Error saving metrics:', err);
+            showToastNotification(
+                currentLang === 'eu' ? 'Errorea aldaketak gordetzean. Saiatu berriro.' : 'Error al guardar cambios. Por favor, inténtalo de nuevo.',
+                'error'
+            );
+            updateMetricActionButtons();
+            return false;
+        }
+    }
+
+    // Block 2 Ranking with editable technical level and training quality
     function renderTrainerRankingTable(crew) {
         const tbody = document.getElementById('trainer-ranking-table-body');
         if (!tbody) return;
 
-        const sorted = [...crew].sort((a, b) => {
+        currentCrewData = crew || [];
+
+        // Seed original metrics if not present or no pending changes
+        if (Object.keys(pendingMetricChanges).length === 0) {
+            originalCrewMetrics = {};
+        }
+        currentCrewData.forEach(r => {
+            const rowerId = String(r.remero_id || r.plantilla_id || r.nombre);
+            if (!originalCrewMetrics[rowerId]) {
+                originalCrewMetrics[rowerId] = {
+                    rowerId: rowerId,
+                    nombre: r.nombre,
+                    nivel_tecnico: Number(r.nivel_tecnico) || 0,
+                    calidad_entrenamiento: Number(r.calidad_entrenamiento) || 0
+                };
+            }
+        });
+
+        const sorted = [...currentCrewData].sort((a, b) => {
             const nameA = (a.nombre || "").trim();
             const nameB = (b.nombre || "").trim();
             return nameA.localeCompare(nameB, undefined, { sensitivity: 'base' });
         });
+
         tbody.innerHTML = sorted.map(r => {
+            const rowerId = String(r.remero_id || r.plantilla_id || r.nombre);
             let rowClass = 'hover:bg-white/5';
             const indicatorBar = '<div class="absolute left-0 top-2 bottom-2 w-1 bg-yellow-500 rounded-r shadow-[0_0_8px_rgba(234,179,8,0.5)]"></div>';
             
@@ -6324,6 +6717,9 @@
 
             const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
             const resumenHtml = resumenStr ? `<div class="text-[11px] text-gray-400 font-mono font-normal mt-0.5">${resumenStr}</div>` : '';
+
+            const techCellHtml = getMetricCellInnerHtml(rowerId, 'nivel_tecnico');
+            const trainCellHtml = getMetricCellInnerHtml(rowerId, 'calidad_entrenamiento');
 
             return `
                 <tr class="${rowClass} transition-colors border-b border-[#222222]">
@@ -6337,11 +6733,11 @@
                     </td>
                     <td class="py-4 px-3 sm:px-4 text-gray-300 text-sm sm:text-base">${r.posicion || '-'}</td>
                     <td class="py-4 px-3 sm:px-4 text-center font-mono text-sm sm:text-base">${r.regatas_remadas || 0}</td>
-                    <td id="tech-level-cell-${r.remero_id || r.plantilla_id}" class="py-4 px-3 sm:px-4 text-center font-extrabold text-sm sm:text-base bg-yellow-500/5 border-x border-yellow-500/10">
-                        <span class="cursor-pointer hover:underline text-yellow-500 block px-3 py-1.5 rounded bg-yellow-500/5 border border-yellow-500/10 hover:bg-yellow-500/15" onclick="editTechnicalLevel('${r.remero_id || r.plantilla_id}', ${r.nivel_tecnico || 0}, '${r.nombre}')">${r.nivel_tecnico || 0}</span>
+                    <td id="tech-level-cell-${rowerId}" class="py-4 px-3 sm:px-4 text-center font-extrabold text-sm sm:text-base border-x border-[#222222]">
+                        ${techCellHtml}
                     </td>
-                    <td id="training-quality-cell-${r.remero_id || r.plantilla_id}" class="py-4 px-3 sm:px-4 text-center font-extrabold text-sm sm:text-base bg-yellow-500/5 border-x border-yellow-500/10">
-                        <span class="cursor-pointer hover:underline text-yellow-500 block px-3 py-1.5 rounded bg-yellow-500/5 border border-yellow-500/10 hover:bg-yellow-500/15" onclick="editTrainingQuality('${r.remero_id || r.plantilla_id}', ${r.calidad_entrenamiento || 0}, '${r.nombre}')">${r.calidad_entrenamiento || 0}</span>
+                    <td id="training-quality-cell-${rowerId}" class="py-4 px-3 sm:px-4 text-center font-extrabold text-sm sm:text-base border-x border-[#222222]">
+                        ${trainCellHtml}
                     </td>
                     <td class="py-4 px-3 sm:px-4 text-center text-yellow-500 font-extrabold text-sm sm:text-base font-mono">${r.pilar_a || 0}</td>
                     <td class="py-4 px-3 sm:px-4 text-center font-mono text-sm sm:text-base">${r.bio_proa !== undefined ? r.bio_proa : 0}</td>
@@ -6353,101 +6749,33 @@
                 </tr>
             `;
         }).join('');
+
+        updateMetricActionButtons();
     }
 
-    // Inline edit technical level
-    function editTechnicalLevel(rowerId, currentVal, rowerNombre) {
-        const cell = document.getElementById(`tech-level-cell-${rowerId}`);
-        if (!cell || cell.querySelector('input')) return;
+    // Intercept window close or page refresh when changes are pending
+    window.addEventListener('beforeunload', (e) => {
+        if (hasPendingMetricChanges()) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        }
+    });
 
-        cell.innerHTML = `
-            <input type="number" min="0" max="20" class="w-20 bg-[#161616] border border-yellow-500 text-white text-sm font-mono p-2 rounded text-center focus:outline-none focus:ring-1 focus:ring-yellow-500" value="${currentVal}">
-        `;
-        const input = cell.querySelector('input');
-        input.focus();
-        input.select();
-
-        let finished = false;
-        const finishEdit = () => {
-            if (finished) return;
-            finished = true;
-            const newVal = parseInt(input.value) || 0;
-            cell.innerHTML = `<span class="animate-pulse text-yellow-500">${newVal}</span>`;
-
-            fetch('https://appia.mi-lab.es/webhook/actualizar-nivel-tecnico', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    id_unico: `${rowerNombre} - Temp. ${selectedTrainerSeason}`,
-                    campo: "nivel_tecnico",
-                    valor: newVal
-                })
-            })
-            .then(res => {
-                if (!res.ok) throw new Error();
-                loadTrainerDashboardData(selectedTrainerSeason);
-            })
-            .catch(() => {
-                cell.innerHTML = `<span class="cursor-pointer hover:underline text-red-500" onclick="editTechnicalLevel('${rowerId}', ${currentVal}, '${rowerNombre}')">${currentVal} ⚠️</span>`;
+    // Intercept clicks on links leaving the view when changes are pending
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[href]');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+        
+        if (hasPendingMetricChanges()) {
+            e.preventDefault();
+            openUnsavedChangesModal(() => {
+                window.location.href = href;
             });
-        };
-
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') finishEdit();
-            else if (e.key === 'Escape') {
-                finished = true;
-                cell.innerHTML = `<span class="cursor-pointer hover:underline text-yellow-500 block px-2 py-1" onclick="editTechnicalLevel('${rowerId}', ${currentVal}, '${rowerNombre}')">${currentVal}</span>`;
-            }
-        });
-        input.addEventListener('blur', finishEdit);
-    }
-
-    // Inline edit training quality
-    function editTrainingQuality(rowerId, currentVal, rowerNombre) {
-        const cell = document.getElementById(`training-quality-cell-${rowerId}`);
-        if (!cell || cell.querySelector('input')) return;
-
-        cell.innerHTML = `
-            <input type="number" min="0" max="20" class="w-20 bg-[#161616] border border-yellow-500 text-white text-sm font-mono p-2 rounded text-center focus:outline-none focus:ring-1 focus:ring-yellow-500" value="${currentVal}">
-        `;
-        const input = cell.querySelector('input');
-        input.focus();
-        input.select();
-
-        let finished = false;
-        const finishEdit = () => {
-            if (finished) return;
-            finished = true;
-            const newVal = parseInt(input.value) || 0;
-            cell.innerHTML = `<span class="animate-pulse text-yellow-500">${newVal}</span>`;
-
-            fetch('https://appia.mi-lab.es/webhook/actualizar-nivel-tecnico', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    id_unico: `${rowerNombre} - Temp. ${selectedTrainerSeason}`,
-                    campo: "calidad_entrenamiento",
-                    valor: newVal
-                })
-            })
-            .then(res => {
-                if (!res.ok) throw new Error();
-                loadTrainerDashboardData(selectedTrainerSeason);
-            })
-            .catch(() => {
-                cell.innerHTML = `<span class="cursor-pointer hover:underline text-red-500" onclick="editTrainingQuality('${rowerId}', ${currentVal}, '${rowerNombre}')">${currentVal} ⚠️</span>`;
-            });
-        };
-
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') finishEdit();
-            else if (e.key === 'Escape') {
-                finished = true;
-                cell.innerHTML = `<span class="cursor-pointer hover:underline text-yellow-500 block px-2 py-1" onclick="editTrainingQuality('${rowerId}', ${currentVal}, '${rowerNombre}')">${currentVal}</span>`;
-            }
-        });
-        input.addEventListener('blur', finishEdit);
-    }
+        }
+    }, true);
 
     // Helper to normalize seat positions for physical trainera layout mapping
     function getSeatPositionKey(puestoStr) {

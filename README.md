@@ -27,7 +27,7 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 
 ### 1.2 Archivos de la Aplicación (HTML)
 
-* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.7.0`.
+* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.8.0`.
 * **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación hasta la consecución de la permanencia en la **Liga A en 2026** tras luchar contra el descenso directo y el play-off contra Bilbao.
 * **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 * **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario con protección contra ataques de fuerza bruta.
@@ -928,6 +928,21 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 ---
 
 ## 📈 8. Últimas Mejoras y Actualizaciones Visuales
+
+* **Versión V1.8.0 - Sistema de Guardado por Lotes y Confirmación de Métricas Técnicas y Calidad de Entrenamiento**:
+  - **Buffer y Confirmación en Bloque ("Aceptar / Cancelar Cambios")**:
+    - Se integró una barra de acciones en la cabecera de la tabla *Métricas Clave y Gestión de Remeros* (`#block-ranking`) en `dashboard-entrenador.html` y `dashboard-admin.html` con botones interactivos **"Aceptar Cambios"** y **"Cancelar Cambios"**, además de un badge dinámico con contador de modificaciones pendientes (`X cambio(s) sin guardar`).
+    - Al editar valores en las columnas de **Nivel Técnico** o **Calidad de Entrenamiento**, los cambios se almacenan en un buffer en memoria local, eliminando peticiones HTTP individuales inmediatas y optimizando el consumo de red hacia el webhook `actualizar-nivel-tecnico`.
+  - **Feedback Visual de Edición en Casillas**:
+    - Las celdas modificadas pendientes de guardado se destacan instantáneamente en **cian neón** (`bg-cyan-950/70 text-cyan-300 border-2 border-cyan-400 ring-1 ring-cyan-400/40`) con un indicador luminoso pulsante, diferenciándose con nitidez de las celdas estándar doradas/amarillas.
+    - Al pulsar *Aceptar Cambios*, se efectúa el guardado coordinado en paralelo de todas las modificaciones y, una vez persistidas con éxito, las casillas se consolidan en amarillo con los nuevos valores y se refresca el ranking y cálculo de Pilar A.
+    - Al pulsar *Cancelar Cambios*, se descartan todas las alteraciones en memoria y la tabla se repinta a su estado previo sin alterar la base de datos.
+  - **Protección Antiperdida de Datos y Modal de Advertencia (Unsaved Changes Dialog)**:
+    - Se incorporó un sistema de intercepción ante cualquier navegación saliente mientras existan cambios pendientes (cambio de temporada en el selector, cambio de pestaña en el dashboard, cierre de sesión o clic en enlaces de navegación).
+    - Despliegue de un modal de confirmación (`#unsaved-changes-modal`) que ofrece tres opciones: **Guardar Cambios**, **Descartar Cambios** o **Seguir Editando**.
+    - Protección nativa en navegador mediante el evento `beforeunload` para prevenir cierres accidentales de pestaña o recargas fortuitas.
+  - **Soporte Bilingüe y Toasts Notificadores**:
+    - Soporte completo en castellano y euskera (`data-text-es` y `data-text-eu`) para toda la botonera, textos de estado, diálogos y notificaciones toast flotantes.
 
 * **Versión V1.7.0 - Visualización Completa de Fecha y Hora en Competiciones y Sincronización Transversal**:
   - **Formato Completo de Fecha y Hora en Calendario de Regatas y Competiciones**:

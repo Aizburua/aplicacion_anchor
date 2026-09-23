@@ -10,8 +10,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -704,
-        -32
+        -1200,
+        -16
       ],
       "id": "280c7fbb-2adf-4de2-9375-67f7998d0608",
       "name": "Webhook",
@@ -42,8 +42,8 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        -288,
-        -32
+        -784,
+        -16
       ],
       "id": "9907a499-5acc-495a-a673-148813a4c100",
       "name": "Search records",
@@ -222,8 +222,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        -480,
-        -32
+        -976,
+        -16
       ],
       "id": "e2da1234-abcd-4f56-7890-abcdef123456",
       "name": "Formato Valido?"
@@ -236,8 +236,8 @@
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        -608,
-        -224
+        -1104,
+        -208
       ],
       "typeVersion": 1,
       "id": "12a460c4-5db6-4517-a276-b602046ad45f",
@@ -353,7 +353,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "73905701-19ef-48c7-aeaa-05a34e9e03fc",
+  "versionId": "70acc3d8-2e28-4409-bfa9-462461147d0d",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

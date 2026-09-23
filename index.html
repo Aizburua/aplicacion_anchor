@@ -223,7 +223,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V1.7.0
+                V1.8.0
             </span>
         </div>
         
@@ -371,6 +371,12 @@
                     errorMsgNode.innerHTML = currentLang === 'eu' 
                         ? 'Kontua blokeatuta dago saiakera gehiegi egin direlako. <a href="solicitar-reset.html" class="text-[#FFD700] hover:underline font-semibold">Egin klik hemen</a> sarbidea berreskuratzeko.' 
                         : 'Cuenta bloqueada por demasiados intentos fallidos. <a href="solicitar-reset.html" class="text-[#FFD700] hover:underline font-semibold">Haz clic aquí</a> para recuperar el acceso.';
+                    errorMsgNode.classList.remove('hidden');
+                    break;
+                case 'CUENTA_BLOQUEADA_ADMIN':
+                    errorMsgNode.textContent = currentLang === 'eu'
+                        ? 'Zure kontua administratzaileak blokeatu du. Jarri harremanetan klubarekin.'
+                        : 'Tu cuenta ha sido bloqueada por el administrador. Contacta con el club.';
                     errorMsgNode.classList.remove('hidden');
                     break;
                 case 'USUARIO_NO_ENCONTRADO':

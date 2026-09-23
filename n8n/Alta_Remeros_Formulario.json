@@ -4,7 +4,7 @@
     {
       "parameters": {
         "formTitle": "Aizburua",
-        "formDescription": "Datos Remeros Aizburua 2026",
+        "formDescription": "Datos Remeros Aizburua 2027",
         "formFields": {
           "values": [
             {
@@ -13,16 +13,10 @@
               "fieldOptions": {
                 "values": [
                   {
-                    "option": "Ainhoa"
-                  },
-                  {
                     "option": "Aitor"
                   },
                   {
                     "option": "Alberto"
-                  },
-                  {
-                    "option": "Antonio"
                   },
                   {
                     "option": "Asier"
@@ -64,10 +58,16 @@
                     "option": "Jorge"
                   },
                   {
+                    "option": "Juan M."
+                  },
+                  {
                     "option": "Maite"
                   },
                   {
                     "option": "Maite_Zarra"
+                  },
+                  {
+                    "option": "Manuel Camara"
                   },
                   {
                     "option": "Miguel"
@@ -744,7 +744,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "e4b3823d-e862-4b66-a9f2-66d186053ec5",
+  "versionId": "3ad7ab67-fb34-40f3-b698-70a055f7f463",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

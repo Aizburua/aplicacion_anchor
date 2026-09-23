@@ -556,6 +556,21 @@
       ],
       "id": "e483fde3-ec09-4d18-89a6-1430789fed51",
       "name": "Respond_OK"
+    },
+    {
+      "parameters": {
+        "content": "## Viene del dashbaord-remero\n**Activo Siempre** . Lo usamos para confirmar la asistencia a un entrenamiento.",
+        "height": 128,
+        "width": 688
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -640,
+        -416
+      ],
+      "typeVersion": 1,
+      "id": "f6ea0c24-9f9e-4e31-aa53-f3e2a4687a31",
+      "name": "Sticky Note"
     }
   ],
   "pinData": {},
@@ -701,7 +716,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "ee8636e1-35d8-4735-b410-7fcb5fae8d2e",
+  "versionId": "d568723b-e6de-4ec0-beef-eb9da7722826",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

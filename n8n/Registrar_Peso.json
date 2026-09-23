@@ -382,7 +382,6 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner",
-    "executionTimeout": -1,
     "availableInMCP": false
   },
   "versionId": "b549f9ee-0ece-482c-b4eb-fe122943aaad",

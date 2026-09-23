@@ -5,6 +5,29 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-09-23
+
+### Añadido en 1.8.0
+
+- **Buffer y Confirmación en Bloque ("Aceptar / Cancelar Cambios")**:
+  - Barra de acciones integrada en la cabecera de la tabla *Métricas Clave y Gestión de Remeros* (`#block-ranking`) en `dashboard-entrenador.html` y `dashboard-admin.html` con botones **"Aceptar Cambios"** y **"Cancelar Cambios"**, y un badge dinámico con contador de modificaciones pendientes (`X cambio(s) sin guardar`).
+  - Al editar valores de **Nivel Técnico** o **Calidad de Entrenamiento**, los cambios se almacenan en un buffer en memoria local, eliminando peticiones HTTP individuales inmediatas y optimizando el consumo de red hacia el webhook `actualizar-nivel-tecnico`.
+- **Feedback Visual de Edición en Casillas**:
+  - Las celdas con cambios pendientes de guardado se destacan en **cian neón** (`bg-cyan-950/70 text-cyan-300 border-2 border-cyan-400 ring-1 ring-cyan-400/40`) con un indicador luminoso pulsante, diferenciándolas de las celdas estándar doradas/amarillas.
+  - Al pulsar *Aceptar Cambios*, se ejecuta el guardado coordinado en paralelo de todas las modificaciones; al completarse, las casillas se consolidan en amarillo con los nuevos valores y se refresca el ranking y cálculo de Pilar A.
+  - Al pulsar *Cancelar Cambios*, se descartan todas las alteraciones en memoria y la tabla se repinta a su estado previo sin alterar la base de datos.
+- **Protección Antipérdida de Datos y Modal de Advertencia (Unsaved Changes Dialog)**:
+  - Sistema de intercepción ante cualquier navegación saliente mientras existan cambios pendientes (cambio de temporada, cambio de pestaña, cierre de sesión o clic en enlaces de navegación).
+  - Modal de confirmación (`#unsaved-changes-modal`) con tres opciones: **Guardar Cambios**, **Descartar Cambios** o **Seguir Editando**.
+  - Protección nativa en navegador mediante el evento `beforeunload` para prevenir cierres accidentales de pestaña o recargas fortuitas.
+- **Soporte Bilingüe y Toasts Notificadores**:
+  - Soporte completo en castellano y euskera (`data-text-es` y `data-text-eu`) para toda la botonera, textos de estado, diálogos y notificaciones toast flotantes.
+
+### Cambiado en 1.8.0
+
+- **Actualización de Versión en Pie de Página**:
+  - Incremento de versión global a `V1.8.0` en todas las páginas web de la aplicación (`index.html`, `login.html`, `registro.html`, `contacto.html`, `historia.html`, `terminos.html`, `solicitar-reset.html` y paneles de usuario).
+
 ## [1.7.0] - 2026-08-19
 
 ### Añadido en 1.7.0

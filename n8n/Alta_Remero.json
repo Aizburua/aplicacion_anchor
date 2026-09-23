@@ -340,7 +340,8 @@
             "Estado_Temporada": "Abierta",
             "Nivel_Tecnico": "={{ $('Webhook').first().json.body.nivel_tecnico }}",
             "Calidad_Entrenamiento": "={{ $('Webhook').first().json.body.calidad_entrenamiento }}",
-            "Posicion": "={{ $('Webhook').item.json.body.posicion }}"
+            "Posicion": "={{ $('Webhook').item.json.body.posicion }}",
+            "Estado_Ficha": "Activo"
           },
           "matchingColumns": [
             "ID_Unico"
@@ -452,7 +453,7 @@
                 }
               ],
               "readOnly": false,
-              "removed": true
+              "removed": false
             },
             {
               "id": "Estado_Temporada",
@@ -825,7 +826,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "6ac02f28-141b-49ff-9d04-62372cd944bc",
+  "versionId": "869d6a66-b112-443f-b717-6fde7766396a",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

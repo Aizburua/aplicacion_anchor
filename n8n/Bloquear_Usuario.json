@@ -375,7 +375,7 @@
     },
     {
       "parameters": {
-        "content": "## BLOQUEO DE USUARIO DESDE EL ADMIN\n**Siempre Activo** Es el flujo que se invoca cuando hacemos bloqueamos la cuenta de un usuario desde la web.",
+        "content": "## BLOQUEO DE USUARIO DESDE EL ADMIN\n**Siempre Activo** Es el flujo que se invoca cuando bloqueamos la cuenta de un usuario desde la web.",
         "width": 896
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -448,7 +448,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "b1ba245f-a84d-41f8-b177-be696bc48ba0",
+  "versionId": "fe006971-599d-4e43-867f-dfdd35edc97c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
