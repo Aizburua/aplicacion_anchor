@@ -929,6 +929,18 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 
 ## 📈 8. Últimas Mejoras y Actualizaciones Visuales
 
+* **Versión V1.8.1 - Alertas Visuales de Edad Veterana (<45 Años) en Simulador de Trainera e Informe de Chequeo**:
+  - **Fichas de Remeros en Simulador**:
+    - Se incorporaron alertas visuales específicas en color ámbar/dorado (`<45`) para cualquier deportista menor de 45 años tanto en el panel lateral de remeros disponibles como en las bancadas asignadas dentro de la trainera.
+    - Resaltado diferenciado en la edad, badge destacado de advertencia (`ALERTA: <45 AÑOS / <45 URTE`) y borde contrastado para rápida identificación visual táctica.
+  - **Informe del Modal de Chequeo de Tripulación (`crew-check-modal`)**:
+    - Nueva sección de auditoría **"ALERTA: REMEROS MENORES DE 45 AÑOS"** / **"OHARRA: 45 URTETIK BEHERAKO ARRAUNLARIAK"** que lista detalladamente todos los tripulantes asignados a la embarcación con edad inferior a 45 años, su puesto exacto y su edad calculada, advirtiendo sobre la revisión del reglamento de veteranos.
+    - Si todos los tripulantes asignados tienen 45 años o más, el informe emite un indicador de conformidad reglamentaria en verde (`EDAD VETERANA REGLAMENTARIA (≥ 45 AÑOS)`).
+    - Soporte completo bilingüe sincronizado en castellano y euskera (`ES` / `EU`).
+  - **Cabeceras de Seguridad HTTP y Protección Vercel (`vercel.json`)**:
+    - Implementación de cabeceras HTTP de seguridad para producción: Content Security Policy (CSP adaptada a Tailwind CDN, Google Fonts, avatares de Google y API de n8n `appia.mi-lab.es`), `X-Frame-Options: DENY` (anti-clickjacking), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` y `X-XSS-Protection`.
+    - Ajuste en `.vercelignore` para incluir `vercel.json` en los despliegues de producción.
+
 * **Versión V1.8.0 - Sistema de Guardado por Lotes y Confirmación de Métricas Técnicas y Calidad de Entrenamiento**:
   - **Buffer y Confirmación en Bloque ("Aceptar / Cancelar Cambios")**:
     - Se integró una barra de acciones en la cabecera de la tabla *Métricas Clave y Gestión de Remeros* (`#block-ranking`) en `dashboard-entrenador.html` y `dashboard-admin.html` con botones interactivos **"Aceptar Cambios"** y **"Cancelar Cambios"**, además de un badge dinámico con contador de modificaciones pendientes (`X cambio(s) sin guardar`).

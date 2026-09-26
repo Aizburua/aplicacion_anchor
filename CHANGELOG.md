@@ -5,6 +5,28 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.1] - 2026-09-26
+
+### Añadido en 1.8.1
+
+- **Alertas Visuales de Edad Veterana (<45 Años) en Simulador de Trainera e Informe de Chequeo**:
+  - **Fichas de Remeros en Simulador**:
+    - Se incorporaron alertas visuales específicas en color ámbar/dorado (`<45`) para cualquier deportista menor de 45 años tanto en el panel lateral de remeros disponibles como en las bancadas asignadas dentro de la trainera.
+    - Resaltado diferenciado en la edad, badge destacado de advertencia (`ALERTA: <45 AÑOS / <45 URTE`) y borde contrastado para rápida identificación visual táctica.
+  - **Informe del Modal de Chequeo de Tripulación (`crew-check-modal`)**:
+    - Nueva sección de auditoría **"ALERTA: REMEROS MENORES DE 45 AÑOS"** / **"OHARRA: 45 URTETIK BEHERAKO ARRAUNLARIAK"** que lista detalladamente todos los tripulantes asignados a la embarcación con edad inferior a 45 años, su puesto exacto y su edad calculada, advirtiendo sobre la revisión del reglamento de veteranos.
+    - Si todos los tripulantes asignados tienen 45 años o más, el informe emite un indicador de conformidad reglamentaria en verde (`EDAD VETERANA REGLAMENTARIA (≥ 45 AÑOS)`).
+    - Soporte completo bilingüe sincronizado en castellano y euskera (`ES` / `EU`).
+- **Cabeceras de Seguridad HTTP y Protección Vercel (`vercel.json`)**:
+  - Configuración e implementación de cabeceras HTTP de seguridad para producción:
+    - `Content-Security-Policy` (CSP restrictiva adaptada a Tailwind CDN, Google Fonts, avatares de Google y API webhook de n8n en `appia.mi-lab.es`).
+    - `X-Frame-Options: DENY` para protección contra ataques de clickjacking.
+    - `X-Content-Type-Options: nosniff` para evitar la interpretación errónea de tipos MIME.
+    - `Referrer-Policy: strict-origin-when-cross-origin` para preservar la privacidad de las rutas en peticiones externas.
+    - `Permissions-Policy` desactivando el acceso a APIs de dispositivo innecesarias (cámara, micrófono, geolocalización).
+    - `X-XSS-Protection: 1; mode=block` para filtros anti-XSS en navegadores heredados.
+  - Ajuste en `.vercelignore` para exceptuar `vercel.json` y garantizar su aplicación en los despliegues de Vercel.
+
 ## [1.8.0] - 2026-09-23
 
 ### Añadido en 1.8.0

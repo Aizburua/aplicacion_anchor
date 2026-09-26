@@ -1919,6 +1919,11 @@
                 <div id="check-posicion-anomalias-container" class="space-y-2">
                     <!-- Dynamic anomalies populate here -->
                 </div>
+
+                <!-- Row 7: Veteran Age Alert (< 45 years) -->
+                <div id="check-edad-veterana-container" class="space-y-2">
+                    <!-- Dynamic age alerts populate here -->
+                </div>
             </div>
 
             <!-- Action / Confirm -->
@@ -6916,8 +6921,12 @@
                 const r = crew.find(rower => (rower.remero_id === assignedId || rower.plantilla_id === assignedId));
                 if (r) {
                     const anomaly = getSeatAnomaly(r, s.id);
-                    const borderClass = anomaly ? 'border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.35)]' : 'border-yellow-500/50 hover:border-yellow-500';
-                    const nameColorClass = anomaly ? 'text-red-400 font-black' : 'text-white';
+                    const ageVal = getRowerAge(r);
+                    const isUnder45 = ageVal < 45;
+                    const borderClass = anomaly 
+                        ? 'border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.35)]' 
+                        : (isUnder45 ? 'border-amber-500/80 shadow-[0_0_10px_rgba(245,158,11,0.25)]' : 'border-yellow-500/50 hover:border-yellow-500');
+                    const nameColorClass = anomaly ? 'text-red-400 font-black' : (isUnder45 ? 'text-amber-200 font-black' : 'text-white');
                     const badgeClass = anomaly ? 'bg-red-500/10 border-red-500/30 text-red-400' : 'bg-yellow-500/5 border-yellow-500/10 text-yellow-400';
                     const labelClass = anomaly ? 'text-red-500' : 'text-yellow-500/60';
                     
@@ -6925,16 +6934,27 @@
                         <span class="material-symbols-outlined text-red-500 text-[16px] animate-pulse shrink-0 ml-1 inline-block align-middle" title="${currentLang === 'eu' ? anomaly.text_eu : anomaly.text_es}">warning</span>
                     ` : '';
 
+                    const under45BadgeHtml = isUnder45 ? `
+                        <span class="inline-flex items-center gap-0.5 text-[9px] font-mono font-black text-amber-300 bg-amber-950/90 border border-amber-500/70 px-1.5 py-0.2 rounded shadow-sm shrink-0 ml-1 inline-block align-middle" title="${currentLang === 'eu' ? '45 urtetik beherako arraunlaria' : 'Remero menor de 45 años'}">
+                            <span class="material-symbols-outlined text-[11px] text-amber-400">warning</span>&lt;45
+                        </span>
+                    ` : '';
+
+                    const alertTagHtml = anomaly 
+                        ? `<span class="text-[8px] sm:text-[9px] text-red-400 block font-bold uppercase tracking-wider mt-1 truncate max-w-full">${currentLang === 'eu' ? 'ANOMALIA' : 'ANOMALÍA'}</span>`
+                        : (isUnder45 ? `<span class="text-[8px] sm:text-[9px] text-amber-400 block font-bold uppercase tracking-wider mt-1 font-mono flex items-center gap-0.5"><span class="material-symbols-outlined text-[10px]">warning</span>${currentLang === 'eu' ? '<45 URTE' : '<45 AÑOS'}</span>` : '');
+
                     el.innerHTML = `
                         <div draggable="true" ondragstart="handleDragStart(event, '${r.remero_id || r.plantilla_id}', '${s.id}')" class="bg-black/95 border ${borderClass} p-2 sm:p-2.5 rounded-lg shadow-xl flex items-center gap-2 sm:gap-3 cursor-grab active:cursor-grabbing transition-all w-full h-full text-left relative overflow-hidden group">
-                            <img src="${r.foto_url}" class="h-11 w-11 sm:h-12 sm:w-12 rounded-full object-cover border-2 ${anomaly ? 'border-red-500/50' : 'border-yellow-500/30'} shadow-md flex-shrink-0" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
+                            <img src="${r.foto_url}" class="h-11 w-11 sm:h-12 sm:w-12 rounded-full object-cover border-2 ${anomaly ? 'border-red-500/50' : (isUnder45 ? 'border-amber-500/60' : 'border-yellow-500/30')} shadow-md flex-shrink-0" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                             <div class="flex-grow min-w-0">
-                                <div class="flex items-center gap-1">
+                                <div class="flex items-center gap-1 flex-wrap">
                                     <span class="font-extrabold text-[11px] sm:text-xs md:text-sm ${nameColorClass} block uppercase truncate leading-tight tracking-wide">${r.nombre}</span>
                                     ${warningIconHtml}
+                                    ${under45BadgeHtml}
                                 </div>
-                                <span class="text-[9px] sm:text-[10px] md:text-xs text-gray-300 block leading-tight mt-1 font-mono">${r.altura}cm | ${r.ultimo_peso || '-'}kg | ${getRowerAge(r)} años</span>
-                                ${anomaly ? `<span class="text-[8px] sm:text-[9px] text-red-400 block font-bold uppercase tracking-wider mt-1 truncate max-w-full">${currentLang === 'eu' ? 'ANOMALIA' : 'ANOMALÍA'}</span>` : ''}
+                                <span class="text-[9px] sm:text-[10px] md:text-xs text-gray-300 block leading-tight mt-1 font-mono">${r.altura}cm | ${r.ultimo_peso || '-'}kg | <span class="${isUnder45 ? 'text-amber-400 font-bold' : ''}">${ageVal} ${currentLang === 'eu' ? 'urte' : 'años'}</span></span>
+                                ${alertTagHtml}
                             </div>
                             <div class="text-right flex-shrink-0 ${badgeClass} border rounded px-1.5 py-0.5 sm:px-2 sm:py-1">
                                 <span class="text-[8px] sm:text-[9px] uppercase ${labelClass} font-mono block leading-none font-bold">BIO</span>
@@ -7029,13 +7049,27 @@
         container.innerHTML = list.map(r => {
             const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
             const resumenHtml = resumenStr ? `<span class="text-[11px] text-yellow-500/80 block leading-normal mt-1 font-mono">${resumenStr}</span>` : '';
+            const ageVal = getRowerAge(r);
+            const isUnder45 = ageVal < 45;
+            const ageAlertHtml = isUnder45 ? `
+                <div class="mt-2">
+                    <span class="inline-flex items-center gap-1.5 bg-amber-950/80 border border-amber-500/60 text-amber-300 font-extrabold text-[10px] px-2.5 py-1 rounded font-mono shadow-sm tracking-wider uppercase">
+                        <span class="material-symbols-outlined text-[13px] text-amber-400">warning</span>
+                        ${currentLang === 'eu' ? 'ALERTA: <45 URTE' : 'ALERTA: <45 AÑOS'} (${ageVal} ${currentLang === 'eu' ? 'urte' : 'años'})
+                    </span>
+                </div>
+            ` : '';
 
             return `
-                <div draggable="true" ondragstart="handleDragStart(event, '${r.remero_id || r.plantilla_id}', 'available')" class="bg-black/60 border border-[#222] hover:border-yellow-500/50 p-4 rounded-lg shadow-md flex items-center gap-4 cursor-grab active:cursor-grabbing transition-all select-none">
-                    <img src="${r.foto_url}" class="h-16 w-16 rounded-full object-cover border-2 border-[#2c2c2c] shadow-md flex-shrink-0" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
+                <div draggable="true" ondragstart="handleDragStart(event, '${r.remero_id || r.plantilla_id}', 'available')" class="bg-black/60 border ${isUnder45 ? 'border-amber-500/50 hover:border-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.15)]' : 'border-[#222] hover:border-yellow-500/50'} p-4 rounded-lg shadow-md flex items-center gap-4 cursor-grab active:cursor-grabbing transition-all select-none">
+                    <img src="${r.foto_url}" class="h-16 w-16 rounded-full object-cover border-2 ${isUnder45 ? 'border-amber-500/60' : 'border-[#2c2c2c]'} shadow-md flex-shrink-0" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                     <div class="flex-grow min-w-0">
-                        <span class="font-extrabold text-sm sm:text-base text-white block uppercase truncate leading-tight tracking-wide">${r.nombre}</span>
-                        <span class="text-[11px] sm:text-xs text-gray-300 block leading-normal mt-1.5 font-mono">${r.posicion || 'Remero'} | ${r.altura || '-'}cm | ${r.ultimo_peso || '-'}kg | ${getRowerAge(r)} años</span>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-extrabold text-sm sm:text-base text-white block uppercase truncate leading-tight tracking-wide">${r.nombre}</span>
+                            ${isUnder45 ? `<span class="text-[9px] font-mono font-black text-amber-300 bg-amber-950/90 border border-amber-500/70 px-1.5 py-0.5 rounded shadow-sm">&lt;45</span>` : ''}
+                        </div>
+                        <span class="text-[11px] sm:text-xs text-gray-300 block leading-normal mt-1.5 font-mono">${r.posicion || 'Remero'} | ${r.altura || '-'}cm | ${r.ultimo_peso || '-'}kg | <span class="${isUnder45 ? 'text-amber-400 font-black' : ''}">${ageVal} ${currentLang === 'eu' ? 'urte' : 'años'}</span></span>
+                        ${ageAlertHtml}
                         ${resumenHtml}
                     </div>
                 </div>
@@ -7374,6 +7408,72 @@
                             </div>
                             <div class="text-xs text-gray-300 mt-1.5 leading-normal font-sans" data-text-es="Todos los remeros están colocados en posiciones compatibles con su rol y lado de boga." data-text-eu="Arraunlari guztiak beren rolarekin eta arraun egiteko aldearekin bateragarriak diren postuetan daude.">
                                 Todos los remeros están colocados en posiciones compatibles con su rol y lado de boga.
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Check for rowers under 45 years (< 45)
+        const under45Rowers = [];
+        SEAT_DEFS.forEach(s => {
+            const id = lineupState[s.id];
+            if (id) {
+                const r = trainerDataCache.equipo.find(rower => (rower.remero_id === id || rower.plantilla_id === id));
+                if (r) {
+                    const ageVal = getRowerAge(r);
+                    if (ageVal < 45) {
+                        under45Rowers.push({
+                            seat: s,
+                            rower: r,
+                            age: ageVal
+                        });
+                    }
+                }
+            }
+        });
+
+        const edadContainer = document.getElementById('check-edad-veterana-container');
+        if (edadContainer) {
+            if (under45Rowers.length > 0) {
+                const under45Html = under45Rowers.map(item => {
+                    const seatName = currentLang === 'eu' ? item.seat.name_eu : item.seat.name_es;
+                    return `
+                        <div class="bg-gradient-to-r from-amber-950/40 to-[#0e0e0e] border border-amber-500/40 p-4 rounded-xl flex items-center gap-3.5 text-left">
+                            <span class="material-symbols-outlined text-amber-400 animate-pulse text-2xl shrink-0">warning</span>
+                            <div class="flex-grow min-w-0">
+                                <div class="text-sm font-black text-amber-400 uppercase tracking-wide flex items-center gap-2 flex-wrap">
+                                    <span>${seatName} (${item.seat.id.toUpperCase()}): ${item.rower.nombre}</span>
+                                    <span class="bg-amber-500/20 text-amber-300 border border-amber-500/50 px-2 py-0.5 rounded text-xs font-mono font-bold">${item.age} ${currentLang === 'eu' ? 'urte' : 'años'}</span>
+                                </div>
+                                <div class="text-xs text-gray-300 mt-1.5 leading-normal font-sans">
+                                    ${currentLang === 'eu' 
+                                        ? `Arraunlari honek 45 urte baino gutxiago ditu (${item.age} urte). Beteranoen araudiaren adin-mugak eta salbuespenak egiaztatu.` 
+                                        : `Este remero tiene menos de 45 años (${item.age} años). Verifica el reglamento de veteranos respecto a cupos y edad mínima reglamentaria.`}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                edadContainer.innerHTML = `
+                    <div class="text-xs text-amber-400 font-black uppercase tracking-widest mb-2 mt-5 flex items-center gap-1.5" data-text-es="ALERTA: REMEROS MENORES DE 45 AÑOS" data-text-eu="OHARRA: 45 URTETIK BEHERAKO ARRAUNLARIAK">
+                        <span class="material-symbols-outlined text-sm">warning</span>
+                        ${currentLang === 'eu' ? `OHARRA: 45 URTETIK BEHERAKO ARRAUNLARIAK (${under45Rowers.length})` : `ALERTA: REMEROS MENORES DE 45 AÑOS (${under45Rowers.length})`}
+                    </div>
+                    <div class="space-y-2.5">${under45Html}</div>
+                `;
+            } else {
+                edadContainer.innerHTML = `
+                    <div class="bg-gradient-to-r from-green-950/20 to-[#0e0e0e] border border-green-500/20 p-4 rounded-xl flex items-center gap-3.5 text-left mt-5">
+                        <span class="material-symbols-outlined text-green-500 text-2xl shrink-0">verified</span>
+                        <div class="flex-grow min-w-0">
+                            <div class="text-sm font-extrabold text-green-400 uppercase tracking-wide" data-text-es="EDAD VETERANA REGLAMENTARIA (≥ 45 AÑOS)" data-text-eu="BETERANOEN ARAUZKO ADINA (≥ 45 URTE)">
+                                ${currentLang === 'eu' ? 'BETERANOEN ARAUZKO ADINA (≥ 45 URTE)' : 'EDAD VETERANA REGLAMENTARIA (≥ 45 AÑOS)'}
+                            </div>
+                            <div class="text-xs text-gray-300 mt-1.5 leading-normal font-sans" data-text-es="Todos los tripulantes asignados tienen 45 años o más." data-text-eu="Esleitutako arraunlari guztiek 45 urte edo gehiago dituzte.">
+                                ${currentLang === 'eu' ? 'Esleitutako arraunlari guztiek 45 urte edo gehiago dituzte.' : 'Todos los tripulantes asignados tienen 45 años o más.'}
                             </div>
                         </div>
                     </div>

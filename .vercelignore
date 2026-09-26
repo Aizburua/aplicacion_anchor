@@ -4,3 +4,4 @@ n8n-workflows/
 *.json
 !package.json
 !metadata.json
+!vercel.json
