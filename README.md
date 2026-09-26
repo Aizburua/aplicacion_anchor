@@ -27,7 +27,7 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 
 ### 1.2 Archivos de la Aplicación (HTML)
 
-* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.8.0`.
+* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.8.1`.
 * **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación hasta la consecución de la permanencia en la **Liga A en 2026** tras luchar contra el descenso directo y el play-off contra Bilbao.
 * **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 * **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario con protección contra ataques de fuerza bruta.
@@ -937,10 +937,6 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
     - Nueva sección de auditoría **"ALERTA: REMEROS MENORES DE 45 AÑOS"** / **"OHARRA: 45 URTETIK BEHERAKO ARRAUNLARIAK"** que lista detalladamente todos los tripulantes asignados a la embarcación con edad inferior a 45 años, su puesto exacto y su edad calculada, advirtiendo sobre la revisión del reglamento de veteranos.
     - Si todos los tripulantes asignados tienen 45 años o más, el informe emite un indicador de conformidad reglamentaria en verde (`EDAD VETERANA REGLAMENTARIA (≥ 45 AÑOS)`).
     - Soporte completo bilingüe sincronizado en castellano y euskera (`ES` / `EU`).
-  - **Cabeceras de Seguridad HTTP y Protección Vercel (`vercel.json`)**:
-    - Implementación de cabeceras HTTP de seguridad para producción: Content Security Policy (CSP adaptada a Tailwind CDN, Google Fonts, avatares de Google y API de n8n `appia.mi-lab.es`), `X-Frame-Options: DENY` (anti-clickjacking), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` y `X-XSS-Protection`.
-    - Ajuste en `.vercelignore` para incluir `vercel.json` en los despliegues de producción.
-
 * **Versión V1.8.0 - Sistema de Guardado por Lotes y Confirmación de Métricas Técnicas y Calidad de Entrenamiento**:
   - **Buffer y Confirmación en Bloque ("Aceptar / Cancelar Cambios")**:
     - Se integró una barra de acciones en la cabecera de la tabla *Métricas Clave y Gestión de Remeros* (`#block-ranking`) en `dashboard-entrenador.html` y `dashboard-admin.html` con botones interactivos **"Aceptar Cambios"** y **"Cancelar Cambios"**, además de un badge dinámico con contador de modificaciones pendientes (`X cambio(s) sin guardar`).

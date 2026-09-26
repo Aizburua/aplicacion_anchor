@@ -17,15 +17,11 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
     - Nueva sección de auditoría **"ALERTA: REMEROS MENORES DE 45 AÑOS"** / **"OHARRA: 45 URTETIK BEHERAKO ARRAUNLARIAK"** que lista detalladamente todos los tripulantes asignados a la embarcación con edad inferior a 45 años, su puesto exacto y su edad calculada, advirtiendo sobre la revisión del reglamento de veteranos.
     - Si todos los tripulantes asignados tienen 45 años o más, el informe emite un indicador de conformidad reglamentaria en verde (`EDAD VETERANA REGLAMENTARIA (≥ 45 AÑOS)`).
     - Soporte completo bilingüe sincronizado en castellano y euskera (`ES` / `EU`).
-- **Cabeceras de Seguridad HTTP y Protección Vercel (`vercel.json`)**:
-  - Configuración e implementación de cabeceras HTTP de seguridad para producción:
-    - `Content-Security-Policy` (CSP restrictiva adaptada a Tailwind CDN, Google Fonts, avatares de Google y API webhook de n8n en `appia.mi-lab.es`).
-    - `X-Frame-Options: DENY` para protección contra ataques de clickjacking.
-    - `X-Content-Type-Options: nosniff` para evitar la interpretación errónea de tipos MIME.
-    - `Referrer-Policy: strict-origin-when-cross-origin` para preservar la privacidad de las rutas en peticiones externas.
-    - `Permissions-Policy` desactivando el acceso a APIs de dispositivo innecesarias (cámara, micrófono, geolocalización).
-    - `X-XSS-Protection: 1; mode=block` para filtros anti-XSS en navegadores heredados.
-  - Ajuste en `.vercelignore` para exceptuar `vercel.json` y garantizar su aplicación en los despliegues de Vercel.
+
+### Cambiado en 1.8.1
+
+- **Actualización de Versión en Pie de Página**:
+  - Incremento de versión global a `V1.8.1` en todas las páginas web de la aplicación (`index.html`, `login.html`, `registro.html`, `contacto.html`, `historia.html`, `terminos.html`, `solicitar-reset.html` y paneles de usuario).
 
 ## [1.8.0] - 2026-09-23
 
