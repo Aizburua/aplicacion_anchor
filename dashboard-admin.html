@@ -2305,7 +2305,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V1.8.1
+                V1.8.2
             </span>
         </div>
         
@@ -6087,7 +6087,10 @@
                         <img id="modal-rower-photo" src="" class="h-14 w-14 rounded-full object-cover border-2 border-yellow-500/20 shadow-md" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                         <div>
                             <h3 class="text-xl sm:text-2xl font-black text-white uppercase tracking-wider" id="modal-rower-name"></h3>
-                            <p class="text-xs sm:text-sm text-yellow-500 font-semibold uppercase tracking-widest" data-text-es="Control y Evolución de Peso" data-text-eu="Pisuaren Jarraipena eta Bilakaera">Control y Evolución de Peso</p>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <p class="text-xs sm:text-sm text-yellow-500 font-semibold uppercase tracking-widest" data-text-es="Control y Evolución de Peso" data-text-eu="Pisuaren Jarraipena eta Bilakaera">Control y Evolución de Peso</p>
+                                <span id="modal-rower-season-badge" class="px-2 py-0.5 rounded bg-yellow-500/10 text-yellow-400 font-mono text-xs border border-yellow-500/30 font-bold"></span>
+                            </div>
                         </div>
                     </div>
                     
@@ -6111,17 +6114,33 @@
         // Translate text elements inside the newly created modal if needed
         translateModalTextElements(modal);
         
+        // Determine active season from selector or global variable
+        const activeSeason = (typeof selectedTrainerSeason !== 'undefined' && selectedTrainerSeason) || 
+                             (document.getElementById('trainer-season-selector') ? document.getElementById('trainer-season-selector').value : null) ||
+                             (window.dashboardData && window.dashboardData.temporada && (window.dashboardData.temporada.anio || window.dashboardData.temporada)) ||
+                             '2026';
+
+        const seasonBadge = document.getElementById('modal-rower-season-badge');
+        if (seasonBadge) {
+            seasonBadge.textContent = activeSeason ? `${currentLang === 'eu' ? 'Denb.' : 'Temp.'} ${activeSeason}` : '';
+        }
+
         // Set info
         document.getElementById('modal-rower-name').textContent = rowerName;
         document.getElementById('modal-rower-photo').src = rowerPhoto || "https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0";
         document.getElementById('modal-chart-loading').classList.remove('hidden');
         document.getElementById('modal-chart-empty').classList.add('hidden');
         
+        const requestPayload = { remero_record_id: rowerId };
+        if (activeSeason) {
+            requestPayload.temporada = activeSeason;
+        }
+
         // Fetch rower dashboard weights history
         fetch('https://appia.mi-lab.es/webhook/dashboard-remero', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ remero_record_id: rowerId })
+            body: JSON.stringify(requestPayload)
         })
         .then(res => {
             if (!res.ok) throw new Error();

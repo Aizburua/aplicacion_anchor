@@ -5,6 +5,26 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.2] - 2026-09-28
+
+### Añadido en 1.8.2
+
+- **Sincronización de Temporada Activa en Gráfica de Evolución de Peso**:
+  - En la tabla *Vigilancia de Peso y Alertas de Inactividad* (`#block-vigilancia-pesos`) de `dashboard-entrenador.html` y `dashboard-admin.html`, el botón **"GRÁFICA"** de evolución individual recupera ahora de forma explícita la temporada seleccionada en el selector superior del panel (`selectedTrainerSeason` / `#trainer-season-selector`).
+  - Al abrir el modal de gráfica, se envía el parámetro `{ remero_record_id, temporada: activeSeason }` al webhook `https://appia.mi-lab.es/webhook/dashboard-remero`, garantizando que al consultar años anteriores se muestre la serie histórica exacta de dicho año en lugar de la última temporada por defecto.
+- **Insignia Visual de Temporada en Modal de Gráfica**:
+  - Se incorporó en la cabecera del modal de gráfica (`#modal-rower-season-badge`) una insignia ámbar/dorada con la temporada activa consultada (`Temp. 2026` / `Denb. 2026`), ofreciendo confirmación visual inmediata del periodo consultado.
+
+### Corregido en 1.8.2
+
+- **Validación Sintáctica Integral y Carga Fluida**:
+  - Depuración de scripts en cliente y verificación rigurosa de sintaxis en todos los bloques `<script>` de `dashboard-entrenador.html` y `dashboard-admin.html`, garantizando la carga instantánea y sin bloqueos en consola.
+
+### Cambiado en 1.8.2
+
+- **Actualización de Versión en Pie de Página**:
+  - Incremento de versión global a `V1.8.2` en todas las páginas web de la aplicación (`index.html`, `login.html`, `registro.html`, `contacto.html`, `historia.html`, `terminos.html`, `solicitar-reset.html` y paneles de usuario).
+
 ## [1.8.1] - 2026-09-26
 
 ### Añadido en 1.8.1

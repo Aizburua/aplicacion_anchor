@@ -27,7 +27,7 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 
 ### 1.2 Archivos de la Aplicación (HTML)
 
-* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.8.1`.
+* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.8.2`.
 * **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación hasta la consecución de la permanencia en la **Liga A en 2026** tras luchar contra el descenso directo y el play-off contra Bilbao.
 * **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 * **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario con protección contra ataques de fuerza bruta.
@@ -928,6 +928,15 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 ---
 
 ## 📈 8. Últimas Mejoras y Actualizaciones Visuales
+
+* **Versión V1.8.2 - Sincronización de Temporada Activa en Gráfica de Evolución de Peso y Validación Sintáctica**:
+  - **Sincronización por Temporada en Historial de Peso Individual**:
+    - En la tabla de *Vigilancia de Peso y Alertas de Inactividad* (`#block-vigilancia-pesos`) de `dashboard-entrenador.html` y `dashboard-admin.html`, el botón de **"GRÁFICA"** de evolución individual ahora recupera de forma explícita la temporada seleccionada en el selector superior del panel (`selectedTrainerSeason` o `#trainer-season-selector`).
+    - Al abrir la ventana modal, se envía el parámetro `{ remero_record_id, temporada: activeSeason }` al webhook `https://appia.mi-lab.es/webhook/dashboard-remero`, asegurando que al consultar años anteriores (ej. temporada 2026) se muestre la serie de pesajes histórica exacta de dicho año en lugar de retornar la última temporada por defecto.
+  - **Insignia Visual de Temporada en Modal de Gráfica**:
+    - Se incorporó en la cabecera del diálogo modal (`#modal-rower-season-badge`) una insignia en tono ámbar/dorado con la temporada activa (`Temp. 2026` / `Denb. 2026`), ofreciendo confirmación visual inmediata del periodo consultado.
+  - **Validación Sintáctica Integral y Carga Fluida**:
+    - Depuración de scripts en cliente y verificación rigurosa de sintaxis en todos los bloques `<script>`, garantizando la carga instantánea y sin bloqueos de la consola de administración y del panel de entrenador.
 
 * **Versión V1.8.1 - Alertas Visuales de Edad Veterana (<45 Años) en Simulador de Trainera e Informe de Chequeo**:
   - **Fichas de Remeros en Simulador**:
