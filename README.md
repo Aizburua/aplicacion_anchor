@@ -27,7 +27,7 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 
 ### 1.2 Archivos de la Aplicación (HTML)
 
-* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.8.2`.
+* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.8.3`.
 * **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación hasta la consecución de la permanencia en la **Liga A en 2026** tras luchar contra el descenso directo y el play-off contra Bilbao.
 * **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 * **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario con protección contra ataques de fuerza bruta.
@@ -928,6 +928,18 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 ---
 
 ## 📈 8. Últimas Mejoras y Actualizaciones Visuales
+
+* **Versión V1.8.3 - Selector y Borrado Múltiple por Lotes de Entrenamientos y Ajuste del Umbral de Inactividad de Peso a 13 Días**:
+  - **Selector y Borrado Múltiple de Entrenamientos en Bloque (Opción A - Cero cambios backend)**:
+    - En la sección **"PRÓXIMOS ENTRENAMIENTOS"** de `dashboard-entrenador.html` y `dashboard-admin.html`, se incorporó una casilla de selección individual (`checkbox`) en cada tarjeta de sesión.
+    - Se añadió una barra superior de control con casilla de **"Seleccionar todos" / "Dena hautatu"** y un botón de acción rápida **"🗑️ Eliminar (N)" / "🗑️ Ezabatu (N)"**, que se visualiza dinámicamente al seleccionar una o más sesiones.
+    - Las tarjetas seleccionadas adquieren un resaltado visual con borde ámbar suave (`border-yellow-500/60 bg-yellow-500/5`).
+    - Al pulsar el botón de borrado masivo, se solicita confirmación bilingüe preventiva y se lanzan en paralelo las peticiones HTTP al webhook actual `https://appia.mi-lab.es/webhook/borrar-entrenamiento` utilizando `Promise.all()`, manteniendo la compatibilidad total con la lógica existente de cascada en n8n/Airtable sin requerir modificación alguna en el backend.
+    - Feedback con indicador de progreso ("Eliminando..." / "Ezabatzen...") y notificación emergente (*toast*) de éxito al finalizar la operación.
+  - **Ajuste del Umbral de Inactividad de Peso a 13 Días**:
+    - Se recalibró el umbral de activación de la alerta por inactividad de peso (`alerta_inactividad > 13`) en las tarjetas de KPI, en la tabla de *Vigilancia de Peso*, en la tabla de *Métricas Clave y Ranking* y en el panel de auditoría de usuarios de administración.
+  - **Icono de Gallina (🐔) en No Asistencia**:
+    - Tanto en el panel de **"Próximos Entrenamientos"** como en el **"Calendario y Asistencia de Competiciones"** (en los portales de remero, entrenador y administrador), al confirmar la no asistencia a una sesión o regata, el icono cambia dinámicamente al icono de gallina (`🐔 NO ASISTIRÉ` / `🐔 EZ NAIZ ETORRIKO`), mientras que antes de seleccionar se mantiene el botón neutral con aspa roja (`❌ NO ASISTIRÉ`).
 
 * **Versión V1.8.2 - Sincronización de Temporada Activa en Gráfica de Evolución de Peso y Validación Sintáctica**:
   - **Sincronización por Temporada en Historial de Peso Individual**:

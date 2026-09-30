@@ -1371,7 +1371,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V1.8.2
+                V1.8.3
             </span>
         </div>
         
@@ -3025,8 +3025,8 @@
                             ? 'bg-green-950/40 text-green-400 border border-green-500/30' 
                             : 'bg-red-950/40 text-red-400 border border-red-500/30';
                         
-                        let displayStateEs = isSi ? "✓ ASISTIRÉ" : "✗ NO ASISTIRÉ";
-                        let displayStateEu = isSi ? "✓ ETORRIKO NAIZ" : "✗ EZ NAIZ ETORRIKO";
+                        let displayStateEs = isSi ? "✓ ASISTIRÉ" : '<span class="text-sm sm:text-base leading-none inline-block align-middle mr-1">🐔</span> NO';
+                        let displayStateEu = isSi ? "✓ ETORRIKO NAIZ" : '<span class="text-sm sm:text-base leading-none inline-block align-middle mr-1">🐔</span> EZ';
 
                         attendanceContent = `
                             <div class="flex flex-col sm:flex-row justify-center items-center gap-2" id="${containerId}">
@@ -3951,8 +3951,8 @@
 
             const yesLabelEs = "✅ SÍ ASISTIRÉ";
             const yesLabelEu = "✅ ETORRIKO NAIZ";
-            const noLabelEs = "❌ NO ASISTIRÉ";
-            const noLabelEu = "❌ EZ NAIZ ETORRIKO";
+            const noLabelEs = isNo ? '<span class="text-base sm:text-lg leading-none inline-block align-middle mr-1.5">🐔</span>NO' : '❌ NO ASISTIRÉ';
+            const noLabelEu = isNo ? '<span class="text-base sm:text-lg leading-none inline-block align-middle mr-1.5">🐔</span>EZ' : '❌ EZ NAIZ ETORRIKO';
 
             const rawIntensidad = session.intensidad || session.Intensidad || session.intensidad_sesion || session.nivel_intensidad || session.intensity || '';
             let intensidadBadge = '';
@@ -4083,8 +4083,8 @@
         } else if (status === 'no asistiré') {
             clickedBtn.className = "rsvp-btn flex items-center justify-center gap-0.5 bg-red-600 text-white font-label-caps text-[10px] py-1.5 transition-all duration-200 font-bold uppercase tracking-wider";
             statusClass = "text-red-500 bg-red-500/20 border-red-500/30";
-            labelEs = "NO ASISTIRÉ";
-            labelEu = "EZ NAIZ ETORRIKO";
+            labelEs = "🐔 NO";
+            labelEu = "🐔 EZ";
         } else if (status === 'suplente') {
             clickedBtn.className = "rsvp-btn flex items-center justify-center gap-0.5 bg-yellow-600 text-white font-label-caps text-[10px] py-1.5 transition-all duration-200 font-bold uppercase tracking-wider";
             statusClass = "text-yellow-600 bg-yellow-600/20 border-yellow-600/30";

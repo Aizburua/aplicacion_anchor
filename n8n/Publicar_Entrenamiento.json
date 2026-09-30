@@ -344,8 +344,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        496,
-        -208
+        544,
+        -416
       ],
       "id": "368db7e0-43ad-41d1-a99f-4a5507be06b2",
       "name": "Respond_OK"
@@ -364,53 +364,141 @@
       "typeVersion": 1,
       "id": "d59182e4-d1be-40e2-8935-fa2695393db6",
       "name": "Sticky Note"
-    }
-  ],
-  "pinData": {
-    "Webhook": [
-      {
-        "json": {
-          "headers": {
-            "host": "appia.mi-lab.es",
-            "x-forwarded-scheme": "https",
-            "x-forwarded-proto": "https",
-            "x-forwarded-for": "85.87.119.101",
-            "x-real-ip": "85.87.119.101",
-            "content-length": "150",
-            "sec-ch-ua-platform": "\"Windows\"",
-            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
-            "sec-ch-ua": "\"Not=A?Brand\";v=\"99\", \"Google Chrome\";v=\"151\", \"Chromium\";v=\"151\"",
-            "content-type": "application/json",
-            "sec-ch-ua-mobile": "?0",
-            "accept": "*/*",
-            "origin": "https://ais-dev-twx7o3is3qlk7akeqjbbli-538580656212.europe-west1.run.app",
-            "sec-fetch-site": "cross-site",
-            "sec-fetch-mode": "cors",
-            "sec-fetch-dest": "empty",
-            "referer": "https://ais-dev-twx7o3is3qlk7akeqjbbli-538580656212.europe-west1.run.app/",
-            "accept-encoding": "gzip, deflate, br, zstd",
-            "accept-language": "es-ES,es;q=0.9,en;q=0.8",
-            "priority": "u=1, i"
-          },
-          "params": {},
-          "query": {},
-          "body": {
-            "fecha": "2026-08-15 11:17",
-            "tipo_sesion": "Gimnasio",
-            "intensidad": "Normal",
-            "notas": "Series seguidas",
-            "autor_nombre": "JAVIER",
-            "autor_rol": "Entrenador"
-          },
-          "webhookUrl": "https://appia.mi-lab.es/webhook/publicar-entrenamiento",
-          "executionMode": "production"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
         },
-        "pairedItem": {
-          "item": 0
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "==AND({Estado_Temporada}=\"Abierta\", {Estado_Ficha}=\"Activo\")",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        -208
+      ],
+      "id": "d4753daa-96db-43fc-96d5-77619601be2c",
+      "name": "Busca_Plantilla_Activa",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
         }
       }
-    ]
-  },
+    },
+    {
+      "parameters": {
+        "jsCode": "const plantillas = $('Busca_Plantilla_Activa').all();\nconst remeros = $('Busca_Remeros').all();\n\nconst remerosPorId = {};\nremeros.forEach(r => { remerosPorId[r.json.id] = r.json.fields; });\n\nconst resultado = [];\n\nplantillas.forEach(p => {\n  const remeroId = (p.json.fields.Remero || [])[0];\n  if (!remeroId) return;\n\n  const datosRemero = remerosPorId[remeroId];\n  if (!datosRemero) return;\n\n  const email = (datosRemero.Email || '').toString().trim();\n  if (!email) return;\n\n  resultado.push({\n    json: {\n      email,\n      nombre: datosRemero['Nombre Completo'] || ''\n    }\n  });\n});\n\nreturn resultado;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1072,
+        -208
+      ],
+      "id": "8b2bb12c-931c-4c7c-adf5-11a7ff6f7219",
+      "name": "Code_Filtra_Con_Email"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1424,
+        -208
+      ],
+      "id": "8a8357e4-8740-475f-ac72-dc8ccb6b0826",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1984,
+        -192
+      ],
+      "id": "cd531cfc-aac6-4dab-9284-de4f140c39a1",
+      "name": "Wait",
+      "webhookId": "c4ea98bb-8219-432f-b2c2-49b27460a774"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "AIZBURUA — Nuevo entrenamiento publicado / Entrenamendu berria argitaratu da",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n</head>\n<body style=\"margin:0;padding:0;background-color:#131313;font-family:Arial,sans-serif;\">\n  <div style=\"max-width:500px;margin:0 auto;\">\n    <div style=\"background-color:#e6231e;padding:24px;text-align:center;\">\n      <h1 style=\"color:white;margin:0;font-size:28px;letter-spacing:2px;\">AIZBURUA</h1>\n      <p style=\"color:rgba(255,255,255,0.8);margin:4px 0 0;font-size:12px;letter-spacing:1px;\">ARRAUN BETERANOEN KLUBA</p>\n    </div>\n    <div style=\"background-color:#1c1b1b;padding:32px;\">\n      <p style=\"color:#FFD700;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:0 0 16px;\">Entrenamendu berria / Nuevo entrenamiento</p>\n      <h2 style=\"color:#e5e2e1;font-size:22px;margin:0 0 16px;\">\n        Kaixo, {{ $json.nombre }}!\n      </h2>\n      <p style=\"color:#e7bdb7;font-size:15px;line-height:1.6;margin:0 0 12px;\">\n        <strong style=\"color:#e6231e;\">{{ $('Valida_Entrenamiento').first().json.tipoSesion }}</strong> entrenamendu berri bat argitaratu da. Mesedez berretsi zure asistentzia.\n      </p>\n      <p style=\"color:#ae8882;font-size:14px;line-height:1.6;margin:0 0 24px;\">\n        Se ha publicado un nuevo entrenamiento de <strong style=\"color:#e6231e;\">{{ $('Valida_Entrenamiento').first().json.tipoSesion }}</strong> el {{ $('Valida_Entrenamiento').first().json.fecha }}. Por favor, confirma tu asistencia.\n      </p>\n      <div style=\"text-align:center;margin:32px 0;\">\n        <a href=\"https://desarrollo-aizburua.vercel.app/login.html\"\n           style=\"background-color:#e6231e;color:white;padding:16px 32px;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;display:inline-block;\">\n          BERRETSI / CONFIRMAR\n        </a>\n      </div>\n      <p style=\"color:#8a7570;font-size:12px;line-height:1.6;margin:24px 0 0;border-top:1px solid #353534;padding-top:16px;\">\n        Mezu hau automatikoki bidali da / Este mensaje ha sido enviado automáticamente.<br>\n        AIZBURUA Arraun Beteranoen Kluba\n      </p>\n    </div>\n  </div>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1744,
+        -192
+      ],
+      "id": "1e11c04d-28ab-4a80-9e21-445054bf69d3",
+      "name": "Envia_Aviso_Entrenamiento",
+      "webhookId": "b130f06d-dda4-412d-91f9-d38fb0c534c3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Y4TOncaaq46RMqYZ",
+          "name": "Gmail_Ramon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbloWzze757093JEY",
+          "mode": "list",
+          "cachedResultName": "Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tbloWzze757093JEY"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        -208
+      ],
+      "id": "a488d1bd-826c-4a75-8a99-e5d2503aaa92",
+      "name": "Busca_Remeros",
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    }
+  ],
+  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
@@ -470,6 +558,78 @@
             "node": "Respond_OK",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Busca_Plantilla_Activa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Plantilla_Activa": {
+      "main": [
+        [
+          {
+            "node": "Busca_Remeros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Envia_Aviso_Entrenamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Filtra_Con_Email": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envia_Aviso_Entrenamiento": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Remeros": {
+      "main": [
+        [
+          {
+            "node": "Code_Filtra_Con_Email",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -484,7 +644,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "91ad466e-478c-46cd-87ef-9fdf2757f947",
+  "versionId": "8bb1642c-24be-439a-a314-39e809ded716",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

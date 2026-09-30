@@ -5,6 +5,24 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.3] - 2026-09-30
+
+### Añadido en 1.8.3
+
+- **Eliminación en Lote de Entrenamientos (Batch Delete)**:
+  - Nueva barra de acciones en la cabecera del bloque de próximos entrenamientos (`#block-entrenamientos`) en `dashboard-entrenador.html` y `dashboard-admin.html` con checkbox de *seleccionar todo* y botón **"ELIMINAR SELECCIONADOS"** con badge contador dinámico.
+  - Cada tarjeta de entrenamiento incorpora un checkbox de selección individual. Al activarlo, la tarjeta se resalta con borde y fondo dorado para confirmación visual inmediata.
+  - La función `batchDeleteSelectedTrainings` / `batchDeleteAdminSelectedTrainings` ejecuta el borrado en paralelo de todos los entrenamientos marcados tras solicitar confirmación, con soporte bilingüe (ES/EU) en el diálogo.
+  - La barra de lote se oculta automáticamente si no hay sesiones futuras y reaparece al renderizarse las tarjetas.
+- **Indicador Visual de Inasistencia (🐔)**:
+  - El botón de remeros que no asistirán en las tarjetas de entrenamiento sustituye el texto `✗ No` por el emoji 🐔 con contador en fuente monoespaciada, aportando identificación visual rápida e inequívoca.
+  - El mismo cambio se aplica en el popup de detalle de inasistencias (`toggleTrainingRowerList` tipo `'no'`): el título pasa a ser `🐔 NO ASISTIRÁN` / `🐔 EZ DIRA ETORRIKO`.
+
+### Cambiado en 1.8.3
+
+- **Actualización de Versión en Pie de Página**:
+  - Incremento de versión global a `V1.8.3` en todas las páginas web de la aplicación (`index.html`, `login.html`, `registro.html`, `contacto.html`, `historia.html`, `terminos.html`, `solicitar-reset.html` y paneles de usuario).
+
 ## [1.8.2] - 2026-09-28
 
 ### Añadido en 1.8.2
