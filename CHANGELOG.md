@@ -9,6 +9,12 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ### Añadido en 2.3.0
 
+- **Sistema Tridimensional de Asistencia a Entrenamientos ("Otro horario")**:
+  - **Tercera Opción de Respuesta Interactiva**: Incorporación del botón central `"VOY EN OTRO HORARIO"` / `"BESTE ORDUTEGI BATEAN"` con icono de reloj (`schedule`) y diseño distintivo en color ámbar (`bg-amber-950/40` en reposo, `bg-amber-600` al estar seleccionado) en las tarjetas de próximos entrenamientos en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`.
+  - **Cuatro Chips de Estado Exclusivos**: Añadido el chip interactivo *"Otro horario: N"* / *"Beste ordutegi bat: N"* en ámbar en la cabecera de las tarjetas de sesión para el cuerpo técnico, con desglose emergente de los deportistas que acudirán en turno alternativo.
+  - **Cómputo Defensivo en Memoria**: Cálculo estricto donde *"Sí"* contabiliza únicamente `"Si"`, *"Otro horario"* suma solo `"Otro horario"`, y los deportistas con turno alternativo se excluyen de *"Sin responder"*.
+  - **Prevención de Doble Envío**: Deshabilitación preventiva instantánea de los tres botones de asistencia (`Si`, `Otro horario`, `No`) con `opacity-50` e indicador animado durante la petición al webhook `confirmar-asistencia-entrenamiento`.
+  - **Integración con Tareas Pendientes**: Mapeo completo en `checkPendingTasks` reconociendo `"Otro horario"` como respuesta válida y confirmada, evitando alertas erróneas de inasistencia o pendientes.
 - **Módulo Integral de Ergómetro (`#panel-ergometro`) y Despliegue Universal**:
   - Implementación completa e idéntica en el Panel de Remero (`dashboard-remero.html`), en la ficha del remero de Entrenador (`dashboard-entrenador.html`) y de Administrador (`dashboard-admin.html`), con navegación unificada en subnav, pestañas y modal compartido.
   - Histórico cronológico descendente consumiendo el array `historial_ergometro` del webhook `dashboard-remero`.

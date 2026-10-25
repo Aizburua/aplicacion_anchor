@@ -277,7 +277,7 @@ Base de Airtable: **Rendimiento Remeros** | ID: `appjGIh7zfanBTTSs`
 | `ID_Asistencia` | Single line text (PK) | Campo primario simple. |
 | `Remero_Temporada` | Link to Plantilla_Temporadas | Ficha anual del remero convocado. |
 | `Entrenamiento` | Link to Entrenamientos | Sesión de entrenamiento asociada. |
-| `Asistencia` | Single select | `Si` / `No`. |
+| `Asistencia` | Single select | `Si` / `No` / `Otro horario`. |
 | `Fecha_Confirmacion` | Date con hora | Fecha y hora de la confirmación. |
 
 ---
@@ -516,12 +516,12 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 #### 3.4.4 Confirmar_Asistencia_Entrenamiento
 * **Endpoint**: `POST https://appia.mi-lab.es/webhook/confirmar-asistencia-entrenamiento`
 * **Activación**: Automático — Respuesta de asistencia a una sesión de entrenamiento planificada.
-* **Body recibido**: `{ remero_record_id, id_unico, entrenamiento_id, asistencia ("Si"/"No") }`
+* **Body recibido**: `{ remero_record_id, id_unico, entrenamiento_id, asistencia ("Si"/"No"/"Otro horario") }`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
 | `Webhook` | Webhook POST | Recibe: `remero_record_id`, `id_unico`, `entrenamiento_id`, `asistencia` |
-| `Valida_Confirmacion` | Code JS | Valida `id_unico`, `entrenamiento_id` y `asistencia` (contra "Si"/"No") |
+| `Valida_Confirmacion` | Code JS | Valida `id_unico`, `entrenamiento_id` y `asistencia` (contra "Si"/"No"/"Otro horario") |
 | `IF_Datos_Validos` | IF | `valido === true` |
 | `Respond_Error` | Respond to Webhook | 400, `DATOS_INVALIDOS`, CORS |
 | `Busca_Plantilla_Por_IdUnico` | Airtable Search | Carga `Plantilla_Temporadas` y filtra en memoria por `ID_Unico` |
@@ -966,7 +966,12 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 
 ## 📈 8. Últimas Mejoras y Actualizaciones Visuales
 
-* **Versión V2.3.0 - Módulo Integral de Ergómetro, Desglose de Parciales, Filtros Dinámicos por Tipo de Sesión (Entrenamiento / Test / Descalentamiento), Ajuste del Simulador de Trainera (Top 3 Entrenamientos de Agua y Conteo Robusto de Confirmados), Integración Universal en Todos los Paneles (Remero, Entrenador y Admin) y Estandarización de Cadencia (ppm)**:
+* **Versión V2.3.0 - Módulo Integral de Ergómetro, Desglose de Parciales, Filtros Dinámicos por Tipo de Sesión (Entrenamiento / Test / Descalentamiento), Sistema Tridimensional de Asistencia a Entrenamientos ("Otro horario"), Ajuste del Simulador de Trainera (Top 3 Entrenamientos de Agua y Conteo Robusto de Confirmados), Integración Universal en Todos los Paneles (Remero, Entrenador y Admin) y Estandarización de Cadencia (ppm)**:
+  - **Sistema Tridimensional de Asistencia a Entrenamientos ("Sí", "No", "Otro horario")**:
+    - **Tercera Opción de Respuesta**: Añadido el botón central `"VOY EN OTRO HORARIO"` / `"BESTE ORDUTEGI BATEAN"` con icono de reloj (`schedule`) y tonalidad ámbar (`bg-amber-950/40` desmarcado / `bg-amber-600` seleccionado) en las tarjetas de *"Próximos entrenamientos"* de todos los paneles (`dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+    - **Cuatro Chips de Estado Exclusivos**: La fila de tarjetas de estado incluye el chip *"Otro horario: N"* en color ámbar. Cómputo exacto en navegador donde *"Sí"* suma solo `"Si"`, *"Otro horario"* suma solo `"Otro horario"`, y *"Sin responder"* excluye ambas respuestas.
+    - **Envío Seguro y Prevención de Doble Envío**: Envío al webhook `confirmar-asistencia-entrenamiento` con deshabilitación preventiva de los tres botones durante la petición en curso.
+    - **Cómputo en Tareas Pendientes**: Mapeo completo en `checkPendingTasks` donde `"Otro horario"` cuenta como respuesta confirmada (nunca como pendiente o no respondida).
   - **Módulo de Ergómetro (`#panel-ergometro`) y Despliegue Universal (Remero, Entrenador y Admin)**:
     - Implementación completa e idéntica tanto en el Panel de Remero (`dashboard-remero.html`) como en la ficha del remero de los paneles de Entrenador (`dashboard-entrenador.html`) y Administrador (`dashboard-admin.html`), con navegación unificada en subnav, pestañas y modal compartido.
     - **Navegación e Integración**: Sección dedicada integrada en el sistema de navegación y subnav (`ERGÓMETRO` / `ERGOMETROA`), scroll suave y detección activa de sección.
