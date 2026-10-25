@@ -27,16 +27,16 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 
 ### 1.2 Archivos de la Aplicación (HTML)
 
-* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V1.8.3`.
-* **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación hasta la consecución de la permanencia en la **Liga A en 2026** tras luchar contra el descenso directo y el play-off contra Bilbao.
+* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V2.3.0`.
+* **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación, el ascenso y permanencia en la **Liga A (2025-2026)**, hasta la temporada **2027** de renovación de plantilla y ambición competitiva.
 * **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 * **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario con protección contra ataques de fuerza bruta.
 * **`registro.html`**: Formulario de registro de nuevos remeros y aspirantes al club con validación contra la base de datos de remeros autorizados.
 * **`solicitar-reset.html`**: Formulario de solicitud para la recuperación y restablecimiento seguro de contraseñas.
 * **`terminos.html`**: Página legal que detalla los Términos de Servicio y la Política de Privacidad del club.
-* **`dashboard-remero.html`**: Panel privado del deportista. Muestra métricas individuales de rendimiento (asistencia a entrenamientos, test de ergómetro de 2000m, vatios de potencia, estadísticas físicas, histórico de peso, bio-radar y calendario de regatas con confirmación de asistencia).
-* **`dashboard-entrenador.html`**: Panel de control del cuerpo técnico. Permite el análisis avanzado de la plantilla, monitorización de marcas grupales, selección y optimización de tripulaciones (Simulador de 14 bancadas con trimado y hándicap), convocatorias y gestión de sesiones.
-* **`dashboard-admin.html`**: Panel de control de administración global. Permite gestionar roles, bloquear/desbloquear accesos, dar de alta deportistas, publicar comunicados y administrar el calendario de regatas.
+* **`dashboard-remero.html`**: Panel privado del deportista. Muestra métricas individuales de rendimiento (asistencia a entrenamientos, test de ergómetro de 2000m, vatios de potencia, estadísticas físicas, histórico de peso, bio-radar, calendario de regatas con confirmación de asistencia y el **Módulo Integral de Ergómetro** con registro de sesiones por intervalos o totales, desglose de parciales, cálculo de W/kg, cadencia en `ppm` y filtros por tipo: Entrenamiento, Test y Descalentamiento).
+* **`dashboard-entrenador.html`**: Panel de control del cuerpo técnico. Permite el análisis avanzado de la plantilla, monitorización de marcas grupales, selección y optimización de tripulaciones (Simulador de 14 bancadas con trimado y hándicap), convocatorias, gestión de sesiones y la **Ficha del Remero completa** con el módulo interactivo de Ergómetro idéntico al del panel del deportista.
+* **`dashboard-admin.html`**: Panel de control de administración global. Permite gestionar roles, bloquear/desbloquear accesos, dar de alta deportistas, publicar comunicados, administrar el calendario de regatas y la **Ficha del Remero completa** con el módulo de Ergómetro idéntico.
 
 ---
 
@@ -532,6 +532,43 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 | `Actualiza_Asistencia / Crea_Asistencia` | Airtable Update/Create | Actualiza o crea `Asistencia` + `Fecha_Confirmacion` (`Europe/Madrid`) |
 | `Respond_OK` | Respond to Webhook | 200, `ASISTENCIA_CONFIRMADA`, CORS |
 
+#### 3.4.5 Registrar_Ergometro
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/registrar-ergometro`
+* **Activación**: Automático — Al guardar una nueva sesión de remoergómetro desde el modal en `dashboard-remero.html`, `dashboard-entrenador.html` o `dashboard-admin.html`.
+* **Carga de Histórico**: El listado histórico de sesiones se obtiene en la llamada de carga inicial del dashboard (`POST https://appia.mi-lab.es/webhook/dashboard-remero`), en el array `historial_ergometro` (fechas UTC convertidas a `Europe/Madrid`, tiempos en segundos convertidos a formato `mm:ss` o `h:mm:ss`, desglose opcional de `intervalos`, paladas en `ppm` y cálculo de `ratio_potencia_peso` W/kg).
+* **Body recibido (Modo "Con parciales")**:
+  ```json
+  {
+    "id_unico": "CLAUDIO - Temp. 2026",
+    "fecha": "2026-10-06 18:30",
+    "tipo_prueba": "Entrenamiento",
+    "tipo_banco": "Fijo",
+    "intervalos": [
+      { "tiempo": "5:00", "metros": 1250, "watts": 180, "paladas": 22 },
+      { "tiempo": "5:00", "metros": 1240, "watts": 175, "paladas": 21 }
+    ]
+  }
+  ```
+* **Body recibido (Modo "Solo totales")**:
+  ```json
+  {
+    "id_unico": "CLAUDIO - Temp. 2026",
+    "fecha": "2026-10-06 18:30",
+    "tipo_prueba": "Test",
+    "tipo_banco": "Fijo",
+    "tiempo_total": "15:00",
+    "metros_totales": 3750,
+    "watts_medios": 180,
+    "paladas_medias": 22
+  }
+  ```
+  *(Nota: El tiempo siempre se envía como string en formato `"mm:ss"` o `"hh:mm:ss"`, nunca como número entero para evitar que el backend lo interprete como segundos brutos).*
+* **Respuestas esperadas y mapeo de errores**:
+  * **200 OK**: `{ "status": "ok", "code": "ERGOMETRO_REGISTRADO", "resultado_id": "recXXXX" }` -> Cierra modal, feedback de confirmación y recarga automática del histórico.
+  * **400 Bad Request**: `{ "status": "error", "code": "DATOS_INVALIDOS" }` -> Mensaje inline: *"Revisa los datos introducidos"*.
+  * **404 Not Found**: `{ "status": "error", "code": "PLANTILLA_NO_ENCONTRADA" }` -> Mensaje inline: *"No se ha encontrado tu ficha de esta temporada"*.
+  * **400 Bad Request**: `{ "status": "error", "code": "PESO_NO_REGISTRADO" }` -> Mensaje inline: *"Necesitas registrar tu peso antes de guardar una sesión de ergómetro"*.
+
 ---
 
 ### 3.5 Paneles de Entrenador y Administrador
@@ -928,6 +965,134 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 ---
 
 ## 📈 8. Últimas Mejoras y Actualizaciones Visuales
+
+* **Versión V2.3.0 - Módulo Integral de Ergómetro, Desglose de Parciales, Filtros Dinámicos por Tipo de Sesión (Entrenamiento / Test / Descalentamiento), Ajuste del Simulador de Trainera (Top 3 Entrenamientos de Agua y Conteo Robusto de Confirmados), Integración Universal en Todos los Paneles (Remero, Entrenador y Admin) y Estandarización de Cadencia (ppm)**:
+  - **Módulo de Ergómetro (`#panel-ergometro`) y Despliegue Universal (Remero, Entrenador y Admin)**:
+    - Implementación completa e idéntica tanto en el Panel de Remero (`dashboard-remero.html`) como en la ficha del remero de los paneles de Entrenador (`dashboard-entrenador.html`) y Administrador (`dashboard-admin.html`), con navegación unificada en subnav, pestañas y modal compartido.
+    - **Navegación e Integración**: Sección dedicada integrada en el sistema de navegación y subnav (`ERGÓMETRO` / `ERGOMETROA`), scroll suave y detección activa de sección.
+    - **Cabecera y Acción Rápida**: Título con iconografía deportiva y botón de acción destacada `[+ Nueva sesión]` / `[+ Saio berria]` para desplegar el modal de registro.
+    - **Histórico Completo de Sesiones de Remoergómetro**:
+      - Tabla cronológica ordenada de forma descendente que consume en memoria el array `historial_ergometro` provisto por el webhook `dashboard-remero`.
+      - Métricas mostradas por fila: Fecha y hora local (conversión de UTC a zona horaria `Europe/Madrid`), Tiempo total (conversión de segundos a formato legible `mm:ss` o `h:mm:ss`), Metros totales, Watts medios, Paladas medias (en `ppm`) y Ratio de potencia/peso relativo (`W/kg` o guión `—` si no se dispone de peso corporal registrado).
+      - **Desglose Interactivo de Parciales**: Filas expandibles con animación de flecha al hacer clic para consultar la sub-tabla detallada de intervalos (`Intervalo #`, `Tiempo`, `Metros`, `Watts`, `Paladas ppm`, `Ratio W/kg`).
+      - Identificación automática de sesiones de solo totales, mostrando el indicador contextual *"Sin desglose por intervalos"* / *"Ez dago tartekoen xehetasunik"*.
+  - **Formulario Modal de Registro de Sesiones (`#modal-ergometro`)**:
+    - **Selectores de Tipo de Sesión y Banco**:
+      - Situados en la parte superior del formulario, encima del selector de fecha:
+        - **`Tipo`**: **Entrenamiento** (por defecto), **Test** y **Descalentamiento** (enviado como `tipo_prueba`). Se eliminó la opción sobrante *"Prueba"*.
+        - **`Banco`**: **Fijo** (por defecto) y **Movil** (enviado como `tipo_banco`).
+    - **Conmutador de Modalidad (Pill Switch)**:
+      - **`Con parciales`** (por defecto): Permite configurar fecha/hora y añadir dinámicamente hasta 10 intervalos individuales (mínimo 1 requerido), con deshabilitación automática del botón de añadir al llegar a 10 filas y eliminación individual por fila.
+      - **`Solo totales`**: Permite registrar el resumen global de la sesión (Tiempo total, Metros, Watts y Paladas medias) sin requerir el desglose por intervalos.
+    - **Entrada de Tiempos Robusta**:
+      - Campos numéricos independientes para **Minutos** y **Segundos** que se componen en cliente en cadenas con formato `"mm:ss"` (o `"hh:mm:ss"`), evitando que el backend interprete enteros erróneamente como segundos absolutos.
+    - **Identificación Precisa de Remero (`id_unico`) en Todos los Roles**:
+      - Tanto desde el panel de Remero como desde Entrenador y Administrador, el payload compone automáticamente el identificador normalizado `"{Nombre} - Temp. {Año}"` (o el `id_unico` de ficha activo), garantizando que las sesiones queden correctamente vinculadas al remero seleccionado.
+    - **Control de Envío, Estados de Carga y Mapeo Defensivo de Errores**:
+      - Bloqueo preventivo del botón `[GUARDAR SESIÓN]` durante la petición de red con indicador visual animado (*"GUARDANDO..."*).
+      - Mapeo de respuestas de error inline sin perder los datos del formulario:
+        - `DATOS_INVALIDOS` (400) ➔ *"Revisa los datos introducidos"* / *"Berrikusi sartutako datuak"*.
+        - `PLANTILLA_NO_ENCONTRADA` (404) ➔ *"No se ha encontrado tu ficha de esta temporada"* / *"Ez da aurkitu denboraldi honetako fitxa"*.
+        - `PESO_NO_REGISTRADO` (400) ➔ *"Necesitas registrar tu peso antes de guardar una sesión de ergómetro"* / *"Zure pisua erregistratu behar duzu ergometro saioa gorde aurretik"*.
+      - Éxito (200 `ERGOMETRO_REGISTRADO`): Notificación de confirmación, cierre del modal y recarga instantánea del histórico.
+  - **Filtros Desplegables en Memoria y Badges Visuales por Fila**:
+    - Dos selectores de filtrado rápido situados sobre la tabla:
+      - **`Tipo`**: *Todos* (por defecto), *Entrenamiento*, *Test*, *Descalentamiento*.
+      - **`Banco`**: *Todos* (por defecto), *Fijo*, *Movil*.
+    - Filtrado reactivo combinado en el cliente sobre el histórico ya cargado, garantizando latencia cero sin peticiones adicionales al servidor.
+    - Insignias visibles y estilizadas por fila junto a la fecha:
+      - **Badge Tipo**: Verde esmeralda (*Entrenamiento*), Amarillo ámbar (*Test*) y Azul (*Descalentamiento* / *Desberoketa*).
+      - **Badge Banco**: Cyan neón (*Fijo* / *Finkoa*) y Púrpura (*Móvil* / *Mugikorra*). Ambos reflejados con valores por defecto (*Entrenamiento* / *Fijo*) para sesiones históricas previas.
+  - **Optimización del Simulador de Trainera (Top 3 Entrenamientos de Agua y Conteo de Confirmados)**:
+    - En el modo "Por Entrenamiento", el selector desplegable muestra **únicamente los 3 últimos entrenamientos de agua** (ordenados por fecha más reciente).
+    - Cómputo unificado y profundo de remeros confirmados (`getSimulatorTrainingConfirmedRowers`) que analiza `si_lista`, `remeros_confirmados` (objetos o nombres), arrays de asistencia en la plantilla de remeros y campos de recuento, asegurando total coherencia entre la etiqueta `(X confirmados)` del desplegable y la tarjeta de quórum superior.
+  - **Estandarización de Unidades: Cadencia en ppm / paladak minutuko**:
+    - Sustitución unificada de la nomenclatura en inglés `spm` por **`ppm`** (**paladas por minuto**) en castellano y **`ppm`** (**paladak minutuko** / **batez besteko paladak**) en euskera en todos los textos, tablas, etiquetas y campos del módulo.
+  - **Tolerancia a Fallos de Red en Sincronización de Tripulaciones**:
+    - Protección con captura de excepciones (`try/catch` y `.catch()`) en llamadas fetch de sincronización (`bancada` y webhooks) para evitar bloqueos por *"Failed to fetch"*.
+  - **Sincronización Universal de Versión V2.3.0**:
+    - Pie de página unificado y actualizado a `V2.3.0` en todas las páginas de la aplicación: `contacto.html`, `dashboard-admin.html`, `dashboard-entrenador.html`, `dashboard-remero.html`, `historia.html`, `index.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html` y `package.json`.
+  - **Punto de Restauración y Limpieza**:
+    - Se eliminó el backup más antiguo (`punto_restauracion_2026-09-24_14-40.tar.gz`) y se generó el nuevo punto de restauración completo reflejando fecha, hora y versión del proyecto: `punto_restauracion_2026-10-06_08-28_v2.3.0.tar.gz`.
+
+* **Versión V2.2.0 - Filtros de Convocatoria en Simulador de Trainera (Agua/Ambas y Regatas) y Auto-Alineación Inteligente Top 14**:
+  - **Filtro de Convocatoria en el Simulador de Trainera (`#block-simulador`)**:
+    - Implementado tanto en el **Dashboard del Entrenador** (`dashboard-entrenador.html`) como en la **Consola de Administración** (`dashboard-admin.html`).
+    - **3 Modos de Convocatoria Instantáneos**:
+      1. **`[👥 Plantilla Completa]`**: Modo libre que permite simular alineaciones con todos los remeros dados de alta.
+      2. **`[🚣 Por Entrenamiento]`**: Desplegable interactivo que filtra y muestra exclusivamente los entrenamientos cuya modalidad sea **"Agua"** o **"Ambas"** (excluyendo sesiones exclusivas de gimnasio/ergómetro donde no se monta la embarcación). Al seleccionar una sesión, la lista lateral de remeros disponibles se restringe en tiempo real a aquellos que han confirmado su asistencia con un **`SÍ`**.
+      3. **`[🏁 Por Regata]`**: Desplegable con todas las banderas y regatas del calendario oficial. Al seleccionar una regata, la lista lateral se filtra automáticamente para mostrar únicamente a los remeros con asistencia **`SÍ`** confirmada para esa prueba.
+    - **Insignia Reactiva de Quórum y Estado de Tripulación**:
+      - Si hay **≥ 14 remeros confirmados**: Insignia verde esmeralda `🟢 X remeros confirmados (Trainera completa: 14 necesarios)`.
+      - Si hay **< 14 remeros confirmados**: Insignia ámbar pulsante `⚠️ X remeros confirmados (Faltan Y para completar 14 bancadas)`.
+    - **Alerta Visual de Remero No Confirmado en Bancada**:
+      - Si un remero está sentado en una bancada de la trainera pero no ha confirmado su asistencia para el evento seleccionado, su tarjeta de bancada se resalta con borde carmesí y una etiqueta `[person_off EZ BAIEZTATUA / NO CONFIRMADO]`.
+    - **Auto-Alineación Inteligente Top 14 (`[⚡ Auto-Alinear Top 14]`)**:
+      - Algoritmo que analiza el grupo de confirmados, selecciona automáticamente al mejor candidato para **Patrón**, clasifica a los remeros según su lateralidad natural (babor/estribor/proa) ordenados por puntuación de **Pilar A / Vatios**, y completa las 14 posiciones en un solo clic.
+
+* **Versión V2.1.0 - Sistema Universal de Tareas Pendientes, Confirmación de Lectura de Avisos (Zero-Backend) y Consola de Administración Integral**:
+  - **Hito de Actualización (Release V2.1.0)**:
+    - Se despliega el sistema transversal de avisos, recordatorios y confirmación de lectura en todas las vistas de deportista y cuerpo técnico, garantizando que remeros y técnicos mantengan sus asistencias y lecturas siempre al día.
+  - **Sistema Universal de Avisos y Tareas Pendientes (`#pending-tasks-modal` y `#btn-pending-tasks-bell`)**:
+    - Implementado de forma transversal en el **Dashboard de Remero** (`dashboard-remero.html`), en la sección **MIS DATOS** del **Dashboard de Administrador** (`dashboard-admin.html`) y en **MI PERFIL (REMERO)** del **Dashboard de Entrenador** (`dashboard-entrenador.html`).
+    - **Detección Automática**: Identifica al instante avisos no leídos de la Dirección Técnica, entrenamientos venideros sin confirmar asistencia (*SÍ / NO / 🐔*) y regatas del calendario pendientes de respuesta.
+    - **Confirmación Explícita de Lectura de Avisos (Zero Backend)**:
+      - Cada tarjeta del tablón de avisos (`#panel-avisos`) incorpora una insignia de estado (`PENDIENTE DE CONFIRMAR` / `LECTURA CONFIRMADA`) y un botón de acción interactivo `[👁️ HE LEÍDO EL AVISO]` / `[IRAKURRI DUT]`.
+      - Al hacer clic, el aviso pasa a estado confirmado `[✅ Lectura confirmada]` de forma instantánea y persistente en `localStorage` (particionado por email/usuario), actualizando en tiempo real la campana de notificaciones y el modal de tareas pendientes sin necesidad de crear endpoints ni alterar la base de datos en el backend.
+      - Botón global `[✓ CONFIRMAR TODOS LEÍDOS]` en la cabecera del tablón para validar todos los comunicados pendientes en un solo clic.
+    - **Ventana Modal Inteligente**: Al acceder al apartado del remero, si existen pendientes se despliega automáticamente un modal emergente con contadores específicos y botones de navegación rápida con scroll suave y resaltado luminoso (`[LEER ➔]`, `[CONFIRMAR ➔]`, `[REVISAR ➔]`).
+    - **Campana de Notificaciones en Navbar**: Icono permanente con badge pulsante en rojo que muestra el número total de tareas pendientes, permitiendo consultar el modal en cualquier momento con feedback de *"¡TODO AL DÍA!"*.
+    - **Frecuencia Controlada**: Control de sesión vía `sessionStorage` para no interrumpir al usuario en cada navegación o refresco tras haber cerrado el modal.
+
+  - **Nueva Consola de Administración Avanzada (`dashboard-admin.html`)**:
+    - **Navegación Triple Integrada**: Acceso directo y fluido entre los tres entornos clave del club: `ADMINISTRACIÓN`, `EQUIPO` (Consola Técnica de Entrenador) y `MIS DATOS` (Ficha Privada del Remero).
+    - **5 Submódulos de Control Operativo**:
+      1. **ALERTAS**: Tarjetas KPI de vigilancia en tiempo real (*Cuentas Bloqueadas*, *Sin Cuenta Web*, *Alerta Peso*).
+      2. **GESTIÓN DE USUARIOS**: Tabla unificada con buscador instantáneo en vivo, acciones de bloqueo/desbloqueo inmediato con un clic, e inspección directa de fichas de remeros.
+      3. **CONTROL DE ACCESOS**: Auditoría de actividad, últimos accesos registrados, conteo de logins y días de inactividad de la plantilla.
+      4. **AVISOS OFICIALES**: Tablón de comunicados institucionales y técnicos con publicación y borrado autorizado.
+      5. **ALTA REMERO**: Formulario rápido para incorporar nuevos deportistas a la base de datos de Airtable con validación preventiva.
+  - **Modo Soporte Admin / Vista Espejo (*Impersonation* en Caliente)**:
+    - Permite al administrador inspeccionar en tiempo real y sin solicitar credenciales el panel exacto de cualquier remero (**Panel de Remero** con Pilar A, radar biomecánico, nutrición y pesajes) o técnico (**Dirección Técnica**).
+    - Franja superior flotante dorada (*Sticky Notice Banner*) con identificación del usuario inspeccionado, botón de conmutación rápida entre roles (`[🔄 CAMBIAR A ENTRENADOR]` / `[🔄 CAMBIAR A REMERO]`) y botón de retorno inmediato en 1 clic (`[⬅️ VOLVER A ADMIN]`) que restablece la sesión del administrador de forma transparente.
+  - **Carga Instantánea en 0 Segundos (Stale-While-Revalidate) y Arquitectura Defensiva**:
+    - Persistencia local inteligente en `localStorage` particionada por usuario y temporada: renderizado inmediato de datos sin pantallas de bloqueo.
+    - Sincronización en segundo plano con webhooks de n8n y encapsulación defensiva (*Try/Catch*) en bucles de renderizado, garantizando que el interfaz permanezca siempre reactivo y visible ante cualquier contingencia de red o variaciones en la estructura de datos.
+  - **Recalibración de Alerta de Peso y Monitorización de Inactividad**:
+    - Actualización del indicador y umbral de vigilancia a **`ALERTA PESO (≥ 13 DÍAS)`** (`PISU ALERTA (≥ 13 EGUN)`), calculando y resaltando de forma precisa a los deportistas con 13 o más días sin registrar pesaje.
+  - **Gestión por Lotes de Entrenamientos y Protección Antiperdida**:
+    - Selección múltiple de sesiones con borrado por lotes en cascada vía `Promise.all()`.
+    - Buffer en memoria para calificaciones de *Nivel Técnico* y *Calidad de Entrenamiento* con confirmación en bloque (*Aceptar / Cancelar Cambios*), celdas destacadas en cian neón y prevención de salida accidental mediante modal de cambios no guardados.
+  - **Experiencia Bilingüe Nativa (Euskera / Castellano)**:
+    - Traducción y sincronización transversal inmediata (ES/EU) en todas las vistas, métricas, modales y avisos del club.
+
+* **Versión V1.8.4 - Carga Instantánea con Caché Inteligente (Stale-While-Revalidate), Restauración de Backup y Resiliencia Defensiva en Selector de Temporadas**:
+  - **Punto de Restauración y Limpieza**:
+    - Se eliminó el backup más antiguo (`punto_restauracion_2026-08-18_08-51.tar.gz`) y se generó un nuevo punto de restauración completo con el estado previo (`punto_restauracion_2026-09-30_07-00.tar.gz`).
+  - **Carga Instantánea en 0 Segundos (Stale-While-Revalidate)**:
+    - En `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`, se implementó un sistema de persistencia local en `localStorage` particionado por usuario y temporada.
+    - Al acceder tras el login o navegar entre pestañas, la interfaz renderiza y muestra **de forma inmediata (0 segundos de espera)** las tarjetas, tablas, estadísticas y entrenamientos previamente cacheados, eliminando la pantalla de bloqueo con el spinner (*"SINCRONIZANDO DATOS DEL CLUB..."*).
+    - En segundo plano, se lanza la sincronización transparente con el webhook de n8n para actualizar cualquier cambio en vivo de manera imperceptible para el usuario.
+  - **Icono de Gallina (🐔) Optimizado y de Gran Tamaño**:
+    - Se ajustaron las etiquetas activas a `🐔 NO` / `🐔 EZ` con tipografía grande (`text-lg`) y en la vista de entrenador/admin se simplificó a `🐔 [N]` para maximizar la visibilidad del icono.
+  - **Resiliencia Defensiva en Selector de Temporadas (`season-selector` y `trainer-season-selector`)**:
+    - **Protección ante desvinculaciones o altas incompletas en Airtable**: Si un remero es dado de alta o modificado en Airtable sin haber enlazado aún su ficha anual en `Plantilla_Temporadas`, o si el webhook de n8n devuelve una lista de temporadas vacía (`[]`) o nula, el desplegable ya no queda en blanco ni con un cuadro negro sin opciones.
+    - **Normalización de formatos**: Soporte universal tanto para objetos `{ anio: "2026", ... }` como para strings primitivos (`"2026"`), además de mapear campos alternativos (`temporada`, `temporada_registro`, `temporada_actual`, `temporada_activa`).
+    - **Tolerancia a convenciones de n8n**: Compatible de forma nativa con `temporadas_disponibles` (snake_case) y `temporadasDisponibles` (camelCase).
+    - **Fallback automático garantizado**: Si la lista devuelta por el servidor está vacía o no incluye el año activo, la interfaz inyecta y selecciona automáticamente la temporada activa (por defecto `"2026"`), garantizando que las funciones dependientes (`asistencia a entrenamientos`, `regatas`, `pesajes` y `gráficas de Pilar A`) sigan operando sin interrupción.
+    - **Despliegue unificado**: Implementado de forma consistente en los tres paneles: `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`.
+
+  - **Modo Soporte Admin / Vista Espejo (Impersonation de Remeros y Entrenadores)**:
+    - **Acceso directo con un solo clic**: En `dashboard-admin.html` (pestaña *ADMINISTRACIÓN -> GESTIÓN DE USUARIOS* y pestaña *EQUIPO -> VIGILANCIA DE PESO*), se incorporó el botón **`[👁️ VER DASHBOARD]` / `[👁️ PERFIL]`** para cada integrante del club.
+    - **Filtro de búsqueda rápida**: Se agregó una barra de búsqueda en tiempo real sobre la tabla de gestión de usuarios (`#admin-user-search-input`) para localizar al instante a cualquier deportista o técnico por su nombre o correo electrónico.
+    - **Diálogo selector de rol de inspección (`#admin-impersonation-modal`)**: Al pulsar en ver dashboard, se abre una ventana modal donde el administrador puede elegir explícitamente entre:
+      - **`[🚣 PANEL DE REMERO]`** (`dashboard-remero.html`): Inspección de métricas de Pilar A individual, radar biomecánico, pesajes, nutrición y asistencias personales.
+      - **`[📋 DIRECCIÓN TÉCNICA (ENTRENADOR)]`** (`dashboard-entrenador.html`): Inspección de la consola técnica con alineaciones de trainera, ranking de tripulación, avisos y vigilancia de peso.
+    - **Conmutación rápida bidireccional en caliente**: Tanto en el panel de remero como en el de entrenador, la franja superior fija dorada incorpora el botón **`[🔄 CAMBIAR A ENTRENADOR]`** / **`[🔄 CAMBIAR A REMERO]`**, permitiendo alternar al instante entre ambas interfaces de ese mismo integrante sin tener que volver a la consola de administración.
+    - **Autenticación en espejo 100% real sin contraseña**: El administrador inspecciona la interfaz exacta que ve el usuario seleccionado, realizando las llamadas reales a los webhooks de n8n con su `remero_record_id` sin requerir su contraseña privada.
+    - **Barra fija superior de aviso (*Sticky Notice Banner*)**: Al estar en vista espejo, una franja superior dorada (`#admin-impersonation-banner`) avisa de forma permanente al administrador que se encuentra en modo soporte, indicando el nombre y correo del usuario suplantado.
+    - **Botón de retorno instantáneo**: Tanto en la barra superior como en el menú desplegable de usuario se incluye el botón **`[⬅️ VOLVER A ADMIN]`**, que restaura de forma transparente e inmediata la sesión completa del administrador (`sessionStorage`) y regresa a la consola de administración sin requerir reautenticación.
+    - **Seguridad y compatibilidad**: La sesión original del administrador se respalda en `sessionStorage` de manera segura, permitiendo refrescar la página o auditar diferentes pestañas sin perder el rol de administrador.
 
 * **Versión V1.8.3 - Selector y Borrado Múltiple por Lotes de Entrenamientos y Ajuste del Umbral de Inactividad de Peso a 13 Días**:
   - **Selector y Borrado Múltiple de Entrenamientos en Bloque (Opción A - Cero cambios backend)**:

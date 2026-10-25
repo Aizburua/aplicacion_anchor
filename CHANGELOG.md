@@ -5,6 +5,85 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-10-06
+
+### Añadido en 2.3.0
+
+- **Módulo Integral de Ergómetro (`#panel-ergometro`) y Despliegue Universal**:
+  - Implementación completa e idéntica en el Panel de Remero (`dashboard-remero.html`), en la ficha del remero de Entrenador (`dashboard-entrenador.html`) y de Administrador (`dashboard-admin.html`), con navegación unificada en subnav, pestañas y modal compartido.
+  - Histórico cronológico descendente consumiendo el array `historial_ergometro` del webhook `dashboard-remero`.
+  - Métricas completas: Fecha/hora local (`Europe/Madrid`), tiempo legible (`mm:ss` / `h:mm:ss`), metros, watts medios, cadencia en `ppm` y ratio relativo `W/kg`.
+  - Desglose interactivo de parciales mediante filas expandibles para consultar la sub-tabla de intervalos (`Intervalo #`, `Tiempo`, `Metros`, `Watts`, `Paladas ppm`, `Ratio W/kg`), e identificación contextual de sesiones de solo totales.
+- **Formulario Modal de Registro de Sesiones (`#modal-ergometro`)**:
+  - Selectores de Tipo (*Entrenamiento*, *Test*, *Descalentamiento*) y Banco (*Fijo*, *Móvil*).
+  - Modalidad interactiva por conmutador: *Con parciales* (hasta 10 intervalos) o *Solo totales*.
+  - Entradas de tiempo robustas e independientes para minutos y segundos formateadas en `"mm:ss"`.
+  - Identificación automática de remero (`id_unico`) en todos los roles y mapeo defensivo de errores (`DATOS_INVALIDOS`, `PLANTILLA_NO_ENCONTRADA`, `PESO_NO_REGISTRADO`).
+- **Filtros Reactivos en Memoria y Badges Visuales**:
+  - Filtros combinados sobre la tabla por Tipo (*Entrenamiento*, *Test*, *Descalentamiento*) y Banco (*Fijo*, *Móvil*) sin latencia ni peticiones adicionales.
+  - Badges de estado estilizados por fila en función del tipo de prueba y modalidad de banco.
+
+### Cambiado en 2.3.0
+
+- **Optimización del Simulador de Trainera**:
+  - En modo *Por Entrenamiento*, el selector desplegable restringe las opciones al Top 3 últimos entrenamientos de agua.
+  - Cómputo unificado y profundo de remeros confirmados (`getSimulatorTrainingConfirmedRowers`) garantizando coherencia absoluta con el quórum.
+- **Estandarización de Cadencia**:
+  - Sustitución transversal de la unidad `spm` por **`ppm`** (*paladas por minuto* / *paladak minutuko*).
+- **Tolerancia a Fallos de Red en Sincronización de Tripulaciones**:
+  - Protección defensiva con `try/catch` y `.catch()` en llamadas de red para prevenir excepciones no controladas.
+- **Actualización de Versión en Pie de Página y Proyecto**:
+  - Incremento global a `V2.3.0` en todas las páginas web de la aplicación y en `package.json`.
+
+## [2.2.0] - 2026-10-04
+
+### Añadido en 2.2.0
+
+- **Filtros de Convocatoria en Simulador de Trainera (`#block-simulador`)**:
+  - Despliegue en `dashboard-entrenador.html` y `dashboard-admin.html` con 3 modos de convocatoria instantáneos: *Plantilla Completa*, *Por Entrenamiento* (filtrado por sesiones de Agua o Ambas y asistencia confirmada con *SÍ*) y *Por Regata* (filtrado por asistencia confirmada con *SÍ* a la prueba).
+  - Insignia reactiva de quórum (verde para ≥14 confirmados, ámbar pulsante para <14).
+  - Resaltado visual en borde carmesí y etiqueta de advertencia para remeros sentados en bancada sin asistencia confirmada.
+- **Auto-Alineación Inteligente Top 14 (`[⚡ Auto-Alinear Top 14]`)**:
+  - Algoritmo que clasifica la tripulación por lateralidad natural (babor, estribor, proa, patrón) y puntaje de Pilar A / Vatios para completar la embarcación en 1 clic.
+
+## [2.1.0] - 2026-10-02
+
+### Añadido en 2.1.0
+
+- **Sistema Universal de Tareas Pendientes y Confirmación de Avisos (Zero-Backend)**:
+  - Implementación transversal en `dashboard-remero.html`, `dashboard-admin.html` (sección Mis Datos) y `dashboard-entrenador.html` (Mi Perfil).
+  - Detección automática de avisos no leídos, entrenamientos sin responder y regatas pendientes.
+  - Confirmación explícita de lectura en cliente persistida en `localStorage` por usuario y botón global para validar todos los comunicados en un clic.
+  - Campana de notificaciones fija en barra de navegación y modal inteligente al acceder.
+- **Nueva Consola de Administración Avanzada (`dashboard-admin.html`)**:
+  - Navegación triple integrada (`ADMINISTRACIÓN`, `EQUIPO`, `MIS DATOS`).
+  - Submódulos integrales para Alertas KPI, Gestión de Usuarios con buscador en vivo, Control de Accesos, Tablón de Avisos y Alta de Remeros.
+- **Modo Soporte Admin / Vista Espejo (*Impersonation* en Caliente)**:
+  - Inspección directa de interfaces de remero y técnico sin solicitar contraseñas.
+  - Franja flotante dorada con conmutación entre roles y botón de retorno instantáneo en 1 clic.
+
+### Cambiado en 2.1.0
+
+- **Recalibración de Alerta de Peso**:
+  - Umbral de inactividad de peso ajustado y recalculado a `≥ 13 DÍAS`.
+- **Gestión por Lotes de Entrenamientos y Protección Antiperdida**:
+  - Borrado por lotes vía `Promise.all()` y buffer en memoria con confirmación para calificaciones de nivel técnico y calidad de sesión.
+
+## [1.8.4] - 2026-09-30
+
+### Añadido en 1.8.4
+
+- **Carga Instantánea en 0 Segundos (Stale-While-Revalidate)**:
+  - Persistencia inteligente en `localStorage` particionada por usuario y temporada en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`.
+  - Renderizado inmediato de datos sin pantallas de bloqueo ni spinners y sincronización transparente en segundo plano.
+
+### Cambiado en 1.8.4
+
+- **Resiliencia Defensiva en Selector de Temporadas**:
+  - Normalización de formatos (objetos y primitivos) y fallback automático garantizado a temporada activa ante respuestas vacías o incompletas de Airtable/n8n.
+- **Icono de Inasistencia Optimizado**:
+  - Ajuste a etiquetas `🐔 NO` / `🐔 EZ` con tipografía de gran tamaño.
+
 ## [1.8.3] - 2026-09-30
 
 ### Añadido en 1.8.3

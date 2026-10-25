@@ -229,7 +229,13 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 sm:gap-4">
+            <!-- Botón Campana Tareas Pendientes -->
+            <button id="btn-pending-tasks-bell" onclick="openPendingTasksModal(true)" class="relative p-2 text-gray-400 hover:text-yellow-400 transition-colors flex items-center justify-center cursor-pointer rounded-full hover:bg-white/5" data-title-es="Tareas pendientes" data-title-eu="Zereginak" title="Tareas pendientes">
+                <span class="material-symbols-outlined text-2xl">notifications</span>
+                <span id="pending-tasks-badge" class="hidden absolute top-0.5 right-0.5 bg-red-600 text-white font-bold text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-black font-mono shadow-md animate-pulse">0</span>
+            </button>
+
             <div class="hidden lg:flex flex-col items-end text-right">
                 <span id="user-display-email" class="text-xs text-on-background font-mono opacity-80">admin@aizburua.eus</span>
                 <span class="text-[10px] text-yellow-500 font-bold tracking-widest uppercase" data-text-es="CONSOLA ADMINISTRADOR" data-text-eu="ADMINISTRAZAILE KONTSOLA">CONSOLA ADMINISTRADOR</span>
@@ -652,6 +658,95 @@
                 </div>
                 <div id="no-entrenamientos-msg" class="hidden text-center text-gray-500 py-12 font-mono uppercase text-base" data-text-es="NO HAY PRÓXIMOS ENTRENAMIENTOS PROGRAMADOS" data-text-eu="EZ DAGO HURRENGO ENTRENAMENDURIK PROGRAMATUTA">
                     NO HAY PRÓXIMOS ENTRENAMIENTOS PROGRAMADOS
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2a3: Ergómetro (Full Width) -->
+        <div id="panel-ergometro" class="glass-card rounded p-6 sm:p-8 md:p-12 border border-[#222222] flex flex-col justify-between scroll-mt-24 w-full mt-8">
+            <div>
+                <!-- Header area with Title & "+ Nueva sesión" button -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#222222]/50 pb-5 mb-8">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl md:text-3xl text-red-500 uppercase tracking-wider font-extrabold flex items-center gap-3">
+                            <span class="material-symbols-outlined text-3xl md:text-4xl text-red-500">rowing</span>
+                            <span data-text-es="ERGÓMETRO" data-text-eu="ERGOMETROA">ERGÓMETRO</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-gray-400 font-mono mt-1" data-text-es="Historial de sesiones y entrenamientos de ergómetro" data-text-eu="Ergometro saioen eta entrenamenduen historia">Historial de sesiones y entrenamientos de ergómetro</p>
+                    </div>
+                    
+                    <div class="flex items-center gap-3">
+                        <button onclick="openErgometroModal()" class="bg-red-700 hover:bg-red-600 text-white font-bold py-2.5 px-5 rounded-lg uppercase tracking-wider text-xs sm:text-sm font-label-caps transition-all flex items-center gap-2 shadow-md hover:shadow-red-600/20 cursor-pointer">
+                            <span class="material-symbols-outlined text-base">add_circle</span>
+                            <span data-text-es="+ Nueva sesión" data-text-eu="+ Saio berria">+ Nueva sesión</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Success toast/msg if recently created -->
+                <div id="ergometro-success-msg" class="hidden mb-6 p-4 rounded-xl bg-green-950/60 border border-green-500/50 text-green-300 font-mono text-xs sm:text-sm flex items-center gap-3 shadow-lg shadow-green-900/20">
+                    <span class="material-symbols-outlined text-xl text-green-400">check_circle</span>
+                    <span id="ergometro-success-text" data-text-es="¡Sesión de ergómetro registrada con éxito!" data-text-eu="Ergometro saioa ondo erregistratu da!">¡Sesión de ergómetro registrada con éxito!</span>
+                </div>
+
+                <!-- Ergometer Filter Dropdowns ("Tipo" y "Banco") -->
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 bg-[#141418] p-3 sm:p-4 rounded-xl border border-[#2a2a30]">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <!-- Filtro Tipo (Todos / Entrenamiento / Test / Descalentamiento) -->
+                        <div class="flex items-center gap-2">
+                            <label for="ergo-filter-tipo" class="text-xs font-mono font-bold uppercase text-gray-400 flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-sm text-red-500">tune</span>
+                                <span data-text-es="Tipo:" data-text-eu="Mota:">Tipo:</span>
+                            </label>
+                            <select id="ergo-filter-tipo" onchange="onErgometroFilterChange()" class="bg-[#101012] border border-[#2c2c2c] text-white font-mono text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-red-600 transition-colors cursor-pointer">
+                                <option value="todos" selected data-text-es="Todos" data-text-eu="Guztiak">Todos</option>
+                                <option value="Entrenamiento" data-text-es="Entrenamiento" data-text-eu="Entrenamendua">Entrenamiento</option>
+                                <option value="Test" data-text-es="Test" data-text-eu="Testa">Test</option>
+                                <option value="Descalentamiento" data-text-es="Descalentamiento" data-text-eu="Desberoketa">Descalentamiento</option>
+                            </select>
+                        </div>
+
+                        <!-- Filtro Banco (Todos / Fijo / Movil) -->
+                        <div class="flex items-center gap-2">
+                            <label for="ergo-filter-banco" class="text-xs font-mono font-bold uppercase text-gray-400 flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-sm text-yellow-500">chair_alt</span>
+                                <span data-text-es="Banco:" data-text-eu="Bankua:">Banco:</span>
+                            </label>
+                            <select id="ergo-filter-banco" onchange="onErgometroFilterChange()" class="bg-[#101012] border border-[#2c2c2c] text-white font-mono text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-red-600 transition-colors cursor-pointer">
+                                <option value="todos" selected data-text-es="Todos" data-text-eu="Guztiak">Todos</option>
+                                <option value="Fijo" data-text-es="Fijo" data-text-eu="Finkoa">Fijo</option>
+                                <option value="Movil" data-text-es="Movil" data-text-eu="Mugikorra">Movil</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="ergo-filter-count-badge" class="text-xs font-mono text-gray-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                        <span id="ergo-filter-count-text">0 sesiones cargadas</span>
+                    </div>
+                </div>
+
+                <!-- Ergometer Sessions Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm sm:text-base font-mono">
+                        <thead>
+                            <tr class="border-b border-[#2c2c2c] text-gray-400 uppercase tracking-widest text-xs sm:text-sm">
+                                <th class="py-4 px-3 w-10 text-center"></th>
+                                <th class="py-4 px-4" data-text-es="FECHA" data-text-eu="DATA">FECHA</th>
+                                <th class="py-4 px-4 text-center" data-text-es="TIEMPO TOTAL" data-text-eu="DENBORA OSOA">TIEMPO TOTAL</th>
+                                <th class="py-4 px-4 text-center" data-text-es="METROS" data-text-eu="METROAK">METROS</th>
+                                <th class="py-4 px-4 text-center" data-text-es="WATTS" data-text-eu="WATT-AK">WATTS</th>
+                                <th class="py-4 px-4 text-center" data-text-es="PALADAS" data-text-eu="PALADAK">PALADAS</th>
+                                <th class="py-4 px-4 text-right" data-text-es="RATIO W/KG" data-text-eu="W/KG RATIOA">RATIO W/KG</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ergometro-table-body" class="divide-y divide-[#222222] text-[#e5e2e1]">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                    <div id="no-ergometro-msg" class="hidden text-center text-gray-500 py-16 font-mono uppercase text-base" data-text-es="NO HAY SESIONES DE ERGÓMETRO REGISTRADAS" data-text-eu="EZ DAGO ERREGISTRATUTAKO ERGOMETRO SAIOIK">
+                        NO HAY SESIONES DE ERGÓMETRO REGISTRADAS
+                    </div>
                 </div>
             </div>
         </div>
@@ -1369,10 +1464,16 @@
             <!-- Row 3: Trainer Board Notices (Full Width) -->
             <div id="panel-avisos" class="scroll-mt-24 glass-card rounded p-6 sm:p-8 md:p-10 border border-[#222222] flex flex-col w-full mb-8">
                 <div>
-                    <h3 class="text-xl sm:text-2xl md:text-3xl text-red-500 uppercase tracking-wider font-extrabold mb-8 flex items-center gap-3 border-b border-[#222222]/50 pb-4">
-                        <span class="material-symbols-outlined text-3xl md:text-4xl text-red-500">campaign</span>
-                        <span data-text-es="AVISOS DE LA DIRECCIÓN TÉCNICA" data-text-eu="ZUZENDARITZA TEKNIKOAREN OHARRAK">AVISOS DE LA DIRECCIÓN TÉCNICA</span>
-                    </h3>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 border-b border-[#222222]/50 pb-4">
+                        <h3 class="text-xl sm:text-2xl md:text-3xl text-red-500 uppercase tracking-wider font-extrabold flex items-center gap-3">
+                            <span class="material-symbols-outlined text-3xl md:text-4xl text-red-500">campaign</span>
+                            <span data-text-es="AVISOS DE LA DIRECCIÓN TÉCNICA" data-text-eu="ZUZENDARITZA TEKNIKOAREN OHARRAK">AVISOS DE LA DIRECCIÓN TÉCNICA</span>
+                        </h3>
+                        <button id="btn-mark-all-notices" onclick="confirmAllNoticesRead()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 transition-all font-mono font-bold text-xs uppercase tracking-wider cursor-pointer active:scale-95 shadow-sm" data-text-es="✓ CONFIRMAR TODOS LEÍDOS" data-text-eu="✓ DENAK IRAKURRITA BAIEZTATU">
+                            <span class="material-symbols-outlined text-base">done_all</span>
+                            <span data-text-es="CONFIRMAR TODOS LEÍDOS" data-text-eu="DENAK IRAKURRITA BAIEZTATU">CONFIRMAR TODOS LEÍDOS</span>
+                        </button>
+                    </div>
                     
                     <div id="notices-container" class="space-y-6 max-h-[550px] overflow-y-auto pr-2 scrollbar-thin">
                         <!-- Populated dynamically -->
@@ -1772,6 +1873,70 @@
                 Arrastra a los remeros desde el panel lateral de 'REMEROS DISPONIBLES' para colocarlos en cualquier bancada de babor, estribor, proa o popa. Desliza de vuelta al panel lateral para desasignar.
             </p>
 
+            <!-- Simulator Attendance & Event Filter Bar -->
+            <div class="bg-black/80 border border-yellow-500/30 rounded-xl p-4 sm:p-5 mb-6 shadow-xl">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- Left: Mode selector tabs -->
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                        <span class="text-xs font-mono font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5" data-text-es="CONVOCATORIA:" data-text-eu="DEIALDIA:">
+                            <span class="material-symbols-outlined text-base text-yellow-500">filter_alt</span>
+                            <span class="hidden sm:inline">CONVOCATORIA:</span>
+                        </span>
+                        <div class="inline-flex rounded-lg p-1 bg-[#161616] border border-[#2a2a2a] gap-1 flex-wrap">
+                            <button type="button" id="sim-mode-btn-all" onclick="setSimulatorRosterMode('all')" class="px-3 py-1.5 rounded-md text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 bg-yellow-500 text-black shadow-md cursor-pointer">
+                                <span class="material-symbols-outlined text-sm">groups</span>
+                                <span data-text-es="Plantilla Completa" data-text-eu="Plantilla Osoa">Plantilla Completa</span>
+                            </button>
+                            <button type="button" id="sim-mode-btn-training" onclick="setSimulatorRosterMode('training')" class="px-3 py-1.5 rounded-md text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 text-gray-400 hover:text-white hover:bg-white/5 cursor-pointer">
+                                <span class="material-symbols-outlined text-sm">water</span>
+                                <span data-text-es="Por Entrenamiento" data-text-eu="Entrenamenduz">Por Entrenamiento</span>
+                            </button>
+                            <button type="button" id="sim-mode-btn-regata" onclick="setSimulatorRosterMode('regata')" class="px-3 py-1.5 rounded-md text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 text-gray-400 hover:text-white hover:bg-white/5 cursor-pointer">
+                                <span class="material-symbols-outlined text-sm">flag</span>
+                                <span data-text-es="Por Regata" data-text-eu="Estropadaz">Por Regata</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Actions (Auto-alinear & Quórum Status) -->
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <div id="sim-quorum-badge" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold border flex items-center gap-2 bg-green-950/50 border-green-500/40 text-green-400">
+                            <span class="material-symbols-outlined text-sm">check_circle</span>
+                            <span id="sim-quorum-text">Calculando remeros disponibles...</span>
+                        </div>
+                        <button type="button" onclick="autoAlignConfirmedCrew()" class="bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer" title="Alinear automáticamente a los 14 remeros con mejor valoración">
+                            <span class="material-symbols-outlined text-sm text-yellow-400">bolt</span>
+                            <span data-text-es="Auto-Alinear Top 14" data-text-eu="Auto-Lerrokatu 14 Onenak">Auto-Alinear Top 14</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Secondary Row: Dropdowns (Shown when mode is 'training' or 'regata') -->
+                <div id="sim-training-select-container" class="hidden mt-4 pt-4 border-t border-[#222]">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <label for="sim-training-select" class="text-xs font-mono text-yellow-500 font-bold uppercase shrink-0 flex items-center gap-1.5" data-text-es="Seleccionar Entrenamiento (Agua / Ambas):" data-text-eu="Aukeratu Entrenamendua (Ura / Biak):">
+                            <span class="material-symbols-outlined text-base">kayaking</span>
+                            <span>Seleccionar Entrenamiento (Agua / Ambas):</span>
+                        </label>
+                        <select id="sim-training-select" onchange="onSimulatorTrainingChange(this.value)" class="flex-grow bg-[#161616] border border-yellow-500/40 text-white rounded-lg px-3 py-2 text-xs font-mono focus:border-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-400">
+                            <!-- Loaded dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <div id="sim-regata-select-container" class="hidden mt-4 pt-4 border-t border-[#222]">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <label for="sim-regata-select" class="text-xs font-mono text-yellow-500 font-bold uppercase shrink-0 flex items-center gap-1.5" data-text-es="Seleccionar Regata del Calendario:" data-text-eu="Aukeratu Egutegiko Estropada:">
+                            <span class="material-symbols-outlined text-base">sports_score</span>
+                            <span>Seleccionar Regata del Calendario:</span>
+                        </label>
+                        <select id="sim-regata-select" onchange="onSimulatorRegataChange(this.value)" class="flex-grow bg-[#161616] border border-yellow-500/40 text-white rounded-lg px-3 py-2 text-xs font-mono focus:border-yellow-400 focus:outline-none focus:ring-1 focus:ring-yellow-400">
+                            <!-- Loaded dynamically -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 
                 <!-- Left: Visual Trainera Boat Model Dropzone Structure -->
@@ -1896,7 +2061,7 @@
             <!-- Card 3: Sin peso reciente -->
             <div class="glass-card p-5 rounded border-l-4 border-yellow-500 bg-black/40 flex items-center justify-between">
                 <div>
-                    <span class="block text-xs text-gray-400 font-bold uppercase tracking-wider mb-1" data-text-es="SIN PESO RECIENTE" data-text-eu="AZKEN PISURIK GABE">SIN PESO RECIENTE</span>
+                    <span class="block text-xs text-gray-400 font-bold uppercase tracking-wider mb-1" data-text-es="ALERTA PESO (≥ 13 DÍAS)" data-text-eu="PISU ALERTA (≥ 13 EGUN)">ALERTA PESO (≥ 13 DÍAS)</span>
                     <span id="admin-alert-no-weight-count" class="text-3xl font-black text-yellow-500 font-mono">0</span>
                 </div>
                 <div class="h-12 w-12 rounded bg-yellow-500/10 flex items-center justify-center text-yellow-500">
@@ -1907,10 +2072,16 @@
 
         <!-- BLOCK 2: User management table -->
         <div id="admin-gestion-usuarios" class="glass-card rounded p-6 md:p-8 border border-[#222222] bg-black/50 scroll-mt-24">
-            <h3 class="text-xl text-yellow-500 uppercase tracking-wider font-extrabold mb-6 pb-4 border-b border-[#222222]/50 flex items-center gap-3">
-                <span class="material-symbols-outlined text-2xl text-yellow-500">manage_accounts</span>
-                <span data-text-es="GESTIÓN DE USUARIOS" data-text-eu="ERABILTZAILEEN KUDEAKETA">GESTIÓN DE USUARIOS</span>
-            </h3>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#222222]/50">
+                <h3 class="text-xl text-yellow-500 uppercase tracking-wider font-extrabold flex items-center gap-3">
+                    <span class="material-symbols-outlined text-2xl text-yellow-500">manage_accounts</span>
+                    <span data-text-es="GESTIÓN DE USUARIOS" data-text-eu="ERABILTZAILEEN KUDEAKETA">GESTIÓN DE USUARIOS</span>
+                </h3>
+                <div class="relative min-w-[260px]">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">search</span>
+                    <input type="text" id="admin-user-search-input" onkeyup="filterAdminUsersTable(this.value)" placeholder="Buscar usuario..." class="w-full bg-[#111111] border border-[#333333] focus:border-yellow-500 rounded px-3 py-2 pl-9 text-xs text-white placeholder-gray-500 outline-none transition-all font-mono" data-placeholder-es="Buscar usuario..." data-placeholder-eu="Bilatu erabiltzailea...">
+                </div>
+            </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm font-mono">
@@ -1920,7 +2091,7 @@
                             <th class="py-3.5 px-3" data-text-es="NOMBRE" data-text-eu="IZENA">NOMBRE</th>
                             <th class="py-3.5 px-3 text-center" data-text-es="ESTADO CUENTA" data-text-eu="KONTU EGOERA">ESTADO CUENTA</th>
                             <th class="py-3.5 px-3 text-center" data-text-es="ÚLTIMO ACCESO" data-text-eu="AZKEN SARBIDEA">ÚLTIMO ACCESO</th>
-                            <th class="py-3.5 px-3 text-center" data-text-es="ACCIONES" data-text-eu="EKINTZAK">ACCIONES</th>
+                            <th class="py-3.5 px-3 text-center" data-text-es="ACCIONES Y VISTA ESPEJO" data-text-eu="EKINTZAK ETA ISPILU IKUSPEGIA">ACCIONES Y VISTA ESPEJO</th>
                         </tr>
                     </thead>
                     <tbody id="admin-user-management-body" class="divide-y divide-[#222222] text-[#e5e2e1]">
@@ -2307,6 +2478,188 @@
     </div>
 </main>
 
+    <!-- Modal para Registrar Nueva Sesión de Ergómetro -->
+<div id="modal-ergometro" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none" onclick="closeErgometroModal()">
+    <div class="bg-gradient-to-b from-[#18181c] to-[#0e0e11] rounded-2xl p-6 sm:p-8 border border-red-500/40 flex flex-col w-full max-w-2xl shadow-[0_0_50px_rgba(230,35,30,0.2)] relative transition-all duration-300 scale-95 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+        
+        <!-- Botón cerrar superior derecho -->
+        <button onclick="closeErgometroModal()" class="absolute right-4 top-4 text-gray-400 hover:text-white transition-colors p-2 cursor-pointer rounded-full hover:bg-white/5" type="button" aria-label="Cerrar">
+            <span class="material-symbols-outlined text-2xl">close</span>
+        </button>
+
+        <!-- Cabecera del modal -->
+        <div class="flex items-start gap-4 mb-6 pr-8 border-b border-[#2a2a30] pb-4">
+            <div class="w-12 h-12 rounded-xl bg-red-600/15 border border-red-600/30 flex items-center justify-center text-red-500 shrink-0 shadow-lg shadow-red-600/10">
+                <span class="material-symbols-outlined text-3xl">rowing</span>
+            </div>
+            <div>
+                <h3 class="text-xl sm:text-2xl font-black text-white uppercase tracking-wider" data-text-es="NUEVA SESIÓN DE ERGÓMETRO" data-text-eu="ERGOMETRO SAIO BERRIA">NUEVA SESIÓN DE ERGÓMETRO</h3>
+                <p class="text-xs sm:text-sm text-gray-400 mt-1 font-body-md" data-text-es="Introduce los datos de tu entrenamiento en ergómetro:" data-text-eu="Sartu zure ergometro entrenamenduko datuak:">
+                    Introduce los datos de tu entrenamiento en ergómetro:
+                </p>
+            </div>
+        </div>
+
+        <!-- Segmented Mode Toggle (Con parciales / Solo totales) -->
+        <div class="mb-5">
+            <label class="block text-xs text-gray-400 uppercase font-bold mb-2 font-mono" data-text-es="TIPO DE REGISTRO" data-text-eu="ERREGISTRO MOTA">TIPO DE REGISTRO</label>
+            <div class="grid grid-cols-2 gap-2 bg-[#101012] p-1.5 rounded-xl border border-[#2a2a30]">
+                <button type="button" id="erg-mode-intervals-btn" onclick="setErgometroFormMode('intervals')" class="py-2.5 px-4 rounded-lg font-mono text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 bg-red-700 text-white shadow-md cursor-pointer">
+                    <span class="material-symbols-outlined text-sm">reorder</span>
+                    <span data-text-es="Con parciales" data-text-eu="Tarteekin">Con parciales</span>
+                </button>
+                <button type="button" id="erg-mode-totals-btn" onclick="setErgometroFormMode('totals')" class="py-2.5 px-4 rounded-lg font-mono text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 text-gray-400 hover:text-white hover:bg-white/5 cursor-pointer">
+                    <span class="material-symbols-outlined text-sm">summarize</span>
+                    <span data-text-es="Solo totales" data-text-eu="Guztizkoak bakarrik">Solo totales</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Formulario -->
+        <form id="ergometro-form" onsubmit="submitErgometroForm(event)" class="space-y-6">
+            <!-- Selectores: Tipo y Banco (arriba del selector de fecha) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="erg-form-tipo" class="block text-xs sm:text-sm text-gray-300 uppercase font-bold mb-2 font-mono flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-sm text-red-500">fitness_center</span>
+                        <span data-text-es="Tipo" data-text-eu="Mota">Tipo</span>
+                    </label>
+                    <select id="erg-form-tipo" class="w-full bg-[#141416] border border-[#2c2c2c] rounded-lg px-4 py-3 text-white font-mono focus:outline-none focus:border-red-600 text-sm cursor-pointer">
+                        <option value="Entrenamiento" selected data-text-es="Entrenamiento" data-text-eu="Entrenamendua">Entrenamiento</option>
+                        <option value="Test" data-text-es="Test" data-text-eu="Testa">Test</option>
+                        <option value="Descalentamiento" data-text-es="Descalentamiento" data-text-eu="Desberoketa">Descalentamiento</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="erg-form-banco" class="block text-xs sm:text-sm text-gray-300 uppercase font-bold mb-2 font-mono flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-sm text-yellow-500">chair_alt</span>
+                        <span data-text-es="Banco" data-text-eu="Bankua">Banco</span>
+                    </label>
+                    <select id="erg-form-banco" class="w-full bg-[#141416] border border-[#2c2c2c] rounded-lg px-4 py-3 text-white font-mono focus:outline-none focus:border-red-600 text-sm cursor-pointer">
+                        <option value="Fijo" selected data-text-es="Fijo" data-text-eu="Finkoa">Fijo</option>
+                        <option value="Movil" data-text-es="Movil" data-text-eu="Mugikorra">Movil</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Fecha y Hora -->
+            <div>
+                <label for="erg-datetime" class="block text-xs sm:text-sm text-gray-300 uppercase font-bold mb-2 font-mono" data-text-es="Fecha y Hora de la Sesión" data-text-eu="Saioaren Data eta Ordua">Fecha y Hora de la Sesión</label>
+                <input id="erg-datetime" type="datetime-local" required class="w-full bg-[#141416] border border-[#2c2c2c] rounded-lg px-4 py-3 text-white font-mono focus:outline-none focus:border-red-600 text-sm">
+            </div>
+
+            <!-- "Con parciales" Container -->
+            <div id="erg-intervals-section" class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <label class="block text-xs sm:text-sm text-gray-300 uppercase font-bold font-mono" data-text-es="Intervalos / Parciales (Máx 10)" data-text-eu="Tarteak / Bitartekoak (Geh. 10)">Intervalos / Parciales (Máx 10)</label>
+                    <span id="erg-intervals-counter" class="text-xs text-yellow-400 font-mono font-bold bg-yellow-500/10 border border-yellow-500/30 px-2 py-0.5 rounded">1 / 10</span>
+                </div>
+
+                <div id="erg-intervals-list" class="space-y-3">
+                    <!-- Interval rows loaded dynamically -->
+                </div>
+
+                <button type="button" id="erg-add-interval-btn" onclick="addErgometroIntervalRow()" class="w-full py-3 border border-dashed border-[#444] hover:border-red-500 rounded-xl text-xs font-mono font-bold text-gray-300 hover:text-white bg-[#141418] hover:bg-[#1b1b22] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm">
+                    <span class="material-symbols-outlined text-base text-red-500">add_circle</span>
+                    <span data-text-es="+ Añadir intervalo" data-text-eu="+ Gehitu tartea">+ Añadir intervalo</span>
+                </button>
+            </div>
+
+            <!-- "Solo totales" Container -->
+            <div id="erg-totals-section" class="hidden space-y-4 bg-[#141418] border border-[#2a2a30] p-4 sm:p-5 rounded-xl">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-gray-300 uppercase font-bold mb-2 font-mono" data-text-es="Tiempo Total" data-text-eu="Denbora Osoa">Tiempo Total</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <input id="erg-totals-min" type="number" min="0" max="300" placeholder="Min" class="w-full bg-[#101012] border border-[#2c2c2c] rounded-lg px-3 py-2.5 text-white font-mono focus:outline-none focus:border-red-600 text-sm text-center">
+                                <span class="text-[10px] text-gray-500 block text-center mt-1 font-mono">Minutos</span>
+                            </div>
+                            <div>
+                                <input id="erg-totals-sec" type="number" min="0" max="59" placeholder="Seg" class="w-full bg-[#101012] border border-[#2c2c2c] rounded-lg px-3 py-2.5 text-white font-mono focus:outline-none focus:border-red-600 text-sm text-center">
+                                <span class="text-[10px] text-gray-500 block text-center mt-1 font-mono">Segundos</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="erg-totals-meters" class="block text-xs text-gray-300 uppercase font-bold mb-2 font-mono" data-text-es="Metros Totales" data-text-eu="Metro Osoak">Metros Totales</label>
+                        <input id="erg-totals-meters" type="number" min="1" step="1" placeholder="Ej: 3750" class="w-full bg-[#101012] border border-[#2c2c2c] rounded-lg px-3 py-2.5 text-white font-mono focus:outline-none focus:border-red-600 text-sm">
+                        <span class="text-[10px] text-gray-500 block text-right mt-1 font-mono">Metros (m)</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="erg-totals-watts" class="block text-xs text-gray-300 uppercase font-bold mb-2 font-mono" data-text-es="Watts Medios" data-text-eu="Batez besteko Watt-ak">Watts Medios</label>
+                        <input id="erg-totals-watts" type="number" min="1" step="1" placeholder="Ej: 180" class="w-full bg-[#101012] border border-[#2c2c2c] rounded-lg px-3 py-2.5 text-white font-mono focus:outline-none focus:border-red-600 text-sm">
+                        <span class="text-[10px] text-gray-500 block text-right mt-1 font-mono">Potencia (W)</span>
+                    </div>
+                    <div>
+                        <label for="erg-totals-stroke" class="block text-xs text-gray-300 uppercase font-bold mb-2 font-mono" data-text-es="Paladas Medias" data-text-eu="Batez besteko Paladak">Paladas Medias</label>
+                        <input id="erg-totals-stroke" type="number" min="1" step="1" placeholder="Ej: 22" class="w-full bg-[#101012] border border-[#2c2c2c] rounded-lg px-3 py-2.5 text-white font-mono focus:outline-none focus:border-red-600 text-sm">
+                        <span class="text-[10px] text-gray-500 block text-right mt-1 font-mono" data-text-es="Paladas / ppm" data-text-eu="Paladak / ppm">Paladas / ppm</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error message container (inline) -->
+            <div id="erg-error-msg" class="hidden p-3.5 rounded-xl bg-red-950/70 border border-red-500/60 text-red-300 text-xs sm:text-sm font-mono flex items-center gap-2.5 shadow-lg shadow-red-950/40">
+                <span class="material-symbols-outlined text-lg shrink-0 text-red-400">error</span>
+                <span id="erg-error-text">Revisa los datos introducidos</span>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="flex flex-col sm:flex-row items-center gap-3 pt-4 border-t border-[#2a2a30]">
+                <button type="button" onclick="closeErgometroModal()" class="w-full sm:w-1/2 py-3 border border-[#333] hover:border-gray-500 rounded-lg text-xs font-mono font-bold text-gray-300 hover:text-white transition-all uppercase cursor-pointer" data-text-es="Cancelar" data-text-eu="Utzi">
+                    Cancelar
+                </button>
+                <button type="submit" id="erg-submit-btn" class="w-full sm:w-1/2 bg-red-700 hover:bg-red-600 text-white font-bold py-3 rounded-lg uppercase tracking-wider text-xs font-mono transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-red-900/30 active:scale-95">
+                    <span class="material-symbols-outlined text-base">save</span>
+                    <span id="erg-submit-btn-text" data-text-es="Guardar Sesión" data-text-eu="Gorde Saioa">Guardar Sesión</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal de Tareas Pendientes / Alertas de Usuario -->
+<div id="pending-tasks-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none" onclick="closePendingTasksModal()">
+    <div class="bg-[#18181c] rounded-2xl p-6 sm:p-8 md:p-10 border border-yellow-500/40 flex flex-col w-full max-w-xl shadow-[0_0_50px_rgba(234,179,8,0.25)] relative transition-all duration-300 scale-95" onclick="event.stopPropagation()">
+        
+        <!-- Botón cerrar superior derecho -->
+        <button onclick="closePendingTasksModal()" class="absolute right-4 top-4 text-gray-400 hover:text-white transition-colors p-2 cursor-pointer" type="button" aria-label="Cerrar">
+            <span class="material-symbols-outlined text-2xl">close</span>
+        </button>
+
+        <!-- Cabecera del modal -->
+        <div class="flex items-start gap-4 mb-6 pr-8">
+            <div class="w-12 h-12 rounded-xl bg-yellow-500/15 border border-yellow-500/30 flex items-center justify-center text-yellow-400 shrink-0 shadow-lg shadow-yellow-500/10">
+                <span class="material-symbols-outlined text-3xl animate-pulse">notifications_active</span>
+            </div>
+            <div>
+                <h3 class="text-xl sm:text-2xl font-black text-white uppercase tracking-wider flex items-center gap-2">
+                    <span data-text-es="TAREAS PENDIENTES" data-text-eu="AZTERTZEKO ZEREGINAK">TAREAS PENDIENTES</span>
+                </h3>
+                <p class="text-sm text-gray-400 mt-1 font-body-md" data-text-es="Tienes notificaciones o asistencias que requieren tu atención:" data-text-eu="Zure arreta eskatzen duten jakinarazpenak edo asistentziak dituzu:">
+                    Tienes notificaciones o asistencias que requieren tu atención:
+                </p>
+            </div>
+        </div>
+
+        <!-- Lista de tareas / alertas dinámicas -->
+        <div id="pending-tasks-list" class="space-y-3.5 mb-8">
+            <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Botón principal de pie de modal -->
+        <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-[#2a2a30]">
+            <button onclick="closePendingTasksModal()" class="w-full sm:w-auto px-6 py-3 rounded-lg bg-white/10 hover:bg-white/15 text-white font-bold text-xs uppercase tracking-wider transition-all border border-white/20 active:scale-95 cursor-pointer" data-text-es="CONTINUAR AL DASHBOARD" data-text-eu="PANELERA JARRAITU">
+                CONTINUAR AL DASHBOARD
+            </button>
+        </div>
+    </div>
+</div>
+
 <!-- Footer -->
 <footer class="bg-[#080808] border-t border-[#111111] mt-auto">
     <div class="flex flex-col md:flex-row justify-between items-center py-8 px-margin-mobile md:px-margin-desktop w-full font-body-md text-body-md">
@@ -2318,7 +2671,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V1.8.3
+                V2.3.0
             </span>
         </div>
         
@@ -2391,20 +2744,39 @@
     function getEmail(obj) {
         if (!obj) return "";
         if (typeof obj === 'string') {
-            if (obj.includes('@')) return obj;
-            return "";
+            return obj.includes('@') ? obj.trim() : "";
         }
         
-        let val = obj.email || obj.Email || obj.correo || obj.Correo || obj.mail;
+        let val = obj.email ?? obj.Email ?? obj.correo ?? obj.Correo ?? obj.mail ?? obj.Mail ??
+                  obj.email_usuario ?? obj.correo_electronico ?? obj.usuario_email ?? 
+                  obj.usuario ?? obj.Usuario ?? "";
+
         if (Array.isArray(val)) {
             val = val[0] || "";
         }
         
         if (val && typeof val === 'object') {
-            val = val.email || val.Email || val.correo || val.Correo || "";
+            val = val.email || val.Email || val.correo || val.Correo || val.value || val.name || "";
         }
         
-        return typeof val === 'string' ? val : "";
+        if (typeof val === 'string' && val.includes('@')) {
+            return val.trim();
+        }
+
+        // Deep inspection: check any property of obj that looks like an email address
+        try {
+            for (const key of Object.keys(obj)) {
+                const item = obj[key];
+                if (typeof item === 'string' && item.includes('@') && item.includes('.')) {
+                    return item.trim();
+                }
+                if (Array.isArray(item) && item.length > 0 && typeof item[0] === 'string' && item[0].includes('@') && item[0].includes('.')) {
+                    return item[0].trim();
+                }
+            }
+        } catch (e) {}
+
+        return "";
     }
 
     function formatFotoUrl(url) {
@@ -2813,33 +3185,87 @@
 
         if (!globalAvisosData || globalAvisosData.length === 0) {
             container.innerHTML = `
-                <div class="text-center text-gray-500 py-8 text-sm uppercase">
+                <div class="text-center text-gray-500 py-8 text-sm uppercase font-mono">
                     ${currentLang === 'eu' ? 'Ez dago ohar argitaraturik' : 'No hay avisos publicados'}
                 </div>
             `;
             return;
         }
 
-        container.innerHTML = globalAvisosData.map(notice => {
+        const userEmail = sessionStorage.getItem('email') || (remeroDataCache && remeroDataCache.remero && remeroDataCache.remero.email) || 'admin';
+        const userKey = userEmail.toLowerCase().trim();
+        let readNoticeIds = [];
+        const storedRaw = localStorage.getItem('aizburua_read_avisos_' + userKey);
+        const hasExistingStore = storedRaw !== null;
+        if (hasExistingStore) {
+            try {
+                readNoticeIds = JSON.parse(storedRaw) || [];
+            } catch(e) {
+                readNoticeIds = [];
+            }
+        }
+
+        const badgeText = currentLang === 'eu' ? 'GARRANTZITSUA' : 'IMPORTANTE';
+        const pendingBadge = currentLang === 'eu' ? 'IRAKURTZEKO ZAIN' : 'PENDIENTE DE CONFIRMAR';
+        const readBadge = currentLang === 'eu' ? 'IRAKURKETA BAIEZTATUTA' : 'LECTURA CONFIRMADA';
+        const confirmBtnText = currentLang === 'eu' ? 'IRAKURRI DUT' : 'HE LEÍDO EL AVISO';
+        const confirmedStatusText = currentLang === 'eu' ? 'Irakurrita eta baieztatuta' : 'Lectura confirmada';
+
+        container.innerHTML = globalAvisosData.map((notice, idx) => {
+            const noticeId = String(notice.id_aviso || notice.id || (notice.fecha + '_' + (notice.titulo || '')));
             const titleEs = notice.titulo || notice.titulo_es || notice.titleEs || '';
             const titleEu = notice.titulo_eu || notice.titleEu || titleEs;
             const contentEs = notice.mensaje || notice.contenido_es || notice.contentEs || notice.contenido || '';
             const contentEu = notice.contenido_eu || notice.contentEu || contentEs;
             const title = currentLang === 'eu' ? titleEu : titleEs;
             const content = currentLang === 'eu' ? contentEu : contentEs;
-            const badgeText = currentLang === 'eu' ? 'GARRANTZITSUA' : 'IMPORTANTE';
             const isUrgent = notice.urgente === true || notice.urgente === 'true' || notice.es_urgente === true || notice.es_urgente === 'true' || notice.urgent === true;
             const rawAuthor = notice.autor_nombre || notice.author || notice.autor || '';
             const author = formatAvisoAuthor(rawAuthor);
             const date = formatAvisoDate(notice.fecha || notice.date || '');
             
+            let isRead = false;
+            if (hasExistingStore) {
+                isRead = readNoticeIds.includes(noticeId);
+            } else {
+                if (notice.fecha) {
+                    const noticeTime = new Date(notice.fecha).getTime();
+                    const daysDiff = (Date.now() - noticeTime) / (1000 * 60 * 60 * 24);
+                    isRead = !isNaN(daysDiff) && daysDiff > 14;
+                }
+            }
+
+            const safeId = 'admin-notice-' + idx + '-' + noticeId.replace(/[^a-zA-Z0-9]/g, '_');
+
             return `
-                <div class="${isUrgent ? 'bg-red-950/20 border-l-4 border-l-red-600 border-y border-r border-red-900/40' : 'bg-[#161616]/30 border-l-4 border-l-yellow-500/80 border-y border-r border-[#222222]' } p-6 rounded-r shadow-lg relative transition-all hover:translate-x-1 duration-200">
-                    ${isUrgent ? `<span class="absolute right-4 top-4 text-[10px] font-mono text-red-500 uppercase font-bold tracking-widest bg-red-950/40 px-2 py-0.5 rounded border border-red-900/30">${badgeText}</span>` : ''}
-                    <h4 class="text-white font-extrabold mb-3 uppercase text-base sm:text-lg tracking-wide pr-24">${title}</h4>
-                    <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-4 whitespace-pre-wrap">${content}</p>
-                    <div class="border-t border-[#222222]/60 pt-3">
+                <div id="${safeId}" class="${isUrgent ? 'bg-red-950/20 border-l-4 border-l-red-600 border-y border-r border-red-900/40' : (isRead ? 'bg-[#141414]/40 border-l-4 border-l-green-600/60 border-y border-r border-[#222222]' : 'bg-yellow-950/10 border-l-4 border-l-yellow-500 border-y border-r border-yellow-500/30')} p-6 rounded-r shadow-lg relative transition-all duration-200">
+                    
+                    <div class="flex items-center gap-2 mb-3 flex-wrap">
+                        ${isUrgent ? `<span class="text-[10px] font-mono text-red-500 uppercase font-bold tracking-widest bg-red-950/40 px-2 py-0.5 rounded border border-red-900/30">${badgeText}</span>` : ''}
+                        ${!isRead 
+                            ? `<span class="text-[10px] font-mono text-yellow-300 uppercase font-bold tracking-widest bg-yellow-500/20 px-2 py-0.5 rounded border border-yellow-500/40 flex items-center gap-1 animate-pulse"><span class="material-symbols-outlined text-xs">pending_actions</span> ${pendingBadge}</span>`
+                            : `<span class="text-[10px] font-mono text-green-400 uppercase font-bold tracking-widest bg-green-500/15 px-2 py-0.5 rounded border border-green-500/30 flex items-center gap-1"><span class="material-symbols-outlined text-xs">done_all</span> ${readBadge}</span>`
+                        }
+                    </div>
+
+                    <h4 class="text-white font-extrabold mb-3 uppercase text-base sm:text-lg tracking-wide">${title}</h4>
+                    <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-5 whitespace-pre-wrap">${content}</p>
+                    
+                    <div class="border-t border-[#222222]/80 pt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <span class="text-xs text-gray-400 font-mono block">${date}${author ? ' — ' + author : ''}</span>
+                        
+                        <div class="flex items-center">
+                            ${!isRead 
+                                ? `<button onclick="confirmNoticeRead('${noticeId.replace(/'/g, "\\'")}')" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold text-xs uppercase px-4 py-2 rounded-lg transition-all shadow-md active:scale-95 cursor-pointer font-mono tracking-wider">
+                                    <span class="material-symbols-outlined text-base">visibility</span>
+                                    <span>${confirmBtnText}</span>
+                                   </button>`
+                                : `<span class="inline-flex items-center gap-1.5 text-xs text-green-400 font-mono font-semibold bg-green-950/40 border border-green-900/50 px-3 py-1.5 rounded-lg">
+                                    <span class="material-symbols-outlined text-sm text-green-400">check_circle</span>
+                                    <span>${confirmedStatusText}</span>
+                                   </span>`
+                            }
+                        </div>
                     </div>
                 </div>
             `;
@@ -4188,6 +4614,9 @@
                 }
             }
             renderProximosEntrenamientos((window.dashboardData && window.dashboardData.entrenamientos) || []);
+            if (typeof checkPendingTasks === 'function') {
+                checkPendingTasks(false);
+            }
         })
         .catch(err => {
             console.error('Error confirming training attendance:', err);
@@ -4215,6 +4644,29 @@
 
     // Page Initialization
     window.addEventListener('DOMContentLoaded', () => {
+        // If returning to admin while impersonating, auto-restore admin session
+        if (sessionStorage.getItem('is_impersonating') === 'true') {
+            const backupRaw = sessionStorage.getItem('admin_impersonator_backup');
+            if (backupRaw) {
+                try {
+                    const backup = JSON.parse(backupRaw);
+                    sessionStorage.setItem('rol', backup.rol || 'Admin');
+                    sessionStorage.setItem('email', backup.email || '');
+                    sessionStorage.setItem('remero_record_id', backup.remero_record_id || '');
+                    sessionStorage.setItem('usuario_id', backup.usuario_id || '');
+                    sessionStorage.setItem('nombre', backup.nombre || '');
+                    sessionStorage.setItem('foto_url', backup.foto_url || '');
+                } catch (e) {
+                    console.error('Error parsing admin backup:', e);
+                }
+            }
+            sessionStorage.removeItem('is_impersonating');
+            sessionStorage.removeItem('impersonated_target_name');
+            sessionStorage.removeItem('impersonated_target_email');
+            sessionStorage.removeItem('impersonated_target_role');
+            sessionStorage.removeItem('admin_impersonator_backup');
+        }
+
         // Auth check
         const id = sessionStorage.getItem('remero_record_id') || sessionStorage.getItem('usuario_id');
         const rol = sessionStorage.getItem('rol');
@@ -4266,6 +4718,13 @@
             .then(res => res.json())
             .then(data => {
                 if (data && data.remero) {
+                    remeroDataCache = data;
+                    window.dashboardData = data;
+                    try {
+                        const userEmail = sessionStorage.getItem('email') || '';
+                        localStorage.setItem('cached_dashboard_remero_' + (id || userEmail || 'user') + '_current', JSON.stringify(data));
+                    } catch (e) {}
+
                     if (data.remero.nombre && !sessionStorage.getItem('nombre')) {
                         sessionStorage.setItem('nombre', data.remero.nombre);
                         const welcomeEl = document.getElementById('trainer-welcome-name');
@@ -4565,6 +5024,10 @@
                     <span class="material-symbols-outlined text-sm sm:text-base">fitness_center</span>
                     <span data-text-es="Entrenamientos" data-text-eu="Entrenamenduak">Entrenamientos</span>
                 </a>
+                <a href="#panel-ergometro" class="flex-shrink-0 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2.5 rounded-md text-gray-400 hover:text-white hover:bg-[#161616] transition-all flex items-center gap-2" data-text-es="Ergómetro" data-text-eu="Ergometroa">
+                    <span class="material-symbols-outlined text-sm sm:text-base">rowing</span>
+                    <span data-text-es="Ergómetro" data-text-eu="Ergometroa">Ergómetro</span>
+                </a>
                 <a href="#panel-control-peso" class="flex-shrink-0 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2.5 rounded-md text-gray-400 hover:text-white hover:bg-[#161616] transition-all flex items-center gap-2" data-text-es="Peso" data-text-eu="Pisua">
                     <span class="material-symbols-outlined text-sm sm:text-base">monitor_weight</span>
                     <span data-text-es="Peso" data-text-eu="Pisua">Peso</span>
@@ -4631,17 +5094,17 @@
         const divDatos = document.getElementById('tab-content-mis-datos');
         const divEquipo = document.getElementById('tab-content-equipo');
         const divAdmin = document.getElementById('tab-content-administracion');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const errorCard = document.getElementById('error-card');
         
         const container = document.getElementById('trainer-nav-links-container');
 
-        // Hide all divs
+        // Hide all content divs
         if (divDatos) divDatos.classList.add('hidden');
         if (divEquipo) divEquipo.classList.add('hidden');
         if (divAdmin) divAdmin.classList.add('hidden');
 
         if (tabId === 'mis-datos') {
-            if (divDatos) divDatos.classList.remove('hidden');
-            
             if (container) {
                 container.innerHTML = `
                     <button id="nav-btn-administracion" onclick="switchTab('administracion')" class="text-white hover:text-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="ADMINISTRACIÓN" data-text-eu="ADMINISTRAZIOA">ADMINISTRACIÓN</button>
@@ -4649,10 +5112,15 @@
                     <button id="nav-btn-mis-datos" onclick="switchTab('mis-datos')" class="text-red-500 border-b-2 border-red-600 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="MIS DATOS" data-text-eu="NIRE DATUAK">MIS DATOS</button>
                 `;
             }
-            loadRowerDashboardData();
+            if (remeroDataCache && (remeroDataCache.remero || remeroDataCache.temporada)) {
+                if (loadingSpinner) loadingSpinner.classList.add('hidden');
+                if (errorCard) errorCard.classList.add('hidden');
+                if (divDatos) divDatos.classList.remove('hidden');
+                renderRowerDashboard(remeroDataCache);
+            } else {
+                loadRowerDashboardData();
+            }
         } else if (tabId === 'equipo') {
-            if (divEquipo) divEquipo.classList.remove('hidden');
-            
             if (container) {
                 container.innerHTML = `
                     <button id="nav-btn-administracion" onclick="switchTab('administracion')" class="text-white hover:text-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="ADMINISTRACIÓN" data-text-eu="ADMINISTRAZIOA">ADMINISTRACIÓN</button>
@@ -4660,10 +5128,15 @@
                     <button id="nav-btn-mis-datos" onclick="switchTab('mis-datos')" class="text-white hover:text-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="MIS DATOS" data-text-eu="NIRE DATUAK">MIS DATOS</button>
                 `;
             }
-            loadTrainerDashboardData(selectedTrainerSeason);
+            if (trainerDataCache && trainerDataCache.equipo) {
+                if (loadingSpinner) loadingSpinner.classList.add('hidden');
+                if (errorCard) errorCard.classList.add('hidden');
+                if (divEquipo) divEquipo.classList.remove('hidden');
+                renderTrainerDashboard(trainerDataCache);
+            } else {
+                loadTrainerDashboardData(selectedTrainerSeason);
+            }
         } else if (tabId === 'administracion') {
-            if (divAdmin) divAdmin.classList.remove('hidden');
-            
             if (container) {
                 container.innerHTML = `
                     <button id="nav-btn-administracion" onclick="switchTab('administracion')" class="text-yellow-400 border-b-2 border-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="ADMINISTRACIÓN" data-text-eu="ADMINISTRAZIOA">ADMINISTRACIÓN</button>
@@ -4671,7 +5144,14 @@
                     <button id="nav-btn-mis-datos" onclick="switchTab('mis-datos')" class="text-white hover:text-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="MIS DATOS" data-text-eu="NIRE DATUAK">MIS DATOS</button>
                 `;
             }
-            loadTrainerDashboardData(selectedTrainerSeason);
+            if (trainerDataCache && trainerDataCache.equipo) {
+                if (loadingSpinner) loadingSpinner.classList.add('hidden');
+                if (errorCard) errorCard.classList.add('hidden');
+                if (divAdmin) divAdmin.classList.remove('hidden');
+                renderAdministracion(trainerDataCache);
+            } else {
+                loadTrainerDashboardData(selectedTrainerSeason);
+            }
         }
 
         // Apply translations on the updated navigation links
@@ -4695,12 +5175,781 @@
         }
     }
 
+    let currentErgometroMode = 'intervals'; // 'intervals' | 'totals'
+    let selectedErgometroTipoPrueba = 'Entrenamiento'; // 'Entrenamiento' | 'Test' | 'Descalentamiento'
+    let selectedErgometroTipoBanco = 'Fijo'; // 'Fijo' | 'Movil'
+    let currentErgometroTipoFilter = 'todos'; // 'todos' | 'Entrenamiento' | 'Test' | 'Descalentamiento'
+    let currentErgometroBancoFilter = 'todos'; // 'todos' | 'Fijo' | 'Movil'
+    window.ergometroRawHistory = [];
+
+    // Formatter: UTC ISO timestamp to Europe/Madrid local date & time
+    function formatErgometroDate(isoStr) {
+        if (!isoStr) return '-';
+        try {
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return isoStr;
+            const day = String(new Intl.DateTimeFormat('en-US', { day: '2-digit', timeZone: 'Europe/Madrid' }).format(d)).padStart(2, '0');
+            const month = String(new Intl.DateTimeFormat('en-US', { month: '2-digit', timeZone: 'Europe/Madrid' }).format(d)).padStart(2, '0');
+            const year = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Europe/Madrid' }).format(d);
+            const hour = String(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Madrid' }).format(d)).padStart(2, '0');
+            const minute = String(new Intl.DateTimeFormat('en-US', { minute: '2-digit', timeZone: 'Europe/Madrid' }).format(d)).padStart(2, '0');
+            return `${day}/${month}/${year} ${hour}:${minute}`;
+        } catch (e) {
+            return isoStr;
+        }
+    }
+    window.formatErgometroDate = formatErgometroDate;
+
+    // Formatter: seconds integer to mm:ss (or h:mm:ss if >= 3600s)
+    function formatSecondsToTime(sec) {
+        if (sec === null || sec === undefined || isNaN(sec)) return '-';
+        const totalSec = parseInt(sec, 10);
+        if (totalSec < 0) return '-';
+        const hours = Math.floor(totalSec / 3600);
+        const minutes = Math.floor((totalSec % 3600) / 60);
+        const seconds = totalSec % 60;
+        if (hours > 0) {
+            return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+    window.formatSecondsToTime = formatSecondsToTime;
+
+    // Helper: Badge generator for tipo_prueba
+    function getTipoPruebaBadge(tipo) {
+        const raw = (tipo || 'Entrenamiento').trim();
+        const lower = raw.toLowerCase();
+        let labelEs = 'Entrenamiento';
+        let labelEu = 'Entrenamendua';
+        let badgeStyle = 'bg-emerald-950/70 text-emerald-400 border-emerald-800/60 shadow-[0_0_8px_rgba(16,185,129,0.15)]';
+
+        if (lower === 'test' || lower === 'testa') {
+            labelEs = 'Test';
+            labelEu = 'Testa';
+            badgeStyle = 'bg-yellow-950/70 text-yellow-400 border-yellow-600/60 shadow-[0_0_8px_rgba(234,179,8,0.2)]';
+        } else if (lower === 'prueba' || lower === 'froga') {
+            labelEs = 'Prueba';
+            labelEu = 'Froga';
+            badgeStyle = 'bg-red-950/70 text-red-400 border-red-800/60 shadow-[0_0_8px_rgba(239,68,68,0.2)]';
+        } else if (lower === 'descalentamiento' || lower === 'desberoketa' || lower === 'cooldown' || lower === 'cool-down') {
+            labelEs = 'Descalentamiento';
+            labelEu = 'Desberoketa';
+            badgeStyle = 'bg-blue-950/70 text-blue-400 border-blue-600/60 shadow-[0_0_8px_rgba(59,130,246,0.2)]';
+        } else {
+            labelEs = 'Entrenamiento';
+            labelEu = 'Entrenamendua';
+            badgeStyle = 'bg-emerald-950/70 text-emerald-400 border-emerald-800/60 shadow-[0_0_8px_rgba(16,185,129,0.15)]';
+        }
+
+        const label = currentLang === 'eu' ? labelEu : labelEs;
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${badgeStyle}">${label}</span>`;
+    }
+    window.getTipoPruebaBadge = getTipoPruebaBadge;
+
+    // Helper: Badge generator for tipo_banco (Fijo / Movil)
+    function getTipoBancoBadge(banco) {
+        const raw = (banco || 'Fijo').trim();
+        const lower = raw.toLowerCase();
+        let labelEs = 'Fijo';
+        let labelEu = 'Finkoa';
+        let badgeStyle = 'bg-cyan-950/70 text-cyan-400 border-cyan-800/60 shadow-[0_0_8px_rgba(6,182,212,0.15)]';
+
+        if (lower === 'movil' || lower === 'móvil' || lower === 'mugikorra') {
+            labelEs = 'Móvil';
+            labelEu = 'Mugikorra';
+            badgeStyle = 'bg-purple-950/70 text-purple-400 border-purple-800/60 shadow-[0_0_8px_rgba(168,85,247,0.15)]';
+        } else {
+            labelEs = 'Fijo';
+            labelEu = 'Finkoa';
+            badgeStyle = 'bg-cyan-950/70 text-cyan-400 border-cyan-800/60 shadow-[0_0_8px_rgba(6,182,212,0.15)]';
+        }
+
+        const label = currentLang === 'eu' ? labelEu : labelEs;
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${badgeStyle}">${label}</span>`;
+    }
+    window.getTipoBancoBadge = getTipoBancoBadge;
+
+    // Selector for Form tipo_prueba (Entrenamiento / Test / Descalentamiento)
+    function setErgometroTipoPrueba(tipo) {
+        selectedErgometroTipoPrueba = tipo;
+        const tipoEl = document.getElementById('erg-form-tipo');
+        if (tipoEl) tipoEl.value = tipo;
+    }
+    window.setErgometroTipoPrueba = setErgometroTipoPrueba;
+
+    // Selector for Form tipo_banco (Fijo / Movil)
+    function setErgometroTipoBanco(banco) {
+        selectedErgometroTipoBanco = banco;
+        const bancoEl = document.getElementById('erg-form-banco');
+        if (bancoEl) bancoEl.value = banco;
+    }
+    window.setErgometroTipoBanco = setErgometroTipoBanco;
+
+    // Filter event handler for Session List dropdowns (Tipo & Banco)
+    function onErgometroFilterChange() {
+        const selTipo = document.getElementById('ergo-filter-tipo');
+        const selBanco = document.getElementById('ergo-filter-banco');
+        if (selTipo) currentErgometroTipoFilter = selTipo.value;
+        if (selBanco) currentErgometroBancoFilter = selBanco.value;
+        renderFilteredErgometroHistory();
+    }
+    window.onErgometroFilterChange = onErgometroFilterChange;
+
+    function setErgometroFilter(tipo, banco) {
+        if (tipo !== undefined) {
+            currentErgometroTipoFilter = tipo;
+            const selTipo = document.getElementById('ergo-filter-tipo');
+            if (selTipo) selTipo.value = tipo;
+        }
+        if (banco !== undefined) {
+            currentErgometroBancoFilter = banco;
+            const selBanco = document.getElementById('ergo-filter-banco');
+            if (selBanco) selBanco.value = banco;
+        }
+        renderFilteredErgometroHistory();
+    }
+    window.setErgometroFilter = setErgometroFilter;
+
+    // Main entry point for Rendering Ergometer History
+    function renderErgometroHistory(list) {
+        if (list) {
+            window.ergometroRawHistory = list;
+        }
+        renderFilteredErgometroHistory();
+    }
+    window.renderErgometroHistory = renderErgometroHistory;
+
+    // Render Filtered Sessions Table (In-memory client-side filter)
+    function renderFilteredErgometroHistory() {
+        const tbody = document.getElementById('ergometro-table-body');
+        const noMsg = document.getElementById('no-ergometro-msg');
+        const countText = document.getElementById('ergo-filter-count-text');
+        if (!tbody) return;
+
+        const all = window.ergometroRawHistory || [];
+
+        // Apply in-memory client-side filters (Tipo & Banco)
+        let filtered = all.filter(session => {
+            const t = (session.tipo_prueba || 'Entrenamiento').trim().toLowerCase();
+            const b = (session.tipo_banco || 'Fijo').trim().toLowerCase();
+
+            // 1. Tipo filter
+            if (currentErgometroTipoFilter !== 'todos') {
+                const filterTipoNorm = currentErgometroTipoFilter.toLowerCase();
+                if (filterTipoNorm === 'entrenamiento') {
+                    if (t !== 'entrenamiento' && t !== 'entrenamendua') return false;
+                } else if (filterTipoNorm === 'test') {
+                    if (t !== 'test' && t !== 'testa') return false;
+                } else if (filterTipoNorm === 'prueba') {
+                    if (t !== 'prueba' && t !== 'froga') return false;
+                } else if (filterTipoNorm === 'descalentamiento') {
+                    if (t !== 'descalentamiento' && t !== 'desberoketa' && t !== 'cooldown' && t !== 'cool-down') return false;
+                } else if (t !== filterTipoNorm) {
+                    return false;
+                }
+            }
+
+            // 2. Banco filter
+            if (currentErgometroBancoFilter !== 'todos') {
+                const filterBancoNorm = currentErgometroBancoFilter.toLowerCase();
+                if (filterBancoNorm === 'fijo') {
+                    if (b !== 'fijo' && b !== 'finkoa') return false;
+                } else if (filterBancoNorm === 'movil') {
+                    if (b !== 'movil' && b !== 'móvil' && b !== 'mugikorra') return false;
+                } else if (b !== filterBancoNorm) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+
+        // Update count indicator
+        if (countText) {
+            if (currentLang === 'eu') {
+                countText.textContent = `${filtered.length} / ${all.length} saio ikusgai`;
+            } else {
+                countText.textContent = `Mostrando ${filtered.length} de ${all.length} sesiones`;
+            }
+        }
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = '';
+            if (noMsg) {
+                noMsg.classList.remove('hidden');
+                let emptyText = '';
+                if (currentErgometroTipoFilter === 'todos' && currentErgometroBancoFilter === 'todos') {
+                    emptyText = currentLang === 'eu' ? 'EZ DAGO ERREGISTRATUTAKO ERGOMETRO SAIOIK' : 'NO HAY SESIONES DE ERGÓMETRO REGISTRADAS';
+                } else {
+                    emptyText = currentLang === 'eu' ? 'EZ DAGO HAUTATUTAKO IRAGAZKIEKIN BAT DATORREN SAIOIK' : 'NO HAY SESIONES QUE COINCIDAN CON LOS FILTROS';
+                }
+                noMsg.textContent = emptyText;
+            }
+            return;
+        }
+
+        if (noMsg) noMsg.classList.add('hidden');
+
+        // Sort descending by date (newest first)
+        const sorted = [...filtered].sort((a, b) => new Date(b.fecha || 0) - new Date(a.fecha || 0));
+
+        let html = '';
+        sorted.forEach((session, idx) => {
+            const hasIntervals = session.intervalos && Array.isArray(session.intervalos) && session.intervalos.length > 0;
+            const ratioVal = (session.ratio_potencia_peso !== null && session.ratio_potencia_peso !== undefined && !isNaN(session.ratio_potencia_peso)) ? Number(session.ratio_potencia_peso) : null;
+            const formattedDate = formatErgometroDate(session.fecha);
+            const formattedTime = formatSecondsToTime(session.tiempo_total);
+            const formattedMeters = session.metros_totales ? Number(session.metros_totales).toLocaleString('es-ES') + ' m' : '—';
+            const formattedWatts = session.watts_medios ? session.watts_medios + ' W' : '—';
+            const formattedStrokes = session.paladas_medias ? session.paladas_medias + ' ppm' : '—';
+            const formattedRatio = ratioVal !== null ? `${ratioVal.toFixed(2)}` : '—';
+            const tipoBadge = getTipoPruebaBadge(session.tipo_prueba);
+            const bancoBadge = getTipoBancoBadge(session.tipo_banco);
+
+            html += `
+                <tr onclick="toggleErgometroRow(${idx})" class="group hover:bg-[#18181c] cursor-pointer transition-colors border-b border-[#222222]">
+                    <td class="py-4 px-3 text-center">
+                        <span id="ergo-icon-${idx}" class="material-symbols-outlined text-xl text-gray-400 group-hover:text-red-400 transition-all transform select-none">keyboard_arrow_right</span>
+                    </td>
+                    <td class="py-4 px-4 font-bold text-white whitespace-nowrap">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span>${formattedDate}</span>
+                            ${tipoBadge}
+                            ${bancoBadge}
+                            ${hasIntervals ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-red-950/60 text-red-400 border border-red-900/40">${session.intervalos.length} int</span>` : ''}
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 text-center font-bold text-yellow-400 whitespace-nowrap">${formattedTime}</td>
+                    <td class="py-4 px-4 text-center whitespace-nowrap text-gray-200">${formattedMeters}</td>
+                    <td class="py-4 px-4 text-center whitespace-nowrap text-gray-200">${formattedWatts}</td>
+                    <td class="py-4 px-4 text-center whitespace-nowrap text-gray-200">${formattedStrokes}</td>
+                    <td class="py-4 px-4 text-right whitespace-nowrap font-bold ${ratioVal !== null ? 'text-red-400' : 'text-gray-500'}">${formattedRatio}</td>
+                </tr>
+                <tr id="ergo-expand-${idx}" class="hidden bg-[#0c0c0e]/95 border-b border-[#222222]">
+                    <td colspan="7" class="p-3 sm:p-5">
+            `;
+
+            if (hasIntervals) {
+                html += `
+                    <div class="bg-[#141418] border border-[#2a2a30] rounded-xl p-3 sm:p-4 overflow-x-auto shadow-inner">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-[#222226]">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-xs font-mono font-bold uppercase text-red-400 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-base">splitscreen</span>
+                                    <span>${currentLang === 'eu' ? 'Tartekako xehetasunak' : 'Desglose por intervalos'}</span>
+                                    <span class="text-gray-400 text-[11px] font-normal">(${session.intervalos.length} ${currentLang === 'eu' ? 'tarte' : 'intervalos'})</span>
+                                </span>
+                                ${tipoBadge}
+                                ${bancoBadge}
+                            </div>
+                            ${session.peso_usado ? `
+                                <span class="text-[11px] font-mono text-gray-400">
+                                    <span>${currentLang === 'eu' ? 'Erabilitako pisua' : 'Peso aplicado'}</span>: 
+                                    <strong class="text-white">${session.peso_usado} kg</strong>
+                                </span>
+                            ` : ''}
+                        </div>
+                        <table class="w-full text-xs font-mono text-left border-collapse">
+                            <thead>
+                                <tr class="text-gray-400 border-b border-[#2c2c2c] uppercase text-[11px]">
+                                    <th class="py-2.5 px-3">${currentLang === 'eu' ? 'TARTEA #' : 'INTERVALO #'}</th>
+                                    <th class="py-2.5 px-3 text-center">${currentLang === 'eu' ? 'DENBORA' : 'TIEMPO'}</th>
+                                    <th class="py-2.5 px-3 text-center">${currentLang === 'eu' ? 'METROAK' : 'METROS'}</th>
+                                    <th class="py-2.5 px-3 text-center">${currentLang === 'eu' ? 'WATT-AK' : 'WATTS'}</th>
+                                    <th class="py-2.5 px-3 text-center">${currentLang === 'eu' ? 'PALADAK' : 'PALADAS'}</th>
+                                    <th class="py-2.5 px-3 text-right">${currentLang === 'eu' ? 'W/KG RATIOA' : 'RATIO W/KG'}</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#202024] text-gray-200">
+                `;
+
+                session.intervalos.forEach((intItem, iNum) => {
+                    const intRatio = (intItem.ratio_potencia_peso !== null && intItem.ratio_potencia_peso !== undefined && !isNaN(intItem.ratio_potencia_peso)) ? Number(intItem.ratio_potencia_peso) : null;
+                    const intTime = formatSecondsToTime(intItem.tiempo);
+                    const intMeters = intItem.metros ? Number(intItem.metros).toLocaleString('es-ES') + ' m' : '—';
+                    const intWatts = intItem.watts ? intItem.watts + ' W' : '—';
+                    const intStrokes = intItem.paladas ? intItem.paladas + ' ppm' : '—';
+                    const intRatioStr = intRatio !== null ? intRatio.toFixed(2) : '—';
+
+                    html += `
+                        <tr class="hover:bg-white/5 transition-colors">
+                            <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">
+                                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-red-950/40 text-red-400 text-[10px] mr-1.5 font-bold">#${intItem.numero || (iNum + 1)}</span>
+                                <span>${currentLang === 'eu' ? 'Tartea' : 'Intervalo'}</span> ${intItem.numero || (iNum + 1)}
+                            </td>
+                            <td class="py-2.5 px-3 text-center text-yellow-400 font-bold whitespace-nowrap">${intTime}</td>
+                            <td class="py-2.5 px-3 text-center whitespace-nowrap">${intMeters}</td>
+                            <td class="py-2.5 px-3 text-center whitespace-nowrap">${intWatts}</td>
+                            <td class="py-2.5 px-3 text-center whitespace-nowrap">${intStrokes}</td>
+                            <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap ${intRatio !== null ? 'text-red-400' : 'text-gray-500'}">${intRatioStr}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="py-3 px-4 text-center text-xs font-mono text-gray-400 italic">
+                        <span>${currentLang === 'eu' ? 'Ez dago tarteko banaketarik' : 'Sin desglose por intervalos'}</span>
+                    </div>
+                `;
+            }
+
+            html += `
+                    </td>
+                </tr>
+            `;
+        });
+
+        tbody.innerHTML = html;
+    }
+    window.renderFilteredErgometroHistory = renderFilteredErgometroHistory;
+
+    // Toggle row interval breakdown accordion
+    function toggleErgometroRow(idx) {
+        const expandRow = document.getElementById(`ergo-expand-${idx}`);
+        const icon = document.getElementById(`ergo-icon-${idx}`);
+        if (!expandRow) return;
+
+        if (expandRow.classList.contains('hidden')) {
+            expandRow.classList.remove('hidden');
+            if (icon) {
+                icon.textContent = 'keyboard_arrow_down';
+                icon.classList.add('text-red-500');
+            }
+        } else {
+            expandRow.classList.add('hidden');
+            if (icon) {
+                icon.textContent = 'keyboard_arrow_right';
+                icon.classList.remove('text-red-500');
+            }
+        }
+    }
+    window.toggleErgometroRow = toggleErgometroRow;
+
+    // Open Ergometer Modal
+    function openErgometroModal() {
+        const modal = document.getElementById('modal-ergometro');
+        if (!modal) return;
+
+        const dateInput = document.getElementById('erg-datetime');
+        if (dateInput && !dateInput.value) {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            dateInput.value = `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+
+        const errBox = document.getElementById('erg-error-msg');
+        if (errBox) errBox.classList.add('hidden');
+
+        const intervalsList = document.getElementById('erg-intervals-list');
+        if (intervalsList && intervalsList.children.length === 0) {
+            addErgometroIntervalRow();
+        }
+
+        const tipoEl = document.getElementById('erg-form-tipo');
+        if (tipoEl && !tipoEl.value) tipoEl.value = 'Entrenamiento';
+
+        const bancoEl = document.getElementById('erg-form-banco');
+        if (bancoEl && !bancoEl.value) bancoEl.value = 'Fijo';
+
+        modal.classList.remove('hidden');
+        void modal.offsetWidth;
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        const innerCard = modal.querySelector('div');
+        if (innerCard) {
+            innerCard.classList.remove('scale-95');
+            innerCard.classList.add('scale-100');
+        }
+    }
+    window.openErgometroModal = openErgometroModal;
+
+    // Close Ergometer Modal
+    function closeErgometroModal() {
+        const modal = document.getElementById('modal-ergometro');
+        if (!modal) return;
+
+        modal.classList.add('opacity-0', 'pointer-events-none');
+        const innerCard = modal.querySelector('div');
+        if (innerCard) {
+            innerCard.classList.remove('scale-100');
+            innerCard.classList.add('scale-95');
+        }
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+    window.closeErgometroModal = closeErgometroModal;
+
+    // Toggle Form Mode: 'intervals' | 'totals'
+    function setErgometroFormMode(mode) {
+        currentErgometroMode = mode;
+        const intervalsBtn = document.getElementById('erg-mode-intervals-btn');
+        const totalsBtn = document.getElementById('erg-mode-totals-btn');
+        const intervalsSec = document.getElementById('erg-intervals-section');
+        const totalsSec = document.getElementById('erg-totals-section');
+        const errBox = document.getElementById('erg-error-msg');
+        if (errBox) errBox.classList.add('hidden');
+
+        if (mode === 'intervals') {
+            if (intervalsBtn) intervalsBtn.className = "py-2.5 px-4 rounded-lg font-mono text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 bg-red-700 text-white shadow-md cursor-pointer";
+            if (totalsBtn) totalsBtn.className = "py-2.5 px-4 rounded-lg font-mono text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 text-gray-400 hover:text-white hover:bg-white/5 cursor-pointer";
+            if (intervalsSec) intervalsSec.classList.remove('hidden');
+            if (totalsSec) totalsSec.classList.add('hidden');
+        } else {
+            if (totalsBtn) totalsBtn.className = "py-2.5 px-4 rounded-lg font-mono text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 bg-red-700 text-white shadow-md cursor-pointer";
+            if (intervalsBtn) intervalsBtn.className = "py-2.5 px-4 rounded-lg font-mono text-xs font-bold uppercase transition-all flex items-center justify-center gap-2 text-gray-400 hover:text-white hover:bg-white/5 cursor-pointer";
+            if (intervalsSec) intervalsSec.classList.add('hidden');
+            if (totalsSec) totalsSec.classList.remove('hidden');
+        }
+    }
+    window.setErgometroFormMode = setErgometroFormMode;
+
+    function updateIntervalRowsUI() {
+        const list = document.getElementById('erg-intervals-list');
+        if (!list) return;
+        const rows = list.querySelectorAll('.erg-interval-row');
+        const count = rows.length;
+
+        const counter = document.getElementById('erg-intervals-counter');
+        if (counter) {
+            counter.textContent = `${count} / 10`;
+        }
+
+        const addBtn = document.getElementById('erg-add-interval-btn');
+        if (addBtn) {
+            if (count >= 10) {
+                addBtn.disabled = true;
+                addBtn.classList.add('opacity-40', 'cursor-not-allowed');
+            } else {
+                addBtn.disabled = false;
+                addBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+            }
+        }
+
+        rows.forEach((row, idx) => {
+            const numBadge = row.querySelector('.erg-row-num');
+            if (numBadge) numBadge.textContent = `#${idx + 1}`;
+
+            const delBtns = row.querySelectorAll('.erg-row-del');
+            delBtns.forEach(b => {
+                if (count <= 1) {
+                    b.classList.add('hidden');
+                } else {
+                    b.classList.remove('hidden');
+                }
+            });
+        });
+    }
+
+    function addErgometroIntervalRow() {
+        const list = document.getElementById('erg-intervals-list');
+        if (!list) return;
+        const rows = list.querySelectorAll('.erg-interval-row');
+        if (rows.length >= 10) return;
+
+        const rowIdx = rows.length + 1;
+        const div = document.createElement('div');
+        div.className = "erg-interval-row bg-[#121214] border border-[#2a2a30] p-3 sm:p-4 rounded-xl relative space-y-3 sm:space-y-0 sm:flex sm:items-center sm:gap-3 transition-all hover:border-[#3a3a44]";
+        div.innerHTML = `
+            <div class="flex items-center justify-between sm:w-auto">
+                <span class="erg-row-num inline-flex items-center justify-center w-7 h-7 rounded-full bg-red-950/60 border border-red-500/40 text-red-400 font-mono text-xs font-bold shrink-0">#${rowIdx}</span>
+                <button type="button" onclick="removeErgometroIntervalRow(this)" class="erg-row-del sm:hidden text-gray-500 hover:text-red-400 p-1 text-xs font-mono flex items-center gap-1 cursor-pointer">
+                    <span class="material-symbols-outlined text-sm">delete</span>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1">
+                <div>
+                    <label class="block text-[10px] text-gray-400 font-mono uppercase mb-1">${currentLang === 'eu' ? 'Denbora (Min : Seg)' : 'Tiempo (Min : Seg)'}</label>
+                    <div class="grid grid-cols-2 gap-1">
+                        <input type="number" min="0" max="300" placeholder="Min" class="erg-int-min bg-[#0c0c0e] border border-[#2c2c2c] rounded-lg px-2 py-2 text-white font-mono text-center text-xs focus:outline-none focus:border-red-600">
+                        <input type="number" min="0" max="59" placeholder="Seg" class="erg-int-sec bg-[#0c0c0e] border border-[#2c2c2c] rounded-lg px-2 py-2 text-white font-mono text-center text-xs focus:outline-none focus:border-red-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] text-gray-400 font-mono uppercase mb-1">${currentLang === 'eu' ? 'Metroak' : 'Metros'}</label>
+                    <input type="number" min="1" step="1" placeholder="Ej: 1250" class="erg-int-meters w-full bg-[#0c0c0e] border border-[#2c2c2c] rounded-lg px-2.5 py-2 text-white font-mono text-xs focus:outline-none focus:border-red-600">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] text-gray-400 font-mono uppercase mb-1">${currentLang === 'eu' ? 'Watt-ak' : 'Watts'}</label>
+                    <input type="number" min="1" step="1" placeholder="Ej: 180" class="erg-int-watts w-full bg-[#0c0c0e] border border-[#2c2c2c] rounded-lg px-2.5 py-2 text-white font-mono text-xs focus:outline-none focus:border-red-600">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] text-gray-400 font-mono uppercase mb-1">${currentLang === 'eu' ? 'Paladak (ppm)' : 'Paladas (ppm)'}</label>
+                    <input type="number" min="1" step="1" placeholder="Ej: 22" class="erg-int-stroke w-full bg-[#0c0c0e] border border-[#2c2c2c] rounded-lg px-2.5 py-2 text-white font-mono text-xs focus:outline-none focus:border-red-600">
+                </div>
+            </div>
+
+            <button type="button" onclick="removeErgometroIntervalRow(this)" title="Eliminar intervalo" class="erg-row-del hidden sm:flex text-gray-500 hover:text-red-400 p-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer shrink-0">
+                <span class="material-symbols-outlined text-lg">delete</span>
+            </button>
+        `;
+        list.appendChild(div);
+        updateIntervalRowsUI();
+    }
+    window.addErgometroIntervalRow = addErgometroIntervalRow;
+
+    function removeErgometroIntervalRow(btn) {
+        const row = btn.closest('.erg-interval-row');
+        if (!row) return;
+        const list = document.getElementById('erg-intervals-list');
+        if (!list) return;
+        if (list.querySelectorAll('.erg-interval-row').length <= 1) return;
+        row.remove();
+        updateIntervalRowsUI();
+    }
+    window.removeErgometroIntervalRow = removeErgometroIntervalRow;
+
+    function showErgometroInlineError(msg) {
+        const errBox = document.getElementById('erg-error-msg');
+        const errText = document.getElementById('erg-error-text');
+        if (errText) errText.textContent = msg;
+        if (errBox) errBox.classList.remove('hidden');
+    }
+
+    function resetErgometroForm() {
+        const form = document.getElementById('ergometro-form');
+        if (form) form.reset();
+
+        const tipoEl = document.getElementById('erg-form-tipo');
+        if (tipoEl) tipoEl.value = 'Entrenamiento';
+
+        const bancoEl = document.getElementById('erg-form-banco');
+        if (bancoEl) bancoEl.value = 'Fijo';
+
+        selectedErgometroTipoPrueba = 'Entrenamiento';
+        selectedErgometroTipoBanco = 'Fijo';
+
+        const dateInput = document.getElementById('erg-datetime');
+        if (dateInput) {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            dateInput.value = `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+
+        const intervalsList = document.getElementById('erg-intervals-list');
+        if (intervalsList) {
+            intervalsList.innerHTML = '';
+            addErgometroIntervalRow();
+        }
+
+        setErgometroFormMode('intervals');
+    }
+
+    function submitErgometroForm(e) {
+        if (e) e.preventDefault();
+
+        const errBox = document.getElementById('erg-error-msg');
+        const submitBtn = document.getElementById('erg-submit-btn');
+        const submitBtnText = document.getElementById('erg-submit-btn-text');
+
+        if (errBox) errBox.classList.add('hidden');
+
+        const dtInput = document.getElementById('erg-datetime');
+        const rawDateTime = dtInput ? dtInput.value : '';
+        if (!rawDateTime) {
+            showErgometroInlineError(currentLang === 'eu' ? 'Mesedez, aukeratu data eta ordua' : 'Por favor, selecciona fecha y hora');
+            return;
+        }
+
+        const fecha = rawDateTime.replace('T', ' ');
+        const activeSeasonSelect = document.getElementById('season-selector');
+        const season = activeSeasonSelect ? activeSeasonSelect.value : (window.dashboardData && window.dashboardData.temporada && window.dashboardData.temporada.anio) || '2026';
+        const nombre = (window.dashboardData && window.dashboardData.remero && window.dashboardData.remero.nombre) || sessionStorage.getItem('nombre') || '';
+        
+        let id_unico = (window.dashboardData && window.dashboardData.remero && (window.dashboardData.remero.id_unico || window.dashboardData.remero.ID_Unico)) || '';
+        if (!id_unico || !id_unico.includes(' - Temp. ')) {
+            if (nombre) {
+                id_unico = `${nombre} - Temp. ${season}`;
+            } else if (sessionStorage.getItem('id_unico') && sessionStorage.getItem('id_unico').includes(' - Temp. ')) {
+                id_unico = sessionStorage.getItem('id_unico');
+            }
+        }
+
+        const tipoEl = document.getElementById('erg-form-tipo');
+        const selectedTipo = (tipoEl && tipoEl.value) ? tipoEl.value : selectedErgometroTipoPrueba || 'Entrenamiento';
+
+        const bancoEl = document.getElementById('erg-form-banco');
+        const selectedBanco = (bancoEl && bancoEl.value) ? bancoEl.value : selectedErgometroTipoBanco || 'Fijo';
+
+        let bodyPayload = {};
+
+        if (currentErgometroMode === 'intervals') {
+            const intervalRows = document.querySelectorAll('#erg-intervals-list .erg-interval-row');
+            if (!intervalRows || intervalRows.length === 0) {
+                showErgometroInlineError(currentLang === 'eu' ? 'Gutxienez tarte bat gehitu behar da' : 'Se requiere al menos 1 intervalo');
+                return;
+            }
+
+            const intervals = [];
+            for (let i = 0; i < intervalRows.length; i++) {
+                const row = intervalRows[i];
+                const minEl = row.querySelector('.erg-int-min');
+                const secEl = row.querySelector('.erg-int-sec');
+                const metersEl = row.querySelector('.erg-int-meters');
+                const wattsEl = row.querySelector('.erg-int-watts');
+                const strokeEl = row.querySelector('.erg-int-stroke');
+
+                const minVal = parseInt(minEl && minEl.value !== '' ? minEl.value : '0', 10) || 0;
+                const secVal = parseInt(secEl && secEl.value !== '' ? secEl.value : '0', 10) || 0;
+                const metersVal = parseInt(metersEl ? metersEl.value : '0', 10);
+                const wattsVal = parseInt(wattsEl ? wattsEl.value : '0', 10);
+                const strokeVal = parseInt(strokeEl ? strokeEl.value : '0', 10);
+
+                if ((minVal === 0 && secVal === 0) || isNaN(metersVal) || metersVal <= 0 || isNaN(wattsVal) || wattsVal <= 0 || isNaN(strokeVal) || strokeVal <= 0) {
+                    showErgometroInlineError(currentLang === 'eu' ? `Mesedez, osatu #${i+1} tarteko datu guztiak (denbora, metroak, wattak, paladak)` : `Por favor, completa correctamente todos los datos del intervalo #${i+1} (tiempo, metros, vatios, paladas)`);
+                    return;
+                }
+
+                const formattedTiempo = `${minVal}:${secVal.toString().padStart(2, '0')}`;
+                intervals.push({
+                    tiempo: formattedTiempo,
+                    metros: metersVal,
+                    watts: wattsVal,
+                    paladas: strokeVal
+                });
+            }
+
+            bodyPayload = {
+                id_unico: id_unico,
+                fecha: fecha,
+                tipo_prueba: selectedTipo,
+                tipo_banco: selectedBanco,
+                intervalos: intervals
+            };
+        } else {
+            const minEl = document.getElementById('erg-totals-min');
+            const secEl = document.getElementById('erg-totals-sec');
+            const metersEl = document.getElementById('erg-totals-meters');
+            const wattsEl = document.getElementById('erg-totals-watts');
+            const strokeEl = document.getElementById('erg-totals-stroke');
+
+            const minVal = parseInt(minEl && minEl.value !== '' ? minEl.value : '0', 10) || 0;
+            const secVal = parseInt(secEl && secEl.value !== '' ? secEl.value : '0', 10) || 0;
+            const metersVal = parseInt(metersEl ? metersEl.value : '0', 10);
+            const wattsVal = parseInt(wattsEl ? wattsEl.value : '0', 10);
+            const strokeVal = parseInt(strokeEl ? strokeEl.value : '0', 10);
+
+            if ((minVal === 0 && secVal === 0) || isNaN(metersVal) || metersVal <= 0 || isNaN(wattsVal) || wattsVal <= 0 || isNaN(strokeVal) || strokeVal <= 0) {
+                showErgometroInlineError(currentLang === 'eu' ? 'Mesedez, osatu datu guztiak (denbora, metroak, wattak, paladak)' : 'Por favor, completa todos los datos (tiempo, metros, vatios, paladas)');
+                return;
+            }
+
+            const formattedTiempo = `${minVal}:${secVal.toString().padStart(2, '0')}`;
+            bodyPayload = {
+                id_unico: id_unico,
+                fecha: fecha,
+                tipo_prueba: selectedTipo,
+                tipo_banco: selectedBanco,
+                tiempo_total: formattedTiempo,
+                metros_totales: metersVal,
+                watts_medios: wattsVal,
+                paladas_medias: strokeVal
+            };
+        }
+
+        const originalText = submitBtnText ? submitBtnText.textContent : 'Guardar Sesión';
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitBtnText) submitBtnText.textContent = currentLang === 'eu' ? 'Gordetzen...' : 'Guardando...';
+
+        fetch('https://appia.mi-lab.es/webhook/registrar-ergometro', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyPayload)
+        })
+        .then(async res => {
+            let resJson = null;
+            try {
+                resJson = await res.json();
+            } catch (e) {}
+
+            if (!res.ok || (resJson && resJson.status === 'error')) {
+                const errCode = (resJson && resJson.code) || '';
+                let msg = '';
+                if (errCode === 'DATOS_INVALIDOS') {
+                    msg = currentLang === 'eu' ? 'Berrikusi sartutako datuak' : 'Revisa los datos introducidos';
+                } else if (errCode === 'PLANTILLA_NO_ENCONTRADA') {
+                    msg = currentLang === 'eu' ? 'Ez da aurkitu zure fitxa denboraldi honetan' : 'No se ha encontrado tu ficha de esta temporada';
+                } else if (errCode === 'PESO_NO_REGISTRADO') {
+                    msg = currentLang === 'eu' ? 'Pisua erregistratu behar duzu ergometro saio bat gorde aurretik' : 'Necesitas registrar tu peso antes de guardar una sesión de ergómetro';
+                } else {
+                    msg = (resJson && resJson.message) || (currentLang === 'eu' ? 'Errorea ergometro saioa erregistratzean' : 'Error al registrar la sesión de ergómetro');
+                }
+                throw new Error(msg);
+            }
+            return resJson;
+        })
+        .then(data => {
+            closeErgometroModal();
+            resetErgometroForm();
+
+            const successMsg = document.getElementById('ergometro-success-msg');
+            if (successMsg) {
+                successMsg.classList.remove('hidden');
+                setTimeout(() => {
+                    successMsg.classList.add('hidden');
+                }, 5000);
+            }
+
+            if (typeof loadRowerDashboardData === 'function') {
+                loadRowerDashboardData(selectedRowerSeason);
+            }
+        })
+        .catch(err => {
+            showErgometroInlineError(err.message || (currentLang === 'eu' ? 'Errorea saioa bidaltzean' : 'Error al enviar la sesión'));
+        })
+        .finally(() => {
+            if (submitBtn) submitBtn.disabled = false;
+            if (submitBtnText) submitBtnText.textContent = originalText;
+        });
+    }
+    window.submitErgometroForm = submitErgometroForm;
+
     // ----------------- TAB 1 (MIS DATOS / ROWER API) -----------------
     function loadRowerDashboardData(season = null) {
-        const id = sessionStorage.getItem('remero_record_id');
-        document.getElementById('loading-spinner').classList.remove('hidden');
-        document.getElementById('tab-content-mis-datos').classList.add('hidden');
-        document.getElementById('error-card').classList.add('hidden');
+        const id = sessionStorage.getItem('remero_record_id') || sessionStorage.getItem('usuario_id') || '';
+        const userEmail = sessionStorage.getItem('email') || '';
+        const cacheKey = 'cached_dashboard_remero_' + (id || userEmail || 'user') + '_' + (season || 'current');
+        let hasCache = false;
+
+        try {
+            const cachedRaw = localStorage.getItem(cacheKey);
+            if (cachedRaw) {
+                const cachedData = JSON.parse(cachedRaw);
+                if (cachedData && (cachedData.remero || cachedData.temporada)) {
+                    hasCache = true;
+                    remeroDataCache = cachedData;
+                    window.dashboardData = cachedData;
+                    selectedRowerSeason = cachedData.temporada ? cachedData.temporada.anio : null;
+                    renderRowerDashboard(cachedData);
+                    document.getElementById('loading-spinner').classList.add('hidden');
+                    document.getElementById('tab-content-mis-datos').classList.remove('hidden');
+                    document.getElementById('error-card').classList.add('hidden');
+                }
+            }
+        } catch (e) {}
+
+        if (!hasCache) {
+            document.getElementById('loading-spinner').classList.remove('hidden');
+            document.getElementById('tab-content-mis-datos').classList.add('hidden');
+            document.getElementById('error-card').classList.add('hidden');
+        }
 
         const body = { remero_record_id: id };
         if (season) body.temporada = season;
@@ -4715,6 +5964,10 @@
             return res.json();
         })
         .then(data => {
+            try {
+                localStorage.setItem(cacheKey, JSON.stringify(data));
+            } catch (e) {}
+
             remeroDataCache = data;
             window.dashboardData = data;
             selectedRowerSeason = data.temporada ? data.temporada.anio : null;
@@ -4722,12 +5975,15 @@
             
             document.getElementById('loading-spinner').classList.add('hidden');
             document.getElementById('tab-content-mis-datos').classList.remove('hidden');
+            document.getElementById('error-card').classList.add('hidden');
         })
         .catch(err => {
             console.error(err);
-            document.getElementById('loading-spinner').classList.add('hidden');
-            document.getElementById('error-card').classList.remove('hidden');
-            document.getElementById('error-text').textContent = 'Error connecting to Rower Webhook.';
+            if (!hasCache) {
+                document.getElementById('loading-spinner').classList.add('hidden');
+                document.getElementById('error-card').classList.remove('hidden');
+                document.getElementById('error-text').textContent = 'Error connecting to Rower Webhook.';
+            }
         });
     }
 
@@ -4800,14 +6056,37 @@
         const select = document.getElementById('season-selector');
         if (select) {
             select.innerHTML = '';
-            const list = data.temporadas_disponibles || data.temporadasDisponibles || ["2026"];
+            let rawList = [];
+            if (Array.isArray(data.temporadas_disponibles) && data.temporadas_disponibles.length > 0) {
+                rawList = data.temporadas_disponibles;
+            } else if (Array.isArray(data.temporadasDisponibles) && data.temporadasDisponibles.length > 0) {
+                rawList = data.temporadasDisponibles;
+            } else if (Array.isArray(data.temporadas) && data.temporadas.length > 0) {
+                rawList = data.temporadas;
+            }
+            const activeRowerYear = String(
+                selectedRowerSeason ||
+                (temp && temp.anio) ||
+                (typeof data.temporada === 'string' && data.temporada) ||
+                (data.temporada_registro && data.temporada_registro.anio) ||
+                '2026'
+            );
+            let list = rawList.map(s => String(s).trim()).filter(Boolean);
+            if (!list.includes(activeRowerYear)) {
+                list.unshift(activeRowerYear);
+            }
+            if (list.length === 0) list = ["2026"];
+
             list.forEach(y => {
                 const opt = document.createElement('option');
                 opt.value = y;
                 opt.textContent = y;
-                if (y === selectedRowerSeason) opt.selected = true;
+                if (String(y) === String(selectedRowerSeason) || String(y) === String(activeRowerYear)) opt.selected = true;
                 select.appendChild(opt);
             });
+            if (!select.value && list.length > 0) {
+                select.value = list[0];
+            }
         }
 
         // Performance widgets
@@ -4881,6 +6160,9 @@
         renderRowerRacesTable(data.historial_regatas || [], remero.nombre, team, temp.anio || '');
         renderRowerWeights(data.historial_pesos || []);
         renderCalendarTable(data.calendario || []);
+        if (typeof renderErgometroHistory === 'function') {
+            renderErgometroHistory(data.historial_ergometro || []);
+        }
         
         // Draw charts dynamically
         drawRowerRadarChart(temp);
@@ -4890,6 +6172,11 @@
         // Load notices in rower view
         if (typeof loadAndRenderNotices === 'function') {
             loadAndRenderNotices();
+        }
+
+        // Check for unread notices or pending attendance in rower view and alert user if applicable
+        if (typeof checkPendingTasks === 'function') {
+            checkPendingTasks(true, data);
         }
     }
 
@@ -6428,10 +7715,50 @@
 
     // ----------------- TAB 2 (EQUIPO / COACH API) -----------------
     function loadTrainerDashboardData(season = null) {
-        document.getElementById('loading-spinner').classList.remove('hidden');
-        document.getElementById('tab-content-equipo').classList.add('hidden');
-        document.getElementById('tab-content-administracion').classList.add('hidden');
-        document.getElementById('error-card').classList.add('hidden');
+        const cacheKey = 'cached_dashboard_trainer_' + (season || 'current');
+        let hasCache = false;
+
+        try {
+            const cachedRaw = localStorage.getItem(cacheKey);
+            if (cachedRaw) {
+                const cachedData = JSON.parse(cachedRaw);
+                if (cachedData && cachedData.equipo) {
+                    hasCache = true;
+                    trainerDataCache = cachedData;
+                    selectedTrainerSeason = cachedData.temporada;
+                    if (cachedData.avisos && Array.isArray(cachedData.avisos)) {
+                        globalAvisosData = cachedData.avisos;
+                    } else {
+                        globalAvisosData = [];
+                    }
+                    try { renderTrainerDashboard(cachedData); } catch (e) { console.error('Cache renderTrainerDashboard error:', e); }
+                    try { renderAdministracion(cachedData); } catch (e) { console.error('Cache renderAdministracion error:', e); }
+                    if (typeof loadAndRenderNotices === 'function') {
+                        try { loadAndRenderNotices(); } catch (e) {}
+                    }
+                    if (typeof loadAndRenderTrainerAnnouncements === 'function') {
+                        try { loadAndRenderTrainerAnnouncements(); } catch (e) {}
+                    }
+
+                    document.getElementById('loading-spinner').classList.add('hidden');
+                    if (currentActiveTab === 'equipo') {
+                        document.getElementById('tab-content-equipo').classList.remove('hidden');
+                    } else if (currentActiveTab === 'administracion') {
+                        document.getElementById('tab-content-administracion').classList.remove('hidden');
+                    }
+                    document.getElementById('error-card').classList.add('hidden');
+                }
+            }
+        } catch (e) {
+            console.warn('Admin cache parse error:', e);
+        }
+
+        if (!hasCache) {
+            document.getElementById('loading-spinner').classList.remove('hidden');
+            document.getElementById('tab-content-equipo').classList.add('hidden');
+            document.getElementById('tab-content-administracion').classList.add('hidden');
+            document.getElementById('error-card').classList.add('hidden');
+        }
 
         const bodyData = season ? { temporada: season } : {};
 
@@ -6445,6 +7772,10 @@
             return res.json();
         })
         .then(data => {
+            try {
+                localStorage.setItem(cacheKey, JSON.stringify(data));
+            } catch (e) {}
+
             trainerDataCache = data;
             selectedTrainerSeason = data.temporada;
             if (data && data.avisos && Array.isArray(data.avisos)) {
@@ -6452,10 +7783,14 @@
             } else {
                 globalAvisosData = [];
             }
-            renderTrainerDashboard(data);
-            renderAdministracion(data);
-            if (typeof loadAndRenderNotices === 'function') loadAndRenderNotices();
-            if (typeof loadAndRenderTrainerAnnouncements === 'function') loadAndRenderTrainerAnnouncements();
+            try { renderTrainerDashboard(data); } catch (e) { console.error('Live renderTrainerDashboard error:', e); }
+            try { renderAdministracion(data); } catch (e) { console.error('Live renderAdministracion error:', e); }
+            if (typeof loadAndRenderNotices === 'function') {
+                try { loadAndRenderNotices(); } catch (e) {}
+            }
+            if (typeof loadAndRenderTrainerAnnouncements === 'function') {
+                try { loadAndRenderTrainerAnnouncements(); } catch (e) {}
+            }
 
             document.getElementById('loading-spinner').classList.add('hidden');
             if (currentActiveTab === 'equipo') {
@@ -6463,12 +7798,15 @@
             } else if (currentActiveTab === 'administracion') {
                 document.getElementById('tab-content-administracion').classList.remove('hidden');
             }
+            document.getElementById('error-card').classList.add('hidden');
         })
         .catch(err => {
             console.error(err);
-            document.getElementById('loading-spinner').classList.add('hidden');
-            document.getElementById('error-card').classList.remove('hidden');
-            document.getElementById('error-text').textContent = 'Error connecting to Trainer Webhook.';
+            if (!hasCache) {
+                document.getElementById('loading-spinner').classList.add('hidden');
+                document.getElementById('error-card').classList.remove('hidden');
+                document.getElementById('error-text').textContent = 'Error connecting to Trainer Webhook.';
+            }
         });
     }
 
@@ -6492,14 +7830,31 @@
         const selector = document.getElementById('trainer-season-selector');
         if (selector) {
             selector.innerHTML = '';
-            const list = data.temporadasDisponibles || ["2026"];
+            let rawList = [];
+            if (Array.isArray(data.temporadasDisponibles) && data.temporadasDisponibles.length > 0) {
+                rawList = data.temporadasDisponibles;
+            } else if (Array.isArray(data.temporadas_disponibles) && data.temporadas_disponibles.length > 0) {
+                rawList = data.temporadas_disponibles;
+            } else if (Array.isArray(data.temporadas) && data.temporadas.length > 0) {
+                rawList = data.temporadas;
+            }
+            const activeTrainerYear = String(selectedTrainerSeason || data.temporada || '2026');
+            let list = rawList.map(s => String(s).trim()).filter(Boolean);
+            if (!list.includes(activeTrainerYear)) {
+                list.unshift(activeTrainerYear);
+            }
+            if (list.length === 0) list = ["2026"];
+
             list.forEach(y => {
                 const opt = document.createElement('option');
                 opt.value = y;
                 opt.textContent = y;
-                if (y === selectedTrainerSeason) opt.selected = true;
+                if (String(y) === String(selectedTrainerSeason) || String(y) === String(activeTrainerYear)) opt.selected = true;
                 selector.appendChild(opt);
             });
+            if (!selector.value && list.length > 0) {
+                selector.value = list[0];
+            }
         }
 
         // KPIs
@@ -6509,7 +7864,7 @@
         document.getElementById('kpi-total-regatas').textContent = kpis.total_regatas || 0;
         
         // Rows with alert > 13
-        const inactiveCount = (data.equipo || []).filter(r => r.alerta_inactividad > 13).length;
+        const inactiveCount = (data.equipo || []).filter(r => r.alerta_inactividad >= 13).length;
         document.getElementById('kpi-remeros-sin-peso').textContent = inactiveCount;
 
         // Próxima Regata KPI calculation
@@ -6903,7 +8258,7 @@
             let rowClass = 'hover:bg-white/5';
             const indicatorBar = '<div class="absolute left-0 top-2 bottom-2 w-1 bg-yellow-500 rounded-r shadow-[0_0_8px_rgba(234,179,8,0.5)]"></div>';
             
-            if (r.alerta_inactividad > 13) {
+            if (r.alerta_inactividad >= 13) {
                 rowClass = 'bg-yellow-950/20 text-yellow-100 hover:bg-yellow-900/10';
             } else if (r.tiene_cuenta === false) {
                 rowClass = 'bg-red-950/15 text-red-100 hover:bg-red-900/10';
@@ -7209,7 +8564,7 @@
             let rowClass = 'hover:bg-white/5';
             const indicatorBar = '<div class="absolute left-0 top-2 bottom-2 w-1 bg-yellow-500 rounded-r shadow-[0_0_8px_rgba(234,179,8,0.5)]"></div>';
             
-            if (r.alerta_inactividad > 13) {
+            if (r.alerta_inactividad >= 13) {
                 rowClass = 'bg-yellow-950/20 text-yellow-100 hover:bg-yellow-900/10';
             } else if (r.tiene_cuenta === false) {
                 rowClass = 'bg-red-950/15 text-red-100 hover:bg-red-900/10';
@@ -7237,10 +8592,16 @@
                     <td class="py-4 px-3 sm:px-4 text-center text-gray-300 font-mono text-sm sm:text-base">${lastDate}</td>
                     <td class="py-4 px-3 sm:px-4 text-center font-bold text-yellow-500 font-mono text-sm sm:text-base">${alertText}</td>
                     <td class="py-4 px-3 sm:px-4 text-right">
-                        <button onclick="openRowerWeightChartModal('${rId}', '${r.nombre.replace(/'/g, "\\'")}', '${r.foto_url}')" class="bg-yellow-500/10 hover:bg-yellow-500 text-yellow-500 hover:text-black border border-yellow-500/20 px-3 py-1.5 rounded text-xs tracking-wider uppercase inline-flex items-center gap-1.5 transition-all duration-200 font-bold" title="Ver gráfica de peso">
-                            <span class="material-symbols-outlined text-sm">trending_up</span>
-                            <span data-text-es="VER GRÁFICA" data-text-eu="GRAFIKOA IKUSI">GRÁFICA</span>
-                        </button>
+                        <div class="flex items-center justify-end gap-2 flex-wrap">
+                            <button onclick="openRowerWeightChartModal('${rId}', '${r.nombre.replace(/'/g, "\\'")}', '${r.foto_url}')" class="bg-yellow-500/10 hover:bg-yellow-500 text-yellow-500 hover:text-black border border-yellow-500/20 px-3 py-1.5 rounded text-xs tracking-wider uppercase inline-flex items-center gap-1.5 transition-all duration-200 font-bold" title="Ver gráfica de peso">
+                                <span class="material-symbols-outlined text-sm">trending_up</span>
+                                <span data-text-es="VER GRÁFICA" data-text-eu="GRAFIKOA IKUSI">GRÁFICA</span>
+                            </button>
+                            <button onclick="startAdminImpersonation('${rId}', '${escapeJsStr(r.nombre)}', '${escapeJsStr(getEmail(r))}', '${escapeJsStr(r.rol || 'Remero')}', '${escapeJsStr(r.foto_url || '')}')" class="bg-amber-500/10 hover:bg-amber-500 text-amber-400 hover:text-black border border-amber-500/30 px-2.5 py-1.5 rounded text-xs tracking-wider uppercase inline-flex items-center gap-1 transition-all duration-200 font-bold cursor-pointer" title="Ver interfaz real como este remero">
+                                <span class="material-symbols-outlined text-sm">visibility</span>
+                                <span data-text-es="VER PERFIL" data-text-eu="PERFILA IKUSI">PERFIL</span>
+                            </button>
+                        </div>
                     </td>
                 </tr>
             `;
@@ -7421,15 +8782,423 @@
         container.innerHTML = html;
     }
 
+    function getSimulatorRowerId(r) {
+        if (!r) return '';
+        return String(r.remero_id || r.plantilla_id || r.remero_record_id || r.record_id || r.id || r.id_unico || r.nombre || '').trim();
+    }
+
+    function findSimulatorRower(crew, idOrName) {
+        if (!crew || !idOrName) return null;
+        const target = String(idOrName).toLowerCase().trim();
+        return crew.find(r => {
+            if (!r) return false;
+            const candidates = [
+                r.remero_id,
+                r.plantilla_id,
+                r.remero_record_id,
+                r.record_id,
+                r.id,
+                r.id_unico,
+                r.nombre
+            ];
+            return candidates.some(val => val && String(val).toLowerCase().trim() === target);
+        });
+    }
+
+    let simulatorRosterMode = 'all'; // 'all', 'training', 'regata'
+    let selectedSimulatorTrainingId = '';
+    let selectedSimulatorRegataId = '';
+
+    function getSimulatorTrainingConfirmedRowers(session, crew = []) {
+        if (!session) return [];
+        const confirmedSet = new Set();
+        if (Array.isArray(session.si_lista)) {
+            session.si_lista.forEach(n => { if (typeof n === 'string' && n.trim()) confirmedSet.add(n.trim().toLowerCase()); });
+        }
+        let rawConfirmados = session.remeros_confirmados || session.asistencias || session.confirmaciones || session.respuestas || session.remeros || session.asistencia_remeros || [];
+        if (typeof rawConfirmados === 'string') {
+            try { rawConfirmados = JSON.parse(rawConfirmados); } catch (e) {}
+        }
+        if (Array.isArray(rawConfirmados)) {
+            rawConfirmados.forEach(r => {
+                if (!r) return;
+                if (typeof r === 'string') {
+                    if (r.trim()) confirmedSet.add(r.trim().toLowerCase());
+                    return;
+                }
+                const val = (r.asistencia || r.estado || r.respuesta || r.confirmacion || r.valor || '').toString().toLowerCase();
+                let rName = (r.nombre || r.remero || r.remero_nombre || r.usuario || r.name || (r.id_unico ? r.id_unico.split(' - ')[0] : '') || '').trim().toLowerCase();
+                if (val === 'si' || val === 'sí' || val === 'yes' || val === 'confirmado' || (!val && rName)) {
+                    if (rName) confirmedSet.add(rName);
+                    if (r.id) confirmedSet.add(String(r.id).toLowerCase());
+                    if (r.remero_id) confirmedSet.add(String(r.remero_id).toLowerCase());
+                }
+            });
+        }
+        const sId = String(session.id_entrenamiento || session.id || session.record_id || session.entrenamiento_id || '');
+        if (Array.isArray(crew)) {
+            crew.forEach(m => {
+                if (!m) return;
+                const asistList = m.asistencias || m.asistencias_entrenamiento || [];
+                if (Array.isArray(asistList)) {
+                    const hasSi = asistList.some(a => {
+                        if (!a) return false;
+                        const aId = String(a.id_entrenamiento || a.entrenamiento_id || a.id_calendario || a.id || '');
+                        const val = (a.asistencia || a.estado || '').toString().toLowerCase();
+                        return aId && sId && aId === sId && (val === 'si' || val === 'sí' || val === 'yes');
+                    });
+                    if (hasSi && m.nombre) confirmedSet.add(m.nombre.trim().toLowerCase());
+                }
+            });
+        }
+        return (Array.isArray(crew) ? crew : []).filter(r => {
+            if (!r) return false;
+            const name = (r.nombre || '').trim().toLowerCase();
+            const id = (r.remero_id || r.plantilla_id || r.id || '').toString().toLowerCase();
+            return confirmedSet.has(name) || (id && confirmedSet.has(id));
+        });
+    }
+
+    function getSimulatorActiveCrewPool() {
+        const fullTeam = (typeof trainerDataCache !== 'undefined' && trainerDataCache && Array.isArray(trainerDataCache.equipo) && trainerDataCache.equipo.length > 0)
+            ? trainerDataCache.equipo
+            : ((typeof currentCrewData !== 'undefined' && Array.isArray(currentCrewData) && currentCrewData.length > 0)
+                ? currentCrewData
+                : ((window.dashboardData && Array.isArray(window.dashboardData.equipo)) ? window.dashboardData.equipo : []));
+
+        if (simulatorRosterMode === 'all') {
+            return fullTeam;
+        }
+
+        if (simulatorRosterMode === 'training') {
+            const trainings = (trainerDataCache && Array.isArray(trainerDataCache.entrenamientos)) ? trainerDataCache.entrenamientos : [];
+            const session = trainings.find(s => String(s.id_entrenamiento || s.id || s.record_id || s.entrenamiento_id) === String(selectedSimulatorTrainingId));
+            if (!session) return [];
+
+            return getSimulatorTrainingConfirmedRowers(session, fullTeam);
+        }
+
+        if (simulatorRosterMode === 'regata') {
+            const regataId = String(selectedSimulatorRegataId);
+            if (!regataId) return fullTeam;
+
+            return fullTeam.filter(r => {
+                const asistencias = r.asistencias || [];
+                return asistencias.some(a => {
+                    const aId = String(a.id_calendario || a.id || '');
+                    const val = (a.asistencia || '').toString().toLowerCase();
+                    return aId === regataId && (val === 'si' || val === 'sí' || val === 'yes');
+                });
+            });
+        }
+
+        return fullTeam;
+    }
+
+    function initSimulatorFilters() {
+        const trainingSelect = document.getElementById('sim-training-select');
+        const regataSelect = document.getElementById('sim-regata-select');
+
+        if (trainingSelect) {
+            const trainings = (trainerDataCache && Array.isArray(trainerDataCache.entrenamientos)) ? trainerDataCache.entrenamientos : [];
+            const fullCrew = (trainerDataCache && Array.isArray(trainerDataCache.equipo)) ? trainerDataCache.equipo : [];
+            // Filtrar únicamente los 3 últimos entrenamientos de agua ordenados por fecha más reciente
+            const waterSessions = trainings.filter(s => {
+                if (!s) return false;
+                const tipo = (s.tipo_sesion || s.tipo || s.categoria || s.categoria_sesion || s.modalidad || '').toString().toLowerCase();
+                return tipo.includes('agua') || tipo.includes('ambas');
+            }).sort((a, b) => new Date(b.fecha || 0) - new Date(a.fecha || 0)).slice(0, 3);
+
+            if (waterSessions.length === 0) {
+                trainingSelect.innerHTML = `<option value="">${typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Ez dago ur/biak entrenamendurik eskuragarri' : 'No hay entrenamientos de agua/ambas disponibles'}</option>`;
+                selectedSimulatorTrainingId = '';
+            } else {
+                trainingSelect.innerHTML = waterSessions.map(s => {
+                    const id = s.id_entrenamiento || s.id || s.record_id || s.entrenamiento_id || '';
+                    const fechaStr = formatTrainingDateTime(s.fecha);
+                    const tipo = (s.tipo_sesion || s.tipo || 'Agua').toUpperCase();
+                    const notas = s.notas ? ` - ${s.notas}` : '';
+                    
+                    const confirmedRowers = getSimulatorTrainingConfirmedRowers(s, fullCrew);
+                    let siCount = confirmedRowers.length;
+                    if (siCount === 0) {
+                        if (typeof s.count_si === 'number') siCount = s.count_si;
+                        else if (typeof s.si === 'number') siCount = s.si;
+                        else if (s.count_si && !isNaN(parseInt(s.count_si))) siCount = parseInt(s.count_si);
+                        else if (s.si && !isNaN(parseInt(s.si))) siCount = parseInt(s.si);
+                    }
+                    const labelConfirmados = typeof currentLang !== 'undefined' && currentLang === 'eu' ? `${siCount} baieztatuta` : `${siCount} confirmados`;
+                    return `<option value="${id}">🚣 [${tipo}] ${fechaStr}${notas} (${labelConfirmados})</option>`;
+                }).join('');
+
+                if (!selectedSimulatorTrainingId || !waterSessions.some(s => String(s.id_entrenamiento || s.id || s.record_id || s.entrenamiento_id) === String(selectedSimulatorTrainingId))) {
+                    selectedSimulatorTrainingId = String(waterSessions[0].id_entrenamiento || waterSessions[0].id || waterSessions[0].record_id || waterSessions[0].entrenamiento_id || '');
+                }
+                trainingSelect.value = selectedSimulatorTrainingId;
+            }
+        }
+
+        if (regataSelect) {
+            const cal = (trainerDataCache && Array.isArray(trainerDataCache.calendario)) ? trainerDataCache.calendario : [];
+            const races = cal.slice().sort((a, b) => new Date(a.fecha || 0) - new Date(b.fecha || 0));
+
+            if (races.length === 0) {
+                regataSelect.innerHTML = `<option value="">${typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Ez dago estropadarik egutegian' : 'No hay regatas en el calendario'}</option>`;
+                selectedSimulatorRegataId = '';
+            } else {
+                regataSelect.innerHTML = races.map(r => {
+                    const id = r.id_calendario || r.id || '';
+                    const fechaStr = formatCalendarRaceDate(r.fecha);
+                    const nombre = r.nombre_corto || r.regata || r.nombre || 'Regata';
+                    const lugar = r.lugar ? ` (${r.lugar})` : '';
+                    
+                    const crew = (trainerDataCache && Array.isArray(trainerDataCache.equipo)) ? trainerDataCache.equipo : [];
+                    const siCount = crew.filter(m => (m.asistencias || []).some(a => String(a.id_calendario || a.id) === String(id) && ((a.asistencia||'').toLowerCase() === 'si' || (a.asistencia||'').toLowerCase() === 'sí'))).length;
+                    const labelConfirmados = typeof currentLang !== 'undefined' && currentLang === 'eu' ? `${siCount} baieztatuta` : `${siCount} confirmados`;
+                    return `<option value="${id}">🏁 [REGATA] ${fechaStr} - ${nombre}${lugar} (${labelConfirmados})</option>`;
+                }).join('');
+
+                if (!selectedSimulatorRegataId || !races.some(r => String(r.id_calendario || r.id) === String(selectedSimulatorRegataId))) {
+                    selectedSimulatorRegataId = String(races[0].id_calendario || races[0].id || '');
+                }
+                regataSelect.value = selectedSimulatorRegataId;
+            }
+        }
+    }
+
+    function setSimulatorRosterMode(mode) {
+        simulatorRosterMode = mode;
+        const btnAll = document.getElementById('sim-mode-btn-all');
+        const btnTraining = document.getElementById('sim-mode-btn-training');
+        const btnRegata = document.getElementById('sim-mode-btn-regata');
+        const trainingContainer = document.getElementById('sim-training-select-container');
+        const regataContainer = document.getElementById('sim-regata-select-container');
+
+        const activeClass = 'px-3 py-1.5 rounded-md text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 bg-yellow-500 text-black shadow-md cursor-pointer';
+        const inactiveClass = 'px-3 py-1.5 rounded-md text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 text-gray-400 hover:text-white hover:bg-white/5 cursor-pointer';
+
+        if (btnAll) btnAll.className = mode === 'all' ? activeClass : inactiveClass;
+        if (btnTraining) btnTraining.className = mode === 'training' ? activeClass : inactiveClass;
+        if (btnRegata) btnRegata.className = mode === 'regata' ? activeClass : inactiveClass;
+
+        if (trainingContainer) {
+            if (mode === 'training') trainingContainer.classList.remove('hidden');
+            else trainingContainer.classList.add('hidden');
+        }
+        if (regataContainer) {
+            if (mode === 'regata') regataContainer.classList.remove('hidden');
+            else regataContainer.classList.add('hidden');
+        }
+
+        renderSimulatorBoards(trainerDataCache.equipo || []);
+    }
+
+    function onSimulatorTrainingChange(id) {
+        selectedSimulatorTrainingId = id;
+        renderSimulatorBoards(trainerDataCache.equipo || []);
+    }
+
+    function onSimulatorRegataChange(id) {
+        selectedSimulatorRegataId = id;
+        renderSimulatorBoards(trainerDataCache.equipo || []);
+    }
+
+    function updateSimulatorQuorumBadge(totalConfirmed) {
+        const badge = document.getElementById('sim-quorum-badge');
+        const textEl = document.getElementById('sim-quorum-text');
+        if (!badge || !textEl) return;
+
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+
+        if (totalConfirmed >= 14) {
+            badge.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold border flex items-center gap-2 bg-green-950/50 border-green-500/40 text-green-400 shadow-sm';
+            textEl.textContent = isEu
+                ? `🟢 ${totalConfirmed} arraunlari baieztatuta (Trainera osoa: 14 behar dira)`
+                : `🟢 ${totalConfirmed} remeros confirmados (Trainera completa: 14 necesarios)`;
+        } else {
+            const faltan = 14 - totalConfirmed;
+            badge.className = 'px-3 py-1.5 rounded-lg text-xs font-mono font-bold border flex items-center gap-2 bg-amber-950/70 border-amber-500/60 text-amber-300 shadow-[0_0_8px_rgba(245,158,11,0.2)] animate-pulse';
+            textEl.textContent = isEu
+                ? `⚠️ ${totalConfirmed} arraunlari baieztatuta (${faltan} falta dira 14 tolesturak betetzeko)`
+                : `⚠️ ${totalConfirmed} remeros confirmados (Faltan ${faltan} para completar 14 bancadas)`;
+        }
+    }
+
+    function autoAlignConfirmedCrew() {
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        const activePool = getSimulatorActiveCrewPool();
+        if (!activePool || activePool.length === 0) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 right-5 z-50 bg-red-600 text-white text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300';
+            toast.textContent = isEu 
+                ? 'EZ DAGO ARRAUNLARIRIK ESKURAGARRI HAUTATUTAKO DEIALDIAN' 
+                : 'NO HAY REMEROS DISPONIBLES EN LA CONVOCATORIA SELECCIONADA';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-10', 'opacity-0'), 50);
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+            return;
+        }
+
+        // Reset current seats in memory & storage
+        SEAT_DEFS.forEach(s => {
+            localStorage.removeItem(`lineup-seat-${s.id}`);
+            lineupState[s.id] = null;
+        });
+
+        const usedIds = new Set();
+        const getScore = r => parseFloat(r.pilar_a || r.vatios_2000m || r.vatios || 0) || 50;
+
+        const isPatronRower = r => {
+            const pos = (r.posicion || '').toLowerCase().trim();
+            return pos.includes('patron') || pos.includes('patroia') || pos === 'p';
+        };
+
+        const isProaRower = r => {
+            const pos = (r.posicion || '').toLowerCase().trim();
+            return pos.includes('proa') || pos.includes('proel');
+        };
+
+        const isBaborRower = r => {
+            const pos = (r.posicion || '').toLowerCase().trim();
+            return pos.includes('babor') || pos === 'b';
+        };
+
+        const isEstriborRower = r => {
+            const pos = (r.posicion || '').toLowerCase().trim();
+            return pos.includes('estribor') || pos === 'e';
+        };
+
+        // 1. Assign Patrón (prefer specialized patron)
+        const patronCandidate = activePool.find(r => isPatronRower(r));
+        if (patronCandidate) {
+            const pId = getSimulatorRowerId(patronCandidate);
+            lineupState['patron'] = pId;
+            localStorage.setItem('lineup-seat-patron', pId);
+            usedIds.add(pId);
+        }
+
+        // 2. Assign Proa (prefer specialized proel)
+        const proaCandidate = activePool.find(r => !usedIds.has(getSimulatorRowerId(r)) && isProaRower(r));
+        if (proaCandidate) {
+            const prId = getSimulatorRowerId(proaCandidate);
+            lineupState['proa'] = prId;
+            localStorage.setItem('lineup-seat-proa', prId);
+            usedIds.add(prId);
+        }
+
+        // 3. Pool remaining candidates by lateral preference sorted by score
+        const availablePool = activePool.slice().sort((a, b) => getScore(b) - getScore(a));
+
+        const baborCandidates = availablePool.filter(r => {
+            const id = getSimulatorRowerId(r);
+            return !usedIds.has(id) && isBaborRower(r) && !isEstriborRower(r);
+        });
+
+        const estriborCandidates = availablePool.filter(r => {
+            const id = getSimulatorRowerId(r);
+            return !usedIds.has(id) && isEstriborRower(r) && !isBaborRower(r);
+        });
+
+        const versatileCandidates = availablePool.filter(r => {
+            const id = getSimulatorRowerId(r);
+            return !usedIds.has(id) && ((isBaborRower(r) && isEstriborRower(r)) || (!isBaborRower(r) && !isEstriborRower(r)));
+        });
+
+        // Fill Babor seats (1b to 6b)
+        for (let i = 1; i <= 6; i++) {
+            const seatId = `${i}b`;
+            const candidate = baborCandidates.find(r => !usedIds.has(getSimulatorRowerId(r)))
+                || versatileCandidates.find(r => !usedIds.has(getSimulatorRowerId(r)))
+                || availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)) && !isPatronRower(r))
+                || availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)));
+            if (candidate) {
+                const cId = getSimulatorRowerId(candidate);
+                lineupState[seatId] = cId;
+                localStorage.setItem(`lineup-seat-${seatId}`, cId);
+                usedIds.add(cId);
+            }
+        }
+
+        // Fill Estribor seats (1e to 6e)
+        for (let i = 1; i <= 6; i++) {
+            const seatId = `${i}e`;
+            const candidate = estriborCandidates.find(r => !usedIds.has(getSimulatorRowerId(r)))
+                || versatileCandidates.find(r => !usedIds.has(getSimulatorRowerId(r)))
+                || availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)) && !isPatronRower(r))
+                || availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)));
+            if (candidate) {
+                const cId = getSimulatorRowerId(candidate);
+                lineupState[seatId] = cId;
+                localStorage.setItem(`lineup-seat-${seatId}`, cId);
+                usedIds.add(cId);
+            }
+        }
+
+        // Fill Proa if not yet assigned
+        if (!lineupState['proa']) {
+            const candidate = versatileCandidates.find(r => !usedIds.has(getSimulatorRowerId(r)))
+                || availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)) && !isPatronRower(r))
+                || availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)));
+            if (candidate) {
+                const prId = getSimulatorRowerId(candidate);
+                lineupState['proa'] = prId;
+                localStorage.setItem('lineup-seat-proa', prId);
+                usedIds.add(prId);
+            }
+        }
+
+        // Fill Patrón if not yet assigned and someone is left
+        if (!lineupState['patron']) {
+            const candidate = availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)));
+            if (candidate) {
+                const pId = getSimulatorRowerId(candidate);
+                lineupState['patron'] = pId;
+                localStorage.setItem('lineup-seat-patron', pId);
+                usedIds.add(pId);
+            }
+        }
+
+        const crewData = (typeof trainerDataCache !== 'undefined' && trainerDataCache && Array.isArray(trainerDataCache.equipo) && trainerDataCache.equipo.length > 0)
+            ? trainerDataCache.equipo
+            : ((typeof currentCrewData !== 'undefined' && Array.isArray(currentCrewData) && currentCrewData.length > 0)
+                ? currentCrewData
+                : ((window.dashboardData && Array.isArray(window.dashboardData.equipo)) ? window.dashboardData.equipo : []));
+
+        renderSimulatorBoards(crewData);
+
+        const totalAssigned = Object.values(lineupState).filter(Boolean).length;
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-5 right-5 z-50 bg-yellow-500 text-black text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300 flex items-center gap-2';
+        
+        if (totalAssigned >= 14) {
+            toast.innerHTML = `<span class="material-symbols-outlined text-base">bolt</span><span>${isEu ? '14 ARRAUNLARI ONENAK LERROKATUTA (TRAINERA OSOA)' : 'TOP 14 ALINEADOS CON ÉXITO (TRAINERA COMPLETA)'}</span>`;
+        } else {
+            const faltan = 14 - totalAssigned;
+            toast.innerHTML = `<span class="material-symbols-outlined text-base">info</span><span>${isEu ? `${totalAssigned} ARRAUNLARI LERROKATUTA (${faltan} FALTA DIRA)` : `${totalAssigned} REMEROS ALINEADOS (FALTAN ${faltan} PARA COMPLETAR)`}</span>`;
+        }
+        document.body.appendChild(toast);
+        setTimeout(() => toast.classList.remove('translate-y-10', 'opacity-0'), 50);
+        setTimeout(() => {
+            toast.classList.add('translate-y-10', 'opacity-0');
+            setTimeout(() => toast.remove(), 300);
+        }, 3200);
+    }
+
     // Load state from local storage and render simulator
     function renderTrainerSimulator(crew) {
+        // Initialize simulator filters & dropdowns
+        initSimulatorFilters();
+
         // Load lineage state map
         lineupState = {};
         SEAT_DEFS.forEach(s => {
             const savedVal = localStorage.getItem(`lineup-seat-${s.id}`);
             if (savedVal) {
-                const matched = crew.find(r => (r.remero_id === savedVal || r.plantilla_id === savedVal || r.nombre === savedVal));
-                if (matched) lineupState[s.id] = matched.remero_id || matched.plantilla_id;
+                const matched = findSimulatorRower(crew, savedVal);
+                if (matched) lineupState[s.id] = getSimulatorRowerId(matched);
             }
         });
 
@@ -7490,6 +9259,8 @@
     }
 
     function renderSimulatorBoards(crew) {
+        const activeCrewPool = getSimulatorActiveCrewPool();
+
         // Clear all seat dropzones first
         SEAT_DEFS.forEach(s => {
             const el = document.getElementById(`dropzone-${s.id}`);
@@ -7497,14 +9268,27 @@
 
             const assignedId = lineupState[s.id];
             if (assignedId) {
-                const r = crew.find(rower => (rower.remero_id === assignedId || rower.plantilla_id === assignedId));
+                const r = findSimulatorRower(crew, assignedId);
                 if (r) {
                     const anomaly = getSeatAnomaly(r, s.id);
                     const ageVal = getRowerAge(r);
                     const isUnder45 = ageVal < 45;
-                    const borderClass = anomaly 
+                    const isConfirmedInActivePool = activeCrewPool.some(cand => findSimulatorRower([cand], assignedId));
+                    
+                    let borderClass = anomaly 
                         ? 'border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.35)]' 
                         : (isUnder45 ? 'border-amber-500/80 shadow-[0_0_10px_rgba(245,158,11,0.25)]' : 'border-yellow-500/50 hover:border-yellow-500');
+                    
+                    if (!isConfirmedInActivePool && simulatorRosterMode !== 'all') {
+                        borderClass = 'border-red-500/80 bg-red-950/40 shadow-[0_0_10px_rgba(239,68,68,0.4)]';
+                    }
+
+                    const notConfirmedWarningHtml = (!isConfirmedInActivePool && simulatorRosterMode !== 'all') ? `
+                        <span class="inline-flex items-center gap-0.5 text-[9px] font-mono font-black text-red-300 bg-red-950/90 border border-red-500/70 px-1.5 py-0.2 rounded shadow-sm shrink-0 ml-1 inline-block align-middle" title="${typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Ez du parte-hartzea baieztatu' : 'No ha confirmado asistencia'}">
+                            <span class="material-symbols-outlined text-[11px] text-red-400">person_off</span>${typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'EZ BAIEZTATUA' : 'NO CONFIRMADO'}
+                        </span>
+                    ` : '';
+
                     const nameColorClass = anomaly ? 'text-red-400 font-black' : (isUnder45 ? 'text-amber-200 font-black' : 'text-white');
                     const badgeClass = anomaly ? 'bg-red-500/10 border-red-500/30 text-red-400' : 'bg-yellow-500/5 border-yellow-500/10 text-yellow-400';
                     const labelClass = anomaly ? 'text-red-500' : 'text-yellow-500/60';
@@ -7524,13 +9308,14 @@
                         : (isUnder45 ? `<span class="text-[8px] sm:text-[9px] text-amber-400 block font-bold uppercase tracking-wider mt-1 font-mono flex items-center gap-0.5"><span class="material-symbols-outlined text-[10px]">warning</span>${currentLang === 'eu' ? '<45 URTE' : '<45 AÑOS'}</span>` : '');
 
                     el.innerHTML = `
-                        <div draggable="true" ondragstart="handleDragStart(event, '${r.remero_id || r.plantilla_id}', '${s.id}')" class="bg-black/95 border ${borderClass} p-2 sm:p-2.5 rounded-lg shadow-xl flex items-center gap-2 sm:gap-3 cursor-grab active:cursor-grabbing transition-all w-full h-full text-left relative overflow-hidden group">
+                        <div draggable="true" ondragstart="handleDragStart(event, '${getSimulatorRowerId(r)}', '${s.id}')" class="bg-black/95 border ${borderClass} p-2 sm:p-2.5 rounded-lg shadow-xl flex items-center gap-2 sm:gap-3 cursor-grab active:cursor-grabbing transition-all w-full h-full text-left relative overflow-hidden group">
                             <img src="${r.foto_url}" class="h-11 w-11 sm:h-12 sm:w-12 rounded-full object-cover border-2 ${anomaly ? 'border-red-500/50' : (isUnder45 ? 'border-amber-500/60' : 'border-yellow-500/30')} shadow-md flex-shrink-0" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                             <div class="flex-grow min-w-0">
                                 <div class="flex items-center gap-1 flex-wrap">
                                     <span class="font-extrabold text-[11px] sm:text-xs md:text-sm ${nameColorClass} block uppercase truncate leading-tight tracking-wide">${r.nombre}</span>
                                     ${warningIconHtml}
                                     ${under45BadgeHtml}
+                                    ${notConfirmedWarningHtml}
                                 </div>
                                 <span class="text-[9px] sm:text-[10px] md:text-xs text-gray-300 block leading-tight mt-1 font-mono">${r.altura}cm | ${r.ultimo_peso || '-'}kg | <span class="${isUnder45 ? 'text-amber-400 font-bold' : ''}">${ageVal} ${currentLang === 'eu' ? 'urte' : 'años'}</span></span>
                                 ${alertTagHtml}
@@ -7553,9 +9338,9 @@
             el.classList.add('border-dashed');
         });
 
-        // Filter available rowers (those not placed in any seat)
-        const placedIds = Object.values(lineupState);
-        const availableRowers = crew.filter(r => !placedIds.includes(r.remero_id || r.plantilla_id));
+        // Filter available rowers (those in activeCrewPool not placed in any seat)
+        const placedIds = Object.values(lineupState).filter(Boolean);
+        const availableRowers = activeCrewPool.filter(r => !placedIds.some(pId => findSimulatorRower([r], pId)));
         availableRowers.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
         
         // Dynamic Bancada Alert Stylings (>= 15kg difference warning)
@@ -7573,8 +9358,8 @@
             let bDiff = 0;
 
             if (baborRowerId && estriborRowerId) {
-                const rowerBabor = crew.find(rower => (rower.remero_id === baborRowerId || rower.plantilla_id === baborRowerId));
-                const rowerEstribor = crew.find(rower => (rower.remero_id === estriborRowerId || rower.plantilla_id === estriborRowerId));
+                const rowerBabor = findSimulatorRower(crew, baborRowerId);
+                const rowerEstribor = findSimulatorRower(crew, estriborRowerId);
 
                 if (rowerBabor && rowerEstribor) {
                     const w_b = parseFloat(rowerBabor.ultimo_peso) || 0;
@@ -7613,6 +9398,7 @@
             }
         }
 
+        updateSimulatorQuorumBadge(activeCrewPool.length);
         renderSimulatorAvailableRoster(availableRowers);
     }
 
@@ -7621,7 +9407,7 @@
         if (!container) return;
 
         if (list.length === 0) {
-            container.innerHTML = `<div class="text-center text-gray-600 py-6 text-xs italic font-mono uppercase">Todo el plantel asignado</div>`;
+            container.innerHTML = `<div class="text-center text-gray-600 py-6 text-xs italic font-mono uppercase">${typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Ez dago arraunlari eskuragarririk' : 'No hay remeros disponibles'}</div>`;
             return;
         }
 
@@ -7640,7 +9426,7 @@
             ` : '';
 
             return `
-                <div draggable="true" ondragstart="handleDragStart(event, '${r.remero_id || r.plantilla_id}', 'available')" class="bg-black/60 border ${isUnder45 ? 'border-amber-500/50 hover:border-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.15)]' : 'border-[#222] hover:border-yellow-500/50'} p-4 rounded-lg shadow-md flex items-center gap-4 cursor-grab active:cursor-grabbing transition-all select-none">
+                <div draggable="true" ondragstart="handleDragStart(event, '${getSimulatorRowerId(r)}', 'available')" class="bg-black/60 border ${isUnder45 ? 'border-amber-500/50 hover:border-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.15)]' : 'border-[#222] hover:border-yellow-500/50'} p-4 rounded-lg shadow-md flex items-center gap-4 cursor-grab active:cursor-grabbing transition-all select-none">
                     <img src="${r.foto_url}" class="h-16 w-16 rounded-full object-cover border-2 ${isUnder45 ? 'border-amber-500/60' : 'border-[#2c2c2c]'} shadow-md flex-shrink-0" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                     <div class="flex-grow min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
@@ -7659,10 +9445,11 @@
     function filterAvailableRowers(query) {
         if (!trainerDataCache) return;
         const q = query.toLowerCase().trim();
-        const placedIds = Object.values(lineupState);
-        const filtered = (trainerDataCache.equipo || []).filter(r => {
-            const matchedSearch = r.nombre.toLowerCase().includes(q);
-            const notPlaced = !placedIds.includes(r.remero_id || r.plantilla_id);
+        const placedIds = Object.values(lineupState).filter(Boolean);
+        const activePool = getSimulatorActiveCrewPool();
+        const filtered = activePool.filter(r => {
+            const matchedSearch = (r.nombre || '').toLowerCase().includes(q);
+            const notPlaced = !placedIds.some(pId => findSimulatorRower([r], pId));
             return matchedSearch && notPlaced;
         });
         filtered.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
@@ -7721,22 +9508,38 @@
 
     // Clear visual lineup
     function resetTripulacion() {
-        if (!confirm('¿Deseas vaciar la bancada actual de la trainera?')) return;
         SEAT_DEFS.forEach(s => {
             localStorage.removeItem(`lineup-seat-${s.id}`);
             lineupState[s.id] = null;
         });
-        renderSimulatorBoards(trainerDataCache.equipo || []);
+        const crewData = (typeof trainerDataCache !== 'undefined' && trainerDataCache && Array.isArray(trainerDataCache.equipo))
+            ? trainerDataCache.equipo
+            : ((window.dashboardData && Array.isArray(window.dashboardData.equipo)) ? window.dashboardData.equipo : []);
+        renderSimulatorBoards(crewData);
+
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-5 right-5 z-50 bg-yellow-500 text-black text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300';
+        toast.textContent = (typeof currentLang !== 'undefined' && currentLang === 'eu') ? 'BANCADA HUSTUTA' : 'BANCADA VACIADA';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.classList.remove('translate-y-10', 'opacity-0'), 50);
+        setTimeout(() => {
+            toast.classList.add('translate-y-10', 'opacity-0');
+            setTimeout(() => toast.remove(), 300);
+        }, 2500);
     }
 
     // Push lineup mapping to webhook
     function saveLineUpToWebhook() {
         const payload = {};
+        const crewData = (typeof trainerDataCache !== 'undefined' && trainerDataCache && Array.isArray(trainerDataCache.equipo))
+            ? trainerDataCache.equipo
+            : ((window.dashboardData && Array.isArray(window.dashboardData.equipo)) ? window.dashboardData.equipo : []);
+
         SEAT_DEFS.forEach(s => {
             const id = lineupState[s.id];
             let name = "";
-            if (id && trainerDataCache) {
-                const r = trainerDataCache.equipo.find(rower => (rower.remero_id === id || rower.plantilla_id === id));
+            if (id && crewData) {
+                const r = findSimulatorRower(crewData, id);
                 if (r) name = r.nombre;
             }
             payload[s.id] = name;
@@ -7751,11 +9554,27 @@
             })
         })
         .then(() => {
-            alert(currentLang === 'eu' ? 'Bancada ondo sinkronizatu da!' : '¡Alineación de bancada sincronizada correctamente!');
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 right-5 z-50 bg-green-500 text-black text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300';
+            toast.textContent = currentLang === 'eu' ? 'BANCADA ONDO SINKRONIZATU DA!' : '¡ALINEACIÓN SINCRONIZADA CON ÉXITO!';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-10', 'opacity-0'), 50);
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
         })
         .catch(err => {
             console.error(err);
-            alert('Error syncing boat lineup with server.');
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 right-5 z-50 bg-red-600 text-white text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300';
+            toast.textContent = 'ERROR SINCRONIZANDO BANCADA';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-10', 'opacity-0'), 50);
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
         });
     }
 
@@ -7801,7 +9620,7 @@
         SEAT_DEFS.forEach(s => {
             const id = lineupState[s.id];
             if (id) {
-                const r = trainerDataCache.equipo.find(rower => (rower.remero_id === id || rower.plantilla_id === id));
+                const r = findSimulatorRower(trainerDataCache.equipo, id);
                 if (r) {
                     const weightVal = parseFloat(r.ultimo_peso) || 0;
                     const ageVal = getRowerAge(r);
@@ -8069,33 +9888,6 @@
                 modal.querySelector('div').classList.remove('scale-95');
             }, 50);
         }
-
-        // Simultaneously save lineup to webhook in background
-        const payload = {};
-        SEAT_DEFS.forEach(s => {
-            const id = lineupState[s.id];
-            let name = "";
-            if (id) {
-                const r = trainerDataCache.equipo.find(rower => (rower.remero_id === id || rower.plantilla_id === id));
-                if (r) name = r.nombre;
-            }
-            payload[s.id] = name;
-        });
-
-        fetch('https://appia.mi-lab.es/webhook/bancada', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                trainer_email: sessionStorage.getItem('email') || 'entrenador@aizburua.eus',
-                lineup: payload
-            })
-        })
-        .then(() => {
-            console.log('Lineup synced successfully during crew check.');
-        })
-        .catch(err => {
-            console.error('Error syncing during crew check:', err);
-        });
     }
 
     function closeCrewCheckModal() {
@@ -8186,6 +9978,7 @@
             'panel-historial-regatas',
             'panel-calendario-asistencia',
             'panel-proximos-entrenamientos',
+            'panel-ergometro',
             'panel-control-peso',
             'panel-nutricion',
             'panel-avisos'
@@ -8343,7 +10136,7 @@
         // 1. Calculate stats counts
         const blockedCount = equipo.filter(r => r.cuenta_bloqueada === true).length;
         const noAccountCount = equipo.filter(r => r.tiene_cuenta === false).length;
-        const inactiveWeightCount = equipo.filter(r => r.alerta_inactividad > 13).length;
+        const inactiveWeightCount = equipo.filter(r => r.alerta_inactividad >= 13).length;
         
         const blockedCountEl = document.getElementById('admin-alert-blocked-count');
         const noAccountCountEl = document.getElementById('admin-alert-no-account-count');
@@ -8378,11 +10171,12 @@
                 // Name & Email
                 const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
                 const resumenHtml = resumenStr ? `<div class="text-[10px] text-gray-400 font-mono mt-0.5">${resumenStr}</div>` : '';
+                const detectedRowerEmail = getEmail(r);
 
                 const nameHtml = `
                     <td class="py-3 px-2">
                         <div class="font-bold text-white uppercase">${r.nombre || 'Remero'}</div>
-                        <div class="text-[10px] text-gray-500 font-mono">${r.email || ''}</div>
+                        <div class="text-[10px] text-gray-500 font-mono">${detectedRowerEmail}</div>
                         ${resumenHtml}
                     </td>
                 `;
@@ -8427,33 +10221,51 @@
                 const usuarioIdToSend = r.usuario_id || r.remero_id || r.id || '';
                 if (r.cuenta_bloqueada === true) {
                     actionBtn = `
-                        <button onclick="unblockUser('${usuarioIdToSend}', this)" class="bg-red-600 hover:bg-red-500 text-white font-extrabold uppercase text-[10px] tracking-wider px-3 py-1.5 transition-colors shadow shadow-red-600/30" data-text-es="DESBLOQUEAR" data-text-eu="DESBLOKEATU">
+                        <button onclick="unblockUser('${usuarioIdToSend}', this)" class="bg-red-600 hover:bg-red-500 text-white font-extrabold uppercase text-[10px] tracking-wider px-2.5 py-1.5 transition-colors shadow shadow-red-600/30 rounded" data-text-es="DESBLOQUEAR" data-text-eu="DESBLOKEATU">
                             ${currentLang === 'es' ? 'DESBLOQUEAR' : 'DESBLOKEATU'}
                         </button>
                     `;
                 } else if (r.tiene_cuenta === false) {
                     actionBtn = `
-                        <span class="text-gray-500 border border-gray-800 bg-gray-800/20 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider block text-center select-none" data-text-es="SIN CUENTA" data-text-eu="KONTURIK GABE">
+                        <span class="text-gray-500 border border-gray-800 bg-gray-800/20 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider block text-center select-none rounded" data-text-es="SIN CUENTA" data-text-eu="KONTURIK GABE">
                             ${currentLang === 'es' ? 'SIN CUENTA' : 'KONTURIK GABE'}
                         </span>
                     `;
                 } else if (r.tiene_cuenta === true && r.cuenta_bloqueada === false && r.cuenta_activa === true) {
                     actionBtn = `
-                        <button onclick="blockUser('${usuarioIdToSend}', this)" class="bg-[#161616] hover:bg-red-600/20 text-red-500 border border-red-600/50 font-extrabold uppercase text-[10px] tracking-wider px-3 py-1.5 transition-colors shadow" data-text-es="BLOQUEAR" data-text-eu="BLOKEATU">
+                        <button onclick="blockUser('${usuarioIdToSend}', this)" class="bg-[#161616] hover:bg-red-600/20 text-red-500 border border-red-600/50 font-extrabold uppercase text-[10px] tracking-wider px-2.5 py-1.5 transition-colors shadow rounded" data-text-es="BLOQUEAR" data-text-eu="BLOKEATU">
                             ${currentLang === 'es' ? 'BLOQUEAR' : 'BLOKEATU'}
                         </button>
                     `;
                 } else {
                     actionBtn = `
-                        <span class="text-gray-500 border border-gray-800 bg-gray-800/20 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider block text-center select-none" data-text-es="ACTIVO" data-text-eu="AKTIBOA">
+                        <span class="text-gray-500 border border-gray-800 bg-gray-800/20 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider block text-center select-none rounded" data-text-es="ACTIVO" data-text-eu="AKTIBOA">
                             ${currentLang === 'es' ? 'ACTIVO' : 'AKTIBOA'}
                         </span>
                     `;
                 }
+
+                // Impersonate / Mirror View Button
+                const targetRowerId = r.remero_record_id || r.record_id || r.remero_id || r.plantilla_id || r.id || '';
+                const cleanName = escapeJsStr(r.nombre || 'Remero');
+                const cleanEmail = escapeJsStr(detectedRowerEmail);
+                const cleanRol = escapeJsStr(r.rol || 'Remero');
+                const cleanPhoto = escapeJsStr(r.foto_url || '');
+
+                const impersonateBtn = `
+                    <button onclick="startAdminImpersonation('${targetRowerId}', '${cleanName}', '${cleanEmail}', '${cleanRol}', '${cleanPhoto}')" 
+                            class="inline-flex items-center justify-center gap-1.5 bg-yellow-500/10 hover:bg-yellow-500 text-yellow-400 hover:text-black border border-yellow-500/30 hover:border-yellow-500 font-extrabold uppercase text-[10px] tracking-wider px-2.5 py-1.5 transition-all shadow-sm rounded group cursor-pointer whitespace-nowrap" 
+                            title="${currentLang === 'es' ? 'Ver interfaz real como este usuario' : 'Erabiltzaile honen interfazea ikusi'}">
+                        <span class="material-symbols-outlined text-[14px] group-hover:scale-110 transition-transform">visibility</span>
+                        <span data-text-es="VER DASHBOARD" data-text-eu="DASHBOARDA IKUSI">${currentLang === 'es' ? 'VER DASHBOARD' : 'DASHBOARDA IKUSI'}</span>
+                    </button>
+                `;
+
                 const actionHtml = `
                     <td class="py-3 px-2 text-center">
-                        <div class="max-w-[120px] mx-auto">
+                        <div class="flex items-center justify-center gap-2 flex-wrap min-w-[210px]">
                             ${actionBtn}
+                            ${impersonateBtn}
                         </div>
                     </td>
                 `;
@@ -8498,11 +10310,12 @@
                 // Name & Email
                 const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
                 const resumenHtml = resumenStr ? `<div class="text-[10px] text-gray-400 font-mono mt-0.5">${resumenStr}</div>` : '';
+                const detectedLogEmail = getEmail(r);
 
                 const nameHtml = `
                     <td class="py-3 px-2">
                         <div class="font-bold text-white uppercase">${r.nombre || 'Remero'}</div>
-                        <div class="text-[10px] text-gray-500 font-mono">${r.email || ''}</div>
+                        <div class="text-[10px] text-gray-500 font-mono">${detectedLogEmail}</div>
                         ${resumenHtml}
                     </td>
                 `;
@@ -8634,6 +10447,158 @@
                 buttonEl.textContent = currentLang === 'es' ? 'BLOQUEAR' : 'BLOKEATU';
             }, 2000);
         });
+     }
+
+     // Safe JS string escaping helper
+     function escapeJsStr(str) {
+         if (!str) return '';
+         return String(str)
+             .replace(/\\/g, '\\\\')
+             .replace(/'/g, "\\'")
+             .replace(/"/g, '&quot;')
+             .replace(/\n/g, ' ')
+             .replace(/\r/g, '');
+     }
+
+     // Live search filter for User Management table
+     function filterAdminUsersTable(query) {
+         const q = (query || '').toLowerCase().trim();
+         const tbody = document.getElementById('admin-user-management-body');
+         if (!tbody) return;
+         const rows = tbody.querySelectorAll('tr');
+         rows.forEach(tr => {
+             const text = tr.textContent.toLowerCase();
+             tr.style.display = text.includes(q) ? '' : 'none';
+         });
+     }
+
+     let currentImpersonationTarget = null;
+
+     // Admin Support Impersonation Modal Opener
+     function openAdminImpersonationModal(targetId, targetName, targetEmail, targetRole, targetPhoto) {
+         if (!targetId || targetId === 'undefined' || targetId === 'null') {
+             const msg = currentLang === 'eu' ? 'Ezin da erabiltzailearen IDa aurkitu.' : 'No se pudo encontrar el ID de registro de este usuario.';
+             alert(msg);
+             return;
+         }
+
+         let resolvedEmail = targetEmail || '';
+         let resolvedPhoto = targetPhoto || '';
+         let resolvedRole = targetRole || 'Remero';
+
+         // If email or photo missing, inspect trainerDataCache.equipo to retrieve it
+         if ((!resolvedEmail || !resolvedPhoto) && typeof trainerDataCache === 'object' && trainerDataCache && trainerDataCache.equipo) {
+             const matched = trainerDataCache.equipo.find(r => 
+                 (r.remero_record_id === targetId || r.id === targetId || r.remero_id === targetId || r.plantilla_id === targetId || (r.nombre && r.nombre.trim().toLowerCase() === (targetName || '').trim().toLowerCase()))
+             );
+             if (matched) {
+                 if (!resolvedEmail) resolvedEmail = getEmail(matched);
+                 if (!resolvedPhoto && matched.foto_url) resolvedPhoto = matched.foto_url;
+                 if (matched.rol) resolvedRole = matched.rol;
+                 else if (matched.posicion) resolvedRole = matched.posicion;
+             }
+         }
+
+         currentImpersonationTarget = {
+             id: targetId,
+             name: targetName || 'Usuario',
+             email: resolvedEmail,
+             role: resolvedRole,
+             photo: resolvedPhoto
+         };
+
+         const modal = document.getElementById('admin-impersonation-modal');
+         if (!modal) return;
+
+         const nameEl = document.getElementById('impersonation-modal-name');
+         if (nameEl) nameEl.textContent = currentImpersonationTarget.name;
+
+         const emailEl = document.getElementById('impersonation-modal-email');
+         if (emailEl) {
+             if (currentImpersonationTarget.email) {
+                 emailEl.textContent = currentImpersonationTarget.email;
+             } else {
+                 // Display position or club role cleanly without alarming fallback
+                 emailEl.textContent = currentImpersonationTarget.role || (currentLang === 'es' ? 'Miembro del Club' : 'Klubeko Kidea');
+             }
+         }
+
+         const photoEl = document.getElementById('impersonation-modal-photo');
+         if (photoEl) {
+             photoEl.src = formatFotoUrl(currentImpersonationTarget.photo);
+         }
+
+         modal.classList.remove('hidden');
+         setTimeout(() => {
+             modal.classList.remove('opacity-0');
+             const panel = modal.querySelector('div');
+             if (panel) {
+                 panel.classList.remove('scale-95');
+                 panel.classList.add('scale-100');
+             }
+         }, 10);
+     }
+
+     function closeAdminImpersonationModal() {
+         const modal = document.getElementById('admin-impersonation-modal');
+         if (!modal) return;
+         modal.classList.add('opacity-0');
+         const panel = modal.querySelector('div');
+         if (panel) {
+             panel.classList.remove('scale-100');
+             panel.classList.add('scale-95');
+         }
+         setTimeout(() => {
+             modal.classList.add('hidden');
+         }, 300);
+     }
+
+     function executeAdminImpersonation(chosenRole) {
+         if (!currentImpersonationTarget) return;
+
+         const target = currentImpersonationTarget;
+
+         // Save Admin original session backup if not already saved
+         if (!sessionStorage.getItem('is_impersonating')) {
+             const adminBackup = {
+                 rol: sessionStorage.getItem('rol') || 'Admin',
+                 email: sessionStorage.getItem('email') || '',
+                 remero_record_id: sessionStorage.getItem('remero_record_id') || '',
+                 usuario_id: sessionStorage.getItem('usuario_id') || '',
+                 nombre: sessionStorage.getItem('nombre') || '',
+                 foto_url: sessionStorage.getItem('foto_url') || '',
+                 return_url: 'dashboard-admin.html'
+             };
+             sessionStorage.setItem('admin_impersonator_backup', JSON.stringify(adminBackup));
+         }
+
+         sessionStorage.setItem('is_impersonating', 'true');
+         sessionStorage.setItem('impersonated_target_name', target.name);
+         sessionStorage.setItem('impersonated_target_email', target.email);
+         sessionStorage.setItem('impersonated_target_role', chosenRole);
+
+         // Set target user credentials in sessionStorage
+         const isTrainer = (chosenRole === 'Entrenador');
+         sessionStorage.setItem('rol', isTrainer ? 'Entrenador' : 'Remero');
+         sessionStorage.setItem('remero_record_id', target.id);
+         sessionStorage.setItem('usuario_id', target.id);
+         sessionStorage.setItem('nombre', target.name);
+         sessionStorage.setItem('email', target.email);
+         if (target.photo) {
+             sessionStorage.setItem('foto_url', target.photo);
+         }
+
+         // Redirect to the corresponding dashboard
+         if (isTrainer) {
+             window.location.href = 'dashboard-entrenador.html';
+         } else {
+             window.location.href = 'dashboard-remero.html';
+         }
+     }
+
+     // Alias launcher function
+     function startAdminImpersonation(targetId, targetName, targetEmail, targetRole, targetPhoto) {
+         openAdminImpersonationModal(targetId, targetName, targetEmail, targetRole, targetPhoto);
      }
 
      function submitAltaRemero(event) {
@@ -8799,6 +10764,341 @@
             </div>
         </div>
     `);
+
+    // ==========================================
+    // TAREAS PENDIENTES & ALERTA DE INICIO (REMEROS / MIS DATOS)
+    // ==========================================
+    function checkPendingTasks(autoOpen = true, customData = null) {
+        const data = customData || (typeof remeroDataCache !== 'undefined' && remeroDataCache ? remeroDataCache : (window.dashboardData || null));
+        if (!data) return;
+
+        const userEmail = sessionStorage.getItem('email') || (data.remero && data.remero.email) || 'admin';
+        const userKey = userEmail.toLowerCase().trim();
+
+        // 1. Avisos sin leer
+        const rawNotices = Array.isArray(data.avisos) 
+            ? data.avisos 
+            : ((typeof trainerDataCache !== 'undefined' && trainerDataCache && Array.isArray(trainerDataCache.avisos)) ? trainerDataCache.avisos : []);
+        
+        let readNoticeIds = [];
+        const storedRaw = localStorage.getItem('aizburua_read_avisos_' + userKey);
+        const hasExistingStore = storedRaw !== null;
+        if (hasExistingStore) {
+            try {
+                readNoticeIds = JSON.parse(storedRaw) || [];
+            } catch(e) {
+                readNoticeIds = [];
+            }
+        }
+
+        const unreadNotices = rawNotices.filter(n => {
+            if (!n) return false;
+            const id = String(n.id_aviso || n.id || (n.fecha + '_' + (n.titulo || '')));
+            if (hasExistingStore) {
+                return !readNoticeIds.includes(id);
+            }
+            if (n.fecha) {
+                const noticeTime = new Date(n.fecha).getTime();
+                const daysDiff = (Date.now() - noticeTime) / (1000 * 60 * 60 * 24);
+                return isNaN(daysDiff) || daysDiff <= 14;
+            }
+            return true;
+        });
+        const unreadNoticesCount = unreadNotices.length;
+
+        // 2. Entrenamientos futuros pendientes de responder
+        const rawTrainings = (data && (data.entrenamientos || data.proximos_entrenamientos)) || [];
+        const pendingTrainings = rawTrainings.filter(s => {
+            if (!s) return false;
+            const isFuture = s.es_futura === true || s.es_futura === 'true' || s.es_futura === 1;
+            if (!isFuture) return false;
+            const asistenciaVal = s.mi_asistencia;
+            const isSi = asistenciaVal === 'Si' || asistenciaVal === 'Sí' || asistenciaVal === 'Yes';
+            const isNo = asistenciaVal === 'No';
+            return (!isSi && !isNo);
+        });
+        const pendingTrainingsCount = pendingTrainings.length;
+
+        // 3. Regatas futuras pendientes de responder
+        const rawCalendar = (data && (data.calendario || data.calendario_regatas || data.regatas)) || [];
+        const pendingRaces = rawCalendar.filter(r => {
+            if (!r) return false;
+            const isFuture = r.es_futura === true || r.es_futura === 'true';
+            if (!isFuture) return false;
+            const hasAttendance = r.asistencia !== null && r.asistencia !== undefined && r.asistencia !== '';
+            return !hasAttendance;
+        });
+        const pendingRacesCount = pendingRaces.length;
+
+        const totalPending = unreadNoticesCount + pendingTrainingsCount + pendingRacesCount;
+
+        // Actualizar Badge en la Campana del Navbar
+        const bellBadge = document.getElementById('pending-tasks-badge');
+        const bellBtn = document.getElementById('btn-pending-tasks-bell');
+        if (bellBadge) {
+            if (totalPending > 0) {
+                bellBadge.textContent = totalPending > 9 ? '9+' : totalPending;
+                bellBadge.classList.remove('hidden');
+                if (bellBtn) bellBtn.classList.add('text-yellow-400');
+            } else {
+                bellBadge.classList.add('hidden');
+                if (bellBtn) bellBtn.classList.remove('text-yellow-400');
+            }
+        }
+
+        // Renderizar lista en el modal
+        renderPendingTasksModalContent(unreadNoticesCount, pendingTrainingsCount, pendingRacesCount);
+
+        // Apertura automática si hay tareas pendientes y no se ha cerrado en esta sesión de navegación
+        if (autoOpen && totalPending > 0) {
+            const hasDismissed = sessionStorage.getItem('pending_tasks_dismissed_' + userKey);
+            if (!hasDismissed) {
+                openPendingTasksModal(false);
+            }
+        }
+    }
+    window.checkPendingTasks = checkPendingTasks;
+
+    function renderPendingTasksModalContent(unreadNoticesCount, pendingTrainingsCount, pendingRacesCount) {
+        const listEl = document.getElementById('pending-tasks-list');
+        if (!listEl) return;
+
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        let html = '';
+
+        if (unreadNoticesCount === 0 && pendingTrainingsCount === 0 && pendingRacesCount === 0) {
+            html = `
+                <div class="p-6 rounded-xl bg-green-500/10 border border-green-500/30 text-center flex flex-col items-center">
+                    <span class="material-symbols-outlined text-4xl text-green-400 mb-2">check_circle</span>
+                    <div class="text-sm font-extrabold text-green-300 uppercase tracking-wider mb-1">
+                        ${isEu ? 'DENA EGUNEAN DUZU!' : '¡TODO AL DÍA!'}
+                    </div>
+                    <div class="text-xs text-gray-400">
+                        ${isEu ? 'Ez duzu irakurri gabeko oharrik edo baieztatu gabeko asistentziarik.' : 'No tienes avisos sin leer ni asistencias pendientes de confirmar.'}
+                    </div>
+                </div>
+            `;
+            listEl.innerHTML = html;
+            return;
+        }
+
+        // 1. Tarjeta Avisos
+        if (unreadNoticesCount > 0) {
+            const title = isEu ? 'Zuzendaritza Teknikoaren Oharrak' : 'Avisos de Dirección Técnica';
+            const subtitle = isEu 
+                ? `${unreadNoticesCount} ohar berri ${unreadNoticesCount === 1 ? 'duzu' : 'dituzu'} irakurri gabe`
+                : `Tienes ${unreadNoticesCount} aviso${unreadNoticesCount === 1 ? '' : 's'} nuevo${unreadNoticesCount === 1 ? '' : 's'} sin leer`;
+            const btnText = isEu ? 'IRAKURRI' : 'LEER';
+
+            html += `
+                <div class="p-4 rounded-xl bg-yellow-500/10 border border-yellow-500/30 flex items-center justify-between gap-3.5 transition-all hover:bg-yellow-500/15">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-lg bg-yellow-500/20 text-yellow-400 flex items-center justify-center shrink-0 shadow-sm">
+                            <span class="material-symbols-outlined text-2xl">campaign</span>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-yellow-400 uppercase tracking-wider mb-0.5">${title}</div>
+                            <div class="text-sm text-gray-200 font-semibold truncate">${subtitle}</div>
+                        </div>
+                    </div>
+                    <button onclick="goToSectionAndClose('panel-avisos')" class="shrink-0 bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold text-xs uppercase px-3.5 py-2 rounded-lg transition-all shadow-md active:scale-95 cursor-pointer flex items-center gap-1">
+                        <span>${btnText}</span>
+                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        // 2. Tarjeta Entrenamientos
+        if (pendingTrainingsCount > 0) {
+            const title = isEu ? 'Hurrengo Entrenamenduak' : 'Próximos Entrenamientos';
+            const subtitle = isEu
+                ? `${pendingTrainingsCount} saio baieztatu gabe ${pendingTrainingsCount === 1 ? 'duzu' : 'dituzu'}`
+                : `Tienes ${pendingTrainingsCount} entrenamiento${pendingTrainingsCount === 1 ? '' : 's'} sin confirmar`;
+            const btnText = isEu ? 'ERANTZUN' : 'CONFIRMAR';
+
+            html += `
+                <div class="p-4 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-between gap-3.5 transition-all hover:bg-red-500/15">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center shrink-0 shadow-sm">
+                            <span class="material-symbols-outlined text-2xl">fitness_center</span>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-red-400 uppercase tracking-wider mb-0.5">${title}</div>
+                            <div class="text-sm text-gray-200 font-semibold truncate">${subtitle}</div>
+                        </div>
+                    </div>
+                    <button onclick="goToSectionAndClose('panel-proximos-entrenamientos')" class="shrink-0 bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs uppercase px-3.5 py-2 rounded-lg transition-all shadow-md active:scale-95 cursor-pointer flex items-center gap-1">
+                        <span>${btnText}</span>
+                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        // 3. Tarjeta Regatas
+        if (pendingRacesCount > 0) {
+            const title = isEu ? 'Estropaden Egutegia' : 'Calendario de Regatas';
+            const subtitle = isEu
+                ? `${pendingRacesCount} estropada erantzun gabe ${pendingRacesCount === 1 ? 'duzu' : 'dituzu'}`
+                : `Tienes ${pendingRacesCount} regata${pendingRacesCount === 1 ? '' : 's'} pendiente${pendingRacesCount === 1 ? '' : 's'} de respuesta`;
+            const btnText = isEu ? 'IKUSI' : 'REVISAR';
+
+            html += `
+                <div class="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-between gap-3.5 transition-all hover:bg-blue-500/15">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 shadow-sm">
+                            <span class="material-symbols-outlined text-2xl">calendar_month</span>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-0.5">${title}</div>
+                            <div class="text-sm text-gray-200 font-semibold truncate">${subtitle}</div>
+                        </div>
+                    </div>
+                    <button onclick="goToSectionAndClose('panel-calendario-asistencia')" class="shrink-0 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs uppercase px-3.5 py-2 rounded-lg transition-all shadow-md active:scale-95 cursor-pointer flex items-center gap-1">
+                        <span>${btnText}</span>
+                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        listEl.innerHTML = html;
+    }
+
+    function openPendingTasksModal(isManualClick = false) {
+        const modal = document.getElementById('pending-tasks-modal');
+        if (!modal) return;
+        
+        // If remeroDataCache is not loaded yet and clicked manually, trigger load
+        if (isManualClick && (!remeroDataCache || !remeroDataCache.remero)) {
+            if (typeof loadRowerDashboardData === 'function') {
+                loadRowerDashboardData();
+            }
+        }
+
+        if (typeof checkPendingTasks === 'function') {
+            checkPendingTasks(false);
+        }
+
+        modal.classList.remove('hidden');
+        void modal.offsetWidth; // Force reflow
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        const innerCard = modal.querySelector('div');
+        if (innerCard) {
+            innerCard.classList.remove('scale-95');
+            innerCard.classList.add('scale-100');
+        }
+    }
+    window.openPendingTasksModal = openPendingTasksModal;
+
+    function closePendingTasksModal() {
+        const modal = document.getElementById('pending-tasks-modal');
+        if (!modal) return;
+        
+        modal.classList.add('opacity-0', 'pointer-events-none');
+        const innerCard = modal.querySelector('div');
+        if (innerCard) {
+            innerCard.classList.remove('scale-100');
+            innerCard.classList.add('scale-95');
+        }
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+
+        const data = (typeof remeroDataCache !== 'undefined' && remeroDataCache) ? remeroDataCache : window.dashboardData;
+        const userEmail = sessionStorage.getItem('email') || (data && data.remero && data.remero.email) || 'admin';
+        const userKey = userEmail.toLowerCase().trim();
+        sessionStorage.setItem('pending_tasks_dismissed_' + userKey, 'true');
+    }
+    window.closePendingTasksModal = closePendingTasksModal;
+
+    function goToSectionAndClose(sectionId) {
+        closePendingTasksModal();
+        if (typeof currentActiveTab !== 'undefined' && currentActiveTab !== 'mis-datos') {
+            if (typeof switchTab === 'function') {
+                switchTab('mis-datos');
+            }
+        }
+        setTimeout(() => {
+            const target = document.getElementById(sectionId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+                target.classList.add('ring-2', 'ring-yellow-400', 'ring-offset-4', 'ring-offset-black');
+                setTimeout(() => {
+                    target.classList.remove('ring-2', 'ring-yellow-400', 'ring-offset-4', 'ring-offset-black');
+                }, 2500);
+            }
+        }, 200);
+    }
+    window.goToSectionAndClose = goToSectionAndClose;
+
+    function confirmNoticeRead(noticeId) {
+        if (!noticeId) return;
+        const data = (typeof remeroDataCache !== 'undefined' && remeroDataCache) ? remeroDataCache : ((typeof trainerDataCache !== 'undefined' && trainerDataCache) ? trainerDataCache : null);
+        const userEmail = sessionStorage.getItem('email') || (data && data.remero && data.remero.email) || 'admin';
+        const userKey = userEmail.toLowerCase().trim();
+        
+        let readNoticeIds = [];
+        try {
+            readNoticeIds = JSON.parse(localStorage.getItem('aizburua_read_avisos_' + userKey) || '[]');
+        } catch(e) {
+            readNoticeIds = [];
+        }
+        
+        if (!readNoticeIds.includes(noticeId)) {
+            readNoticeIds.push(noticeId);
+            localStorage.setItem('aizburua_read_avisos_' + userKey, JSON.stringify(readNoticeIds));
+        }
+
+        if (typeof loadAndRenderNotices === 'function') {
+            loadAndRenderNotices();
+        }
+
+        if (typeof checkPendingTasks === 'function') {
+            checkPendingTasks(false);
+        }
+    }
+    window.confirmNoticeRead = confirmNoticeRead;
+
+    function confirmAllNoticesRead() {
+        const data = (typeof remeroDataCache !== 'undefined' && remeroDataCache) ? remeroDataCache : ((typeof trainerDataCache !== 'undefined' && trainerDataCache) ? trainerDataCache : null);
+        const rawNotices = (globalAvisosData && Array.isArray(globalAvisosData) && globalAvisosData.length > 0)
+            ? globalAvisosData 
+            : ((data && Array.isArray(data.avisos)) ? data.avisos : []);
+        
+        if (!rawNotices || rawNotices.length === 0) return;
+
+        const userEmail = sessionStorage.getItem('email') || (data && data.remero && data.remero.email) || 'admin';
+        const userKey = userEmail.toLowerCase().trim();
+        
+        const allIds = rawNotices.map(n => String(n.id_aviso || n.id || (n.fecha + '_' + (n.titulo || ''))));
+        localStorage.setItem('aizburua_read_avisos_' + userKey, JSON.stringify(allIds));
+
+        if (typeof loadAndRenderNotices === 'function') {
+            loadAndRenderNotices();
+        }
+
+        if (typeof checkPendingTasks === 'function') {
+            checkPendingTasks(false);
+        }
+    }
+    window.confirmAllNoticesRead = confirmAllNoticesRead;
+
+    function markAllNoticesAsRead() {
+        confirmAllNoticesRead();
+    }
+    window.markAllNoticesAsRead = markAllNoticesAsRead;
+
+    // Cerrar modal con tecla Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const modal = document.getElementById('pending-tasks-modal');
+            if (modal && !modal.classList.contains('hidden')) {
+                closePendingTasksModal();
+            }
+        }
+    });
 </script>
 <!-- Admin Training Edit Modal -->
 <div id="admin-training-edit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-all duration-300 opacity-0" onclick="closeAdminTrainingEditModal()">
@@ -8837,6 +11137,67 @@
                 <span data-text-es="GUARDAR CAMBIOS" data-text-eu="ALDAKETAK GORDE">GUARDAR CAMBIOS</span>
             </button>
         </form>
+    </div>
+</div>
+
+<!-- Admin Impersonation Modal -->
+<div id="admin-impersonation-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-all duration-300 opacity-0" onclick="closeAdminImpersonationModal()">
+    <div class="bg-[#1c1b1b] rounded-lg p-6 sm:p-8 border border-yellow-500/40 flex flex-col w-full max-w-md shadow-2xl relative transition-transform duration-300 scale-95" onclick="event.stopPropagation()">
+        
+        <!-- Close button top-right -->
+        <button onclick="closeAdminImpersonationModal()" class="absolute right-4 top-4 text-gray-400 hover:text-white transition-colors cursor-pointer" type="button">
+            <span class="material-symbols-outlined text-2xl">close</span>
+        </button>
+
+        <div class="flex items-center gap-3 mb-5 pb-3 border-b border-[#333333]">
+            <div class="h-10 w-10 rounded-full bg-yellow-500/20 text-yellow-400 flex items-center justify-center border border-yellow-500/40">
+                <span class="material-symbols-outlined text-2xl">visibility</span>
+            </div>
+            <div>
+                <h3 class="text-lg font-black text-white uppercase tracking-wider" data-text-es="MODO SOPORTE ADMIN" data-text-eu="ADMIN LAGUNTZA MODUA">MODO SOPORTE ADMIN</h3>
+                <p class="text-xs text-yellow-500 font-mono font-bold tracking-widest uppercase" data-text-es="VISTA ESPEJO EN VIVO" data-text-eu="ZUZENEKO ISPILU IKUSPEGIA">VISTA ESPEJO EN VIVO</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3.5 p-3 bg-black/60 border border-[#2a2a2a] rounded-lg mb-5">
+            <img id="impersonation-modal-photo" src="" class="h-12 w-12 rounded-full object-cover border border-yellow-500/30" alt="Avatar" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
+            <div class="overflow-hidden">
+                <div id="impersonation-modal-name" class="font-extrabold text-white text-sm sm:text-base uppercase truncate">Usuario</div>
+                <div id="impersonation-modal-email" class="text-xs text-gray-400 font-mono truncate">email@example.com</div>
+            </div>
+        </div>
+
+        <p class="text-xs text-gray-300 font-medium mb-3" data-text-es="¿Qué interfaz deseas inspeccionar para este usuario?" data-text-eu="Zein interfaze ikuskatu nahi duzu erabiltzaile honentzat?">
+            ¿Qué interfaz deseas inspeccionar para este usuario?
+        </p>
+
+        <div class="space-y-3">
+            <button onclick="executeAdminImpersonation('Remero')" class="w-full text-left p-4 bg-black/50 hover:bg-yellow-500/10 border border-[#333333] hover:border-yellow-500/70 rounded-lg transition-all group flex items-start gap-3.5 cursor-pointer">
+                <span class="material-symbols-outlined text-2xl text-yellow-400 group-hover:scale-110 transition-transform mt-0.5">sports_score</span>
+                <div>
+                    <div class="font-black text-xs sm:text-sm text-white group-hover:text-yellow-400 uppercase tracking-wider flex items-center gap-2">
+                        <span data-text-es="PANEL DE REMERO" data-text-eu="ARRAUNLARI PANELA">PANEL DE REMERO</span>
+                        <span class="text-[10px] bg-yellow-500/20 text-yellow-300 px-1.5 py-0.5 rounded font-mono font-normal">dashboard-remero.html</span>
+                    </div>
+                    <div class="text-[11px] text-gray-400 mt-1 leading-relaxed" data-text-es="Pilar A individual, radar biomecánico, pesajes, nutrición y asistencias personales." data-text-eu="A Zutabea, radar biomekanikoa, pisaketak, nutrizioa eta asistentziak.">
+                        Pilar A individual, radar biomecánico, pesajes, nutrición y asistencias personales.
+                    </div>
+                </div>
+            </button>
+
+            <button onclick="executeAdminImpersonation('Entrenador')" class="w-full text-left p-4 bg-black/50 hover:bg-yellow-500/10 border border-[#333333] hover:border-yellow-500/70 rounded-lg transition-all group flex items-start gap-3.5 cursor-pointer">
+                <span class="material-symbols-outlined text-2xl text-yellow-400 group-hover:scale-110 transition-transform mt-0.5">sports</span>
+                <div>
+                    <div class="font-black text-xs sm:text-sm text-white group-hover:text-yellow-400 uppercase tracking-wider flex items-center gap-2">
+                        <span data-text-es="DIRECCIÓN TÉCNICA (ENTRENADOR)" data-text-eu="ZUZENDARITZA TEKNIKOA (ENTRENATZAILEA)">DIRECCIÓN TÉCNICA (ENTRENADOR)</span>
+                        <span class="text-[10px] bg-yellow-500/20 text-yellow-300 px-1.5 py-0.5 rounded font-mono font-normal">dashboard-entrenador.html</span>
+                    </div>
+                    <div class="text-[11px] text-gray-400 mt-1 leading-relaxed" data-text-es="Alineaciones de trainera, ranking de tripulación, calendario y vigilancia de peso." data-text-eu="Traineraren lerrokadurak, arraunlarien rankinga, egutegia eta pisu zaintza.">
+                        Alineaciones de trainera, ranking de tripulación, calendario y vigilancia de peso.
+                    </div>
+                </div>
+            </button>
+        </div>
     </div>
 </div>
 
