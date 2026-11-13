@@ -27,16 +27,16 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 
 ### 1.2 Archivos de la Aplicación (HTML)
 
-* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V2.3.0`.
+* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V2.5.0`.
 * **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación, el ascenso y permanencia en la **Liga A (2025-2026)**, hasta la temporada **2027** de renovación de plantilla y ambición competitiva.
 * **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 * **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario con protección contra ataques de fuerza bruta.
 * **`registro.html`**: Formulario de registro de nuevos remeros y aspirantes al club con validación contra la base de datos de remeros autorizados.
 * **`solicitar-reset.html`**: Formulario de solicitud para la recuperación y restablecimiento seguro de contraseñas.
 * **`terminos.html`**: Página legal que detalla los Términos de Servicio y la Política de Privacidad del club.
-* **`dashboard-remero.html`**: Panel privado del deportista. Muestra métricas individuales de rendimiento (asistencia a entrenamientos, test de ergómetro de 2000m, vatios de potencia, estadísticas físicas, histórico de peso, bio-radar, calendario de regatas con confirmación de asistencia y el **Módulo Integral de Ergómetro** con registro de sesiones por intervalos o totales, desglose de parciales, cálculo de W/kg, cadencia en `ppm` y filtros por tipo: Entrenamiento, Test y Descalentamiento).
-* **`dashboard-entrenador.html`**: Panel de control del cuerpo técnico. Permite el análisis avanzado de la plantilla, monitorización de marcas grupales, selección y optimización de tripulaciones (Simulador de 14 bancadas con trimado y hándicap), convocatorias, gestión de sesiones y la **Ficha del Remero completa** con el módulo interactivo de Ergómetro idéntico al del panel del deportista.
-* **`dashboard-admin.html`**: Panel de control de administración global. Permite gestionar roles, bloquear/desbloquear accesos, dar de alta deportistas, publicar comunicados, administrar el calendario de regatas y la **Ficha del Remero completa** con el módulo de Ergómetro idéntico.
+* **`dashboard-remero.html`**: Panel privado del deportista. Muestra métricas individuales de rendimiento (asistencia a entrenamientos, test de 2000m, vatios, histórico de peso, bio-radar, calendario de regatas, el **Módulo Integral de Ergómetro** para registro de sesiones, y el **Ranking de Rendimiento en Ergómetro del Equipo** con podio Top 3, criterios de desempate por watts/metros y filtros).
+* **`dashboard-entrenador.html`**: Panel de control del cuerpo técnico. Permite el análisis avanzado de la plantilla, monitorización de marcas grupales, selección y optimización de tripulaciones (Simulador de 14 bancadas con trimado y hándicap), convocatorias, gestión de sesiones, la **Ficha del Remero completa** y el **Ranking de Rendimiento en Ergómetro** con podio de honor, modos de agrupación (*Mejor marca x remero* vs *Todas las sesiones*) y conmutador de métricas.
+* **`dashboard-admin.html`**: Panel de control de administración global. Permite gestionar roles, bloquear/desbloquear accesos, dar de alta deportistas, publicar comunicados, administrar el calendario de regatas, la **Ficha del Remero completa** y la **Consola de Rendimiento en Ergómetro** con actualización forzada en tiempo real y filtros multidimensionales.
 
 ---
 
@@ -809,6 +809,60 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Borra_Calendario` | Airtable Delete | Elimina el registro de `Calendario_Regatas` (Execute Once: ON) |
 | `Respond_OK` | Respond to Webhook | 200, `CALENDARIO_BORRADO`, CORS |
 
+#### 3.5.15 Consulta_Pesos_Remero
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/consulta-pesos-remero`
+* **Activación**: Automático — Al pulsar el botón/icono de gráfica de peso de un remero en `dashboard-entrenador.html` (y pestaña de equipo de `dashboard-admin.html`).
+* **Body recibido**: `{ "plantilla_id": "<plantilla_id>" }` (identificador del remero en `Plantilla_Temporadas`).
+* **Comportamiento y optimización en cliente**:
+  * Sustituye la llamada completa anterior a `dashboard-remero`, optimizando drásticamente la latencia y consumo de datos al solicitar únicamente el historial de pesos del remero consultado.
+  * Los datos complementarios del deportista (nombre completo, fotografía, altura, posición, etc.) se reutilizan directamente del objeto del remero ya disponible en la lista de la plantilla (`teamRemeros`).
+  * **Caché de sesión en memoria** (`rowerWeightHistoryCache`): Almacena los resultados indexados por `plantilla_id` durante la sesión activa en el navegador, evitando llamadas de red redundantes si el entrenador reabre la gráfica del mismo deportista.
+  * Mantiene intacta la visualización de la gráfica SVG, el estado de carga y el estado vacío para remeros sin registros de pesaje.
+* **Respuestas esperadas y mapeo de errores**:
+  * **200 OK**:
+    ```json
+    {
+      "status": "ok",
+      "historial_pesos": [
+        { "fecha": "2026-09-26T09:25:38.058Z", "peso": 78.5, "notas": "" }
+      ]
+    }
+    ```
+    *(Array ordenado cronológicamente de forma ascendente. Si está vacío, la interfaz muestra el estado vacío informativo).*
+  * **404 Not Found**: `{ "status": "error", "code": "PLANTILLA_NO_ENCONTRADA" }` -> Muestra el estado de error estándar (`PLANTILLA_NO_ENCONTRADA`) en la interfaz modal.
+
+#### 3.5.16 Ranking_Ergometro (Ranking de Rendimiento)
+* **Endpoint**: `POST https://appia.mi-lab.es/webhook/ranking-ergometro` (workflow `Ranking_Ergometro` en n8n).
+* **Activación**: Automático — Al inicializar el módulo de ranking de rendimiento en `dashboard-admin.html`, `dashboard-entrenador.html` y `dashboard-remero.html`, o de forma manual al pulsar el botón `[ACTUALIZAR]`.
+* **Body recibido**: `{ "temporada": "2027" }` (o la temporada activa seleccionada; no envía datos personales ni credenciales).
+* **Resolución dinámica de la temporada**:
+  1. Selector de temporada activo en el dashboard (`#trainer-season-selector` / `#season-selector`) o variable en memoria (`selectedTrainerSeason` / `currentSeason`).
+  2. Campo `temporada` del objeto en caché `trainerDataCache` / `dashboardData`.
+  3. Fallback por defecto: Temporada deportiva activa `"2027"`.
+* **Caché en cliente**: Almacena las sesiones en memoria (`teamErgoSessionsRaw` en entrenador/admin, `remeroTeamErgoSessionsRaw` en remero) y alimenta `rowerErgometerCache[plantilla_id]`, con recarga forzada disponible vía `refreshTeamErgometerRankings()` o `refreshRemeroTeamErgoRankings()`.
+* **Payload de respuesta (JSON)**:
+  ```json
+  {
+    "status": "ok",
+    "temporada": "2027",
+    "sesiones": [
+      {
+        "plantilla_id": "recPxOkdcjeU7VVx2",
+        "remero_nombre": "TXEMA",
+        "fecha": "2026-10-28",
+        "tipo_prueba": "Entrenamiento",
+        "tipo_banco": "Movil",
+        "tiempo_total": "14:00",
+        "metros_totales": 3359,
+        "watts_medios": 176,
+        "paladas_medias": 24,
+        "peso": 72.4,
+        "ratio_potencia_peso": 2.43
+      }
+    ]
+  }
+  ```
+
 ---
 
 ### 3.6 Flujos Automáticos (Tareas Programadas)
@@ -966,7 +1020,111 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 
 ## 📈 8. Últimas Mejoras y Actualizaciones Visuales
 
-* **Versión V2.3.0 - Módulo Integral de Ergómetro, Desglose de Parciales, Filtros Dinámicos por Tipo de Sesión (Entrenamiento / Test / Descalentamiento), Sistema Tridimensional de Asistencia a Entrenamientos ("Otro horario"), Ajuste del Simulador de Trainera (Top 3 Entrenamientos de Agua y Conteo Robusto de Confirmados), Integración Universal en Todos los Paneles (Remero, Entrenador y Admin) y Estandarización de Cadencia (ppm)**:
+* **Versión V2.5.0 - Sistema de Apodos de Remeros en Mayúsculas (Opción A - Capa Visual Frontend), Ranking Global de Rendimiento en Ergómetro y Optimización de Sincronización de Temporada 2027**:
+  - **Sistema de Apodos en Mayúsculas de Remeros (Frontend Mapping)**:
+    - Implementado mediante la **Opción A** (capa de presentación frontend), sin modificar esquemas de base de datos en Airtable ni alterar webhooks en n8n:
+      - **`GORKA`** $\rightarrow$ **`GIZONTXIKI`**
+      - **`ROBERTO`** $\rightarrow$ **`TXISPI`**
+      - **`J.ANTONIO` / `J. ANTONIO`** $\rightarrow$ **`POTXE`**
+      - **`F.JAVIER` / `F. JAVIER`** $\rightarrow$ **`JABIER`**
+      - **`JORGE`** $\rightarrow$ **`AGUAYO`**
+      - **`RODOLFO`** $\rightarrow$ **`FITO`**
+    - **Preservación Integral de Datos Canónicos**: Las claves primarias, IDs de registro, vinculaciones con `Plantilla_Temporadas`, llamadas a webhooks y rutas de fotografías oficiales (`/remeros/{año}/{NOMBRE}.jpg`) continúan utilizando los nombres canónicos reales, garantizando cero impacto en integraciones externas o almacenamiento en nube.
+    - **Función Centralizada `getRowerDisplayName(rawName)` y Diccionario `ROWER_NICKNAMES`**:
+      - Desplegado de forma transversal en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`.
+    - **Ámbitos de Visualización Actualizados**:
+      - **Panel de Remero (`dashboard-remero.html`)**: Mensaje de bienvenida (`welcome-name`), slots de trainera comparativa, títulos de gráficas y podio/tabla del ranking de ergómetros.
+      - **Consola del Entrenador (`dashboard-entrenador.html`)**: Badges de asistencia en entrenamientos, tabla de ranking y Pilar A, slots de tripulación Top 14, tabla de vigilancia de peso, títulos de modales de peso y ergómetro, podio y tabla de ranking de ergómetro, tarjetas de bancadas del simulador de trainera, tarjetas de remeros disponibles del simulador y alertas del modal de chequeo de tripulación (`crew-check-modal`).
+      - **Consola de Administración (`dashboard-admin.html`)**: Todas las vistas técnicas de entrenador y datos de remero integradas, sumando la **Tabla de Gestión de Usuarios** y el **Registro de Auditoría de Accesos**, donde se muestra el apodo en mayúsculas acompañado de la referencia canónica `${APODO} (Nombre real)` para facilitar la correlación administrativa.
+    - **Buscadores y Filtros Predictivos**: Todos los buscadores en tiempo real (clasificación de ergómetro, remeros disponibles en simulador y gestión de usuarios) admiten indistintamente la búsqueda por nombre real o por apodo.
+
+  - **Módulo de Clasificación y Ranking de Rendimiento del Equipo (`#block-ranking-ergometro`)**:
+    - Despliegue transversal en la consola técnica de Entrenador (`dashboard-entrenador.html`), en la Consola de Administración (`dashboard-admin.html`) y en el panel privado del Remero (`dashboard-remero.html`).
+    - **Podio de Honor Top 3**: Tarjetas destacadas de alto impacto visual con diseño dark premium, avatar oficial, tipo de banco, tipo de sesión, fecha, tiempo, vatios y paladas:
+      - 1.º Puesto: Borde dorado, corona dorada e insignia `1º PUESTO`.
+      - 2.º Puesto: Borde plateado e insignia `2º PUESTO`.
+      - 3.º Puesto: Borde bronce e insignia `3º PUESTO`.
+    - **Tabla Completa de Posiciones**: Clasificación paginada con medallas visuales para el Top 3, nombre, insignias de banco (Fijo en cian, Móvil en púrpura), tipo (Entreno en verde, Test en ámbar), tiempo (`mm:ss`), metros totales, watts medios, paladas (`ppm`), ratio `W/kg` resaltado en oro y fecha local (`Europe/Madrid`).
+  - **Métricas Intercambiables con Recálculo Inmediato**:
+    - Conmutador con 4 métricas que reordenan en tiempo real tanto las tarjetas del podio como la tabla de posiciones:
+      - **Ratio W/kg** (`ratio`, métrica por defecto para potencia relativa al peso corporal).
+      - **Watts Medios** (`watts`, potencia absoluta media).
+      - **Distancia (m)** (`metros`, volumen total recorrido).
+      - **Paladas** (`paladas`, cadencia media de palada).
+  - **Algoritmo Oficial de Ordenación y Desempate (`compareErgoSessions`)**:
+    - Resuelve de manera estricta y transparente los casos de empate idéntico entre deportistas:
+      1. **Métrica Principal**: Ordenación descendente según la métrica activa seleccionada.
+      2. **Primer Desempate**: En caso de empate idéntico (por ejemplo, dos remeros con `2.43 W/kg`), desempata quien acredite mayor potencia absoluta en **Watts Medios / Totales** (`watts_medios`).
+      3. **Segundo Desempate**: Si persiste el empate en vatios, desempata la mayor distancia en **Metros Totales** (`metros_totales`).
+    - Evita asignaciones arbitrarias o dependientes del orden en que los registros llegaron desde Airtable o n8n.
+  - **Modos de Clasificación (Agrupación)**:
+    - Selector desplegable **"Clasificación"** con dos enfoques de análisis deportivo:
+      - **`Mejor marca x remero` (`best_per_rower`, por defecto)**: Agrupa los datos por deportista y presenta una única fila por remero correspondiente a su mejor registro según la métrica elegida. Evita que un deportista con varias marcas sobresalientes monopolice los puestos del podio y muestra la jerarquía real del equipo.
+      - **`Todas las sesiones` (`all_sessions`)**: Lista exhaustiva de todas las sesiones individuales realizadas por el equipo que cumplan los filtros, permitiendo auditar la totalidad de entrenamientos y marcas históricas registradas.
+  - **Filtros Reactivos Multidimensionales**:
+    - **Periodo / Mes**: Toda la temporada (por defecto), últimos 30 días, o meses naturales específicos.
+    - **Sexo**: Todos, Hombres, Mujeres.
+    - **Banco**: Todos los bancos, Móvil, Fijo.
+    - **Tipo de Prueba**: Todos los tipos, Entrenamiento, Test.
+    - **Duración / Tiempo**: Todas las duraciones, 20 min, 30 min, 60 min, etc.
+    - **Buscador Predictivo**: Búsqueda instantánea en vivo por nombre de remero.
+  - **Corrección de Mapeo de Campos de Sesión**:
+    - Alineación exhaustiva de las columnas de la tabla con los campos del JSON devuelto por el webhook:
+      - Tiempo (`tiempo_total`), Metros (`metros_totales`), Watts (`watts_medios`), Paladas (`paladas_medias` / `cadencia_media`), Ratio W/kg (`ratio_potencia_peso`), Fecha (`fecha`).
+  - **Prevención de Errores de Ámbito (`ReferenceError`) y Botón de Actualización**:
+    - Exposición explícita de las funciones de actualización en el objeto global `window`: `window.refreshTeamErgometerRankings` en `dashboard-admin.html` y `dashboard-entrenador.html`, y `window.refreshRemeroTeamErgometerRankings` en `dashboard-remero.html`. Corrige la excepción `ReferenceError: refreshTeamErgometerRankings is not defined` al pulsar el botón `[ACTUALIZAR]`.
+  - **Resolución y Carga Coordinada de Temporada (Temporada 2027)**:
+    - Documentación de la secuencia de invocación de webhooks: el módulo de ranking envía únicamente `{ temporada: "2027" }` al endpoint `https://appia.mi-lab.es/webhook/ranking-ergometro`, resolviendo la temporada activa desde `#trainer-season-selector`, `selectedTrainerSeason`, `trainerDataCache.temporada` o el fallback por defecto `"2027"`.
+    - Almacena las sesiones en memoria (`teamErgoSessionsRaw` / `remeroTeamErgoSessionsRaw`) y precarga `rowerErgometerCache` por `plantilla_id` para evitar peticiones redundantes al abrir fichas individuales.
+
+* **Versión V2.4.0 - Suite de Análisis de Ergómetros para Entrenador y Administrador (KPIs, Gráfica SVG Multibanco, Heatmap de Constancia de 12 Semanas y Desglose de Parciales con Barras de Potencia) y Reconceptualización a "Estado Físico y Rendimiento"**:
+  - **Módulo de Ergómetros en Dirección Técnica (`dashboard-entrenador.html` y `dashboard-admin.html`)**:
+    - **Indicador Dinámico en la Tabla de Remeros**: Visualización de la última sesión registrada (`hace N días` o `Sin ergómetro`) con estilo semántico por antigüedad (verde $\le 7$ días, ámbar $> 7$ días, gris tenue si es nulo) y conversión precisa a la zona horaria `Europe/Madrid`.
+    - **Botón `[ERGÓMETROS]` con Consulta y Caché en Sesión**: Integrado junto a la gráfica de peso. Realiza la consulta segura POST a `https://appia.mi-lab.es/webhook/consulta-ergometro-remero` (`{ plantilla_id }`), gestiona estados de carga, vacío y error (`PLANTILLA_NO_ENCONTRADA`), y almacena los resultados en memoria en `rowerErgometerCache` para evitar llamadas de red redundantes.
+    - **Filtros Reactivos en Memoria**:
+      - **Tipo**: *Entrenamiento + Test* (por defecto), *Entrenamiento*, *Test* y *Todos*.
+      - **Banco**: *Todos* (por defecto), *Fijo* y *Movil*.
+      - Aplican de forma coordinada e instantánea sobre las 4 tarjetas KPI, la gráfica de evolución temporal y la lista de sesiones.
+    - **Cuatro Tarjetas KPI Avanzadas**:
+      1. **Última sesión**: Fecha de la última sesión filtrada y antigüedad relativa en días.
+      2. **Mejor ratio**: Valor récord de $W/\text{kg}$ entre las sesiones filtradas y fecha en la que se obtuvo.
+      3. **Tendencia (30 días vs 30 días previos)**: Comparativa de potencia media entre los últimos 30 días y el periodo anterior de días 31 a 60, con cálculo automático de delta y flecha direccional ($\uparrow / \downarrow$).
+      4. **Este mes**: Recuento total de sesiones y suma acumulada de metros recorridos en el mes natural corriente.
+    - **Gráfica de Evolución Temporal Interactiva en SVG Nativo (Zero-Dependencies)**:
+      - Selector de métrica dinámica: *Ratio W/kg* (por defecto), *Watts medios* y *Metros totales*.
+      - Curvas independientes por modalidad de banco: **Banco Fijo** (dorado/ámbar `#eab308`) y **Banco Móvil** (cyan `#38bdf8`), con leyenda explicativa.
+      - Marcadores circulares tipo anillo para sesiones de *Test* y puntos sólidos para entrenamientos estándar.
+      - Tooltip interactivo flotante con posicionamiento dinámico e información completa de sesión (fecha, tipo, banco, tiempo, metros, watts y ratio).
+    - **Mapa de Calor (Heatmap) de Constancia y Regularidad (Últimas 12 Semanas)**:
+      - Matriz de 84 celdas correspondiente a las últimas 12 semanas (lunes a domingo en el huso de Madrid).
+      - Escala de 4 niveles tonales según la carga de trabajo diaria ($0$, $1$, $2$, $3$ o más sesiones) y tooltip contextual con fecha y volumen del día.
+      - Monitorización global independiente que contabiliza todas las sesiones del deportista sin verse alterada por los filtros de tipo o banco.
+    - **Lista de Sesiones y Desglose Interactivo de Parciales con Barras Horizontales**:
+      - Listado cronológico descendente con badges estilizados y métricas principales.
+      - Expansión de fila interactiva que despliega barras de potencia proporcionales a los vatios de cada intervalo, número de parcial, tiempo (`mm:ss`), metros, vatios medios y ratio $W/\text{kg}$.
+    - **Diseño Totalmente Responsivo**: Adaptación fluida de las tarjetas KPI a 2 por fila en pantallas móviles y contenedores con scroll horizontal táctil para evitar desbordamientos.
+  - **Reconceptualización Funcional: "Estado Físico y Rendimiento"**:
+    - Actualización del acceso en la barra de navegación superior de *Vigilancia Pesos* a **`ESTADO FÍSICO`** (`EGOERA FISIKOA`).
+    - Actualización del título de cabecera del bloque a **`SEGUIMIENTO DE ESTADO FÍSICO Y RENDIMIENTO`** (`EGOERA FISIKOAREN ETA ERRENDIMENDUAREN JARRAIPENA`), reflejando la consolidación en un único panel de control de peso, ergómetros, asistencias y alertas.
+  - **Optimización de Consulta de Histórico de Peso en Panel de Entrenador**:
+    - **Endpoint Dedicado y Ligero (`consulta-pesos-remero`)**: Sustitución de la llamada anterior a `dashboard-remero` por el webhook dedicado `POST https://appia.mi-lab.es/webhook/consulta-pesos-remero` enviando `{ "plantilla_id": "<plantilla_id>" }`, optimizando el consumo de red y acelerando la respuesta al recuperar exclusivamente el historial de pesajes ordenado cronológicamente de forma ascendente.
+    - **Caché de Sesión en Memoria (`rowerWeightHistoryCache`)**: Almacenamiento local por remero durante la sesión del navegador para evitar llamadas de red redundantes al reabrir la gráfica.
+    - **Aprovechamiento de Metadatos de Plantilla**: Los datos personales y deportivos del remero (nombre, fotografía, altura, posición) se obtienen directamente de la lista del equipo ya cargada en memoria, manteniendo íntegros la gráfica SVG, los estados de carga, estado vacío y gestión de errores (`PLANTILLA_NO_ENCONTRADA`).
+  - **Protección y Feedback Inmediato en Confirmación de Asistencia (Anti-Rebote / In-Flight Guard)**:
+    - **Despliegue Universal en los Tres Dashboards**: Implementado en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html` para todas las confirmaciones de asistencia (entrenamientos: "SÍ", "NO", "OTRO HORARIO"; y regatas del calendario de competiciones).
+    - **Bloqueo Inmediato y Guarda en Memoria**: Al pulsar cualquier botón de confirmación, se bloquean inmediatamente todos los botones de esa tarjeta o fila (`disabled`, `pointer-events-none`) y se activa una guarda booleana en memoria (`isConfirming`) que ignora cualquier pulsación adicional mientras la petición está en vuelo, previniendo condiciones de carrera y peticiones duplicadas a los webhooks de n8n.
+    - **Indicador Visual "Enviando..."**: El botón pulsado actualiza instantáneamente su etiqueta a `"Enviando..."` / `"Bidalitzen..."` para feedback inmediato al usuario sin alterar la paleta de colores ni la estructura visual.
+    - **Gestión de Respuestas y Resiliencia Defensiva**:
+      - **Éxito (HTTP 200)**: Se consolida el estado final confirmado correspondiente (ej. badge "SÍ", "NO" o "OTRO HORARIO") exactamente como en el flujo original.
+      - **Error o Timeout**: Se re-habilitan inmediatamente los botones de la tarjeta, restaurando sus etiquetas interactivas y mostrando el mensaje de error para permitir al usuario reintentar el envío.
+  - **Corrección en Borrado de Avisos Oficiales (`dashboard-admin.html` y `dashboard-entrenador.html`)**:
+    - Se corrigió el manejador de clic del icono de papelera para asegurar la captura del `aviso_id` y el envío de las credenciales de solicitante (`solicitante_nombre` y `solicitante_rol`) al webhook `POST https://appia.mi-lab.es/webhook/borrar-aviso`, permitiendo a los administradores borrar comunicados globales y a los entrenadores sus avisos propios sin requerir intervención manual en Airtable.
+  - **Limpieza de Opciones en Módulo de Ergómetro**:
+    - Retirada integral de la opción "Descalentamiento" de todos los formularios de registro y filtros de los tres dashboards, acotando los tipos de sesión estrictamente a "Entrenamiento" y "Test".
+  - **Sincronización Universal de Versión V2.4.0**:
+    - Pie de página unificado y actualizado a `V2.4.0` en todas las páginas de la aplicación: `contacto.html`, `dashboard-admin.html`, `dashboard-entrenador.html`, `dashboard-remero.html`, `historia.html`, `index.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html` y `package.json`.
+
+* **Versión V2.3.0 - Módulo Integral de Ergómetro, Desglose de Parciales, Filtros Dinámicos por Tipo de Sesión (Entrenamiento / Test), Sistema Tridimensional de Asistencia a Entrenamientos ("Otro horario"), Ajuste del Simulador de Trainera (Top 3 Entrenamientos de Agua y Conteo Robusto de Confirmados), Integración Universal en Todos los Paneles (Remero, Entrenador y Admin) y Estandarización de Cadencia (ppm)**:
   - **Sistema Tridimensional de Asistencia a Entrenamientos ("Sí", "No", "Otro horario")**:
     - **Tercera Opción de Respuesta**: Añadido el botón central `"VOY EN OTRO HORARIO"` / `"BESTE ORDUTEGI BATEAN"` con icono de reloj (`schedule`) y tonalidad ámbar (`bg-amber-950/40` desmarcado / `bg-amber-600` seleccionado) en las tarjetas de *"Próximos entrenamientos"* de todos los paneles (`dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
     - **Cuatro Chips de Estado Exclusivos**: La fila de tarjetas de estado incluye el chip *"Otro horario: N"* en color ámbar. Cómputo exacto en navegador donde *"Sí"* suma solo `"Si"`, *"Otro horario"* suma solo `"Otro horario"`, y *"Sin responder"* excluye ambas respuestas.
@@ -984,7 +1142,7 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
   - **Formulario Modal de Registro de Sesiones (`#modal-ergometro`)**:
     - **Selectores de Tipo de Sesión y Banco**:
       - Situados en la parte superior del formulario, encima del selector de fecha:
-        - **`Tipo`**: **Entrenamiento** (por defecto), **Test** y **Descalentamiento** (enviado como `tipo_prueba`). Se eliminó la opción sobrante *"Prueba"*.
+        - **`Tipo`**: **Entrenamiento** (por defecto) y **Test** (enviado como `tipo_prueba`). Se eliminaron las opciones no utilizadas (*"Prueba"* y *"Descalentamiento"*).
         - **`Banco`**: **Fijo** (por defecto) y **Movil** (enviado como `tipo_banco`).
     - **Conmutador de Modalidad (Pill Switch)**:
       - **`Con parciales`** (por defecto): Permite configurar fecha/hora y añadir dinámicamente hasta 10 intervalos individuales (mínimo 1 requerido), con deshabilitación automática del botón de añadir al llegar a 10 filas y eliminación individual por fila.
@@ -1002,11 +1160,11 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
       - Éxito (200 `ERGOMETRO_REGISTRADO`): Notificación de confirmación, cierre del modal y recarga instantánea del histórico.
   - **Filtros Desplegables en Memoria y Badges Visuales por Fila**:
     - Dos selectores de filtrado rápido situados sobre la tabla:
-      - **`Tipo`**: *Todos* (por defecto), *Entrenamiento*, *Test*, *Descalentamiento*.
+      - **`Tipo`**: *Todos* (por defecto), *Entrenamiento*, *Test*.
       - **`Banco`**: *Todos* (por defecto), *Fijo*, *Movil*.
     - Filtrado reactivo combinado en el cliente sobre el histórico ya cargado, garantizando latencia cero sin peticiones adicionales al servidor.
     - Insignias visibles y estilizadas por fila junto a la fecha:
-      - **Badge Tipo**: Verde esmeralda (*Entrenamiento*), Amarillo ámbar (*Test*) y Azul (*Descalentamiento* / *Desberoketa*).
+      - **Badge Tipo**: Verde esmeralda (*Entrenamiento*) y Amarillo ámbar (*Test*). Soporte de compatibilidad para sesiones previas.
       - **Badge Banco**: Cyan neón (*Fijo* / *Finkoa*) y Púrpura (*Móvil* / *Mugikorra*). Ambos reflejados con valores por defecto (*Entrenamiento* / *Fijo*) para sesiones históricas previas.
   - **Optimización del Simulador de Trainera (Top 3 Entrenamientos de Agua y Conteo de Confirmados)**:
     - En el modo "Por Entrenamiento", el selector desplegable muestra **únicamente los 3 últimos entrenamientos de agua** (ordenados por fecha más reciente).
@@ -1018,7 +1176,7 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
   - **Sincronización Universal de Versión V2.3.0**:
     - Pie de página unificado y actualizado a `V2.3.0` en todas las páginas de la aplicación: `contacto.html`, `dashboard-admin.html`, `dashboard-entrenador.html`, `dashboard-remero.html`, `historia.html`, `index.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html` y `package.json`.
   - **Punto de Restauración y Limpieza**:
-    - Se eliminó el backup más antiguo (`punto_restauracion_2026-09-24_14-40.tar.gz`) y se generó el nuevo punto de restauración completo reflejando fecha, hora y versión del proyecto: `punto_restauracion_2026-10-06_08-28_v2.3.0.tar.gz`.
+    - Se eliminaron los dos backups más antiguos (`punto_restauracion_2026-09-26_07-59.tar.gz` y `punto_restauracion_2026-09-30_07-00.tar.gz`) y se generó el nuevo punto de restauración completo reflejando fecha, hora y versión del proyecto: `punto_restauracion_2026-10-27_07-32_v2.3.0.tar.gz`.
 
 * **Versión V2.2.0 - Filtros de Convocatoria en Simulador de Trainera (Agua/Ambas y Regatas) y Auto-Alineación Inteligente Top 14**:
   - **Filtro de Convocatoria en el Simulador de Trainera (`#block-simulador`)**:

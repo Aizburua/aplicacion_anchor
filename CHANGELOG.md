@@ -5,6 +5,90 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-11-13
+
+### Añadido en 2.5.0
+
+- **Sistema de Apodos en Mayúsculas de Remeros (Frontend Mapping)**:
+  - Implementación visual mediante la Opción A (capa de presentación frontend), sin alterar esquemas en Airtable ni endpoints en n8n.
+  - Función centralizada `getRowerDisplayName(rawName)` y diccionario `ROWER_NICKNAMES` desplegados transversalmente en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`:
+    - `GORKA` $\rightarrow$ `GIZONTXIKI`
+    - `ROBERTO` $\rightarrow$ `TXISPI`
+    - `J.ANTONIO` / `J. ANTONIO` $\rightarrow$ `POTXE`
+    - `F.JAVIER` / `F. JAVIER` $\rightarrow$ `JABIER`
+    - `JORGE` $\rightarrow$ `AGUAYO`
+    - `RODOLFO` $\rightarrow$ `FITO`
+  - Preservación íntegra de nombres canónicos para claves primarias, enlaces de registro, llamadas a webhooks y rutas de fotos oficiales (`/remeros/{año}/{NOMBRE}.jpg`).
+  - Ámbitos de visualización actualizados:
+    - *Panel de Remero*: Mensaje de bienvenida (`welcome-name`), slots de trainera comparativa, títulos de gráficas y podio/tabla de ergómetros.
+    - *Consola de Entrenador*: Badges de asistencia a entrenamientos, tabla de ranking y Pilar A, tripulación Top 14, tabla de vigilancia de peso, modales, podio/tabla de ranking de ergómetro, bancadas y remeros disponibles del simulador de trainera, y modal de chequeo de tripulación (`crew-check-modal`).
+    - *Consola de Administración*: Vistas técnicas y personales integradas, sumando la Tabla de Gestión de Usuarios y el Registro de Auditoría de Accesos con formato `${APODO} (Nombre real)`.
+  - Buscadores en tiempo real adaptados para admitir indistintamente nombres reales o apodos (clasificación de ergómetro, remeros disponibles en simulador y gestión de usuarios).
+- **Módulo de Clasificación y Ranking de Rendimiento del Equipo (`#block-ranking-ergometro`)**:
+  - Despliegue transversal en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`.
+  - **Podio de Honor Top 3**: Tarjetas destacadas con diseño dark premium, avatar oficial, tipo de banco, tipo de sesión, fecha, tiempo, vatios y paladas (1º puesto con borde y corona dorada, 2º puesto plata, 3º puesto bronce).
+  - **Tabla Completa de Posiciones**: Clasificación paginada con medallas visuales para el Top 3, insignias de banco (Fijo en cian, Móvil en púrpura), tipo (Entreno en verde, Test en ámbar), tiempo (`mm:ss`), metros totales, watts medios, paladas (`ppm`), ratio `W/kg` destacado en oro y fecha local (`Europe/Madrid`).
+  - **Conmutador de Métricas Reactivo**: Reordenación en tiempo real de podio y tabla según 4 métricas deportivas:
+    - Ratio W/kg (`ratio`, métrica por defecto).
+    - Watts Medios (`watts`).
+    - Distancia en metros (`metros`).
+    - Cadencia de paladas (`paladas`).
+  - **Algoritmo Oficial de Desempate (`compareErgoSessions`)**: Criterio de ordenación estricto: Métrica principal descendente $\rightarrow$ Watts medios/totales $\rightarrow$ Metros totales.
+  - **Modos de Clasificación (Agrupación)**:
+    - `Mejor marca x remero` (`best_per_rower`, por defecto): Agrupa los datos y presenta el mejor registro por deportista para evitar monopolios en el podio.
+    - `Todas las sesiones` (`all_sessions`): Lista exhaustiva de todas las marcas y entrenamientos del equipo que cumplan los filtros.
+  - **Filtros Reactivos Multidimensionales**: Filtrado en memoria por Periodo/Mes (toda la temporada, últimos 30 días o meses específicos), Sexo (Todos, Hombres, Mujeres), Banco (Todos, Móvil, Fijo), Tipo de prueba (Todos, Entrenamiento, Test), Duración/Tiempo y buscador predictivo de remeros en vivo.
+- **Sincronización de Temporada 2027 y Caché en Sesión**:
+  - Webhook `POST https://appia.mi-lab.es/webhook/ranking-ergometro` enviando `{ temporada: "2027" }` resuelto dinámicamente desde selectores o fallback.
+  - Almacenamiento en memoria de sesiones (`teamErgoSessionsRaw` / `remeroTeamErgoSessionsRaw`) y precarga en `rowerErgometerCache` por `plantilla_id`.
+
+### Cambiado en 2.5.0
+
+- **Actualización de Versión en Pie de Página y Proyecto**:
+  - Incremento global a `V2.5.0` en todas las páginas web de la aplicación (`index.html`, `dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`) y en `package.json`.
+
+### Corregido en 2.5.0
+
+- **Corrección de Mapeo de Campos de Sesión**:
+  - Alineación de columnas con las propiedades del JSON devuelto por el webhook (`tiempo_total`, `metros_totales`, `watts_medios`, `paladas_medias` / `cadencia_media`, `ratio_potencia_peso`, `fecha`).
+- **Prevención de Excepciones de Ámbito (`ReferenceError`) en Botón de Actualizar**:
+  - Exposición explícita de `window.refreshTeamErgometerRankings` (en entrenador y admin) y `window.refreshRemeroTeamErgometerRankings` (en remero) para resolver el fallo `ReferenceError: refreshTeamErgometerRankings is not defined` al pulsar `[ACTUALIZAR]`.
+
+## [2.4.0] - 2026-10-29
+
+### Añadido en 2.4.0
+
+- **Suite de Análisis de Ergómetros para Entrenador y Administrador (`dashboard-entrenador.html` y `dashboard-admin.html`)**:
+  - **Indicador Dinámico en Tabla de Remeros**: Muestra la última sesión registrada (`hace N días` o `Sin ergómetro`) con estilo semántico por antigüedad (verde $\le 7$ días, ámbar $> 7$ días, gris tenue) convertido al huso `Europe/Madrid`.
+  - **Botón `[ERGÓMETROS]` con Caché en Sesión**: Integrado junto a la gráfica de peso, realiza consulta POST a `https://appia.mi-lab.es/webhook/consulta-ergometro-remero` (`{ plantilla_id }`), gestiona estados de carga/vacío/error (`PLANTILLA_NO_ENCONTRADA`) y almacena datos en memoria en `rowerErgometerCache`.
+  - **Cuatro Tarjetas KPI Avanzadas**: Última sesión (fecha y días), Mejor ratio ($W/\text{kg}$ récord), Tendencia (comparativa 30 días vs 30 días previos con delta y flecha $\uparrow / \downarrow$) y Volumen del mes en curso (sesiones y metros).
+  - **Gráfica de Evolución Temporal Interactiva en SVG Nativo (Zero-Dependencies)**: Selector de métricas (*Ratio W/kg*, *Watts medios*, *Metros totales*), curvas independientes por modalidad (Banco Fijo en ámbar `#eab308` y Banco Móvil en cian `#38bdf8`), marcadores por tipo (anillo para Test, punto sólido para Entrenamiento) y tooltip interactivo flotante.
+  - **Heatmap (Mapa de Calor) de Regularidad de 12 Semanas**: Matriz de 84 celdas con 4 niveles tonales según carga de trabajo diaria y tooltip contextual.
+  - **Lista de Sesiones y Desglose de Parciales con Barras Horizontales**: Listado cronológico con badges estilizados y filas expandibles que despliegan barras de potencia proporcionales por intervalo.
+  - **Filtros Reactivos en Memoria**: Filtrado cruzado instantáneo por Tipo (*Entrenamiento + Test*, *Entrenamiento*, *Test*, *Todos*) y Banco (*Todos*, *Fijo*, *Movil*).
+- **Protección y Feedback Inmediato en Confirmación de Asistencia (Anti-Rebote / In-Flight Guard)**:
+  - Implementación transversal en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html` para entrenamientos y regatas.
+  - Bloqueo inmediato de interacción en botones de la tarjeta/fila (`disabled`, `pointer-events-none`) y guarda booleana `isConfirming` en memoria.
+  - Cambio visual de texto a `"Enviando..."` / `"Bidalitzen..."`. Restauración inmediata ante fallos o consolidación del estado confirmado tras HTTP 200.
+- **Optimización de Consulta de Histórico de Peso en Panel de Entrenador**:
+  - Sustitución de la llamada pesada a `dashboard-remero` por el webhook dedicado y ligero `POST https://appia.mi-lab.es/webhook/consulta-pesos-remero` (`{ plantilla_id }`).
+  - Caché de sesión en memoria `rowerWeightHistoryCache` y reutilización de datos de la plantilla ya cargada.
+
+### Cambiado en 2.4.0
+
+- **Reconceptualización Funcional: "Estado Físico y Rendimiento"**:
+  - Actualización del acceso en barra de navegación de *Vigilancia Pesos* a **`ESTADO FÍSICO`** (`EGOERA FISIKOA`).
+  - Renombrado de sección a **`SEGUIMIENTO DE ESTADO FÍSICO Y RENDIMIENTO`** (`EGOERA FISIKOAREN ETA ERRENDIMENDUAREN JARRAIPENA`).
+- **Limpieza de Opciones en Módulo de Ergómetro**:
+  - Eliminación definitiva de la opción obsoleta "Descalentamiento" en selectores, modales y filtros de todos los paneles, acotando los tipos a "Entrenamiento" y "Test".
+- **Actualización de Versión en Pie de Página y Proyecto**:
+  - Incremento global a `V2.4.0` en todas las páginas web de la aplicación y en `package.json`.
+
+### Corregido en 2.4.0
+
+- **Corrección en Borrado de Avisos Oficiales**:
+  - Captura y envío riguroso de `aviso_id`, `solicitante_nombre` y `solicitante_rol` al webhook `POST https://appia.mi-lab.es/webhook/borrar-aviso` en `dashboard-admin.html` y `dashboard-entrenador.html`, solventando problemas de autorización y borrado en Airtable.
+
 ## [2.3.0] - 2026-10-06
 
 ### Añadido en 2.3.0

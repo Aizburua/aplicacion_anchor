@@ -195,7 +195,11 @@
             <a href="#panel-historial-regatas" id="nav-remero-regatas" class="text-white hover:text-yellow-400 px-2 py-1 transition-all duration-200 uppercase shadow-nav-text border-b-2 border-transparent" data-text-es="REGATAS" data-text-eu="ESTROPADAK">REGATAS</a>
             <a href="#panel-calendario-asistencia" id="nav-remero-calendario" class="text-white hover:text-yellow-400 px-2 py-1 transition-all duration-200 uppercase shadow-nav-text border-b-2 border-transparent" data-text-es="ASISTENCIA REGATAS" data-text-eu="ESTROPADA ASISTENTZIA">ASISTENCIA REGATAS</a>
             <a href="#panel-proximos-entrenamientos" id="nav-remero-entrenamientos" class="text-white hover:text-yellow-400 px-2 py-1 transition-all duration-200 uppercase shadow-nav-text border-b-2 border-transparent" data-text-es="ENTRENAMIENTOS" data-text-eu="ENTRENAMENDUAK">ENTRENAMIENTOS</a>
-            <a href="#panel-ergometro" id="nav-remero-ergometro" class="text-white hover:text-yellow-400 px-2 py-1 transition-all duration-200 uppercase shadow-nav-text border-b-2 border-transparent" data-text-es="ERGÓMETRO" data-text-eu="ERGOMETROA">ERGÓMETRO</a>
+            <a href="#panel-ranking-ergometro" id="nav-remero-ranking" class="text-yellow-400 hover:text-yellow-300 px-2 py-1 transition-all duration-200 uppercase shadow-nav-text border-b-2 border-transparent flex items-center gap-1.5" data-text-es="RANKING ERGO" data-text-eu="ERGO RANKING-A">
+                <span class="material-symbols-outlined text-base text-yellow-400">emoji_events</span>
+                <span data-text-es="RANKING ERGO" data-text-eu="ERGO RANKING-A">RANKING ERGO</span>
+            </a>
+            <a href="#panel-ergometro" id="nav-remero-ergometro" class="text-white hover:text-yellow-400 px-2 py-1 transition-all duration-200 uppercase shadow-nav-text border-b-2 border-transparent" data-text-es="MIS SESIONES ERGO" data-text-eu="NIRE ERGO SAIOAK">MIS SESIONES ERGO</a>
             <a href="#panel-control-peso" id="nav-remero-peso" class="text-white hover:text-yellow-400 px-2 py-1 transition-all duration-200 uppercase shadow-nav-text border-b-2 border-transparent" data-text-es="PESO" data-text-eu="PISUA">PESO</a>
             <a href="#panel-nutricion" id="nav-remero-nutricion" class="text-white hover:text-yellow-400 px-2 py-1 transition-all duration-200 uppercase shadow-nav-text border-b-2 border-transparent" data-text-es="NUTRICIÓN" data-text-eu="NUTRIZIOA">NUTRICIÓN</a>
             <a href="#panel-avisos" id="nav-remero-avisos" class="text-white hover:text-yellow-400 px-2 py-1 transition-all duration-200 uppercase shadow-nav-text border-b-2 border-transparent" data-text-es="AVISOS" data-text-eu="OHARRAK">AVISOS</a>
@@ -657,6 +661,211 @@
         </div>
 
         <!-- Row 2a3: Ergometer Sessions & Tracking Block (Full Width) -->
+        <!-- BLOCK: Ranking de Ergómetro del Equipo (Standalone, Always Visible) -->
+        <div id="panel-ranking-ergometro" class="glass-card rounded p-6 sm:p-8 md:p-12 border border-[#222222] bg-black/50 flex flex-col justify-between scroll-mt-24 w-full mt-8 shadow-2xl">
+            <!-- Header bar with Title, badges & refresh button -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#222222]/50 pb-5 mb-6">
+                <div>
+                    <h3 class="text-xl sm:text-2xl md:text-3xl text-yellow-500 uppercase tracking-wider font-extrabold flex items-center gap-3">
+                        <span class="material-symbols-outlined text-3xl md:text-4xl text-yellow-500">emoji_events</span>
+                        <span data-text-es="RANKING DE RENDIMIENTO EN ERGÓMETRO" data-text-eu="ERGOMETROKO ERRENDIMENDU SAILKAPENA">RANKING DE RENDIMIENTO EN ERGÓMETRO</span>
+                    </h3>
+                    <p class="text-xs sm:text-sm text-gray-400 font-mono mt-1" data-text-es="Clasificación oficial del equipo por potencia relativa, watts y ritmos en remoergómetro" data-text-eu="Taldearen sailkapen ofiziala potentzia erlatiboaren, watten eta erritmoen arabera">
+                        Clasificación oficial del equipo por potencia relativa, watts y ritmos en remoergómetro
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <span id="remero-ergo-rank-season-badge" class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-yellow-500/10 border border-yellow-500/30 text-yellow-400">
+                        TEMPORADA 2027
+                    </span>
+                    <span id="remero-ergo-ranking-period-badge" class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-yellow-500/15 border border-yellow-500/40 text-yellow-300">
+                        GLOBAL
+                    </span>
+                    <span id="remero-ergo-rank-count-badge" class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-[#101012] border border-[#2a2a30] text-gray-300 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                        <span id="remero-ergo-rank-count-text">0 sesiones</span>
+                    </span>
+                    <button type="button" onclick="refreshRemeroTeamErgometerRankings(true)" class="px-3 py-1.5 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95" title="Actualizar datos">
+                        <span class="material-symbols-outlined text-sm">refresh</span>
+                        <span data-text-es="Actualizar" data-text-eu="Eguneratu">Actualizar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Metric Selection Pills -->
+            <div class="flex flex-wrap items-center gap-2 mb-6">
+                <span class="text-xs font-mono font-bold uppercase text-gray-400 mr-2 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm text-yellow-500">trending_up</span>
+                    <span data-text-es="Métrica:" data-text-eu="Metrika:">Métrica:</span>
+                </span>
+                <button type="button" id="remero-ergo-rank-metric-ratio" onclick="setRemeroErgoRankMetric('ratio')" class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 bg-yellow-500 text-black shadow-md cursor-pointer">
+                    <span class="material-symbols-outlined text-sm">bolt</span>
+                    <span data-text-es="Ratio W/kg" data-text-eu="W/kg Ratioa">Ratio W/kg</span>
+                </button>
+                <button type="button" id="remero-ergo-rank-metric-watts" onclick="setRemeroErgoRankMetric('watts')" class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 text-gray-300 hover:text-white bg-[#141418] border border-[#2a2a30] hover:border-yellow-500/40 cursor-pointer">
+                    <span class="material-symbols-outlined text-sm text-orange-400">local_fire_department</span>
+                    <span data-text-es="Watts Medios" data-text-eu="Batez besteko Watt-ak">Watts Medios</span>
+                </button>
+                <button type="button" id="remero-ergo-rank-metric-metros" onclick="setRemeroErgoRankMetric('metros')" class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 text-gray-300 hover:text-white bg-[#141418] border border-[#2a2a30] hover:border-yellow-500/40 cursor-pointer">
+                    <span class="material-symbols-outlined text-sm text-cyan-400">straighten</span>
+                    <span data-text-es="Distancia (m)" data-text-eu="Distantzia (m)">Distancia (m)</span>
+                </button>
+                <button type="button" id="remero-ergo-rank-metric-paladas" onclick="setRemeroErgoRankMetric('paladas')" class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 text-gray-300 hover:text-white bg-[#141418] border border-[#2a2a30] hover:border-yellow-500/40 cursor-pointer">
+                    <span class="material-symbols-outlined text-sm text-amber-400">rowing</span>
+                    <span data-text-es="Paladas" data-text-eu="Paladak">Paladas</span>
+                </button>
+            </div>
+
+            <!-- Filter Toolbar (Periodo, Sexo, Banco, Tipo, Duración, Modo) -->
+            <div class="bg-[#141418] border border-[#2a2a30] rounded-xl p-4 sm:p-5 mb-8 shadow-inner">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+                    <!-- Periodo / Mes -->
+                    <div>
+                        <label for="remero-ergo-rank-filter-mes" class="block text-[11px] font-mono font-bold uppercase text-gray-400 mb-1.5" data-text-es="Periodo / Mes" data-text-eu="Epea / Hila">Periodo / Mes</label>
+                        <select id="remero-ergo-rank-filter-mes" onchange="onRemeroErgoRankFilterChange()" class="w-full bg-[#101012] border border-[#2c2c2c] text-white font-mono text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-yellow-500 cursor-pointer">
+                            <option value="todos" selected data-text-es="Toda la temporada (Global)" data-text-eu="Denboraldi osoa (Globala)">Toda la temporada (Global)</option>
+                        </select>
+                    </div>
+                    <!-- Sexo -->
+                    <div>
+                        <label for="remero-ergo-rank-filter-sexo" class="block text-[11px] font-mono font-bold uppercase text-gray-400 mb-1.5" data-text-es="Sexo" data-text-eu="Sexua">Sexo</label>
+                        <select id="remero-ergo-rank-filter-sexo" onchange="onRemeroErgoRankFilterChange()" class="w-full bg-[#101012] border border-[#2c2c2c] text-white font-mono text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-yellow-500 cursor-pointer">
+                            <option value="todos" selected data-text-es="Todos los sexos" data-text-eu="Sexu guztiak">Todos los sexos</option>
+                            <option value="Hombre" data-text-es="Hombres" data-text-eu="Gizonak">Hombres</option>
+                            <option value="Mujer" data-text-es="Mujeres" data-text-eu="Emakumeak">Mujeres</option>
+                        </select>
+                    </div>
+                    <!-- Banco -->
+                    <div>
+                        <label for="remero-ergo-rank-filter-banco" class="block text-[11px] font-mono font-bold uppercase text-gray-400 mb-1.5" data-text-es="Banco" data-text-eu="Bankua">Banco</label>
+                        <select id="remero-ergo-rank-filter-banco" onchange="onRemeroErgoRankFilterChange()" class="w-full bg-[#101012] border border-[#2c2c2c] text-white font-mono text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-yellow-500 cursor-pointer">
+                            <option value="todos" selected data-text-es="Todos los bancos" data-text-eu="Banku guztiak">Todos los bancos</option>
+                            <option value="Movil" data-text-es="Banco Móvil" data-text-eu="Banku Mugikorra">Banco Móvil</option>
+                            <option value="Fijo" data-text-es="Banco Fijo" data-text-eu="Banku Finkoa">Banco Fijo</option>
+                        </select>
+                    </div>
+                    <!-- Tipo -->
+                    <div>
+                        <label for="remero-ergo-rank-filter-tipo" class="block text-[11px] font-mono font-bold uppercase text-gray-400 mb-1.5" data-text-es="Tipo" data-text-eu="Mota">Tipo</label>
+                        <select id="remero-ergo-rank-filter-tipo" onchange="onRemeroErgoRankFilterChange()" class="w-full bg-[#101012] border border-[#2c2c2c] text-white font-mono text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-yellow-500 cursor-pointer">
+                            <option value="todos" selected data-text-es="Todos los tipos" data-text-eu="Mota guztiak">Todos los tipos</option>
+                            <option value="Entrenamiento" data-text-es="Entrenamiento" data-text-eu="Entrenamendua">Entrenamiento</option>
+                            <option value="Test" data-text-es="Test oficial" data-text-eu="Test ofiziala">Test oficial</option>
+                        </select>
+                    </div>
+                    <!-- Duración -->
+                    <div>
+                        <label for="remero-ergo-rank-filter-tiempo" class="block text-[11px] font-mono font-bold uppercase text-gray-400 mb-1.5" data-text-es="Duración" data-text-eu="Iraupena">Duración</label>
+                        <select id="remero-ergo-rank-filter-tiempo" onchange="onRemeroErgoRankFilterChange()" class="w-full bg-[#101012] border border-[#2c2c2c] text-white font-mono text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-yellow-500 cursor-pointer">
+                            <option value="todos" selected data-text-es="Todas las duraciones" data-text-eu="Iraupen guztiak">Todas las duraciones</option>
+                        </select>
+                    </div>
+                    <!-- Clasificación -->
+                    <div>
+                        <label for="remero-ergo-rank-filter-modo" class="block text-[11px] font-mono font-bold uppercase text-gray-400 mb-1.5" data-text-es="Clasificación" data-text-eu="Sailkapena">Clasificación</label>
+                        <select id="remero-ergo-rank-filter-modo" onchange="onRemeroErgoRankFilterChange()" class="w-full bg-[#101012] border border-[#2c2c2c] text-white font-mono text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-yellow-500 cursor-pointer">
+                            <option value="best_per_rower" selected data-text-es="Mejor marca x remero" data-text-eu="Marka onena arraunlariko">Mejor marca x remero</option>
+                            <option value="all_sessions" data-text-es="Todas las sesiones" data-text-eu="Saio guztiak">Todas las sesiones</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="remero-ergo-ranking-loading" class="flex flex-col items-center justify-center py-12">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500 mb-3"></div>
+                <span class="text-xs font-mono uppercase text-gray-400 tracking-widest" data-text-es="Cargando clasificación del equipo..." data-text-eu="Taldearen sailkapena kargatzen...">Cargando clasificación del equipo...</span>
+            </div>
+
+            <!-- Empty State -->
+            <div id="remero-ergo-ranking-empty" class="hidden text-center py-12 font-mono uppercase text-gray-500 text-sm border border-dashed border-[#222] rounded-xl">
+                <span class="material-symbols-outlined text-3xl block mb-2 text-gray-600">fitness_center</span>
+                <span data-text-es="No hay sesiones que coincidan con los filtros" data-text-eu="Ez dago iragaziekin bat datorren saiorik">No hay sesiones que coincidan con los filtros</span>
+            </div>
+
+            <!-- Ranking Content (KPI Card + Bar Chart + Podium + Table) -->
+            <div id="remero-ergo-ranking-content" class="hidden space-y-6">
+                <!-- KPI Tu Posición -->
+                <div id="remero-ergo-my-position-card" class="bg-gradient-to-r from-yellow-950/30 via-[#181814] to-[#121215] border-2 border-yellow-500/40 rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-yellow-500 text-black flex items-center justify-center font-black text-2xl shadow-lg shrink-0">
+                                <span id="remero-ergo-my-rank-badge">#--</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                    <span class="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-300 border border-yellow-500/40" data-text-es="TU RENDIMIENTO EN EL EQUIPO" data-text-eu="ZURE ERRENDIMENDUA TALDEAN">TU RENDIMIENTO EN EL EQUIPO</span>
+                                    <span id="remero-ergo-my-percentile-badge" class="text-[10px] font-mono font-bold text-gray-300">--</span>
+                                </div>
+                                <h3 id="remero-ergo-my-position-title" class="text-lg sm:text-xl font-black text-white uppercase tracking-tight">--</h3>
+                                <p id="remero-ergo-my-position-desc" class="text-xs text-gray-400 font-mono mt-0.5">--</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 sm:gap-6 border-t md:border-t-0 md:border-l border-white/10 pt-3 md:pt-0 md:pl-6">
+                            <div>
+                                <span class="block text-[10px] font-mono uppercase text-gray-400" data-text-es="Tu Marca" data-text-eu="Zure Marka">Tu Marca</span>
+                                <span id="remero-ergo-my-stat-val" class="text-xl sm:text-2xl font-black font-mono text-yellow-400">--</span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-mono uppercase text-gray-400" data-text-es="Distancia Líder" data-text-eu="Liderarekiko Aldea">Distancia Líder</span>
+                                <span id="remero-ergo-my-diff-val" class="text-sm sm:text-base font-bold font-mono text-gray-200">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico Comparativo Interactivo de Barras (Anónimo con Tooltip) -->
+                <div class="bg-[#121216] border border-[#26262e] rounded-2xl p-4 sm:p-6 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 border-b border-[#222228] pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="material-symbols-outlined text-yellow-500 text-2xl">bar_chart</span>
+                            <div>
+                                <h4 class="text-sm sm:text-base font-black text-white uppercase tracking-wide" data-text-es="COMPARATIVA DE POTENCIA DEL EQUIPO (ANÓNIMO)" data-text-eu="TALDEAREN POTENTZIA KONPARAKETA (ANONIMOA)">COMPARATIVA DE POTENCIA DEL EQUIPO (ANÓNIMO)</h4>
+                                <p class="text-[11px] text-gray-400 font-mono" data-text-es="Pasa el cursor por cada barra para ver los datos anónimos. Tu posición está resaltada en dorado." data-text-eu="Pasa kurtsorea barra bakoitzaren gainetik datu anonimoak ikusteko. Zure posizioa urrez nabarmenduta dago.">Pasa el cursor por cada barra para ver los datos anónimos. Tu posición está resaltada en dorado.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 text-[11px] font-mono shrink-0">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-yellow-500 inline-block"></span> <strong class="text-yellow-400" data-text-es="Tú" data-text-eu="Zu">Tú</strong></span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-[#4b5563] inline-block"></span> <span class="text-gray-400" data-text-es="Compañeros" data-text-eu="Taldekideak">Compañeros</span></span>
+                        </div>
+                    </div>
+                    <div class="h-64 sm:h-72 w-full relative">
+                        <canvas id="remero-ergo-ranking-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Podio Top 3 Anónimo (sólo el usuario ve su propio nombre) -->
+                <div id="remero-ergo-ranking-podium" class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Leaderboard Table Anónima -->
+                <div class="overflow-x-auto rounded-xl border border-[#222222] bg-[#0c0c0e]">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm font-mono">
+                        <thead>
+                            <tr class="border-b border-[#222] text-gray-400 uppercase tracking-wider text-[11px] sm:text-xs bg-[#111114]">
+                                <th class="py-3 px-3 sm:px-4 text-center w-12 sm:w-16">#</th>
+                                <th class="py-3 px-3 sm:px-4" data-text-es="REMERO" data-text-eu="ARRAUNLARIA">REMERO</th>
+                                <th class="py-3 px-3 text-center" data-text-es="BANCO" data-text-eu="BANKUA">BANCO</th>
+                                <th class="py-3 px-3 text-center" data-text-es="TIPO" data-text-eu="MOTA">TIPO</th>
+                                <th class="py-3 px-3 text-center" data-text-es="TIEMPO" data-text-eu="DENBORA">TIEMPO</th>
+                                <th class="py-3 px-3 text-center" data-text-es="METROS" data-text-eu="METROAK">METROS</th>
+                                <th class="py-3 px-3 text-center" data-text-es="WATTS" data-text-eu="WATT-AK">WATTS</th>
+                                <th class="py-3 px-3 text-center" data-text-es="PALADAS" data-text-eu="PALADAK">PALADAS</th>
+                                <th class="py-3 px-4 text-right bg-yellow-500/5 text-yellow-400 border-l border-[#222]" data-text-es="RATIO W/KG" data-text-eu="W/KG RATIOA">RATIO W/KG</th>
+                                <th class="py-3 px-3 text-center" data-text-es="FECHA" data-text-eu="DATA">FECHA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="remero-ergo-ranking-table-body" class="divide-y divide-[#1b1b1f] text-gray-200">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2a3: Ergometer Personal Sessions & Tracking Block (Full Width) -->
         <div id="panel-ergometro" class="glass-card rounded p-6 sm:p-8 md:p-12 border border-[#222222] flex flex-col justify-between scroll-mt-24 w-full mt-8">
             <div>
                 <!-- Header area with Title & "+ Nueva sesión" button -->
@@ -664,9 +873,9 @@
                     <div>
                         <h3 class="text-xl sm:text-2xl md:text-3xl text-red-500 uppercase tracking-wider font-extrabold flex items-center gap-3">
                             <span class="material-symbols-outlined text-3xl md:text-4xl text-red-500">rowing</span>
-                            <span data-text-es="ERGÓMETRO" data-text-eu="ERGOMETROA">ERGÓMETRO</span>
+                            <span data-text-es="MIS SESIONES DE ERGÓMETRO" data-text-eu="NIRE ERGOMETRO SAIOAK">MIS SESIONES DE ERGÓMETRO</span>
                         </h3>
-                        <p class="text-xs sm:text-sm text-gray-400 font-mono mt-1" data-text-es="Historial de sesiones y entrenamientos de ergómetro" data-text-eu="Ergometro saioen eta entrenamenduen historia">Historial de sesiones y entrenamientos de ergómetro</p>
+                        <p class="text-xs sm:text-sm text-gray-400 font-mono mt-1" data-text-es="Historial personal de sesiones y entrenamientos de ergómetro" data-text-eu="Ergometro saioen eta entrenamenduen historia pertsonala">Historial personal de sesiones y entrenamientos de ergómetro</p>
                     </div>
                     
                     <div class="flex items-center gap-3">
@@ -686,7 +895,7 @@
                 <!-- Ergometer Filter Dropdowns ("Tipo" y "Banco") -->
                 <div class="flex flex-wrap items-center justify-between gap-4 mb-6 bg-[#141418] p-3 sm:p-4 rounded-xl border border-[#2a2a30]">
                     <div class="flex flex-wrap items-center gap-4">
-                        <!-- Filtro Tipo (Todos / Entrenamiento / Test / Descalentamiento) -->
+                        <!-- Filtro Tipo (Todos / Entrenamiento / Test) -->
                         <div class="flex items-center gap-2">
                             <label for="ergo-filter-tipo" class="text-xs font-mono font-bold uppercase text-gray-400 flex items-center gap-1.5">
                                 <span class="material-symbols-outlined text-sm text-red-500">tune</span>
@@ -696,7 +905,6 @@
                                 <option value="todos" selected data-text-es="Todos" data-text-eu="Guztiak">Todos</option>
                                 <option value="Entrenamiento" data-text-es="Entrenamiento" data-text-eu="Entrenamendua">Entrenamiento</option>
                                 <option value="Test" data-text-es="Test" data-text-eu="Testa">Test</option>
-                                <option value="Descalentamiento" data-text-es="Descalentamiento" data-text-eu="Desberoketa">Descalentamiento</option>
                             </select>
                         </div>
 
@@ -1545,7 +1753,6 @@
                     <select id="erg-form-tipo" class="w-full bg-[#141416] border border-[#2c2c2c] rounded-lg px-4 py-3 text-white font-mono focus:outline-none focus:border-red-600 text-sm cursor-pointer">
                         <option value="Entrenamiento" selected data-text-es="Entrenamiento" data-text-eu="Entrenamendua">Entrenamiento</option>
                         <option value="Test" data-text-es="Test" data-text-eu="Testa">Test</option>
-                        <option value="Descalentamiento" data-text-es="Descalentamiento" data-text-eu="Desberoketa">Descalentamiento</option>
                     </select>
                 </div>
                 <div>
@@ -1689,7 +1896,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V2.3.0
+                V2.5.0
             </span>
         </div>
         
@@ -1788,6 +1995,30 @@
         
         return { infoUrl, compUrl };
     }
+
+    const ROWER_NICKNAMES = {
+        'GORKA': 'GIZONTXIKI',
+        'ROBERTO': 'TXISPI',
+        'J.ANTONIO': 'POTXE',
+        'J. ANTONIO': 'POTXE',
+        'F.JAVIER': 'JABIER',
+        'F. JAVIER': 'JABIER',
+        'JORGE': 'AGUAYO',
+        'RODOLFO': 'FITO'
+    };
+
+    function getRowerDisplayName(rawName) {
+        if (!rawName || typeof rawName !== 'string') return rawName || '';
+        const trimmed = rawName.trim();
+        const upper = trimmed.toUpperCase();
+        if (ROWER_NICKNAMES[upper]) return ROWER_NICKNAMES[upper];
+        if (upper.includes(' - TEMP.')) {
+            const base = upper.split(' - TEMP.')[0].trim();
+            if (ROWER_NICKNAMES[base]) return ROWER_NICKNAMES[base];
+        }
+        return trimmed;
+    }
+    window.getRowerDisplayName = getRowerDisplayName;
 
     function getName(obj) {
         if (!obj) return "";
@@ -2412,6 +2643,12 @@
         if (typeof updateSmartNutritionBanner === 'function' && window.dashboardData) {
             updateSmartNutritionBanner(window.dashboardData);
         }
+
+        // Update team ergometer rankings translations
+        if (typeof remeroTeamErgoSessionsRaw !== 'undefined' && remeroTeamErgoSessionsRaw) {
+            populateRemeroErgoMonthsFilter(remeroTeamErgoSessionsRaw);
+            updateRemeroErgoRankingsUI();
+        }
     }
 
     // Dynamic Technical Announcements
@@ -2625,7 +2862,7 @@
             dateInput.value = todayStr;
         }
 
-        // Load dashboard data from N8N Webhook
+        // Load dashboard data from N8N Webhook (will trigger team rankings once season is resolved)
         loadDashboardData();
 
         // Update active nav link based on current hash
@@ -2636,6 +2873,7 @@
                 '#panel-historial-regatas': document.getElementById('nav-remero-regatas'),
                 '#panel-calendario-asistencia': document.getElementById('nav-remero-calendario'),
                 '#panel-proximos-entrenamientos': document.getElementById('nav-remero-entrenamientos'),
+                '#panel-ranking-ergometro': document.getElementById('nav-remero-ranking'),
                 '#panel-ergometro': document.getElementById('nav-remero-ergometro'),
                 '#panel-control-peso': document.getElementById('nav-remero-peso'),
                 '#panel-nutricion': document.getElementById('nav-remero-nutricion'),
@@ -2817,7 +3055,7 @@
         }
         
         // Welcome name
-        document.getElementById('welcome-name').textContent = remero.nombre || 'Remero';
+        document.getElementById('welcome-name').textContent = getRowerDisplayName(remero.nombre) || 'Remero';
         
         // Profiles Photos
         const photoUrl = formatFotoUrl(remero.foto_url);
@@ -3189,7 +3427,7 @@
                             <div class="bg-black/50 p-2.5 rounded border border-yellow-500/20 hover:border-yellow-500/40 flex flex-col items-center text-center transition-all h-28 justify-center shadow-inner relative overflow-hidden group">
                                 <div class="absolute inset-0 bg-yellow-500/0 hover:bg-yellow-500/5 transition-colors duration-200"></div>
                                 <img src="${rower.foto_url}" class="h-10 w-10 rounded-full object-cover border border-yellow-500/30 mb-1.5 shadow-md group-hover:scale-105 transition-transform duration-200" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
-                                <span class="text-white font-bold block text-[11px] leading-tight truncate max-w-full" title="${rower.nombre}">${rower.nombre}</span>
+                                <span class="text-white font-bold block text-[11px] leading-tight truncate max-w-full" title="${getRowerDisplayName(rower.nombre)}">${getRowerDisplayName(rower.nombre)}</span>
                                 <span class="text-[9px] text-yellow-500 uppercase tracking-wider block truncate max-w-full mt-0.5 font-black">${defaultLabel}</span>
                             </div>
                         `;
@@ -3505,10 +3743,10 @@
                         
                         attendanceContent = `
                             <div class="flex gap-2 justify-center items-center" id="${containerId}">
-                                <button onclick="confirmCalendarAsistencia('${r.id_calendario.replace(/'/g, "\\'")}', 'Si')" class="bg-green-950/40 text-green-400 border border-green-500/30 hover:bg-green-900/60 transition-colors px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider">
+                                <button onclick="confirmCalendarAsistencia('${r.id_calendario.replace(/'/g, "\\'")}', 'Si', this)" class="bg-green-950/40 text-green-400 border border-green-500/30 hover:bg-green-900/60 transition-colors px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider">
                                     ${currentLang === 'eu' ? labelYesEu : labelYesEs}
                                 </button>
-                                <button onclick="confirmCalendarAsistencia('${r.id_calendario.replace(/'/g, "\\'")}', 'No')" class="bg-red-950/40 text-red-400 border border-red-500/30 hover:bg-red-900/60 transition-colors px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider">
+                                <button onclick="confirmCalendarAsistencia('${r.id_calendario.replace(/'/g, "\\'")}', 'No', this)" class="bg-red-950/40 text-red-400 border border-red-500/30 hover:bg-red-900/60 transition-colors px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider">
                                     ${currentLang === 'eu' ? labelNoEu : labelNoEs}
                                 </button>
                             </div>
@@ -3543,6 +3781,9 @@
         // Execute rendering for historial de ergómetro
         if (typeof renderErgometroHistory === 'function') {
             renderErgometroHistory(data.historial_ergometro || []);
+        }
+        if (typeof fetchRemeroTeamErgometerRankings === 'function') {
+            fetchRemeroTeamErgometerRankings();
         }
 
         // Panel D: Control de Peso Indicators & Line Chart
@@ -3816,10 +4057,19 @@
             return;
         }
 
-        // Initialize cache
+        // Initialize persistent session cache
+        const storageKey = 'cached_season_scores_' + rowerRecordId;
         window.cachedSeasonScores = window.cachedSeasonScores || {};
+        window.inFlightSeasonFetches = window.inFlightSeasonFetches || {};
         const cacheKey = rowerRecordId;
-        window.cachedSeasonScores[cacheKey] = window.cachedSeasonScores[cacheKey] || {};
+        if (!window.cachedSeasonScores[cacheKey]) {
+            try {
+                const saved = sessionStorage.getItem(storageKey);
+                window.cachedSeasonScores[cacheKey] = saved ? JSON.parse(saved) : {};
+            } catch (e) {
+                window.cachedSeasonScores[cacheKey] = {};
+            }
+        }
 
         // Immediately cache current season's data
         const temp = data.temporada_registro || data.temporada || {};
@@ -3831,53 +4081,13 @@
                 puntos_nivel: temp.puntos_nivel || 0,
                 puntos_entreno: temp.puntos_entreno || 0
             };
+            try {
+                sessionStorage.setItem(storageKey, JSON.stringify(window.cachedSeasonScores[cacheKey]));
+            } catch (e) {}
         }
 
-        // Find which seasons are missing from cache
-        const missingSeasons = availableSeasons.filter(s => !window.cachedSeasonScores[cacheKey][s]);
-
-        if (missingSeasons.length > 0) {
-            // Fetch missing seasons in parallel
-            const fetchPromises = missingSeasons.map(s => {
-                return fetch('https://appia.mi-lab.es/webhook/dashboard-remero', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ remero_record_id: rowerRecordId, temporada: s })
-                })
-                .then(res => {
-                    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-                    return res.json();
-                })
-                .then(resData => {
-                    if (resData) {
-                        const tempS = resData.temporada_registro || resData.temporada || {};
-                        window.cachedSeasonScores[cacheKey][s] = {
-                            pilar_a: tempS.pilar_a || 0,
-                            puntos_anios: tempS.puntos_anios || 0,
-                            puntos_nivel: tempS.puntos_nivel || 0,
-                            puntos_entreno: tempS.puntos_entreno || 0
-                        };
-                    }
-                })
-                .catch(err => {
-                    console.error(`Error fetching historical season ${s}:`, err);
-                    // Add dummy placeholder so we don't block forever
-                    window.cachedSeasonScores[cacheKey][s] = {
-                        pilar_a: 0,
-                        puntos_anios: 0,
-                        puntos_nivel: 0,
-                        puntos_entreno: 0
-                    };
-                });
-            });
-
-            Promise.all(fetchPromises).then(() => {
-                drawSeasonEvolutionChart(availableSeasons, cacheKey);
-            });
-        } else {
-            // All data available in cache, draw immediately
-            drawSeasonEvolutionChart(availableSeasons, cacheKey);
-        }
+        // Always draw immediately with available cached data
+        drawSeasonEvolutionChart(availableSeasons, cacheKey);
     }
 
     // Draw the actual line chart on seasonEvolutionChart canvas
@@ -4064,9 +4274,9 @@
        ERGÓMETRO (ROWING ERGOMETER) TRACKING & REGISTRATION MODULE
        ========================================================================= */
     let currentErgometroMode = 'intervals'; // 'intervals' | 'totals'
-    let selectedErgometroTipoPrueba = 'Entrenamiento'; // 'Entrenamiento' | 'Test' | 'Descalentamiento'
+    let selectedErgometroTipoPrueba = 'Entrenamiento'; // 'Entrenamiento' | 'Test'
     let selectedErgometroTipoBanco = 'Fijo'; // 'Fijo' | 'Movil'
-    let currentErgometroTipoFilter = 'todos'; // 'todos' | 'Entrenamiento' | 'Test' | 'Descalentamiento'
+    let currentErgometroTipoFilter = 'todos'; // 'todos' | 'Entrenamiento' | 'Test'
     let currentErgometroBancoFilter = 'todos'; // 'todos' | 'Fijo' | 'Movil'
     window.ergometroRawHistory = [];
 
@@ -4157,7 +4367,7 @@
     }
     window.getTipoBancoBadge = getTipoBancoBadge;
 
-    // Selector for Form tipo_prueba (Entrenamiento / Test / Descalentamiento)
+    // Selector for Form tipo_prueba (Entrenamiento / Test)
     function setErgometroTipoPrueba(tipo) {
         selectedErgometroTipoPrueba = tipo;
         const tipoEl = document.getElementById('erg-form-tipo');
@@ -4816,6 +5026,852 @@
     }
     window.submitErgometroForm = submitErgometroForm;
 
+    // ==============================================================
+    // ====== TEAM ERGOMETER RANKINGS (WEBHOOK INTEGRATION FOR REMERO) ===
+    // ==============================================================
+    let remeroTeamErgoSessionsRaw = null;
+    let isFetchingRemeroTeamErgo = false;
+    let remeroLastFetchedSeason = null;
+    let remeroErgoRankMetric = 'ratio'; // 'ratio' | 'watts' | 'metros' | 'paladas'
+    let remeroErgoRankMesFilter = 'todos';
+    let remeroErgoRankSexoFilter = 'todos';
+    let remeroErgoRankBancoFilter = 'todos';
+    let remeroErgoRankTipoFilter = 'todos';
+    let remeroErgoRankTiempoFilter = 'todos';
+    let remeroErgoRankModo = 'best_per_rower'; // 'best_per_rower' | 'all_sessions'
+    let remeroErgoRankSearchQuery = '';
+
+    const defaultErgometerSampleSessions = [
+        { "plantilla_id": "rec0FOkUACUbKto1B", "remero_nombre": "F.JAVIER", "fecha": "2026-10-30", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "04:00", "metros_totales": 904, "watts_medios": 150, "paladas_medias": 19, "peso": 85, "ratio_potencia_peso": 1.76 },
+        { "plantilla_id": "rec0FOkUACUbKto1B", "remero_nombre": "F.JAVIER", "fecha": "2026-10-30", "tipo_prueba": "Entrenamiento", "tipo_banco": "Fijo", "tiempo_total": "04:00", "metros_totales": 912, "watts_medios": 154, "paladas_medias": 18, "peso": 85, "ratio_potencia_peso": 1.81 },
+        { "plantilla_id": "rec0FOkUACUbKto1B", "remero_nombre": "F.JAVIER", "fecha": "2026-10-30", "tipo_prueba": "Entrenamiento", "tipo_banco": "Fijo", "tiempo_total": "14:00", "metros_totales": 3195, "watts_medios": 154.9, "paladas_medias": 20.5, "peso": 85, "ratio_potencia_peso": 1.82 },
+        { "plantilla_id": "rec0FOkUACUbKto1B", "remero_nombre": "F.JAVIER", "fecha": "2026-10-30", "tipo_prueba": "Entrenamiento", "tipo_banco": "Fijo", "tiempo_total": "04:00", "metros_totales": 1, "watts_medios": 155, "paladas_medias": 20, "peso": 85, "ratio_potencia_peso": 1.82 },
+        { "plantilla_id": "recCwNS8oJyvxdxbS", "remero_nombre": "ALBERTO", "fecha": "2026-10-29", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "14:00", "metros_totales": 3249, "watts_medios": 162.1, "paladas_medias": 22.3, "peso": 77.4, "ratio_potencia_peso": 2.09 },
+        { "plantilla_id": "recjyGkynMHQ2XZUn", "remero_nombre": "ALBERTO_A", "fecha": "2026-10-29", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "10:00", "metros_totales": 2177, "watts_medios": 130, "paladas_medias": 21, "peso": 90, "ratio_potencia_peso": 1.44 },
+        { "plantilla_id": "recXa8uLVdBIfxKzJ", "remero_nombre": "IGOR", "fecha": "2026-10-29", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "50:00", "metros_totales": 12390, "watts_medios": 198.5, "paladas_medias": 19.3, "peso": 87, "ratio_potencia_peso": 2.28 },
+        { "plantilla_id": "rece91iLMxRQ3zjGa", "remero_nombre": "AITOR", "fecha": "2026-10-28", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "14:00", "metros_totales": 3271, "watts_medios": 165.4, "paladas_medias": 22.8, "peso": 95.3, "ratio_potencia_peso": 1.74 },
+        { "plantilla_id": "recCwNS8oJyvxdxbS", "remero_nombre": "ALBERTO", "fecha": "2026-10-28", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "14:00", "metros_totales": 3235, "watts_medios": 160, "paladas_medias": 22.4, "peso": 77.4, "ratio_potencia_peso": 2.07 },
+        { "plantilla_id": "recjyGkynMHQ2XZUn", "remero_nombre": "ALBERTO_A", "fecha": "2026-10-28", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "10:00", "metros_totales": 3000, "watts_medios": 120, "paladas_medias": 18, "peso": 0, "ratio_potencia_peso": 0 },
+        { "plantilla_id": "rec6J1AGWyfAPE9Aw", "remero_nombre": "ASIER", "fecha": "2026-10-28", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "14:00", "metros_totales": 3703, "watts_medios": 215.6, "paladas_medias": 22.3, "peso": 75.8, "ratio_potencia_peso": 2.84 },
+        { "plantilla_id": "rec1axUD9tIsbqHpW", "remero_nombre": "CLAUDIO", "fecha": "2026-10-28", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "14:00", "metros_totales": 3219, "watts_medios": 157.9, "paladas_medias": 22.8, "peso": 77.2, "ratio_potencia_peso": 2.05 },
+        { "plantilla_id": "recdgFir4tVXNDuzJ", "remero_nombre": "EKAITZ", "fecha": "2026-10-28", "tipo_prueba": "Entrenamiento", "tipo_banco": "Fijo", "tiempo_total": "14:00", "metros_totales": 3171, "watts_medios": 148, "paladas_medias": 24, "peso": 88, "ratio_potencia_peso": 1.68 },
+        { "plantilla_id": "recZVlgTgOPryRymz", "remero_nombre": "FERNANDO", "fecha": "2026-10-28", "tipo_prueba": "Entrenamiento", "tipo_banco": "Fijo", "tiempo_total": "14:00", "metros_totales": 3114, "watts_medios": 144, "paladas_medias": 22.8, "peso": 73, "ratio_potencia_peso": 1.97 },
+        { "plantilla_id": "recd2Iu70eTF0vWFi", "remero_nombre": "J.ANTONIO", "fecha": "2026-10-28", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "14:00", "metros_totales": 3332, "watts_medios": 172, "paladas_medias": 23, "peso": 70.8, "ratio_potencia_peso": 2.43 },
+        { "plantilla_id": "recr0BRcWJGyiwDPV", "remero_nombre": "JORGE", "fecha": "2026-10-28", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "14:00", "metros_totales": 3244, "watts_medios": 161.8, "paladas_medias": 22.8, "peso": 80.6, "ratio_potencia_peso": 2.01 },
+        { "plantilla_id": "reck3AyjhZlJjs2hr", "remero_nombre": "MAITE", "fecha": "2026-10-28", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "14:05", "metros_totales": 2956, "watts_medios": 120, "paladas_medias": 24, "peso": 85.8, "ratio_potencia_peso": 1.4 },
+        { "plantilla_id": "recAJSCQLp8rByOSA", "remero_nombre": "MAITE_ZARRA", "fecha": "2026-10-28", "tipo_prueba": "Entrenamiento", "tipo_banco": "Fijo", "tiempo_total": "14:00", "metros_totales": 2261, "watts_medios": 112, "paladas_medias": 22, "peso": 81, "ratio_potencia_peso": 1.38 },
+        { "plantilla_id": "rec7C1y9VLAGRoCzn", "remero_nombre": "TOMAS", "fecha": "2026-10-28", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "14:00", "metros_totales": 3409, "watts_medios": 187.6, "paladas_medias": 22.3, "peso": 89, "ratio_potencia_peso": 2.11 },
+        { "plantilla_id": "recPxOkdcjeU7VVx2", "remero_nombre": "TXEMA", "fecha": "2026-10-28", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "14:00", "metros_totales": 3359, "watts_medios": 176, "paladas_medias": 24, "peso": 72.4, "ratio_potencia_peso": 2.43 },
+        { "plantilla_id": "rec0FOkUACUbKto1B", "remero_nombre": "F.JAVIER", "fecha": "2026-10-27", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "04:00", "metros_totales": 1, "watts_medios": 146, "paladas_medias": 19, "peso": 85, "ratio_potencia_peso": 1.72 },
+        { "plantilla_id": "rec0FOkUACUbKto1B", "remero_nombre": "F.JAVIER", "fecha": "2026-10-27", "tipo_prueba": "Entrenamiento", "tipo_banco": "Fijo", "tiempo_total": "34:00", "metros_totales": 6, "watts_medios": 138.7, "paladas_medias": 20.2, "peso": 85, "ratio_potencia_peso": 1.63 },
+        { "plantilla_id": "recXa8uLVdBIfxKzJ", "remero_nombre": "IGOR", "fecha": "2026-10-27", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "1:00:00", "metros_totales": 14848, "watts_medios": 196.8, "paladas_medias": 18.8, "peso": 87, "ratio_potencia_peso": 2.26 },
+        { "plantilla_id": "rec0FOkUACUbKto1B", "remero_nombre": "F.JAVIER", "fecha": "2026-10-26", "tipo_prueba": "Entrenamiento", "tipo_banco": "Fijo", "tiempo_total": "20:00", "metros_totales": 2, "watts_medios": 150, "paladas_medias": 19, "peso": 85, "ratio_potencia_peso": 1.76 },
+        { "plantilla_id": "recZVlgTgOPryRymz", "remero_nombre": "FERNANDO", "fecha": "2026-10-25", "tipo_prueba": "Entrenamiento", "tipo_banco": "Fijo", "tiempo_total": "40:00", "metros_totales": 8485, "watts_medios": 124, "paladas_medias": 18.5, "peso": 73, "ratio_potencia_peso": 1.7 },
+        { "plantilla_id": "rec0FOkUACUbKto1B", "remero_nombre": "F.JAVIER", "fecha": "2026-10-24", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "16:00", "metros_totales": 3, "watts_medios": 147.4, "paladas_medias": 17.8, "peso": 85, "ratio_potencia_peso": 1.73 },
+        { "plantilla_id": "rec0FOkUACUbKto1B", "remero_nombre": "F.JAVIER", "fecha": "2026-10-23", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "06:00", "metros_totales": 1, "watts_medios": 135, "paladas_medias": 18, "peso": 85, "ratio_potencia_peso": 1.59 },
+        { "plantilla_id": "rec0FOkUACUbKto1B", "remero_nombre": "F.JAVIER", "fecha": "2026-10-23", "tipo_prueba": "Entrenamiento", "tipo_banco": "Fijo", "tiempo_total": "08:00", "metros_totales": 1, "watts_medios": 171, "paladas_medias": 22, "peso": 85, "ratio_potencia_peso": 2.01 },
+        { "plantilla_id": "rec0FOkUACUbKto1B", "remero_nombre": "F.JAVIER", "fecha": "2026-10-23", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "05:00", "metros_totales": 1, "watts_medios": 128, "paladas_medias": 18, "peso": 85, "ratio_potencia_peso": 1.51 },
+        { "plantilla_id": "rec6J1AGWyfAPE9Aw", "remero_nombre": "ASIER", "fecha": "2026-10-19", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "10:00", "metros_totales": 2492, "watts_medios": 202, "paladas_medias": 20, "peso": 76.5, "ratio_potencia_peso": 2.64 },
+        { "plantilla_id": "rece91iLMxRQ3zjGa", "remero_nombre": "AITOR", "fecha": "2026-10-14", "tipo_prueba": "Entrenamiento", "tipo_banco": "Movil", "tiempo_total": "15:00", "metros_totales": 3407, "watts_medios": 152, "paladas_medias": 24.7, "peso": 94.6, "ratio_potencia_peso": 1.61 }
+    ];
+
+    function parseTimeToSeconds(timeStr) {
+        if (!timeStr) return 0;
+        const parts = String(timeStr).trim().split(':').map(Number);
+        if (parts.length === 3) {
+            return (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0);
+        } else if (parts.length === 2) {
+            return (parts[0] || 0) * 60 + (parts[1] || 0);
+        }
+        const val = parseFloat(timeStr);
+        return isNaN(val) ? 0 : val;
+    }
+
+    function calculate500mSplitSeconds(timeStr, meters) {
+        const totalSec = parseTimeToSeconds(timeStr);
+        const m = parseFloat(meters);
+        if (!totalSec || !m || m <= 0) return null;
+        return (totalSec / m) * 500;
+    }
+
+    function format500mSplit(splitSec) {
+        if (splitSec == null || isNaN(splitSec) || splitSec <= 0 || splitSec > 3600) return '—';
+        const mins = Math.floor(splitSec / 60);
+        const secs = (splitSec % 60).toFixed(1);
+        return `${String(mins).padStart(2, '0')}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function switchRemeroErgoSubTab(subTab) {
+        const misSesionesBtn = document.getElementById('remero-ergo-tab-mis-sesiones');
+        const rankingBtn = document.getElementById('remero-ergo-tab-ranking-equipo');
+        const misSesionesView = document.getElementById('remero-ergo-mis-sesiones-view');
+        const rankingView = document.getElementById('remero-ergo-ranking-view');
+
+        if (subTab === 'mis_sesiones') {
+            if (misSesionesBtn) misSesionesBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold uppercase transition-all flex items-center gap-2 bg-red-700 text-white shadow-md cursor-pointer";
+            if (rankingBtn) rankingBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold uppercase transition-all flex items-center gap-2 text-gray-400 hover:text-white bg-[#141418] border border-[#2a2a30] hover:border-yellow-500/40 cursor-pointer";
+            if (misSesionesView) misSesionesView.classList.remove('hidden');
+            if (rankingView) rankingView.classList.add('hidden');
+        } else {
+            if (misSesionesBtn) misSesionesBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold uppercase transition-all flex items-center gap-2 text-gray-400 hover:text-white bg-[#141418] border border-[#2a2a30] hover:border-red-600/40 cursor-pointer";
+            if (rankingBtn) rankingBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-bold uppercase transition-all flex items-center gap-2 bg-yellow-500 text-black shadow-md cursor-pointer";
+            if (misSesionesView) misSesionesView.classList.add('hidden');
+            if (rankingView) rankingView.classList.remove('hidden');
+
+            if (!remeroTeamErgoSessionsRaw) {
+                fetchRemeroTeamErgometerRankings();
+            } else {
+                updateRemeroErgoRankingsUI();
+            }
+        }
+    }
+    window.switchRemeroErgoSubTab = switchRemeroErgoSubTab;
+
+    async function fetchRemeroTeamErgometerRankings(forceRefresh = false, explicitSeason = null) {
+        if (isFetchingRemeroTeamErgo) {
+            return;
+        }
+
+        // Resolve selected season from explicit parameter, dropdown, or dashboard data
+        let seasonToUse = explicitSeason;
+        if (!seasonToUse) {
+            const seasonSelector = document.getElementById('season-selector');
+            if (seasonSelector && seasonSelector.value && seasonSelector.value.trim()) {
+                seasonToUse = seasonSelector.value.trim();
+            }
+        }
+        if (!seasonToUse && window.dashboardData) {
+            const d = window.dashboardData;
+            if (d.temporada_registro && d.temporada_registro.anio) {
+                seasonToUse = String(d.temporada_registro.anio);
+            } else if (d.temporada) {
+                if (typeof d.temporada === 'string') seasonToUse = d.temporada;
+                else if (typeof d.temporada === 'object' && d.temporada.anio) seasonToUse = String(d.temporada.anio);
+            } else if (d.temporada_actual) {
+                if (typeof d.temporada_actual === 'string') seasonToUse = d.temporada_actual;
+                else if (typeof d.temporada_actual === 'object' && d.temporada_actual.anio) seasonToUse = String(d.temporada_actual.anio);
+            }
+        }
+
+        if (seasonToUse && typeof seasonToUse === 'object') {
+            seasonToUse = String(seasonToUse.anio || '');
+        }
+        seasonToUse = seasonToUse ? String(seasonToUse).trim() : '';
+
+        // If no season is resolved yet (dashboard still loading), wait until data is ready
+        if (!seasonToUse) {
+            return;
+        }
+
+        // If data is already loaded for this exact season and not forceRefresh, update UI and return
+        if (remeroTeamErgoSessionsRaw && !forceRefresh && remeroLastFetchedSeason === seasonToUse) {
+            updateRemeroErgoRankingsUI();
+            return;
+        }
+
+        isFetchingRemeroTeamErgo = true;
+        const loadingEl = document.getElementById('remero-ergo-ranking-loading');
+        const contentEl = document.getElementById('remero-ergo-ranking-content');
+        const emptyEl = document.getElementById('remero-ergo-ranking-empty');
+
+        if (loadingEl) loadingEl.classList.remove('hidden');
+        if (contentEl) contentEl.classList.add('hidden');
+        if (emptyEl) emptyEl.classList.add('hidden');
+
+        try {
+            const res = await fetch('https://appia.mi-lab.es/webhook/ranking-ergometro', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ temporada: seasonToUse })
+            });
+
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            const list = (data && (Array.isArray(data.sesiones) ? data.sesiones : (Array.isArray(data.historial_ergometro) ? data.historial_ergometro : []))) || [];
+            
+            remeroTeamErgoSessionsRaw = list.length > 0 ? list : defaultErgometerSampleSessions;
+            remeroLastFetchedSeason = seasonToUse;
+
+            const seasonBadge = document.getElementById('remero-ergo-rank-season-badge');
+            if (seasonBadge) {
+                const sDisplay = (data && data.temporada) 
+                    ? (typeof data.temporada === 'object' ? (data.temporada.anio || seasonToUse) : data.temporada) 
+                    : seasonToUse;
+                seasonBadge.textContent = `TEMPORADA ${sDisplay}`;
+            }
+
+            populateRemeroErgoMonthsFilter(remeroTeamErgoSessionsRaw);
+            populateRemeroErgoDurationsFilter(remeroTeamErgoSessionsRaw);
+            updateRemeroErgoRankingsUI();
+        } catch (err) {
+            console.warn('Webhook ranking-ergometro offline/fallback:', err);
+            remeroTeamErgoSessionsRaw = defaultErgometerSampleSessions;
+            remeroLastFetchedSeason = seasonToUse;
+            populateRemeroErgoMonthsFilter(remeroTeamErgoSessionsRaw);
+            populateRemeroErgoDurationsFilter(remeroTeamErgoSessionsRaw);
+            updateRemeroErgoRankingsUI();
+        } finally {
+            isFetchingRemeroTeamErgo = false;
+            if (loadingEl) loadingEl.classList.add('hidden');
+        }
+    }
+    window.fetchRemeroTeamErgometerRankings = fetchRemeroTeamErgometerRankings;
+
+    function refreshRemeroTeamErgometerRankings(force = true) {
+        fetchRemeroTeamErgometerRankings(force);
+    }
+    window.refreshRemeroTeamErgometerRankings = refreshRemeroTeamErgometerRankings;
+
+    function populateRemeroErgoMonthsFilter(sessions) {
+        const select = document.getElementById('remero-ergo-rank-filter-mes');
+        if (!select) return;
+        const currentVal = select.value;
+
+        const monthsSet = new Set();
+        (sessions || []).forEach(s => {
+            if (s.fecha && s.fecha.length >= 7) {
+                monthsSet.add(s.fecha.substring(0, 7));
+            }
+        });
+        const sortedMonths = [...monthsSet].sort().reverse();
+
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        const monthNamesEs = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        const monthNamesEu = ['Urtarrila', 'Otsaila', 'Martxoa', 'Apirila', 'Maiatza', 'Ekaina', 'Uztaila', 'Abuztua', 'Iraila', 'Urria', 'Azaroa', 'Abendua'];
+
+        let html = `<option value="todos" ${currentVal === 'todos' ? 'selected' : ''}>${isEu ? 'Denboraldi osoa (Globala)' : 'Toda la temporada (Global)'}</option>`;
+
+        sortedMonths.forEach(ym => {
+            const [y, m] = ym.split('-');
+            const monthIdx = parseInt(m, 10) - 1;
+            const monthName = isEu ? (monthNamesEu[monthIdx] || ym) : (monthNamesEs[monthIdx] || ym);
+            const label = `${monthName} ${y}`;
+            html += `<option value="${ym}" ${currentVal === ym ? 'selected' : ''}>${label}</option>`;
+        });
+
+        select.innerHTML = html;
+    }
+
+    function populateRemeroErgoDurationsFilter(sessions) {
+        const select = document.getElementById('remero-ergo-rank-filter-tiempo');
+        if (!select) return;
+        const currentVal = select.value;
+        const uniqueTimes = [...new Set(sessions.map(s => s.tiempo_total).filter(Boolean))].sort();
+        
+        select.innerHTML = `<option value="todos" ${currentVal === 'todos' ? 'selected' : ''} data-text-es="Todas las duraciones" data-text-eu="Iraupen guztiak">Todas las duraciones</option>`;
+        uniqueTimes.forEach(t => {
+            const opt = document.createElement('option');
+            opt.value = t;
+            opt.textContent = t;
+            if (t === currentVal) opt.selected = true;
+            select.appendChild(opt);
+        });
+    }
+
+    function setRemeroErgoRankMetric(metric) {
+        remeroErgoRankMetric = metric;
+        const metrics = ['ratio', 'watts', 'metros', 'paladas'];
+        metrics.forEach(m => {
+            const btn = document.getElementById(`remero-ergo-rank-metric-${m}`);
+            if (!btn) return;
+            if (m === metric) {
+                btn.className = "px-3.5 py-2 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 bg-yellow-500 text-black shadow-md cursor-pointer";
+            } else {
+                btn.className = "px-3.5 py-2 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 text-gray-300 hover:text-white bg-[#141418] border border-[#2a2a30] hover:border-yellow-500/40 cursor-pointer";
+            }
+        });
+        updateRemeroErgoRankingsUI();
+    }
+    window.setRemeroErgoRankMetric = setRemeroErgoRankMetric;
+
+    function onRemeroErgoRankFilterChange() {
+        const mesSel = document.getElementById('remero-ergo-rank-filter-mes');
+        const sexoSel = document.getElementById('remero-ergo-rank-filter-sexo');
+        const bancoSel = document.getElementById('remero-ergo-rank-filter-banco');
+        const tipoSel = document.getElementById('remero-ergo-rank-filter-tipo');
+        const tiempoSel = document.getElementById('remero-ergo-rank-filter-tiempo');
+        const modoSel = document.getElementById('remero-ergo-rank-filter-modo');
+
+        if (mesSel) remeroErgoRankMesFilter = mesSel.value;
+        if (sexoSel) remeroErgoRankSexoFilter = sexoSel.value;
+        if (bancoSel) remeroErgoRankBancoFilter = bancoSel.value;
+        if (tipoSel) remeroErgoRankTipoFilter = tipoSel.value;
+        if (tiempoSel) remeroErgoRankTiempoFilter = tiempoSel.value;
+        if (modoSel) remeroErgoRankModo = modoSel.value;
+
+        // Update period badge
+        const periodBadge = document.getElementById('remero-ergo-ranking-period-badge');
+        if (periodBadge) {
+            if (remeroErgoRankMesFilter === 'todos') {
+                periodBadge.textContent = 'GLOBAL';
+                periodBadge.className = "px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-yellow-500/15 border border-yellow-500/40 text-yellow-300";
+            } else {
+                const label = mesSel && mesSel.selectedOptions[0] ? mesSel.selectedOptions[0].textContent : remeroErgoRankMesFilter;
+                periodBadge.textContent = label.toUpperCase();
+                periodBadge.className = "px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-yellow-400 text-black shadow-md";
+            }
+        }
+
+        updateRemeroErgoRankingsUI();
+    }
+    window.onRemeroErgoRankFilterChange = onRemeroErgoRankFilterChange;
+
+    function onRemeroErgoRankSearchChange(val) {
+        remeroErgoRankSearchQuery = (val || '').trim().toLowerCase();
+        updateRemeroErgoRankingsUI();
+    }
+    window.onRemeroErgoRankSearchChange = onRemeroErgoRankSearchChange;
+
+    let remeroErgoChartInstance = null;
+
+    function getLoggedInRowerIdentifier() {
+        const rawName = (
+            (window.dashboardData && window.dashboardData.remero && window.dashboardData.remero.nombre) ||
+            (typeof remeroDataCache !== 'undefined' && remeroDataCache && remeroDataCache.remero && remeroDataCache.remero.nombre) ||
+            sessionStorage.getItem('remero_nombre') ||
+            sessionStorage.getItem('nombre') ||
+            ''
+        ).trim();
+        const rawId = (
+            sessionStorage.getItem('remero_record_id') ||
+            sessionStorage.getItem('usuario_id') ||
+            (window.dashboardData && window.dashboardData.remero && (window.dashboardData.remero.plantilla_id || window.dashboardData.remero.id || window.dashboardData.remero.record_id)) ||
+            ''
+        ).trim();
+        return { name: rawName, id: rawId };
+    }
+
+    function isCurrentLoggedInRower(session) {
+        if (!session) return false;
+        const { name: myName, id: myId } = getLoggedInRowerIdentifier();
+        
+        if (myId && session.plantilla_id && myId === session.plantilla_id) {
+            return true;
+        }
+        
+        if (!myName) return false;
+        const sName = session.remero_nombre || (typeof session === 'string' ? session : '');
+        if (!sName) return false;
+
+        const norm = s => s.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+        const n1 = norm(myName);
+        const n2 = norm(sName);
+
+        if (n1 === n2) return true;
+        if (n1.length >= 4 && n2.length >= 4 && (n1.includes(n2) || n2.includes(n1))) {
+            return true;
+        }
+        return false;
+    }
+
+    function compareErgoSessions(a, b, metric) {
+        let diff = 0;
+        if (metric === 'ratio') {
+            diff = (parseFloat(b.ratio_potencia_peso) || 0) - (parseFloat(a.ratio_potencia_peso) || 0);
+        } else if (metric === 'watts') {
+            diff = (parseFloat(b.watts_medios) || 0) - (parseFloat(a.watts_medios) || 0);
+        } else if (metric === 'metros') {
+            diff = (parseFloat(b.metros_totales) || 0) - (parseFloat(a.metros_totales) || 0);
+        } else if (metric === 'paladas') {
+            const aPal = parseFloat(a.paladas_medias) || parseFloat(a.cadencia_media) || 0;
+            const bPal = parseFloat(b.paladas_medias) || parseFloat(b.cadencia_media) || 0;
+            diff = bPal - aPal;
+        }
+
+        if (Math.abs(diff) > 0.0001) return diff;
+
+        // Desempate 1: Watts medios (si no era la métrica activa)
+        if (metric !== 'watts') {
+            const wattsDiff = (parseFloat(b.watts_medios) || 0) - (parseFloat(a.watts_medios) || 0);
+            if (Math.abs(wattsDiff) > 0.0001) return wattsDiff;
+        }
+
+        // Desempate 2: Metros totales (si no era la métrica activa)
+        if (metric !== 'metros') {
+            const metrosDiff = (parseFloat(b.metros_totales) || 0) - (parseFloat(a.metros_totales) || 0);
+            if (Math.abs(metrosDiff) > 0.0001) return metrosDiff;
+        }
+
+        return 0;
+    }
+
+    function updateRemeroErgoRankingsUI() {
+        const loadingEl = document.getElementById('remero-ergo-ranking-loading');
+        if (loadingEl) loadingEl.classList.add('hidden');
+
+        const contentEl = document.getElementById('remero-ergo-ranking-content');
+        const emptyEl = document.getElementById('remero-ergo-ranking-empty');
+        const countText = document.getElementById('remero-ergo-rank-count-text');
+
+        if (!remeroTeamErgoSessionsRaw || remeroTeamErgoSessionsRaw.length === 0) {
+            if (contentEl) contentEl.classList.add('hidden');
+            if (emptyEl) emptyEl.classList.remove('hidden');
+            if (countText) countText.textContent = `0 ${currentLang === 'eu' ? 'saio' : 'sesiones'}`;
+            return;
+        }
+
+        let filtered = remeroTeamErgoSessionsRaw.filter(s => {
+            if (remeroErgoRankMesFilter !== 'todos' && !(s.fecha || '').startsWith(remeroErgoRankMesFilter)) return false;
+            if (remeroErgoRankSexoFilter !== 'todos') {
+                const sSexo = (s.sexo || '').trim().toLowerCase();
+                if (sSexo !== remeroErgoRankSexoFilter.toLowerCase()) return false;
+            }
+            if (remeroErgoRankBancoFilter !== 'todos' && s.tipo_banco !== remeroErgoRankBancoFilter) return false;
+            if (remeroErgoRankTipoFilter !== 'todos' && s.tipo_prueba !== remeroErgoRankTipoFilter) return false;
+            if (remeroErgoRankTiempoFilter !== 'todos' && s.tiempo_total !== remeroErgoRankTiempoFilter) return false;
+            if (remeroErgoRankSearchQuery) {
+                const q = remeroErgoRankSearchQuery;
+                const isMe = isCurrentLoggedInRower(s);
+                const sName = (s.remero_nombre || '').toLowerCase();
+                const matchedSelf = isMe && (sName.includes(q) || 'tú'.includes(q) || 'zu'.includes(q));
+                const matchedDate = (s.fecha || '').includes(q);
+                if (!matchedSelf && !matchedDate) return false;
+            }
+            return true;
+        });
+
+        if (countText) {
+            countText.textContent = `${filtered.length} ${currentLang === 'eu' ? 'saio' : 'sesiones'}`;
+        }
+
+        if (filtered.length === 0) {
+            if (contentEl) contentEl.classList.add('hidden');
+            if (emptyEl) emptyEl.classList.remove('hidden');
+            return;
+        }
+
+        if (emptyEl) emptyEl.classList.add('hidden');
+        if (contentEl) contentEl.classList.remove('hidden');
+
+        let processedList = [];
+        if (remeroErgoRankModo === 'best_per_rower') {
+            const grouped = {};
+            filtered.forEach(s => {
+                const key = s.plantilla_id || s.remero_nombre;
+                if (!grouped[key]) {
+                    grouped[key] = s;
+                } else {
+                    const existing = grouped[key];
+                    const isBetter = compareErgoSessions(existing, s, remeroErgoRankMetric) > 0;
+                    if (isBetter) grouped[key] = s;
+                }
+            });
+            processedList = Object.values(grouped);
+        } else {
+            processedList = [...filtered];
+        }
+
+        // Sort by active metric with tie-breakers (watts then metros)
+        processedList.sort((a, b) => compareErgoSessions(a, b, remeroErgoRankMetric));
+
+        updateRemeroErgoMyPositionCard(processedList);
+        renderRemeroErgoChart(processedList);
+        renderRemeroErgoPodium(processedList.slice(0, 3));
+        renderRemeroErgoLeaderboard(processedList);
+    }
+
+    function updateRemeroErgoMyPositionCard(processedList) {
+        const card = document.getElementById('remero-ergo-my-position-card');
+        const badgeEl = document.getElementById('remero-ergo-my-rank-badge');
+        const pctEl = document.getElementById('remero-ergo-my-percentile-badge');
+        const titleEl = document.getElementById('remero-ergo-my-position-title');
+        const descEl = document.getElementById('remero-ergo-my-position-desc');
+        const statEl = document.getElementById('remero-ergo-my-stat-val');
+        const diffEl = document.getElementById('remero-ergo-my-diff-val');
+        if (!card) return;
+
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        const total = (processedList || []).length;
+        const myIndex = (processedList || []).findIndex(s => isCurrentLoggedInRower(s));
+
+        if (myIndex === -1) {
+            if (badgeEl) badgeEl.textContent = '—';
+            if (pctEl) pctEl.textContent = isEu ? 'SAIORIK GABE' : 'SIN REGISTRO';
+            if (titleEl) titleEl.textContent = isEu ? 'EZ DAUKAZU SAIORIK IRAGAZKI HAUETAN' : 'NO TIENES SESIÓN EN ESTE FILTRO';
+            if (descEl) descEl.textContent = isEu ? 'Aldatu iragazkiak edo erregistratu zure marka taldeko konparatiboan agertzeko.' : 'Cambia los filtros o registra tu marca para posicionarte en la comparativa de equipo.';
+            if (statEl) statEl.textContent = '—';
+            if (diffEl) {
+                diffEl.textContent = '—';
+                diffEl.className = "text-sm sm:text-base font-bold font-mono text-gray-400";
+            }
+            return;
+        }
+
+        const myRank = myIndex + 1;
+        const mySession = processedList[myIndex];
+        const topSession = processedList[0];
+
+        if (badgeEl) badgeEl.textContent = `#${myRank}`;
+        
+        const percentile = Math.max(1, Math.round(((total - myIndex) / total) * 100));
+        if (pctEl) pctEl.textContent = `TOP ${100 - percentile + (percentile === 100 ? 5 : 0)}% ${isEu ? 'TALDEAN' : 'DEL EQUIPO'}`;
+
+        if (titleEl) {
+            titleEl.textContent = `${getRowerDisplayName(mySession.remero_nombre)} · ${isEu ? 'POSTUA' : 'PUESTO'} ${myRank} / ${total}`;
+        }
+
+        let myStat = '';
+        let diffText = '';
+
+        if (remeroErgoRankMetric === 'ratio') {
+            const myVal = parseFloat(mySession.ratio_potencia_peso) || 0;
+            const topVal = parseFloat(topSession.ratio_potencia_peso) || 0;
+            myStat = `${myVal.toFixed(2)} W/kg`;
+            const diff = myVal - topVal;
+            diffText = myRank === 1 
+                ? (isEu ? '🏆 Taldeko marka onena!' : '🏆 ¡Líder de la clasificación!') 
+                : `${diff.toFixed(2)} W/kg ${isEu ? '1.arekiko' : 'vs 1º puesto'}`;
+        } else if (remeroErgoRankMetric === 'watts') {
+            const myVal = parseFloat(mySession.watts_medios) || 0;
+            const topVal = parseFloat(topSession.watts_medios) || 0;
+            myStat = `${myVal.toFixed(0)} W`;
+            const diff = myVal - topVal;
+            diffText = myRank === 1 
+                ? (isEu ? '🏆 Máxima potencia del equipo' : '🏆 ¡Máxima potencia!') 
+                : `${diff.toFixed(0)} W ${isEu ? '1.arekiko' : 'vs 1º puesto'}`;
+        } else if (remeroErgoRankMetric === 'metros') {
+            const myVal = parseFloat(mySession.metros_totales) || 0;
+            const topVal = parseFloat(topSession.metros_totales) || 0;
+            myStat = `${Number(myVal).toLocaleString('es-ES')} m`;
+            const diff = myVal - topVal;
+            diffText = myRank === 1 
+                ? (isEu ? '🏆 Distantzia handiena' : '🏆 ¡Mayor distancia!') 
+                : `${diff > 0 ? '+' : ''}${Math.round(diff)} m ${isEu ? '1.arekiko' : 'vs 1º'}`;
+        } else if (remeroErgoRankMetric === 'paladas') {
+            const myVal = parseFloat(mySession.paladas_medias) || 0;
+            const topVal = parseFloat(topSession.paladas_medias) || 0;
+            myStat = `${myVal}`;
+            const diff = myVal - topVal;
+            diffText = myRank === 1 
+                ? (isEu ? '🏆 Palada kadentzia handiena!' : '🏆 ¡Mayor cadencia de paladas!') 
+                : `${diff > 0 ? '+' : ''}${diff.toFixed(1)} ${isEu ? '1.arekiko' : 'vs 1º puesto'}`;
+        }
+
+        if (statEl) statEl.textContent = myStat;
+        if (diffEl) {
+            diffEl.textContent = diffText;
+            diffEl.className = myRank === 1 
+                ? "text-sm sm:text-base font-bold font-mono text-yellow-400" 
+                : "text-sm sm:text-base font-bold font-mono text-gray-200";
+        }
+
+        if (descEl) {
+            descEl.textContent = `${mySession.fecha} · ${mySession.tipo_banco || 'Fijo'} · ${mySession.tiempo_total} (${mySession.metros_totales ? Number(mySession.metros_totales).toLocaleString('es-ES') + 'm' : ''}) · ${mySession.watts_medios || 0}W`;
+        }
+    }
+
+    function renderRemeroErgoChart(processedList) {
+        const canvas = document.getElementById('remero-ergo-ranking-chart');
+        if (!canvas) return;
+
+        if (remeroErgoChartInstance) {
+            remeroErgoChartInstance.destroy();
+            remeroErgoChartInstance = null;
+        }
+
+        if (!processedList || processedList.length === 0) return;
+
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        const labels = [];
+        const values = [];
+        const backgroundColors = [];
+        const borderColors = [];
+        const metaDetails = [];
+
+        processedList.forEach((s, idx) => {
+            const rank = idx + 1;
+            const isMe = isCurrentLoggedInRower(s);
+
+            let val = 0;
+            let unit = '';
+            if (remeroErgoRankMetric === 'ratio') {
+                val = parseFloat(s.ratio_potencia_peso) || 0;
+                unit = 'W/kg';
+            } else if (remeroErgoRankMetric === 'watts') {
+                val = parseFloat(s.watts_medios) || 0;
+                unit = 'W';
+            } else if (remeroErgoRankMetric === 'metros') {
+                val = parseFloat(s.metros_totales) || 0;
+                unit = 'm';
+            } else if (remeroErgoRankMetric === 'paladas') {
+                val = parseFloat(s.paladas_medias) || 0;
+                unit = 'spm';
+            }
+
+            labels.push(isMe ? (isEu ? `⭐ ZU (#${rank})` : `⭐ TÚ (#${rank})`) : `#${rank}`);
+            values.push(val);
+
+            if (isMe) {
+                backgroundColors.push('rgba(234, 179, 8, 0.95)');
+                borderColors.push('#facc15');
+            } else {
+                backgroundColors.push('rgba(75, 85, 99, 0.45)');
+                borderColors.push('rgba(156, 163, 175, 0.6)');
+            }
+
+            metaDetails.push({
+                rank,
+                isMe,
+                remeroNombre: s.remero_nombre,
+                valDisplay: `${val.toFixed(remeroErgoRankMetric === 'ratio' ? 2 : 0)} ${unit}`,
+                tiempo: s.tiempo_total || '—',
+                metros: s.metros_totales ? `${Number(s.metros_totales).toLocaleString('es-ES')} m` : '—',
+                watts: s.watts_medios ? `${s.watts_medios} W` : '—',
+                paladas: s.paladas_medias != null ? s.paladas_medias : '—',
+                banco: s.tipo_banco === 'Movil' ? (isEu ? 'Mugikorra' : 'Móvil') : (isEu ? 'Finkoa' : 'Fijo'),
+                fecha: s.fecha || '—'
+            });
+        });
+
+        const ctx = canvas.getContext('2d');
+        remeroErgoChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: backgroundColors,
+                    borderColor: borderColors,
+                    borderWidth: 1.5,
+                    borderRadius: 6,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 15, 18, 0.96)',
+                        titleColor: '#facc15',
+                        titleFont: { family: 'ui-monospace, monospace', size: 13, weight: 'bold' },
+                        bodyColor: '#e5e7eb',
+                        bodyFont: { family: 'ui-monospace, monospace', size: 11 },
+                        borderColor: 'rgba(234, 179, 8, 0.4)',
+                        borderWidth: 1,
+                        padding: 12,
+                        displayColors: false,
+                        callbacks: {
+                            title: function(items) {
+                                if (!items || items.length === 0) return '';
+                                const idx = items[0].dataIndex;
+                                const d = metaDetails[idx];
+                                if (d.isMe) {
+                                    return `⭐ ${isEu ? 'ZU' : 'TÚ'} (${d.remeroNombre}) · #${d.rank}`;
+                                }
+                                return isEu ? `Arraunlaria #${d.rank}` : `Remero #${d.rank}`;
+                            },
+                            label: function(item) {
+                                const d = metaDetails[item.dataIndex];
+                                return [
+                                    `${remeroErgoRankMetric.toUpperCase()}: ${d.valDisplay}`,
+                                    `${isEu ? 'Iraupena' : 'Tiempo'}: ${d.tiempo} · ${d.metros}`,
+                                    `${isEu ? 'Potentzia' : 'Potencia'}: ${d.watts} · ${isEu ? 'Paladak' : 'Paladas'}: ${d.paladas}`,
+                                    `${isEu ? 'Bankua' : 'Banco'}: ${d.banco} · ${isEu ? 'Data' : 'Fecha'}: ${d.fecha}`
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            color: function(ctx) {
+                                const idx = ctx.index;
+                                return (metaDetails[idx] && metaDetails[idx].isMe) ? '#facc15' : '#9ca3af';
+                            },
+                            font: function(ctx) {
+                                const idx = ctx.index;
+                                const isMe = metaDetails[idx] && metaDetails[idx].isMe;
+                                return {
+                                    family: 'ui-monospace, monospace',
+                                    size: isMe ? 11 : 10,
+                                    weight: isMe ? 'bold' : 'normal'
+                                };
+                            }
+                        }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: {
+                            color: '#9ca3af',
+                            font: { family: 'ui-monospace, monospace', size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function renderRemeroErgoPodium(top3) {
+        const podiumEl = document.getElementById('remero-ergo-ranking-podium');
+        if (!podiumEl) return;
+        if (!top3 || top3.length === 0) {
+            podiumEl.innerHTML = '';
+            return;
+        }
+
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+
+        podiumEl.innerHTML = top3.map((s, index) => {
+            const rank = index + 1;
+            const split = format500mSplit(calculate500mSplitSeconds(s.tiempo_total, s.metros_totales));
+            const isMe = isCurrentLoggedInRower(s);
+            const displayName = isMe ? `${getRowerDisplayName(s.remero_nombre)}` : (isEu ? `Arraunlaria #${rank}` : `Remero #${rank}`);
+            
+            let medalColor = 'text-yellow-400';
+            let borderColor = isMe ? 'border-yellow-400 ring-2 ring-yellow-400/30' : 'border-yellow-500/50';
+            let bgGlow = isMe ? 'bg-gradient-to-b from-yellow-500/20 via-[#1e1c12] to-[#0e0e10]' : 'bg-gradient-to-b from-yellow-500/10 via-[#181814] to-[#0e0e10]';
+            let badgeText = isEu ? '🥇 1. POSTUA' : '🥇 1º PUESTO';
+            let badgeClass = 'bg-yellow-500 text-black font-black';
+
+            if (rank === 2) {
+                medalColor = 'text-gray-300';
+                borderColor = isMe ? 'border-yellow-400 ring-2 ring-yellow-400/30' : 'border-gray-400/40';
+                bgGlow = isMe ? 'bg-gradient-to-b from-yellow-500/20 via-[#1e1c12] to-[#0e0e10]' : 'bg-gradient-to-b from-gray-300/10 via-[#161618] to-[#0e0e10]';
+                badgeText = isEu ? '🥈 2. POSTUA' : '🥈 2º PUESTO';
+                badgeClass = 'bg-gray-300 text-black font-black';
+            } else if (rank === 3) {
+                medalColor = 'text-amber-600';
+                borderColor = isMe ? 'border-yellow-400 ring-2 ring-yellow-400/30' : 'border-amber-700/50';
+                bgGlow = isMe ? 'bg-gradient-to-b from-yellow-500/20 via-[#1e1c12] to-[#0e0e10]' : 'bg-gradient-to-b from-amber-700/15 via-[#181513] to-[#0e0e10]';
+                badgeText = isEu ? '🥉 3. POSTUA' : '🥉 3º PUESTO';
+                badgeClass = 'bg-amber-700 text-white font-black';
+            }
+
+            let primaryDisplay = '';
+            let primaryUnit = '';
+            if (remeroErgoRankMetric === 'ratio') {
+                primaryDisplay = s.ratio_potencia_peso ? parseFloat(s.ratio_potencia_peso).toFixed(2) : '—';
+                primaryUnit = 'W/kg';
+            } else if (remeroErgoRankMetric === 'watts') {
+                primaryDisplay = s.watts_medios != null ? s.watts_medios : '—';
+                primaryUnit = 'W';
+            } else if (remeroErgoRankMetric === 'metros') {
+                primaryDisplay = s.metros_totales != null ? Number(s.metros_totales).toLocaleString('es-ES') : '—';
+                primaryUnit = 'm';
+            } else if (remeroErgoRankMetric === 'paladas') {
+                primaryDisplay = s.paladas_medias != null ? s.paladas_medias : '—';
+                primaryUnit = 'spm';
+            }
+
+            const isBancoMovil = s.tipo_banco === 'Movil';
+            const bancoClass = isBancoMovil ? 'bg-purple-950/60 text-purple-300 border-purple-500/40' : 'bg-cyan-950/60 text-cyan-300 border-cyan-500/40';
+            const bancoLabel = isBancoMovil ? (isEu ? 'Mugikorra' : 'Móvil') : (isEu ? 'Finkoa' : 'Fijo');
+
+            const avatarHtml = isMe 
+                ? `<div class="w-12 h-12 rounded-full bg-yellow-500/20 border-2 border-yellow-400 flex items-center justify-center font-bold text-yellow-400 text-lg shadow-lg">⭐</div>`
+                : `<div class="w-12 h-12 rounded-full bg-zinc-800/80 border border-zinc-700/60 flex items-center justify-center font-mono font-bold text-zinc-400 text-sm">#${rank}</div>`;
+
+            return `
+                <div class="relative rounded-2xl p-5 border ${borderColor} ${bgGlow} shadow-xl flex flex-col justify-between transition-all hover:scale-[1.01]">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wider uppercase ${badgeClass} shadow-md">${badgeText}</span>
+                        <div class="flex items-center gap-1.5">
+                            ${isMe ? '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-yellow-400 text-black shadow-md font-mono">TÚ</span>' : ''}
+                            <span class="px-2 py-0.5 rounded text-[10px] font-mono border ${bancoClass}">${bancoLabel}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 mb-3">
+                        ${avatarHtml}
+                        <div>
+                            <h4 class="text-base font-black ${isMe ? 'text-yellow-400' : 'text-white'} font-sans tracking-tight">${displayName}</h4>
+                            <div class="text-[11px] font-mono text-gray-400">${s.fecha} · ${s.tipo_prueba || 'Entrenamiento'}</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-black/60 rounded-xl p-3 border border-white/5 mb-3 flex items-baseline justify-between">
+                        <span class="text-[10px] uppercase font-mono font-bold text-gray-400">${isEu ? 'MARKA' : 'RÉCORD'}</span>
+                        <div class="text-right">
+                            <span class="text-2xl font-black font-mono ${medalColor}">${primaryDisplay}</span>
+                            <span class="text-xs font-mono text-gray-400 ml-1 font-bold">${primaryUnit}</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1 text-center text-[10px] font-mono text-gray-400 pt-2 border-t border-white/5">
+                        <div>
+                            <span class="block text-gray-500">${isEu ? 'DENBORA' : 'TIEMPO'}</span>
+                            <span class="text-white font-bold">${s.tiempo_total}</span>
+                        </div>
+                        <div>
+                            <span class="block text-gray-500">WATTS</span>
+                            <span class="text-white font-bold">${s.watts_medios} W</span>
+                        </div>
+                        <div>
+                            <span class="block text-gray-500">${isEu ? 'PALADAK' : 'PALADAS'}</span>
+                            <span class="text-yellow-400 font-bold">${s.paladas_medias != null ? s.paladas_medias : '—'}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderRemeroErgoLeaderboard(sessions) {
+        const tbody = document.getElementById('remero-ergo-ranking-table-body');
+        if (!tbody) return;
+
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+
+        tbody.innerHTML = sessions.map((s, index) => {
+            const rank = index + 1;
+            const split = format500mSplit(calculate500mSplitSeconds(s.tiempo_total, s.metros_totales));
+            const isMe = isCurrentLoggedInRower(s);
+            
+            let rankBadge = `<span class="text-gray-400 font-bold font-mono">#${rank}</span>`;
+            if (rank === 1) rankBadge = `<span class="text-base text-yellow-400" title="1º Puesto">🥇</span>`;
+            else if (rank === 2) rankBadge = `<span class="text-base text-gray-300" title="2º Puesto">🥈</span>`;
+            else if (rank === 3) rankBadge = `<span class="text-base text-amber-600" title="3º Puesto">🥉</span>`;
+
+            const isBancoMovil = s.tipo_banco === 'Movil';
+            const bancoClass = isBancoMovil ? 'bg-purple-950/60 text-purple-300 border-purple-500/40' : 'bg-cyan-950/60 text-cyan-300 border-cyan-500/40';
+            const bancoLabel = isBancoMovil ? (isEu ? 'Mugikorra' : 'Móvil') : (isEu ? 'Finkoa' : 'Fijo');
+
+            const isTest = (s.tipo_prueba || '').toLowerCase().includes('test');
+            const tipoClass = isTest ? 'bg-amber-950/60 text-amber-400 border-amber-500/40' : 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40';
+            const tipoLabel = isTest ? 'Test' : (isEu ? 'Entrenamendua' : 'Entreno');
+
+            const ratioVal = s.ratio_potencia_peso ? parseFloat(s.ratio_potencia_peso).toFixed(2) : '—';
+            const isRatioHighlight = remeroErgoRankMetric === 'ratio';
+
+            const rowHighlight = isMe 
+                ? 'bg-yellow-500/10 border-l-4 border-yellow-400 hover:bg-yellow-500/15' 
+                : 'hover:bg-[#16161b]';
+
+            const rowerDisplay = isMe 
+                ? `<div class="flex items-center gap-2">
+                       <span class="font-black text-yellow-400 text-xs sm:text-sm font-sans tracking-tight">${getRowerDisplayName(s.remero_nombre)}</span>
+                       <span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-yellow-400 text-black font-mono shadow-sm">TÚ</span>
+                   </div>`
+                : `<span class="font-medium text-gray-400 text-xs sm:text-sm font-mono">${isEu ? 'Arraunlaria' : 'Remero'} #${rank}</span>`;
+
+            return `
+                <tr class="${rowHighlight} transition-colors">
+                    <td class="py-3 px-3 sm:px-4 text-center font-bold font-mono">${rankBadge}</td>
+                    <td class="py-3 px-3 sm:px-4">${rowerDisplay}</td>
+                    <td class="py-3 px-3 text-center">
+                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono border ${bancoClass}">${bancoLabel}</span>
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono border ${tipoClass}">${tipoLabel}</span>
+                    </td>
+                    <td class="py-3 px-3 text-center text-gray-300 font-bold">${s.tiempo_total}</td>
+                    <td class="py-3 px-3 text-center text-gray-300">${s.metros_totales != null ? Number(s.metros_totales).toLocaleString('es-ES') : '—'}</td>
+                    <td class="py-3 px-3 text-center ${remeroErgoRankMetric === 'watts' ? 'text-yellow-400 font-black' : 'text-gray-300'}">${s.watts_medios != null ? s.watts_medios : '—'}</td>
+                    <td class="py-3 px-3 text-center ${remeroErgoRankMetric === 'paladas' ? 'text-yellow-400 font-black' : 'text-gray-400'}">${s.paladas_medias != null ? s.paladas_medias : '—'}</td>
+                    <td class="py-3 px-4 text-right border-l border-[#222] bg-yellow-500/5">
+                        <span class="font-black ${isRatioHighlight ? 'text-yellow-400 text-sm sm:text-base' : 'text-emerald-400'}">${ratioVal}</span>
+                        <span class="text-[10px] text-gray-500 font-normal">W/kg</span>
+                    </td>
+                    <td class="py-3 px-3 text-center text-gray-400 text-[11px]">${s.fecha}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
     // Submit new weight registration inline
     function submitWeightForm(e) {
         e.preventDefault();
@@ -4890,6 +5946,9 @@
     // Change season select event
     function changeSeason(season) {
         loadDashboardData(season);
+        if (typeof fetchRemeroTeamErgometerRankings === 'function') {
+            fetchRemeroTeamErgometerRankings(true, season);
+        }
     }
 
     // Logout Function
@@ -4915,7 +5974,7 @@
         if (banner) {
             banner.classList.remove('hidden');
             const nameEl = document.getElementById('impersonation-user-name');
-            if (nameEl) nameEl.textContent = targetName;
+            if (nameEl) nameEl.textContent = getRowerDisplayName(targetName);
             const emailEl = document.getElementById('impersonation-user-email');
             if (emailEl) emailEl.textContent = targetEmail ? `(${targetEmail})` : '';
 
@@ -5132,7 +6191,15 @@
     }
 
     // Confirm Calendar Attendance function
-    function confirmCalendarAsistencia(id_calendario, asistencia) {
+    function confirmCalendarAsistencia(id_calendario, asistencia, clickedBtn) {
+        window.inFlightAttendance = window.inFlightAttendance || {};
+        const flightKey = 'calendar-' + String(id_calendario);
+        if (window.inFlightAttendance[flightKey] || window.isSubmittingAttendance) {
+            return;
+        }
+        window.inFlightAttendance[flightKey] = true;
+        window.isSubmittingAttendance = true;
+
         const rowerRecordId = sessionStorage.getItem('remero_record_id') || '';
         const nombre = sessionStorage.getItem('nombre') || (window.dashboardData && window.dashboardData.remero && window.dashboardData.remero.nombre) || '';
         const activeSeasonSelect = document.getElementById('season-selector');
@@ -5140,16 +6207,35 @@
         
         const id_unico = `${nombre} - Temp. ${season}`;
         
-        // Find button container to show loading state
+        // Find button container and disable all buttons in this card/row, show "Enviando..." on tapped one
         const safeId = id_calendario.replace(/[^a-zA-Z0-9]/g, '-');
         const btnContainer = document.getElementById(`calendar-actions-${safeId}`);
+        let btns = [];
         if (btnContainer) {
-            btnContainer.innerHTML = `<span class="text-xs text-gray-500 italic animate-pulse font-bold uppercase tracking-wider">${currentLang === 'eu' ? 'Gordetzen...' : 'Guardando...'}</span>`;
+            btns = Array.from(btnContainer.querySelectorAll('button'));
+            if (!clickedBtn) {
+                clickedBtn = btns.find(b => {
+                    const oc = b.getAttribute('onclick') || '';
+                    return oc.includes(`'${asistencia}'`) || oc.includes(`"${asistencia}"`);
+                }) || btns[0];
+            }
+            btns.forEach(b => {
+                b.dataset.origHtml = b.innerHTML;
+                b.disabled = true;
+                b.style.pointerEvents = 'none';
+            });
+            if (clickedBtn) {
+                clickedBtn.textContent = 'Enviando...';
+            }
         }
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
 
         fetch('https://appia.mi-lab.es/webhook/confirmar-asistencia', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
             body: JSON.stringify({
                 remero_record_id: rowerRecordId,
                 id_unico: id_unico,
@@ -5158,12 +6244,16 @@
             })
         })
         .then(res => {
+            clearTimeout(timeoutId);
             if (!res.ok) {
                 throw new Error('Response not OK');
             }
             return res.json();
         })
         .then(data => {
+            delete window.inFlightAttendance[flightKey];
+            window.isSubmittingAttendance = false;
+
             // Update local dashboardData model
             if (window.dashboardData && window.dashboardData.calendario) {
                 const race = window.dashboardData.calendario.find(r => r.id_calendario === id_calendario);
@@ -5193,8 +6283,21 @@
             }, 3000);
         })
         .catch(err => {
+            clearTimeout(timeoutId);
+            delete window.inFlightAttendance[flightKey];
+            window.isSubmittingAttendance = false;
             console.error('Error confirming attendance:', err);
-            alert(currentLang === 'eu' ? 'Errorea asistentzia baieztatzean' : 'Error al confirmar asistencia');
+
+            btns.forEach(b => {
+                b.disabled = false;
+                b.style.pointerEvents = '';
+                if (b.dataset.origHtml) {
+                    b.innerHTML = b.dataset.origHtml;
+                    delete b.dataset.origHtml;
+                }
+            });
+
+            alert(typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Errorea asistentzia baieztatzean' : 'Error al confirmar asistencia');
             // Re-render to restore button state
             renderDashboard(window.dashboardData);
         });
@@ -5298,14 +6401,14 @@
 
                 <div>
                     <div class="flex items-center gap-2 sm:gap-3 pt-3 border-t border-[#222] flex-wrap sm:flex-nowrap" id="training-actions-${safeId}">
-                        <button onclick="confirmTrainingAsistencia('${String(id).replace(/'/g, "\\'")}', 'Si')" class="${btnSiClass}">
+                        <button onclick="confirmTrainingAsistencia('${String(id).replace(/'/g, "\\'")}', 'Si', this)" class="${btnSiClass}">
                             ${isEu ? yesLabelEu : yesLabelEs}
                         </button>
-                        <button onclick="confirmTrainingAsistencia('${String(id).replace(/'/g, "\\'")}', 'Otro horario')" class="${btnOtroClass}">
+                        <button onclick="confirmTrainingAsistencia('${String(id).replace(/'/g, "\\'")}', 'Otro horario', this)" class="${btnOtroClass}">
                             <span class="material-symbols-outlined text-sm sm:text-base leading-none">schedule</span>
                             <span>${isEu ? otroLabelEu : otroLabelEs}</span>
                         </button>
-                        <button onclick="confirmTrainingAsistencia('${String(id).replace(/'/g, "\\'")}', 'No')" class="${btnNoClass}">
+                        <button onclick="confirmTrainingAsistencia('${String(id).replace(/'/g, "\\'")}', 'No', this)" class="${btnNoClass}">
                             ${isEu ? noLabelEu : noLabelEs}
                         </button>
                     </div>
@@ -5317,7 +6420,15 @@
         });
     }
 
-    function confirmTrainingAsistencia(entrenamientoId, asistencia) {
+    function confirmTrainingAsistencia(entrenamientoId, asistencia, clickedBtn) {
+        window.inFlightAttendance = window.inFlightAttendance || {};
+        const flightKey = 'training-' + String(entrenamientoId);
+        if (window.inFlightAttendance[flightKey] || window.isSubmittingAttendance) {
+            return;
+        }
+        window.inFlightAttendance[flightKey] = true;
+        window.isSubmittingAttendance = true;
+
         const rowerRecordId = sessionStorage.getItem('remero_record_id') || '';
         const nombre = sessionStorage.getItem('nombre') || (window.dashboardData && window.dashboardData.remero && window.dashboardData.remero.nombre) || '';
         const activeSeasonSelect = document.getElementById('season-selector');
@@ -5326,17 +6437,32 @@
         const id_unico = `${nombre} - Temp. ${season}`;
         const safeId = String(entrenamientoId).replace(/[^a-zA-Z0-9]/g, '-');
         const container = document.getElementById(`training-actions-${safeId}`);
-        const originalHtml = container ? container.innerHTML : '';
-        
+        let btns = [];
         if (container) {
-            const btns = container.querySelectorAll('button');
-            btns.forEach(b => { b.disabled = true; b.style.pointerEvents = 'none'; b.classList.add('opacity-50'); });
-            container.innerHTML = `<span class="text-xs text-gray-400 italic animate-pulse font-bold uppercase tracking-wider font-mono">${typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Gordetzen...' : 'Guardando...'}</span>`;
+            btns = Array.from(container.querySelectorAll('button'));
+            if (!clickedBtn) {
+                clickedBtn = btns.find(b => {
+                    const oc = b.getAttribute('onclick') || '';
+                    return oc.includes(`'${asistencia}'`) || oc.includes(`"${asistencia}"`);
+                }) || btns[0];
+            }
+            btns.forEach(b => {
+                b.dataset.origHtml = b.innerHTML;
+                b.disabled = true;
+                b.style.pointerEvents = 'none';
+            });
+            if (clickedBtn) {
+                clickedBtn.textContent = 'Enviando...';
+            }
         }
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
 
         fetch('https://appia.mi-lab.es/webhook/confirmar-asistencia-entrenamiento', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
             body: JSON.stringify({
                 remero_record_id: rowerRecordId,
                 id_unico: id_unico,
@@ -5345,12 +6471,16 @@
             })
         })
         .then(res => {
+            clearTimeout(timeoutId);
             if (!res.ok) {
                 throw new Error('HTTP ' + res.status);
             }
             return res.json().catch(() => ({}));
         })
         .then(() => {
+            delete window.inFlightAttendance[flightKey];
+            window.isSubmittingAttendance = false;
+
             // Update local dashboardData model
             if (window.dashboardData && Array.isArray(window.dashboardData.entrenamientos)) {
                 const item = window.dashboardData.entrenamientos.find(e => (e.id || e.id_entrenamiento) == entrenamientoId);
@@ -5364,10 +6494,20 @@
             }
         })
         .catch(err => {
+            clearTimeout(timeoutId);
+            delete window.inFlightAttendance[flightKey];
+            window.isSubmittingAttendance = false;
             console.error('Error confirming training attendance:', err);
-            if (container) {
-                container.innerHTML = originalHtml;
-            }
+
+            btns.forEach(b => {
+                b.disabled = false;
+                b.style.pointerEvents = '';
+                if (b.dataset.origHtml) {
+                    b.innerHTML = b.dataset.origHtml;
+                    delete b.dataset.origHtml;
+                }
+            });
+
             const errorMsgEl = document.getElementById(`training-error-${safeId}`);
             if (errorMsgEl) {
                 errorMsgEl.textContent = typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Errorea asistentzia baieztatzean' : 'Error al confirmar asistencia';
@@ -5627,6 +6767,7 @@
             'panel-historial-regatas',
             'panel-calendario-asistencia',
             'panel-proximos-entrenamientos',
+            'panel-ranking-ergometro',
             'panel-ergometro',
             'panel-control-peso',
             'panel-nutricion',
