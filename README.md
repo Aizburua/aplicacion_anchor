@@ -37,6 +37,7 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 * **`dashboard-remero.html`**: Panel privado del deportista. Muestra métricas individuales de rendimiento (asistencia a entrenamientos, test de 2000m, vatios, histórico de peso, bio-radar, calendario de regatas, el **Módulo Integral de Ergómetro** para registro de sesiones, y el **Ranking de Rendimiento en Ergómetro del Equipo** con podio Top 3, criterios de desempate por watts/metros y filtros).
 * **`dashboard-entrenador.html`**: Panel de control del cuerpo técnico. Permite el análisis avanzado de la plantilla, monitorización de marcas grupales, selección y optimización de tripulaciones (Simulador de 14 bancadas con trimado y hándicap), convocatorias, gestión de sesiones, la **Ficha del Remero completa** y el **Ranking de Rendimiento en Ergómetro** con podio de honor, modos de agrupación (*Mejor marca x remero* vs *Todas las sesiones*) y conmutador de métricas.
 * **`dashboard-admin.html`**: Panel de control de administración global. Permite gestionar roles, bloquear/desbloquear accesos, dar de alta deportistas, publicar comunicados, administrar el calendario de regatas, la **Ficha del Remero completa** y la **Consola de Rendimiento en Ergómetro** con actualización forzada en tiempo real y filtros multidimensionales.
+* **`assets/auth-webhook.js`**: Módulo compartido cargado en `<head>` que centraliza el envío de la cabecera `Authorization: Bearer <token>` hacia los webhooks de n8n (`https://appia.mi-lab.es/webhook/*`, excluyendo `/webhook/login`), gestiona la caducidad de sesión ante respuestas HTTP `401`/`403`, limpia el token al cerrar sesión y detecta sesiones heredadas sin token al iniciar la aplicación.
 
 ---
 
@@ -315,7 +316,7 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 * **Endpoint**: `POST https://appia.mi-lab.es/webhook/login`
 * **Activación**: Automático — Invocado al enviar el formulario de inicio de sesión desde `login.html` o `index.html`.
 * **Body recibido**: `{ email, password }` *(password ya hasheado desde el navegador)*
-* **Respuesta 200**: `{ status: "ok", code: "LOGIN_OK", rol: "Remero"|"Entrenador"|"Admin", email, remero_record_id, usuario_id }`
+* **Respuesta 200**: `{ status: "ok", code: "LOGIN_OK", rol: "Remero"|"Entrenador"|"Admin", email, remero_record_id, usuario_id, nombre, foto_url, token }` *(el campo `token` se almacena en `sessionStorage` junto al resto de datos de la sesión)*
 * **Redirección**: Remero -> `dashboard-remero.html` | Entrenador -> `dashboard-entrenador.html` | Admin -> `dashboard-admin.html`
 
 | Nodo | Tipo | Acción |
@@ -330,7 +331,7 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 | `Update_Intentos` | Airtable Update | Actualiza `Intentos_Fallidos` y `Activo` según resultado. |
 | `Respond_Error` | Respond to Webhook | 401 con código de error y mensaje contextual bilingüe. |
 | `Update_Login_OK` | Airtable Update | Actualiza `Ultimo_Acceso`, `Total_Accesos + 1`, `Historial_Accesos`, `Intentos_Fallidos = 0`. |
-| `Respond_OK` | Respond to Webhook | 200 con rol, email, `remero_record_id`, `usuario_id`. |
+| `Respond_OK` | Respond to Webhook | 200 con `rol`, `email`, `remero_record_id`, `usuario_id`, `nombre`, `foto_url` y `token`. |
 
 #### 3.2.2 RegistroWeb
 * **Endpoint**: `POST https://appia.mi-lab.es/webhook/registro`
@@ -932,12 +933,18 @@ El Simulador de Tripulaciones en `dashboard-entrenador.html` evalúa en tiempo r
 4. **Pilar D (Trimado y Distribución de Pesos)**: Dinámico. Calculado en JavaScript en tiempo real comparando el peso acumulado en la banda de Babor frente a la banda de Estribor para minimizar inercias laterales y optimizar el asiento del bote.
 * **Score Total de Trainera**: Suma ponderada de los 4 pilares calculada instantáneamente al arrastrar o cambiar remeros de posición.
 
-### 4.2 Seguridad y Cifrado de Contraseñas
+### 4.2 Seguridad, Cifrado de Contraseñas y Autenticación Bearer
 * Para garantizar que las contraseñas nunca viajen en texto claro a través de la red, el hashing se realiza **en el lado del cliente (en el navegador)** utilizando el email como *salt* único:
   ```javascript
   const passwordHash = btoa(unescape(encodeURIComponent(password + email)));
   ```
 * La API key de Airtable nunca se expone en el frontend; todas las operaciones de escritura y consultas complejas se realizan a través de los webhooks de n8n con cabeceras CORS controladas.
+* **Autenticación por Token (`Authorization: Bearer <token>`) mediante `assets/auth-webhook.js`**:
+  - **Almacenamiento**: Tras una respuesta `LOGIN_OK` del webhook `/webhook/login`, `index.html` y `login.html` guardan `data.token` en `sessionStorage` (`token`), compartiendo exactamente el mismo ciclo de vida que `rol`, `email`, `remero_record_id`, `usuario_id`, `nombre` y `foto_url`.
+  - **Inyección Centralizada y Alcance Estricto**: El helper compartido `buildWebhookAuthHeaders()` y el wrapper de `window.fetch` adjuntan automáticamente la cabecera `Authorization: Bearer <token>` únicamente a las peticiones cuyo origen sea `https://appia.mi-lab.es` y cuya ruta comience por `/webhook/`, **excluyendo siempre** `/webhook/login` y cualquier otra URL externa o ajena a los webhooks de n8n. No se alteran URLs, cuerpos de petición ni el manejo habitual de respuestas/errores.
+  - **Control de Sesión Caducada (`401` / `403`)**: Si cualquier webhook protegido responde con estado HTTP `401` o `403`, el cliente limpia por completo `sessionStorage` (incluido `token`), redirige a `login.html` y muestra el mensaje `"Tu sesión ha caducado. Vuelve a entrar."` en `#error-message`.
+  - **Cierre de Sesión y Suplantación Admin**: La función `logout()` en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html` invoca `clearAuthSession()` para eliminar explícitamente `token` y vaciar `sessionStorage`. Durante la suplantación de administrador (`admin_impersonator_backup`), `token` se preserva y restaura de forma segura.
+  - **Validación de Sesiones Heredadas al Arranque**: Al cargar `DOMContentLoaded` (`handleLegacySessionOnStartup()`), si la aplicación detecta una sesión previa almacenada sin `token` (creada antes de esta actualización), la trata como caducada, limpia `sessionStorage`, redirige a `login.html` y muestra `"Tu sesión ha caducado. Vuelve a entrar."`.
 
 ---
 
@@ -1020,7 +1027,12 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 
 ## 📈 8. Últimas Mejoras y Actualizaciones Visuales
 
-* **Versión V2.5.0 - Sistema de Apodos de Remeros en Mayúsculas (Opción A - Capa Visual Frontend), Ranking Global de Rendimiento en Ergómetro y Optimización de Sincronización de Temporada 2027**:
+* **Versión V2.5.0 - Autenticación Bearer en Webhooks de n8n, Sistema de Apodos de Remeros en Mayúsculas (Opción A - Capa Visual Frontend), Ranking Global de Rendimiento en Ergómetro y Optimización de Sincronización de Temporada 2027**:
+  - **Autenticación Bearer en Webhooks de n8n y Control de Expiración de Sesión (`assets/auth-webhook.js`)**:
+    - **Almacenamiento de `token` en Login**: En `index.html` y `login.html`, al recibir `LOGIN_OK` desde `https://appia.mi-lab.es/webhook/login`, se guarda `data.token` en `sessionStorage` junto con `rol`, `remero_record_id`, `email`, `usuario_id`, `nombre` y `foto_url`.
+    - **Cabecera `Authorization: Bearer <token>` Centralizada**: El script compartido `assets/auth-webhook.js` (cargado en `<head>` en `index.html`, `login.html`, `dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`, `contacto.html`, `registro.html` y `solicitar-reset.html`) intercepta las llamadas a `https://appia.mi-lab.es/webhook/*` (excepto `/webhook/login`) mediante `buildWebhookAuthHeaders()` para añadir `Authorization: Bearer <token>` sin enviar nunca el token a URLs fuera de la base de webhooks ni alterar payloads o lógica de negocio.
+    - **Expiración ante HTTP `401` / `403`**: Cualquier respuesta `401` o `403` de un webhook protegido limpia `sessionStorage` (incluido el `token`), redirige a `login.html` y muestra el aviso `"Tu sesión ha caducado. Vuelve a entrar."`.
+    - **Cierre de Sesión y Compatibilidad con Sesiones Previas**: `logout()` elimina el `token` mediante `clearAuthSession()`, `admin_impersonator_backup` conserva el `token` al volver de la vista espejo, y `handleLegacySessionOnStartup()` detecta al iniciar cualquier sesión guardada sin `token` (anterior a este cambio), limpiándola y mostrando la pantalla de login con el aviso de sesión caducada.
   - **Sistema de Apodos en Mayúsculas de Remeros (Frontend Mapping)**:
     - Implementado mediante la **Opción A** (capa de presentación frontend), sin modificar esquemas de base de datos en Airtable ni alterar webhooks en n8n:
       - **`GORKA`** $\rightarrow$ **`GIZONTXIKI`**

@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>AIZBURUA - Portal de Remer@s</title>
+    <script src="assets/auth-webhook.js"></script>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&amp;display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap" rel="stylesheet">
@@ -2808,12 +2809,17 @@
         const savedLang = localStorage.getItem('selectedLanguage') || 'es';
         switchLanguage(savedLang);
 
+        if (typeof window.handleLegacySessionOnStartup === 'function' && !window.handleLegacySessionOnStartup({ isLoginPage: false })) {
+            return;
+        }
+
         // Check if admin is currently impersonating this rower
         setupAdminImpersonationBanner();
 
         const email = sessionStorage.getItem('email');
         const rowerRecordId = sessionStorage.getItem('remero_record_id');
         const userRol = sessionStorage.getItem('rol');
+        const token = typeof window.getAuthToken === 'function' ? window.getAuthToken() : sessionStorage.getItem('token');
         const cleanUserRol = userRol ? userRol.trim().toLowerCase() : '';
 
         // Show admin button if role is Admin or Entrenador
@@ -2836,13 +2842,17 @@
             }
         }
 
-        // Force redirect to login if no rower record id exists
+        // Force redirect to login if no rower record id or token exists
         if (!rowerRecordId) {
             const fallbackId = sessionStorage.getItem('usuario_id');
             if (!fallbackId) {
                 window.location.href = 'login.html';
                 return;
             }
+        }
+        if (!token) {
+            window.location.href = 'login.html';
+            return;
         }
 
         if (email) {
@@ -5953,7 +5963,12 @@
 
     // Logout Function
     function logout() {
-        sessionStorage.clear();
+        if (typeof window.clearAuthSession === 'function') {
+            window.clearAuthSession();
+        } else {
+            sessionStorage.removeItem('token');
+            sessionStorage.clear();
+        }
         window.location.href = 'login.html';
     }
 
@@ -6001,6 +6016,9 @@
                 sessionStorage.setItem('usuario_id', backup.usuario_id || '');
                 sessionStorage.setItem('nombre', backup.nombre || '');
                 sessionStorage.setItem('foto_url', backup.foto_url || '');
+                if (backup.token) {
+                    sessionStorage.setItem('token', backup.token);
+                }
 
                 sessionStorage.removeItem('is_impersonating');
                 sessionStorage.removeItem('impersonated_target_name');

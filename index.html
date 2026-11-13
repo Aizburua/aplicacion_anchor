@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>Club de Remo AIZBURUA - Acceso</title>
+    <script src="assets/auth-webhook.js"></script>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&amp;display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap" rel="stylesheet">
@@ -286,6 +287,17 @@
     window.addEventListener('DOMContentLoaded', () => {
         const savedLang = localStorage.getItem('selectedLanguage') || 'es';
         switchLanguage(savedLang);
+
+        if (typeof window.handleLegacySessionOnStartup === 'function') {
+            const expiredMsg = window.handleLegacySessionOnStartup({ isLoginPage: true });
+            if (expiredMsg) {
+                const errorNode = document.getElementById('error-message');
+                if (errorNode) {
+                    errorNode.textContent = expiredMsg;
+                    errorNode.classList.remove('hidden');
+                }
+            }
+        }
     });
 
     // Inputs focus micro-interactions
@@ -352,6 +364,13 @@
                     sessionStorage.setItem('usuario_id', data.usuario_id || '');
                     sessionStorage.setItem('nombre', data.nombre || '');
                     sessionStorage.setItem('foto_url', data.foto_url || '');
+                    if (typeof data.token === 'string' && data.token) {
+                        sessionStorage.setItem('token', data.token);
+                    } else if (data.token != null && String(data.token)) {
+                        sessionStorage.setItem('token', String(data.token));
+                    } else {
+                        sessionStorage.removeItem('token');
+                    }
 
                     const nowIso = new Date().toISOString();
                     const userEmail = (data.email || email || '').toLowerCase().trim();

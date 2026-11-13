@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>AIZBURUA - Portal de Dirección Técnica</title>
+    <script src="assets/auth-webhook.js"></script>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&amp;display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap" rel="stylesheet">
@@ -4649,14 +4650,19 @@
 
     // Page Initialization
     window.addEventListener('DOMContentLoaded', () => {
+        if (typeof window.handleLegacySessionOnStartup === 'function' && !window.handleLegacySessionOnStartup({ isLoginPage: false })) {
+            return;
+        }
+
         // Check if admin is currently impersonating this trainer
         setupAdminImpersonationBanner();
 
         // Auth check
         const id = sessionStorage.getItem('remero_record_id') || sessionStorage.getItem('usuario_id');
         const rol = sessionStorage.getItem('rol');
+        const token = typeof window.getAuthToken === 'function' ? window.getAuthToken() : sessionStorage.getItem('token');
         const cleanRol = rol ? rol.trim().toLowerCase() : '';
-        if (!id || (cleanRol !== 'entrenador' && cleanRol !== 'admin' && cleanRol !== 'administrador')) {
+        if (!id || !token || (cleanRol !== 'entrenador' && cleanRol !== 'admin' && cleanRol !== 'administrador')) {
             window.location.href = 'login.html';
             return;
         }
@@ -4770,15 +4776,20 @@
 
     // Handle logout
     function logout() {
-        if (typeof hasPendingMetricChanges === 'function' && hasPendingMetricChanges()) {
-            openUnsavedChangesModal(() => {
+        const doLogout = () => {
+            if (typeof window.clearAuthSession === 'function') {
+                window.clearAuthSession();
+            } else {
+                sessionStorage.removeItem('token');
                 sessionStorage.clear();
-                window.location.href = 'login.html';
-            });
+            }
+            window.location.href = 'login.html';
+        };
+        if (typeof hasPendingMetricChanges === 'function' && hasPendingMetricChanges()) {
+            openUnsavedChangesModal(doLogout);
             return;
         }
-        sessionStorage.clear();
-        window.location.href = 'login.html';
+        doLogout();
     }
 
     // Admin Impersonation Support Functions
@@ -4825,6 +4836,9 @@
                 sessionStorage.setItem('usuario_id', backup.usuario_id || '');
                 sessionStorage.setItem('nombre', backup.nombre || '');
                 sessionStorage.setItem('foto_url', backup.foto_url || '');
+                if (backup.token) {
+                    sessionStorage.setItem('token', backup.token);
+                }
 
                 sessionStorage.removeItem('is_impersonating');
                 sessionStorage.removeItem('impersonated_target_name');

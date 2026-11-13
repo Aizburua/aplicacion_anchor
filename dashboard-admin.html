@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>AIZBURUA - Panel de Administración</title>
+    <script src="assets/auth-webhook.js"></script>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&amp;display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap" rel="stylesheet">
@@ -5184,6 +5185,9 @@
                     sessionStorage.setItem('usuario_id', backup.usuario_id || '');
                     sessionStorage.setItem('nombre', backup.nombre || '');
                     sessionStorage.setItem('foto_url', backup.foto_url || '');
+                    if (backup.token) {
+                        sessionStorage.setItem('token', backup.token);
+                    }
                 } catch (e) {
                     console.error('Error parsing admin backup:', e);
                 }
@@ -5195,11 +5199,16 @@
             sessionStorage.removeItem('admin_impersonator_backup');
         }
 
+        if (typeof window.handleLegacySessionOnStartup === 'function' && !window.handleLegacySessionOnStartup({ isLoginPage: false })) {
+            return;
+        }
+
         // Auth check
         const id = sessionStorage.getItem('remero_record_id') || sessionStorage.getItem('usuario_id');
         const rol = sessionStorage.getItem('rol');
+        const token = typeof window.getAuthToken === 'function' ? window.getAuthToken() : sessionStorage.getItem('token');
         const cleanRol = rol ? rol.trim().toLowerCase() : '';
-        if (!id || (cleanRol !== 'admin' && cleanRol !== 'administrador')) {
+        if (!id || !token || (cleanRol !== 'admin' && cleanRol !== 'administrador')) {
             window.location.href = 'login.html';
             return;
         }
@@ -5299,15 +5308,20 @@
 
     // Handle logout
     function logout() {
-        if (typeof hasPendingMetricChanges === 'function' && hasPendingMetricChanges()) {
-            openUnsavedChangesModal(() => {
+        const doLogout = () => {
+            if (typeof window.clearAuthSession === 'function') {
+                window.clearAuthSession();
+            } else {
+                sessionStorage.removeItem('token');
                 sessionStorage.clear();
-                window.location.href = 'login.html';
-            });
+            }
+            window.location.href = 'login.html';
+        };
+        if (typeof hasPendingMetricChanges === 'function' && hasPendingMetricChanges()) {
+            openUnsavedChangesModal(doLogout);
             return;
         }
-        sessionStorage.clear();
-        window.location.href = 'login.html';
+        doLogout();
     }
 
     function toggleUserDropdown(event) {
@@ -13488,6 +13502,7 @@
                  usuario_id: sessionStorage.getItem('usuario_id') || '',
                  nombre: sessionStorage.getItem('nombre') || '',
                  foto_url: sessionStorage.getItem('foto_url') || '',
+                 token: sessionStorage.getItem('token') || '',
                  return_url: 'dashboard-admin.html'
              };
              sessionStorage.setItem('admin_impersonator_backup', JSON.stringify(adminBackup));

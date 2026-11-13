@@ -9,6 +9,13 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ### Añadido en 2.5.0
 
+- **Autenticación Bearer en Webhooks de n8n y Control de Expiración de Sesión (`assets/auth-webhook.js`)**:
+  - **Módulo Compartido**: Incorporación de `assets/auth-webhook.js` en el `<head>` de todas las páginas web de la aplicación (`index.html`, `login.html`, `dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`, `contacto.html`, `registro.html`, `solicitar-reset.html`).
+  - **Persistencia de `token` en Sesión**: Almacenamiento automático de `data.token` en `sessionStorage` tras recibir respuesta exitosa `LOGIN_OK` desde `https://appia.mi-lab.es/webhook/login`, compartiendo ciclo de vida idéntico al resto de datos de sesión (`rol`, `email`, `remero_record_id`, `usuario_id`, `nombre`, `foto_url`).
+  - **Inyección Centralizada y Alcance Restringido**: Helper `buildWebhookAuthHeaders()` e interceptor sobre `window.fetch` que adjuntan automáticamente la cabecera `Authorization: Bearer <token>` de forma exclusiva a las peticiones hacia `https://appia.mi-lab.es/webhook/*`, excluyendo taxativamente `/webhook/login` y cualquier recurso externo o estático.
+  - **Control de Expiración y Redirección ante HTTP `401` / `403`**: Gestión transversal ante credenciales caducadas o rechazadas: purga integral de `sessionStorage` (incluido `token`), redirección automática a `login.html` y despliegue del mensaje contextual *"Tu sesión ha caducado. Vuelve a entrar."* en `#error-message`.
+  - **Cierre de Sesión Seguro y Suplantación de Administrador**: Función `clearAuthSession()` integrada en `logout()` de todos los paneles para eliminar el token. Preservación íntegra y restauración transparente de `token` durante la vista espejo/suplantación de usuarios del administrador (`admin_impersonator_backup`).
+  - **Validación de Sesiones Heredadas al Arranque**: Detección preventiva al cargar la interfaz (`handleLegacySessionOnStartup()` en `DOMContentLoaded`); si detecta sesiones previas sin `token` generadas antes de esta actualización, las invalida como caducadas, limpia el almacenamiento y redirige al usuario a la pantalla de login.
 - **Sistema de Apodos en Mayúsculas de Remeros (Frontend Mapping)**:
   - Implementación visual mediante la Opción A (capa de presentación frontend), sin alterar esquemas en Airtable ni endpoints en n8n.
   - Función centralizada `getRowerDisplayName(rawName)` y diccionario `ROWER_NICKNAMES` desplegados transversalmente en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`:
