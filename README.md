@@ -34,9 +34,9 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 * **`registro.html`**: Formulario de registro de nuevos remeros y aspirantes al club con validación contra la base de datos de remeros autorizados.
 * **`solicitar-reset.html`**: Formulario de solicitud para la recuperación y restablecimiento seguro de contraseñas.
 * **`terminos.html`**: Página legal que detalla los Términos de Servicio y la Política de Privacidad del club.
-* **`dashboard-remero.html`**: Panel privado del deportista. Muestra métricas individuales de rendimiento (asistencia a entrenamientos, test de 2000m, vatios, histórico de peso, bio-radar, calendario de regatas, el **Módulo Integral de Ergómetro** para registro de sesiones, y el **Ranking de Rendimiento en Ergómetro del Equipo** con podio Top 3, criterios de desempate por watts/metros y filtros).
-* **`dashboard-entrenador.html`**: Panel de control del cuerpo técnico. Permite el análisis avanzado de la plantilla, monitorización de marcas grupales, selección y optimización de tripulaciones (Simulador de 14 bancadas con trimado y hándicap), convocatorias, gestión de sesiones, la **Ficha del Remero completa** y el **Ranking de Rendimiento en Ergómetro** con podio de honor, modos de agrupación (*Mejor marca x remero* vs *Todas las sesiones*) y conmutador de métricas.
-* **`dashboard-admin.html`**: Panel de control de administración global. Permite gestionar roles, bloquear/desbloquear accesos, dar de alta deportistas, publicar comunicados, administrar el calendario de regatas, la **Ficha del Remero completa** y la **Consola de Rendimiento en Ergómetro** con actualización forzada en tiempo real y filtros multidimensionales.
+* **`dashboard-remero.html`**: Panel privado del deportista. Muestra métricas individuales de rendimiento (asistencia a entrenamientos, test de 2000m, vatios, histórico de peso, bio-radar, calendario de regatas, el **Módulo Integral de Ergómetro** para registro de sesiones, y el **Ranking de Rendimiento en Ergómetro del Equipo** con podio Top 3, métrica **Eficiencia (`W/pal`)**, leyenda contextual + guía desplegable bilingüe, criterios de desempate por watts/metros y filtros).
+* **`dashboard-entrenador.html`**: Panel de control del cuerpo técnico. Permite el análisis avanzado de la plantilla, monitorización de marcas grupales, selección y optimización de tripulaciones (Simulador de 14 bancadas con trimado y hándicap), convocatorias, gestión de sesiones, la **Ficha del Remero completa** y el **Ranking de Rendimiento en Ergómetro** (en pestañas *Mis Datos* y *Equipo*) con podio de honor, métrica **Eficiencia (`W/pal`)**, guía interactiva de métricas, modos de agrupación (*Mejor marca x remero* vs *Todas las sesiones*) y conmutador de métricas.
+* **`dashboard-admin.html`**: Panel de control de administración global. Permite gestionar roles, bloquear/desbloquear accesos, dar de alta deportistas, publicar comunicados, administrar el calendario de regatas, la **Ficha del Remero completa** y la **Consola de Rendimiento en Ergómetro** (en pestañas *Mis Datos* y *Equipo*) con métrica **Eficiencia (`W/pal`)**, leyenda contextual + guía desplegable, actualización forzada en tiempo real y filtros multidimensionales.
 * **`assets/auth-webhook.js`**: Módulo compartido cargado en `<head>` que centraliza el envío de la cabecera `Authorization: Bearer <token>` hacia los webhooks de n8n (`https://appia.mi-lab.es/webhook/*`, excluyendo `/webhook/login`), gestiona la caducidad de sesión ante respuestas HTTP `401`/`403`, limpia el token al cerrar sesión y detecta sesiones heredadas sin token al iniciar la aplicación.
 
 ---
@@ -1056,17 +1056,20 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
       - 1.º Puesto: Borde dorado, corona dorada e insignia `1º PUESTO`.
       - 2.º Puesto: Borde plateado e insignia `2º PUESTO`.
       - 3.º Puesto: Borde bronce e insignia `3º PUESTO`.
-    - **Tabla Completa de Posiciones**: Clasificación paginada con medallas visuales para el Top 3, nombre, insignias de banco (Fijo en cian, Móvil en púrpura), tipo (Entreno en verde, Test en ámbar), tiempo (`mm:ss`), metros totales, watts medios, paladas (`ppm`), ratio `W/kg` resaltado en oro y fecha local (`Europe/Madrid`).
+    - **Tabla Completa de Posiciones**: Clasificación con medallas visuales para el Top 3, nombre, insignias de banco (Fijo en cian, Móvil en púrpura), tipo (Entreno en verde, Test en ámbar), tiempo (`mm:ss`), metros totales, watts medios, columna **`EFIC. (W/PAL)`** (eficiencia en `W/pal` con cadencia en `ppm` debajo), ratio `W/kg` resaltado en oro y fecha local (`Europe/Madrid`).
   - **Métricas Intercambiables con Recálculo Inmediato**:
-    - Conmutador con 4 métricas que reordenan en tiempo real tanto las tarjetas del podio como la tabla de posiciones:
+    - Conmutador con 4 métricas que reordenan en tiempo real la tarjeta personal, la gráfica anónima, las tarjetas del podio y la tabla de posiciones:
       - **Ratio W/kg** (`ratio`, métrica por defecto para potencia relativa al peso corporal).
       - **Watts Medios** (`watts`, potencia absoluta media).
       - **Distancia (m)** (`metros`, volumen total recorrido).
-      - **Paladas** (`paladas`, cadencia media de palada).
+      - **Eficiencia (W/pal)** (`paladas`, potencia por palada calculada en `getSessionErgoEfficiency(s)` como `watts_medios / paladas_medias`, con respaldo en `cadencia_media`; premia mover más vatios con menor cadencia y devuelve `0` / `—` si falta alguno de los dos valores o es `<= 0`).
+  - **Leyenda Contextual y Guía Desplegable de Métricas (Bilingüe ES/EU)**:
+    - **Barra Contextual Dinámica**: Ubicada inmediatamente debajo de los botones de métrica (`updateErgoMetricLegend()` / `updateRemeroErgoMetricLegend()`), muestra en una línea la fórmula y criterio (*mayor = mejor*) de la métrica seleccionada y se sincroniza al cambiar de métrica o idioma.
+    - **Guía Completa Desplegable (2×2)**: Accesible mediante el botón `Ver guía de métricas` / `Metriken gida ikusi` (`toggleErgoMetricsGuide()` / `toggleRemeroErgoMetricsGuide()`), despliega 4 tarjetas explicativas (**Ratio W/kg**, **Watts Medios**, **Distancia (m)** y **Eficiencia (W/pal)**) más notas sobre **Cadencia (`ppm`)** y la regla de desempate.
   - **Algoritmo Oficial de Ordenación y Desempate (`compareErgoSessions`)**:
     - Resuelve de manera estricta y transparente los casos de empate idéntico entre deportistas:
-      1. **Métrica Principal**: Ordenación descendente según la métrica activa seleccionada.
-      2. **Primer Desempate**: En caso de empate idéntico (por ejemplo, dos remeros con `2.43 W/kg`), desempata quien acredite mayor potencia absoluta en **Watts Medios / Totales** (`watts_medios`).
+      1. **Métrica Principal**: Ordenación descendente según la métrica activa seleccionada (en `paladas`, ordena de mayor a menor `W/pal` vía `getSessionErgoEfficiency()`).
+      2. **Primer Desempate**: En caso de empate idéntico (diferencia `<= 0.0001`), desempata quien acredite mayor potencia absoluta en **Watts Medios** (`watts_medios`).
       3. **Segundo Desempate**: Si persiste el empate en vatios, desempata la mayor distancia en **Metros Totales** (`metros_totales`).
     - Evita asignaciones arbitrarias o dependientes del orden en que los registros llegaron desde Airtable o n8n.
   - **Modos de Clasificación (Agrupación)**:

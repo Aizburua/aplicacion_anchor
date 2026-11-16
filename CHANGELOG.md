@@ -32,15 +32,21 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
     - *Consola de Administración*: Vistas técnicas y personales integradas, sumando la Tabla de Gestión de Usuarios y el Registro de Auditoría de Accesos con formato `${APODO} (Nombre real)`.
   - Buscadores en tiempo real adaptados para admitir indistintamente nombres reales o apodos (clasificación de ergómetro, remeros disponibles en simulador y gestión de usuarios).
 - **Módulo de Clasificación y Ranking de Rendimiento del Equipo (`#block-ranking-ergometro`)**:
-  - Despliegue transversal en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`.
+  - Despliegue transversal en `dashboard-remero.html`, y tanto en las pestañas *Mis Datos* como *Equipo* en `dashboard-entrenador.html` y `dashboard-admin.html`.
   - **Podio de Honor Top 3**: Tarjetas destacadas con diseño dark premium, avatar oficial, tipo de banco, tipo de sesión, fecha, tiempo, vatios y paladas (1º puesto con borde y corona dorada, 2º puesto plata, 3º puesto bronce).
-  - **Tabla Completa de Posiciones**: Clasificación paginada con medallas visuales para el Top 3, insignias de banco (Fijo en cian, Móvil en púrpura), tipo (Entreno en verde, Test en ámbar), tiempo (`mm:ss`), metros totales, watts medios, paladas (`ppm`), ratio `W/kg` destacado en oro y fecha local (`Europe/Madrid`).
-  - **Conmutador de Métricas Reactivo**: Reordenación en tiempo real de podio y tabla según 4 métricas deportivas:
+  - **Tabla Completa de Posiciones**: Clasificación con medallas visuales para el Top 3, insignias de banco (Fijo en cian, Móvil en púrpura), tipo (Entreno en verde, Test en ámbar), tiempo (`mm:ss`), metros totales, watts medios, columna **`EFIC. (W/PAL)`** (eficiencia en `W/pal` con cadencia en `ppm` debajo), ratio `W/kg` destacado en oro y fecha local (`Europe/Madrid`).
+  - **Conmutador de Métricas Reactivo**: Reordenación en tiempo real de la tarjeta personal, la gráfica anónima, las tarjetas del podio y la tabla de posiciones según 4 métricas deportivas:
     - Ratio W/kg (`ratio`, métrica por defecto).
     - Watts Medios (`watts`).
     - Distancia en metros (`metros`).
-    - Cadencia de paladas (`paladas`).
-  - **Algoritmo Oficial de Desempate (`compareErgoSessions`)**: Criterio de ordenación estricto: Métrica principal descendente $\rightarrow$ Watts medios/totales $\rightarrow$ Metros totales.
+    - **Eficiencia (W/pal)** (`paladas`, potencia por palada calculada en `getSessionErgoEfficiency(s)` como `watts_medios / paladas_medias` con respaldo en `cadencia_media`; premia mover más vatios con menor cadencia y devuelve `0` / `—` si falta algún valor o es `<= 0`).
+  - **Leyenda Contextual y Guía Desplegable de Métricas (Bilingüe ES/EU)**:
+    - **Barra Contextual Dinámica**: Situada bajo los botones de métrica (`updateErgoMetricLegend()` / `updateRemeroErgoMetricLegend()`), muestra en una línea la fórmula y criterio (*mayor = mejor*) sincronizada al alternar métricas o idioma.
+    - **Guía Completa Desplegable (2×2)**: Desplegable mediante el botón `Ver guía de métricas` / `Metriken gida ikusi` (`toggleErgoMetricsGuide()` / `toggleRemeroErgoMetricsGuide()`), con 4 tarjetas explicativas (*Ratio W/kg*, *Watts Medios*, *Distancia* y *Eficiencia W/pal*) más notas sobre cadencia (`ppm`) y reglas de desempate.
+  - **Algoritmo Oficial de Desempate (`compareErgoSessions`)**: Criterio de ordenación estricto:
+    1. **Métrica Principal**: Ordenación descendente según la métrica activa seleccionada (en `paladas`, ordena de mayor a menor `W/pal` vía `getSessionErgoEfficiency()`).
+    2. **Primer Desempate**: En caso de empate idéntico (diferencia `<= 0.0001`), desempata la mayor potencia absoluta en **Watts Medios** (`watts_medios`).
+    3. **Segundo Desempate**: Si persiste el empate en vatios, desempata la mayor distancia en **Metros Totales** (`metros_totales`).
   - **Modos de Clasificación (Agrupación)**:
     - `Mejor marca x remero` (`best_per_rower`, por defecto): Agrupa los datos y presenta el mejor registro por deportista para evitar monopolios en el podio.
     - `Todas las sesiones` (`all_sessions`): Lista exhaustiva de todas las marcas y entrenamientos del equipo que cumplan los filtros.

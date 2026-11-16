@@ -697,7 +697,7 @@
             </div>
 
             <!-- Metric Selection Pills -->
-            <div class="flex flex-wrap items-center gap-2 mb-6">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
                 <span class="text-xs font-mono font-bold uppercase text-gray-400 mr-2 flex items-center gap-1">
                     <span class="material-symbols-outlined text-sm text-yellow-500">trending_up</span>
                     <span data-text-es="Métrica:" data-text-eu="Metrika:">Métrica:</span>
@@ -716,8 +716,62 @@
                 </button>
                 <button type="button" id="remero-ergo-rank-metric-paladas" onclick="setRemeroErgoRankMetric('paladas')" class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 text-gray-300 hover:text-white bg-[#141418] border border-[#2a2a30] hover:border-yellow-500/40 cursor-pointer">
                     <span class="material-symbols-outlined text-sm text-amber-400">rowing</span>
-                    <span data-text-es="Paladas" data-text-eu="Paladak">Paladas</span>
+                    <span data-text-es="Eficiencia (W/pal)" data-text-eu="Eraginkortasuna (W/pal)">Eficiencia (W/pal)</span>
                 </button>
+            </div>
+
+            <!-- Contextual Metric Legend + Collapsible Guide -->
+            <div class="mb-6 space-y-3">
+                <div id="remero-ergo-metric-legend-bar" class="bg-[#141418] border border-[#2a2a30] rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="flex items-start sm:items-center gap-2 min-w-0">
+                        <span class="material-symbols-outlined text-base text-yellow-400 shrink-0 mt-0.5 sm:mt-0">info</span>
+                        <p id="remero-ergo-metric-legend-text" class="text-xs font-mono text-gray-300 leading-relaxed">
+                            <strong class="text-yellow-400">Ratio W/kg:</strong> Potencia generada por cada kilo de peso corporal (Watts ÷ Peso). Iguala la comparativa entre distintos pesos <span class="text-emerald-400">(mayor = mejor)</span>.
+                        </p>
+                    </div>
+                    <button type="button" id="remero-ergo-metrics-guide-toggle" onclick="toggleRemeroErgoMetricsGuide()" aria-expanded="false" class="self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#101014] border border-[#2c2c34] hover:border-yellow-500/50 text-[11px] font-mono font-bold text-gray-300 hover:text-yellow-300 transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined text-sm text-yellow-400">help</span>
+                        <span id="remero-ergo-metrics-guide-toggle-label" data-text-es="Ver guía de métricas" data-text-eu="Metriken gida ikusi">Ver guía de métricas</span>
+                        <span id="remero-ergo-metrics-guide-chevron" class="material-symbols-outlined text-sm transition-transform">expand_more</span>
+                    </button>
+                </div>
+
+                <div id="remero-ergo-metrics-guide" class="hidden bg-[#101014] border border-[#2a2a30] rounded-xl p-4 shadow-inner">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+                        <div class="bg-[#141418] border border-[#25252c] rounded-lg p-3">
+                            <div class="flex items-center gap-1.5 text-yellow-400 font-bold uppercase mb-1">
+                                <span class="material-symbols-outlined text-sm">bolt</span>
+                                <span data-text-es="Ratio W/kg" data-text-eu="W/kg Ratioa">Ratio W/kg</span>
+                            </div>
+                            <p class="text-gray-300 leading-relaxed" data-text-es="Potencia relativa por kilogramo de peso corporal (Watts ÷ Peso). Permite comparar de forma justa a remeros ligeros y pesados. Mayor = mejor." data-text-eu="Gorputz-pisu kilogramo bakoitzeko potentzia erlatiboa (Watt-ak ÷ Pisua). Arraunlari arin eta astunak modu bidezkoan alderatzeko balio du. Handiagoa = hobea.">Potencia relativa por kilogramo de peso corporal (Watts ÷ Peso). Permite comparar de forma justa a remeros ligeros y pesados. Mayor = mejor.</p>
+                        </div>
+                        <div class="bg-[#141418] border border-[#25252c] rounded-lg p-3">
+                            <div class="flex items-center gap-1.5 text-orange-400 font-bold uppercase mb-1">
+                                <span class="material-symbols-outlined text-sm">local_fire_department</span>
+                                <span data-text-es="Watts Medios" data-text-eu="Batez besteko Watt-ak">Watts Medios</span>
+                            </div>
+                            <p class="text-gray-300 leading-relaxed" data-text-es="Potencia mecánica absoluta sostenida durante la sesión (W). Refleja la fuerza bruta aplicada al ergómetro. Mayor = mejor." data-text-eu="Saioan zehar mantendutako batez besteko potentzia mekaniko absolutua (W). Ergometroan aplikatutako indar gordina neurtzen du. Handiagoa = hobea.">Potencia mecánica absoluta sostenida durante la sesión (W). Refleja la fuerza bruta aplicada al ergómetro. Mayor = mejor.</p>
+                        </div>
+                        <div class="bg-[#141418] border border-[#25252c] rounded-lg p-3">
+                            <div class="flex items-center gap-1.5 text-cyan-400 font-bold uppercase mb-1">
+                                <span class="material-symbols-outlined text-sm">straighten</span>
+                                <span data-text-es="Distancia (m)" data-text-eu="Distantzia (m)">Distancia (m)</span>
+                            </div>
+                            <p class="text-gray-300 leading-relaxed" data-text-es="Metros totales recorridos en la prueba o entrenamiento. Mide el volumen de trabajo y el ritmo sostenido. Mayor = mejor." data-text-eu="Proban edo entrenamenduan egindako metro totalak. Lan-bolumena eta erritmo metatua neurtzen ditu. Handiagoa = hobea.">Metros totales recorridos en la prueba o entrenamiento. Mide el volumen de trabajo y el ritmo sostenido. Mayor = mejor.</p>
+                        </div>
+                        <div class="bg-[#141418] border border-[#25252c] rounded-lg p-3">
+                            <div class="flex items-center gap-1.5 text-amber-400 font-bold uppercase mb-1">
+                                <span class="material-symbols-outlined text-sm">rowing</span>
+                                <span data-text-es="Eficiencia (W/pal)" data-text-eu="Eraginkortasuna (W/pal)">Eficiencia (W/pal)</span>
+                            </div>
+                            <p class="text-gray-300 leading-relaxed" data-text-es="Potencia producida por cada palada (Watts medios ÷ paladas/min). Premia mover más vatios con menor cadencia. Mayor = mejor." data-text-eu="Palada bakoitzean sortutako potentzia (Batez besteko watt-ak ÷ paladak/min). Kadentzia baxuagoarekin watt gehiago mugitzea saritzen du. Handiagoa = hobea.">Potencia producida por cada palada (Watts medios ÷ paladas/min). Premia mover más vatios con menor cadencia. Mayor = mejor.</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-[#222228] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono text-gray-400">
+                        <span data-text-es="Cadencia (ppm): Paladas por minuto mostradas como referencia técnica junto a W/pal." data-text-eu="Kadentzia (ppm): Minutuko paladak, W/pal datuaren ondoan erreferentzia tekniko gisa erakutsita.">Cadencia (ppm): Paladas por minuto mostradas como referencia técnica junto a W/pal.</span>
+                        <span class="text-gray-300" data-text-es="Desempate: Watts medios → Metros totales." data-text-eu="Berdinketa haustea: Batez besteko watt-ak → Metro totalak.">Desempate: Watts medios → Metros totales.</span>
+                    </div>
+                </div>
             </div>
 
             <!-- Filter Toolbar (Periodo, Sexo, Banco, Tipo, Duración y Modo) -->
@@ -855,7 +909,7 @@
                                 <th class="py-3 px-3 text-center" data-text-es="TIEMPO" data-text-eu="DENBORA">TIEMPO</th>
                                 <th class="py-3 px-3 text-center" data-text-es="METROS" data-text-eu="METROAK">METROS</th>
                                 <th class="py-3 px-3 text-center" data-text-es="WATTS" data-text-eu="WATT-AK">WATTS</th>
-                                <th class="py-3 px-3 text-center" data-text-es="PALADAS" data-text-eu="PALADAK">PALADAS</th>
+                                <th class="py-3 px-3 text-center" data-text-es="EFIC. (W/PAL)" data-text-eu="ERAG. (W/PAL)">EFIC. (W/PAL)</th>
                                 <th class="py-3 px-4 text-right bg-yellow-500/5 text-yellow-400 border-l border-[#222]" data-text-es="RATIO W/KG" data-text-eu="W/KG RATIOA">RATIO W/KG</th>
                                 <th class="py-3 px-3 text-center" data-text-es="FECHA" data-text-eu="DATA">FECHA</th>
                             </tr>
@@ -1857,8 +1911,8 @@
                 </div>
             </div>
 
-            <!-- Metric Selection Pills (Ratio W/kg, Watts, Metros, Ritmo) -->
-            <div class="flex flex-wrap items-center gap-2 mb-6">
+            <!-- Metric Selection Pills (Ratio W/kg, Watts, Metros, Eficiencia) -->
+            <div class="flex flex-wrap items-center gap-2 mb-3">
                 <span class="text-xs font-mono font-bold uppercase text-gray-400 mr-2 flex items-center gap-1">
                     <span class="material-symbols-outlined text-sm text-yellow-500">trending_up</span>
                     <span data-text-es="Métrica:" data-text-eu="Metrika:">Métrica:</span>
@@ -1877,8 +1931,62 @@
                 </button>
                 <button type="button" id="ergo-rank-metric-paladas" onclick="setErgoRankMetric('paladas')" class="px-3.5 py-2 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 text-gray-300 hover:text-white bg-[#141418] border border-[#2a2a30] hover:border-yellow-500/40 cursor-pointer">
                     <span class="material-symbols-outlined text-sm text-amber-400">rowing</span>
-                    <span data-text-es="Paladas" data-text-eu="Paladak">Paladas</span>
+                    <span data-text-es="Eficiencia (W/pal)" data-text-eu="Eraginkortasuna (W/pal)">Eficiencia (W/pal)</span>
                 </button>
+            </div>
+
+            <!-- Contextual Metric Legend + Collapsible Guide -->
+            <div class="mb-6 space-y-3">
+                <div id="ergo-metric-legend-bar" class="bg-[#141418] border border-[#2a2a30] rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="flex items-start sm:items-center gap-2 min-w-0">
+                        <span class="material-symbols-outlined text-base text-yellow-400 shrink-0 mt-0.5 sm:mt-0">info</span>
+                        <p id="ergo-metric-legend-text" class="text-xs font-mono text-gray-300 leading-relaxed">
+                            <strong class="text-yellow-400">Ratio W/kg:</strong> Potencia generada por cada kilo de peso corporal (Watts ÷ Peso). Iguala la comparativa entre distintos pesos <span class="text-emerald-400">(mayor = mejor)</span>.
+                        </p>
+                    </div>
+                    <button type="button" id="ergo-metrics-guide-toggle" onclick="toggleErgoMetricsGuide()" aria-expanded="false" class="self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#101014] border border-[#2c2c34] hover:border-yellow-500/50 text-[11px] font-mono font-bold text-gray-300 hover:text-yellow-300 transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined text-sm text-yellow-400">help</span>
+                        <span id="ergo-metrics-guide-toggle-label" data-text-es="Ver guía de métricas" data-text-eu="Metriken gida ikusi">Ver guía de métricas</span>
+                        <span id="ergo-metrics-guide-chevron" class="material-symbols-outlined text-sm transition-transform">expand_more</span>
+                    </button>
+                </div>
+
+                <div id="ergo-metrics-guide" class="hidden bg-[#101014] border border-[#2a2a30] rounded-xl p-4 shadow-inner">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+                        <div class="bg-[#141418] border border-[#25252c] rounded-lg p-3">
+                            <div class="flex items-center gap-1.5 text-yellow-400 font-bold uppercase mb-1">
+                                <span class="material-symbols-outlined text-sm">bolt</span>
+                                <span data-text-es="Ratio W/kg" data-text-eu="W/kg Ratioa">Ratio W/kg</span>
+                            </div>
+                            <p class="text-gray-300 leading-relaxed" data-text-es="Potencia relativa por kilogramo de peso corporal (Watts ÷ Peso). Permite comparar de forma justa a remeros ligeros y pesados. Mayor = mejor." data-text-eu="Gorputz-pisu kilogramo bakoitzeko potentzia erlatiboa (Watt-ak ÷ Pisua). Arraunlari arin eta astunak modu bidezkoan alderatzeko balio du. Handiagoa = hobea.">Potencia relativa por kilogramo de peso corporal (Watts ÷ Peso). Permite comparar de forma justa a remeros ligeros y pesados. Mayor = mejor.</p>
+                        </div>
+                        <div class="bg-[#141418] border border-[#25252c] rounded-lg p-3">
+                            <div class="flex items-center gap-1.5 text-orange-400 font-bold uppercase mb-1">
+                                <span class="material-symbols-outlined text-sm">local_fire_department</span>
+                                <span data-text-es="Watts Medios" data-text-eu="Batez besteko Watt-ak">Watts Medios</span>
+                            </div>
+                            <p class="text-gray-300 leading-relaxed" data-text-es="Potencia mecánica absoluta sostenida durante la sesión (W). Refleja la fuerza bruta aplicada al ergómetro. Mayor = mejor." data-text-eu="Saioan zehar mantendutako batez besteko potentzia mekaniko absolutua (W). Ergometroan aplikatutako indar gordina neurtzen du. Handiagoa = hobea.">Potencia mecánica absoluta sostenida durante la sesión (W). Refleja la fuerza bruta aplicada al ergómetro. Mayor = mejor.</p>
+                        </div>
+                        <div class="bg-[#141418] border border-[#25252c] rounded-lg p-3">
+                            <div class="flex items-center gap-1.5 text-cyan-400 font-bold uppercase mb-1">
+                                <span class="material-symbols-outlined text-sm">straighten</span>
+                                <span data-text-es="Distancia (m)" data-text-eu="Distantzia (m)">Distancia (m)</span>
+                            </div>
+                            <p class="text-gray-300 leading-relaxed" data-text-es="Metros totales recorridos en la prueba o entrenamiento. Mide el volumen de trabajo y el ritmo sostenido. Mayor = mejor." data-text-eu="Proban edo entrenamenduan egindako metro totalak. Lan-bolumena eta erritmo metatua neurtzen ditu. Handiagoa = hobea.">Metros totales recorridos en la prueba o entrenamiento. Mide el volumen de trabajo y el ritmo sostenido. Mayor = mejor.</p>
+                        </div>
+                        <div class="bg-[#141418] border border-[#25252c] rounded-lg p-3">
+                            <div class="flex items-center gap-1.5 text-amber-400 font-bold uppercase mb-1">
+                                <span class="material-symbols-outlined text-sm">rowing</span>
+                                <span data-text-es="Eficiencia (W/pal)" data-text-eu="Eraginkortasuna (W/pal)">Eficiencia (W/pal)</span>
+                            </div>
+                            <p class="text-gray-300 leading-relaxed" data-text-es="Potencia producida por cada palada (Watts medios ÷ paladas/min). Premia mover más vatios con menor cadencia. Mayor = mejor." data-text-eu="Palada bakoitzean sortutako potentzia (Batez besteko watt-ak ÷ paladak/min). Kadentzia baxuagoarekin watt gehiago mugitzea saritzen du. Handiagoa = hobea.">Potencia producida por cada palada (Watts medios ÷ paladas/min). Premia mover más vatios con menor cadencia. Mayor = mejor.</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-[#222228] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono text-gray-400">
+                        <span data-text-es="Cadencia (ppm): Paladas por minuto mostradas como referencia técnica junto a W/pal." data-text-eu="Kadentzia (ppm): Minutuko paladak, W/pal datuaren ondoan erreferentzia tekniko gisa erakutsita.">Cadencia (ppm): Paladas por minuto mostradas como referencia técnica junto a W/pal.</span>
+                        <span class="text-gray-300" data-text-es="Desempate: Watts medios → Metros totales." data-text-eu="Berdinketa haustea: Batez besteko watt-ak → Metro totalak.">Desempate: Watts medios → Metros totales.</span>
+                    </div>
+                </div>
             </div>
 
             <!-- Filter Toolbar (Periodo, Sexo, Banco, Tipo, Duración, Modo y Buscador) -->
@@ -1992,7 +2100,7 @@
                                 <th class="py-3.5 px-3 text-center" data-text-es="TIEMPO" data-text-eu="DENBORA">TIEMPO</th>
                                 <th class="py-3.5 px-3 text-center" data-text-es="METROS" data-text-eu="METROAK">METROS</th>
                                 <th class="py-3.5 px-3 text-center" data-text-es="WATTS" data-text-eu="WATT-AK">WATTS</th>
-                                <th class="py-3.5 px-3 text-center" data-text-es="PALADAS" data-text-eu="PALADAK">PALADAS</th>
+                                <th class="py-3.5 px-3 text-center" data-text-es="EFIC. (W/PAL)" data-text-eu="ERAG. (W/PAL)">EFIC. (W/PAL)</th>
                                 <th class="py-3.5 px-4 text-right bg-yellow-500/5 text-yellow-400 border-l border-[#222]" data-text-es="RATIO W/KG" data-text-eu="W/KG RATIOA">RATIO W/KG</th>
                                 <th class="py-3.5 px-3 text-center" data-text-es="FECHA" data-text-eu="DATA">FECHA</th>
                             </tr>
@@ -3414,9 +3522,13 @@
         }
 
         // Re-render team ergometer ranking months & UI
+        if (typeof updateErgoMetricLegend === 'function') updateErgoMetricLegend();
+        if (typeof updateRemeroErgoMetricLegend === 'function') updateRemeroErgoMetricLegend();
         if (typeof teamErgoSessionsRaw !== 'undefined' && teamErgoSessionsRaw) {
             populateErgoMonthsFilter(teamErgoSessionsRaw);
             updateErgoRankingsUI();
+            if (typeof populateRemeroErgoMonthsFilter === 'function') populateRemeroErgoMonthsFilter(teamErgoSessionsRaw);
+            if (typeof updateRemeroErgoRankingsUI === 'function') updateRemeroErgoRankingsUI();
         }
     }
 
@@ -9653,6 +9765,59 @@
         });
     }
 
+    function updateErgoMetricLegend() {
+        const textEl = document.getElementById('ergo-metric-legend-text');
+        if (!textEl) return;
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        const metric = typeof ergoRankMetric !== 'undefined' ? ergoRankMetric : 'ratio';
+
+        const legends = {
+            ratio: isEu
+                ? '<strong class="text-yellow-400">W/kg Ratioa:</strong> Gorputz-pisu kilogramo bakoitzeko sortutako potentzia (Watt-ak ÷ Pisua). Pisu desberdinen arteko konparaketa parekatzen du <span class="text-emerald-400">(handiagoa = hobea)</span>.'
+                : '<strong class="text-yellow-400">Ratio W/kg:</strong> Potencia generada por cada kilo de peso corporal (Watts ÷ Peso). Iguala la comparativa entre distintos pesos <span class="text-emerald-400">(mayor = mejor)</span>.',
+            watts: isEu
+                ? '<strong class="text-orange-400">Batez besteko Watt-ak:</strong> Saioan zehar mantendutako potentzia mekaniko absolutua (W). Aplikatutako indar gordina neurtzen du <span class="text-emerald-400">(handiagoa = hobea)</span>.'
+                : '<strong class="text-orange-400">Watts Medios:</strong> Potencia mecánica absoluta sostenida durante toda la sesión (W). Mide la fuerza bruta aplicada <span class="text-emerald-400">(mayor = mejor)</span>.',
+            metros: isEu
+                ? '<strong class="text-cyan-400">Distantzia (m):</strong> Proban edo entrenamenduan egindako metro totalak. Lan-bolumena eta erritmo metatua neurtzen ditu <span class="text-emerald-400">(handiagoa = hobea)</span>.'
+                : '<strong class="text-cyan-400">Distancia (m):</strong> Metros totales recorridos en la prueba o entrenamiento. Mide el volumen de trabajo acumulado <span class="text-emerald-400">(mayor = mejor)</span>.',
+            paladas: isEu
+                ? '<strong class="text-amber-400">Eraginkortasuna (W/pal):</strong> Palada bakoitzean sortutako potentzia (Watt-ak ÷ paladak/min). Kadentzia baxuagoarekin watt gehiago mugitzea saritzen du <span class="text-emerald-400">(handiagoa = hobea)</span>.'
+                : '<strong class="text-amber-400">Eficiencia (W/pal):</strong> Potencia producida por cada palada (Watts medios ÷ paladas/min). Premia mover más vatios con menos cadencia <span class="text-emerald-400">(mayor = mejor)</span>.'
+        };
+        textEl.innerHTML = legends[metric] || legends.ratio;
+
+        const guideEl = document.getElementById('ergo-metrics-guide');
+        const labelEl = document.getElementById('ergo-metrics-guide-toggle-label');
+        if (labelEl) {
+            const isOpen = guideEl && !guideEl.classList.contains('hidden');
+            labelEl.textContent = isOpen
+                ? (isEu ? 'Metriken gida ezkutatu' : 'Ocultar guía de métricas')
+                : (isEu ? 'Metriken gida ikusi' : 'Ver guía de métricas');
+        }
+    }
+    window.updateErgoMetricLegend = updateErgoMetricLegend;
+
+    function toggleErgoMetricsGuide() {
+        const guideEl = document.getElementById('ergo-metrics-guide');
+        const btnEl = document.getElementById('ergo-metrics-guide-toggle');
+        const chevronEl = document.getElementById('ergo-metrics-guide-chevron');
+        if (!guideEl) return;
+
+        const isHidden = guideEl.classList.contains('hidden');
+        if (isHidden) {
+            guideEl.classList.remove('hidden');
+            if (btnEl) btnEl.setAttribute('aria-expanded', 'true');
+            if (chevronEl) chevronEl.classList.add('rotate-180');
+        } else {
+            guideEl.classList.add('hidden');
+            if (btnEl) btnEl.setAttribute('aria-expanded', 'false');
+            if (chevronEl) chevronEl.classList.remove('rotate-180');
+        }
+        updateErgoMetricLegend();
+    }
+    window.toggleErgoMetricsGuide = toggleErgoMetricsGuide;
+
     function setErgoRankMetric(metric) {
         ergoRankMetric = metric;
         const metrics = ['ratio', 'watts', 'metros', 'paladas'];
@@ -9665,6 +9830,7 @@
                 btn.className = "px-3.5 py-2 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 text-gray-300 hover:text-white bg-[#141418] border border-[#2a2a30] hover:border-yellow-500/40 cursor-pointer";
             }
         });
+        updateErgoMetricLegend();
         updateErgoRankingsUI();
     }
     window.setErgoRankMetric = setErgoRankMetric;
@@ -9705,6 +9871,14 @@
         updateErgoRankingsUI();
     }
 
+    function getSessionErgoEfficiency(s) {
+        if (!s) return 0;
+        const watts = parseFloat(s.watts_medios) || 0;
+        const pal = parseFloat(s.paladas_medias) || parseFloat(s.cadencia_media) || 0;
+        if (watts <= 0 || pal <= 0) return 0;
+        return watts / pal;
+    }
+
     function compareErgoSessions(a, b, metric) {
         let diff = 0;
         if (metric === 'ratio') {
@@ -9714,9 +9888,7 @@
         } else if (metric === 'metros') {
             diff = (parseFloat(b.metros_totales) || 0) - (parseFloat(a.metros_totales) || 0);
         } else if (metric === 'paladas') {
-            const aPal = parseFloat(a.paladas_medias) || parseFloat(a.cadencia_media) || 0;
-            const bPal = parseFloat(b.paladas_medias) || parseFloat(b.cadencia_media) || 0;
-            diff = bPal - aPal;
+            diff = getSessionErgoEfficiency(b) - getSessionErgoEfficiency(a);
         }
 
         if (Math.abs(diff) > 0.0001) return diff;
@@ -9737,6 +9909,7 @@
     }
 
     function updateErgoRankingsUI() {
+        updateErgoMetricLegend();
         const contentEl = document.getElementById('ergo-ranking-content');
         const emptyEl = document.getElementById('ergo-ranking-empty');
         const countText = document.getElementById('ergo-ranking-count-text');
@@ -9846,9 +10019,9 @@
                 primaryDisplay = s.metros_totales != null ? Number(s.metros_totales).toLocaleString('es-ES') : '—';
                 primaryUnit = 'm';
             } else if (ergoRankMetric === 'paladas') {
-                const pal = s.paladas_medias != null ? s.paladas_medias : s.cadencia_media;
-                primaryDisplay = pal != null ? pal : '—';
-                primaryUnit = 'pal';
+                const eff = getSessionErgoEfficiency(s);
+                primaryDisplay = eff > 0 ? eff.toFixed(2) : '—';
+                primaryUnit = 'W/pal';
             }
 
             const isBancoMovil = s.tipo_banco === 'Movil';
@@ -9891,7 +10064,7 @@
                         </div>
                         <div>
                             <span class="block text-gray-500">PALADAS</span>
-                            <span class="text-yellow-400 font-bold">${s.paladas_medias != null ? s.paladas_medias : '—'}</span>
+                            <span class="text-yellow-400 font-bold">${(s.paladas_medias != null ? s.paladas_medias : s.cadencia_media) != null ? `${s.paladas_medias != null ? s.paladas_medias : s.cadencia_media} ppm` : '—'}</span>
                         </div>
                     </div>
                 </div>
@@ -9925,6 +10098,8 @@
 
             const ratioVal = s.ratio_potencia_peso ? parseFloat(s.ratio_potencia_peso).toFixed(2) : '—';
             const isRatioHighlight = ergoRankMetric === 'ratio';
+            const effVal = getSessionErgoEfficiency(s);
+            const rawPal = s.paladas_medias != null ? s.paladas_medias : s.cadencia_media;
 
             return `
                 <tr class="hover:bg-[#16161b] transition-colors cursor-pointer group" onclick="openRowerErgometerModal('${s.plantilla_id}', '${(s.remero_nombre || '').replace(/'/g, "\\'")}', '${photoUrl}')" title="Clic para ver histórico completo de este remero">
@@ -9946,7 +10121,10 @@
                     <td class="py-3 px-3 text-center text-gray-300 font-bold font-mono">${s.tiempo_total || '—'}</td>
                     <td class="py-3 px-3 text-center font-bold font-mono ${ergoRankMetric === 'metros' ? 'text-yellow-400 font-black' : 'text-gray-300'}">${s.metros_totales != null ? Number(s.metros_totales).toLocaleString('es-ES') : '—'}</td>
                     <td class="py-3 px-3 text-center ${ergoRankMetric === 'watts' ? 'text-yellow-400 font-black' : 'text-gray-300'}">${s.watts_medios != null ? s.watts_medios : '—'}</td>
-                    <td class="py-3 px-3 text-center font-mono ${ergoRankMetric === 'paladas' ? 'text-yellow-400 font-black' : 'text-gray-400'}">${s.paladas_medias != null ? s.paladas_medias : '—'}</td>
+                    <td class="py-3 px-3 text-center font-mono">
+                        <span class="${ergoRankMetric === 'paladas' ? 'text-yellow-400 font-black' : 'text-gray-200 font-bold'}">${effVal > 0 ? effVal.toFixed(2) + ' W/pal' : '—'}</span>
+                        <span class="block text-[10px] text-gray-500 font-normal">${rawPal != null ? rawPal + ' ppm' : '—'}</span>
+                    </td>
                     <td class="py-3 px-4 text-right border-l border-[#222] bg-yellow-500/5">
                         <span class="font-black ${isRatioHighlight ? 'text-yellow-400 text-sm sm:text-base' : 'text-emerald-400'}">${ratioVal}</span>
                         <span class="text-[10px] text-gray-500 font-normal">W/kg</span>
@@ -10018,6 +10196,59 @@
         });
     }
 
+    function updateRemeroErgoMetricLegend() {
+        const textEl = document.getElementById('remero-ergo-metric-legend-text');
+        if (!textEl) return;
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        const metric = typeof remeroErgoRankMetric !== 'undefined' ? remeroErgoRankMetric : 'ratio';
+
+        const legends = {
+            ratio: isEu
+                ? '<strong class="text-yellow-400">W/kg Ratioa:</strong> Gorputz-pisu kilogramo bakoitzeko sortutako potentzia (Watt-ak ÷ Pisua). Pisu desberdinen arteko konparaketa parekatzen du <span class="text-emerald-400">(handiagoa = hobea)</span>.'
+                : '<strong class="text-yellow-400">Ratio W/kg:</strong> Potencia generada por cada kilo de peso corporal (Watts ÷ Peso). Iguala la comparativa entre distintos pesos <span class="text-emerald-400">(mayor = mejor)</span>.',
+            watts: isEu
+                ? '<strong class="text-orange-400">Batez besteko Watt-ak:</strong> Saioan zehar mantendutako potentzia mekaniko absolutua (W). Aplikatutako indar gordina neurtzen du <span class="text-emerald-400">(handiagoa = hobea)</span>.'
+                : '<strong class="text-orange-400">Watts Medios:</strong> Potencia mecánica absoluta sostenida durante toda la sesión (W). Mide la fuerza bruta aplicada <span class="text-emerald-400">(mayor = mejor)</span>.',
+            metros: isEu
+                ? '<strong class="text-cyan-400">Distantzia (m):</strong> Proban edo entrenamenduan egindako metro totalak. Lan-bolumena eta erritmo metatua neurtzen ditu <span class="text-emerald-400">(handiagoa = hobea)</span>.'
+                : '<strong class="text-cyan-400">Distancia (m):</strong> Metros totales recorridos en la prueba o entrenamiento. Mide el volumen de trabajo acumulado <span class="text-emerald-400">(mayor = mejor)</span>.',
+            paladas: isEu
+                ? '<strong class="text-amber-400">Eraginkortasuna (W/pal):</strong> Palada bakoitzean sortutako potentzia (Watt-ak ÷ paladak/min). Kadentzia baxuagoarekin watt gehiago mugitzea saritzen du <span class="text-emerald-400">(handiagoa = hobea)</span>.'
+                : '<strong class="text-amber-400">Eficiencia (W/pal):</strong> Potencia producida por cada palada (Watts medios ÷ paladas/min). Premia mover más vatios con menos cadencia <span class="text-emerald-400">(mayor = mejor)</span>.'
+        };
+        textEl.innerHTML = legends[metric] || legends.ratio;
+
+        const guideEl = document.getElementById('remero-ergo-metrics-guide');
+        const labelEl = document.getElementById('remero-ergo-metrics-guide-toggle-label');
+        if (labelEl) {
+            const isOpen = guideEl && !guideEl.classList.contains('hidden');
+            labelEl.textContent = isOpen
+                ? (isEu ? 'Metriken gida ezkutatu' : 'Ocultar guía de métricas')
+                : (isEu ? 'Metriken gida ikusi' : 'Ver guía de métricas');
+        }
+    }
+    window.updateRemeroErgoMetricLegend = updateRemeroErgoMetricLegend;
+
+    function toggleRemeroErgoMetricsGuide() {
+        const guideEl = document.getElementById('remero-ergo-metrics-guide');
+        const btnEl = document.getElementById('remero-ergo-metrics-guide-toggle');
+        const chevronEl = document.getElementById('remero-ergo-metrics-guide-chevron');
+        if (!guideEl) return;
+
+        const isHidden = guideEl.classList.contains('hidden');
+        if (isHidden) {
+            guideEl.classList.remove('hidden');
+            if (btnEl) btnEl.setAttribute('aria-expanded', 'true');
+            if (chevronEl) chevronEl.classList.add('rotate-180');
+        } else {
+            guideEl.classList.add('hidden');
+            if (btnEl) btnEl.setAttribute('aria-expanded', 'false');
+            if (chevronEl) chevronEl.classList.remove('rotate-180');
+        }
+        updateRemeroErgoMetricLegend();
+    }
+    window.toggleRemeroErgoMetricsGuide = toggleRemeroErgoMetricsGuide;
+
     function setRemeroErgoRankMetric(metric) {
         remeroErgoRankMetric = metric;
         const metrics = ['ratio', 'watts', 'metros', 'paladas'];
@@ -10030,6 +10261,7 @@
                 btn.className = "px-3.5 py-2 rounded-lg text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 text-gray-300 hover:text-white bg-[#141418] border border-[#2a2a30] hover:border-yellow-500/40 cursor-pointer";
             }
         });
+        updateRemeroErgoMetricLegend();
         updateRemeroErgoRankingsUI();
     }
     window.setRemeroErgoRankMetric = setRemeroErgoRankMetric;
@@ -10115,6 +10347,7 @@
     }
 
     function updateRemeroErgoRankingsUI() {
+        updateRemeroErgoMetricLegend();
         const loadingEl = document.getElementById('remero-ergo-ranking-loading');
         if (loadingEl) loadingEl.classList.add('hidden');
 
@@ -10258,13 +10491,13 @@
                 ? (isEu ? '🏆 Distantzia handiena' : '🏆 ¡Mayor distancia!') 
                 : `${diff > 0 ? '+' : ''}${Math.round(diff)} m ${isEu ? '1.arekiko' : 'vs 1º'}`;
         } else if (remeroErgoRankMetric === 'paladas') {
-            const myVal = parseFloat(mySession.paladas_medias) || 0;
-            const topVal = parseFloat(topSession.paladas_medias) || 0;
-            myStat = `${myVal}`;
+            const myVal = getSessionErgoEfficiency(mySession);
+            const topVal = getSessionErgoEfficiency(topSession);
+            myStat = myVal > 0 ? `${myVal.toFixed(2)} W/pal` : '—';
             const diff = myVal - topVal;
             diffText = myRank === 1 
-                ? (isEu ? '🏆 Palada kadentzia handiena!' : '🏆 ¡Mayor cadencia de paladas!') 
-                : `${diff > 0 ? '+' : ''}${diff.toFixed(1)} ${isEu ? '1.arekiko' : 'vs 1º puesto'}`;
+                ? (isEu ? '🏆 Palada eraginkorrena!' : '🏆 ¡Palada más eficiente!') 
+                : `${diff.toFixed(2)} W/pal ${isEu ? '1.arekiko' : 'vs 1º puesto'}`;
         }
 
         if (statEl) statEl.textContent = myStat;
@@ -10276,7 +10509,8 @@
         }
 
         if (descEl) {
-            descEl.textContent = `${mySession.fecha} · ${mySession.tipo_banco || 'Fijo'} · ${mySession.tiempo_total} (${mySession.metros_totales ? Number(mySession.metros_totales).toLocaleString('es-ES') + 'm' : ''}) · ${mySession.watts_medios || 0}W`;
+            const myPal = parseFloat(mySession.paladas_medias) || parseFloat(mySession.cadencia_media) || 0;
+            descEl.textContent = `${mySession.fecha} · ${mySession.tipo_banco || 'Fijo'} · ${mySession.tiempo_total} (${mySession.metros_totales ? Number(mySession.metros_totales).toLocaleString('es-ES') + 'm' : ''}) · ${mySession.watts_medios || 0}W${myPal > 0 ? ' @ ' + myPal + ' ppm' : ''}`;
         }
     }
 
@@ -10314,8 +10548,8 @@
                 val = parseFloat(s.metros_totales) || 0;
                 unit = 'm';
             } else if (remeroErgoRankMetric === 'paladas') {
-                val = parseFloat(s.paladas_medias) || 0;
-                unit = 'spm';
+                val = getSessionErgoEfficiency(s);
+                unit = 'W/pal';
             }
 
             labels.push(isMe ? (isEu ? `⭐ ZU (#${rank})` : `⭐ TÚ (#${rank})`) : `#${rank}`);
@@ -10329,15 +10563,16 @@
                 borderColors.push('rgba(156, 163, 175, 0.6)');
             }
 
+            const rawPal = s.paladas_medias != null ? s.paladas_medias : s.cadencia_media;
             metaDetails.push({
                 rank,
                 isMe,
                 remeroNombre: s.remero_nombre,
-                valDisplay: `${val.toFixed(remeroErgoRankMetric === 'ratio' ? 2 : 0)} ${unit}`,
+                valDisplay: `${val.toFixed((remeroErgoRankMetric === 'ratio' || remeroErgoRankMetric === 'paladas') ? 2 : 0)} ${unit}`,
                 tiempo: s.tiempo_total || '—',
                 metros: s.metros_totales ? `${Number(s.metros_totales).toLocaleString('es-ES')} m` : '—',
                 watts: s.watts_medios ? `${s.watts_medios} W` : '—',
-                paladas: s.paladas_medias != null ? s.paladas_medias : '—',
+                paladas: rawPal != null ? `${rawPal} ppm` : '—',
                 banco: s.tipo_banco === 'Movil' ? (isEu ? 'Mugikorra' : 'Móvil') : (isEu ? 'Finkoa' : 'Fijo'),
                 fecha: s.fecha || '—'
             });
@@ -10384,8 +10619,15 @@
                             },
                             label: function(item) {
                                 const d = metaDetails[item.dataIndex];
+                                const metricLabels = {
+                                    ratio: isEu ? 'W/KG RATIOA' : 'RATIO W/KG',
+                                    watts: isEu ? 'BATEZ BESTEKO WATT-AK' : 'WATTS MEDIOS',
+                                    metros: isEu ? 'DISTANTZIA' : 'DISTANCIA',
+                                    paladas: isEu ? 'ERAGINKORTASUNA' : 'EFICIENCIA'
+                                };
+                                const metricTitle = metricLabels[remeroErgoRankMetric] || remeroErgoRankMetric.toUpperCase();
                                 return [
-                                    `${remeroErgoRankMetric.toUpperCase()}: ${d.valDisplay}`,
+                                    `${metricTitle}: ${d.valDisplay}`,
                                     `${isEu ? 'Iraupena' : 'Tiempo'}: ${d.tiempo} · ${d.metros}`,
                                     `${isEu ? 'Potentzia' : 'Potencia'}: ${d.watts} · ${isEu ? 'Paladak' : 'Paladas'}: ${d.paladas}`,
                                     `${isEu ? 'Bankua' : 'Banco'}: ${d.banco} · ${isEu ? 'Data' : 'Fecha'}: ${d.fecha}`
@@ -10473,8 +10715,9 @@
                 primaryDisplay = s.metros_totales != null ? Number(s.metros_totales).toLocaleString('es-ES') : '—';
                 primaryUnit = 'm';
             } else if (remeroErgoRankMetric === 'paladas') {
-                primaryDisplay = s.paladas_medias != null ? s.paladas_medias : '—';
-                primaryUnit = 'spm';
+                const eff = getSessionErgoEfficiency(s);
+                primaryDisplay = eff > 0 ? eff.toFixed(2) : '—';
+                primaryUnit = 'W/pal';
             }
 
             const isBancoMovil = s.tipo_banco === 'Movil';
@@ -10522,7 +10765,7 @@
                         </div>
                         <div>
                             <span class="block text-gray-500">${isEu ? 'PALADAK' : 'PALADAS'}</span>
-                            <span class="text-yellow-400 font-bold">${s.paladas_medias != null ? s.paladas_medias : '—'}</span>
+                            <span class="text-yellow-400 font-bold">${(s.paladas_medias != null ? s.paladas_medias : s.cadencia_media) != null ? `${s.paladas_medias != null ? s.paladas_medias : s.cadencia_media} ppm` : '—'}</span>
                         </div>
                     </div>
                 </div>
@@ -10556,6 +10799,8 @@
 
             const ratioVal = s.ratio_potencia_peso ? parseFloat(s.ratio_potencia_peso).toFixed(2) : '—';
             const isRatioHighlight = remeroErgoRankMetric === 'ratio';
+            const effVal = getSessionErgoEfficiency(s);
+            const rawPal = s.paladas_medias != null ? s.paladas_medias : s.cadencia_media;
 
             const rowHighlight = isMe 
                 ? 'bg-yellow-500/10 border-l-4 border-yellow-400 hover:bg-yellow-500/15' 
@@ -10583,7 +10828,10 @@
                     <td class="py-3 px-3 text-center text-gray-300 font-bold">${s.tiempo_total}</td>
                     <td class="py-3 px-3 text-center text-gray-300">${s.metros_totales != null ? Number(s.metros_totales).toLocaleString('es-ES') : '—'}</td>
                     <td class="py-3 px-3 text-center ${remeroErgoRankMetric === 'watts' ? 'text-yellow-400 font-black' : 'text-gray-300'}">${s.watts_medios != null ? s.watts_medios : '—'}</td>
-                    <td class="py-3 px-3 text-center ${remeroErgoRankMetric === 'paladas' ? 'text-yellow-400 font-black' : 'text-gray-400'}">${s.paladas_medias != null ? s.paladas_medias : '—'}</td>
+                    <td class="py-3 px-3 text-center font-mono">
+                        <span class="${remeroErgoRankMetric === 'paladas' ? 'text-yellow-400 font-black' : 'text-gray-200 font-bold'}">${effVal > 0 ? effVal.toFixed(2) + ' W/pal' : '—'}</span>
+                        <span class="block text-[10px] text-gray-500 font-normal">${rawPal != null ? rawPal + ' ppm' : '—'}</span>
+                    </td>
                     <td class="py-3 px-4 text-right border-l border-[#222] bg-yellow-500/5">
                         <span class="font-black ${isRatioHighlight ? 'text-yellow-400 text-sm sm:text-base' : 'text-emerald-400'}">${ratioVal}</span>
                         <span class="text-[10px] text-gray-500 font-normal">W/kg</span>
