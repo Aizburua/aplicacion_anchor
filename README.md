@@ -27,7 +27,7 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 
 ### 1.2 Archivos de la Aplicación (HTML)
 
-* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V2.5.0`.
+* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V2.7.0`.
 * **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación, el ascenso y permanencia en la **Liga A (2025-2026)**, hasta la temporada **2027** de renovación de plantilla y ambición competitiva.
 * **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 * **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario con protección contra ataques de fuerza bruta.
@@ -480,21 +480,22 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 | `Busca_Entrenamientos` | Airtable Search | Carga todos los entrenamientos de la temporada (Execute Once) |
 | `Busca_Mis_Asistencias_entrenamientos` | Airtable Search | Carga asistencias del remero a entrenamientos |
 | `Busca_Avisos` | Airtable Search | Busca comunicados oficiales con `Activo="Si"` |
-| `Code_Construye_Response` | Code JS | Cruza datos en memoria. Filtra placeholders vacíos con `.filter(x => x.json.id)` y construye JSON completo. |
+| `Code_Construye_Response` | Code JS | Cruza datos en memoria. Filtra placeholders vacíos con `.filter(x => x.json.id)` y construye JSON completo (incluye `es_resumen` en raíz y en `historial_ergometro` para temporadas cerradas, además de `nota_ergometro` para el desglose de Pilar A desde la temporada `2027`). |
 | `Respond_OK` | Respond to Webhook | 200 con JSON completo del dashboard |
 
 #### 3.4.2 Registrar_Peso
 * **Endpoint**: `POST https://appia.mi-lab.es/webhook/registrar-peso`
-* **Activación**: Automático — Al registrar un nuevo pesaje desde `dashboard-remero.html`.
-* **Body recibido**: `{ remero_record_id, id_unico, temporada, peso, notas }`
+* **Activación**: Automático — Al registrar un nuevo pesaje desde `#weight-form` (`submitWeightForm()`) en `dashboard-remero.html`, `dashboard-entrenador.html` o `dashboard-admin.html` (pestaña *Mis Datos*).
+* **Body recibido**: `{ remero_record_id, peso, notas, temporada, fecha }`
+  * `fecha` se envía unificada en los tres dashboards mediante `formatFechaToSpainISO(dateVal)` en formato ISO completo con hora local y zona horaria de España (`YYYY-MM-DDTHH:mm:ss.sss+01:00` / `+02:00`).
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
-| `Webhook` | Webhook POST | Recibe datos del peso y notas |
+| `Webhook` | Webhook POST | Recibe `remero_record_id`, `peso`, `notas`, `temporada` y `fecha` (ISO con hora y zona horaria) |
 | `Busca_Nombre_Remero` | Airtable Get | Obtiene nombre del remero por `remero_record_id` |
 | `Busca_Plantilla` | Airtable Search | Busca ficha en `Plantilla_Temporadas` por `ID_Unico` |
 | `IF_Plantilla_Existe` | IF | Verifica que existe la ficha. Si no -> 404 |
-| `Create_Peso` | Airtable Create | Crea registro en `Historial_Pesos` con `Remero_Temporada`, `Peso`, `Fecha=$now`, `Notas` |
+| `Create_Peso` | Airtable Create | Crea registro en `Historial_Pesos` con `Remero_Temporada`, `Peso`, `Fecha` (fecha/hora recibida o `$now`), `Notas` |
 | `Respond_OK` | Respond to Webhook | 200 `{ status: "ok", code: "PESO_REGISTRADO" }` |
 
 #### 3.4.3 Confirmar_Asistencia
@@ -597,7 +598,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Busca_Avisos` | Airtable Search | Carga avisos activos con `Activo="Si"` |
 | `Busca_Entrenamientos` | Airtable Search | Carga todas las sesiones de entrenamiento (Always Output Data: ON, Execute Once) |
 | `Busca_Asistencias_Entrenamientos_Equipo` | Airtable Search | Carga todas las confirmaciones a entrenamientos (Always Output Data: ON, Execute Once) |
-| `Code_Construye_Response` | Code JS | Cruza todos los datos en memoria. Construye equipo completo con asistencias, regatas con alineaciones, KPIs y calendario. |
+| `Code_Construye_Response` | Code JS | Cruza todos los datos en memoria. Construye equipo completo con asistencias, regatas con alineaciones, KPIs, calendario, campo raíz/por remero `es_resumen` para temporadas cerradas y campos automáticos de rendimiento (`calidad_entrenamiento`, `nota_ergometro`, `ratio_ultimo_test`). |
 | `Respond_OK` | Respond to Webhook | 200 con JSON completo del panel técnico |
 
 #### 3.5.2 Actualizar_Nivel_Tecnico (también Calidad_Entrenamiento)
@@ -840,16 +841,19 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
   1. Selector de temporada activo en el dashboard (`#trainer-season-selector` / `#season-selector`) o variable en memoria (`selectedTrainerSeason` / `currentSeason`).
   2. Campo `temporada` del objeto en caché `trainerDataCache` / `dashboardData`.
   3. Fallback por defecto: Temporada deportiva activa `"2027"`.
-* **Caché en cliente**: Almacena las sesiones en memoria (`teamErgoSessionsRaw` en entrenador/admin, `remeroTeamErgoSessionsRaw` en remero) y alimenta `rowerErgometerCache[plantilla_id]`, con recarga forzada disponible vía `refreshTeamErgometerRankings()` o `refreshRemeroTeamErgoRankings()`.
+* **Caché en cliente**: Almacena las sesiones en memoria de forma independiente por vista (`teamErgoSessionsRaw` con `teamErgoLastFetchedSeason` en la vista *Equipo* y `remeroTeamErgoSessionsRaw` con `remeroLastFetchedSeason` en la vista *Remero* / *Mis Datos*), evitando que el cambio de temporada entre pestañas se sobrescriba y protegiendo frente a respuestas tardías fuera de orden mediante secuencia de petición. Si una temporada responde `200 OK` con `sesiones: []`, se muestra el estado vacío real (`0 sesiones`), reservando `defaultErgometerSampleSessions` exclusivamente para fallback offline.
 * **Payload de respuesta (JSON)**:
   ```json
   {
     "status": "ok",
     "temporada": "2027",
+    "es_resumen": false,
     "sesiones": [
       {
         "plantilla_id": "recPxOkdcjeU7VVx2",
         "remero_nombre": "TXEMA",
+        "es_resumen": false,
+        "sesiones": 1,
         "fecha": "2026-10-28",
         "tipo_prueba": "Entrenamiento",
         "tipo_banco": "Movil",
@@ -863,6 +867,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
     ]
   }
   ```
+  *(En temporadas cerradas, `es_resumen: true` indica resúmenes mensuales con mejores marcas por mes, campo `mes: "YYYY-MM"`, `sesiones` agregadas, campo opcional `eficiencia_wpal` usado directamente en eficiencia `W/pal` cuando es numérico, `peso` mostrado bajo `W/kg` en el ranking técnico —o `"—"` si es `0` o falta— y `ratio_potencia_peso` nullable).*
 
 ---
 
@@ -1027,12 +1032,53 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 
 ## 📈 8. Últimas Mejoras y Actualizaciones Visuales
 
+* **Versión V2.7.0 - Columnas Automáticas de Rendimiento (`ENTRENAMIENTO` / `ERGÓMETRO [AUTO]`), Desglose Pilar A (`>= 2027`), Filtro por Duración en Ficha de Ergómetro, Ajuste de Tooltip SVG y Baremos Veteranos (> 45 años)**:
+  - **Columnas Automáticas de Solo Lectura en Tabla de Métricas del Equipo (`dashboard-entrenador.html` y `dashboard-admin.html`)**:
+    - **`ENTRENAMIENTO` con badge `AUTO` (solo lectura)**: Eliminada la edición inline (`✎`) de `Calidad_Entrenamiento` en la tabla de métricas clave, marcando la columna con el distintivo `AUTO` para reflejar que la puntuación procede del cálculo automatizado.
+    - **Nueva columna `ERGÓMETRO` con badge `AUTO` (solo lectura)**: Añadida inmediatamente a la derecha de `NIVEL TÉCNICO ✎` (conservando intacta la edición inline de `NIVEL TÉCNICO`). Muestra `nota_ergometro` como `X/10`, presenta `"Sin test"` en estilo de aviso ámbar tenue cuando `nota_ergometro === 0`, e incluye el tooltip nativo `"Último test: X.XX W/kg"` cuando `ratio_ultimo_test > 0` en temporadas abiertas (`es_resumen === false`).
+  - **Desglose de Nivel Técnico en Pilar A (`dashboard-remero.html` — *Mis Datos*)**:
+    - Para temporadas **`>= 2027`**, el apartado de Nivel Técnico dentro del desglose de **Pilar A** muestra dos líneas independientes: `"Técnica en agua: X/10"` (`nivel_tecnico`) y `"Ergómetro: Y/10"` (`nota_ergometro`).
+    - Si `nota_ergometro` es `0`, muestra junto a Ergómetro la indicación `"Sin test — haz un test de ergómetro para sumar hasta 10 puntos"`.
+    - Para temporadas **anteriores a `2027`**, se conserva automáticamente la visualización clásica en una sola línea.
+  - **Filtro por Duración / Tiempo y Posicionamiento Vertical del Tooltip en Ficha Individual de Ergómetro (`dashboard-entrenador.html` y `dashboard-admin.html`)**:
+    - Añadido el selector desplegable **`DURACIÓN`** / **`IRAUPENA`** (`#ergo-filter-tiempo`, opción por defecto `"Todas las duraciones"`) dentro de `#rower-ergometer-modal` junto a `MES`, ordenado de menor a mayor duración en segundos y compatible con formatos `"mm:ss"`, `"h:mm:ss"` y segundos numéricos.
+    - Mejorada `showErgoTooltip()` para medir `tooltip.offsetHeight` frente al alto visible del contenedor de la gráfica (`#ergo-chart-wrapper` / `#ergo-chart-container`) y voltear automáticamente el tooltip **por encima** del punto cuando tocaría el borde inferior, evitando cortes en puntos bajos.
+  - **Actualización de Propuesta de Baremos (`PROPUESTA_BAREMOS_AIRTABLE.md`)**:
+    - Acordado el **Enfoque 1** (`Score_Pilar_A` fijo siempre sobre `70` puntos: `30` Experiencia + `20` Nivel Técnico [`Tecnica_Agua` 0–10 manual + `Nota_Ergometro` 0–10 auto] + `20` Entrenamiento).
+    - Definido el baremo de `Nota_Ergometro` basado exclusivamente en el **último `Test`** de la temporada activa (`0` si no hay test), sin filtro de banco ni duración en la fórmula y calibrado por `Sexo` (`Hombre` y `Mujer`) para **remeros veteranos de traineras (> 45 años)** con referencia base de 6 minutos en banco fijo.
+  - **Sincronización Universal de Versión `V2.7.0`**:
+    - Actualizado el indicador de versión a `V2.7.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+
+* **Versión V2.6.0 - Soporte Integral de Temporadas Cerradas (`es_resumen`), Cambio Dinámico de Temporada en Ranking de Ergómetro y Documentación de Baremos**:
+  - **Historial y Gráfica de Ergómetro en Temporadas Cerradas (`dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`)**:
+    - Adaptado el módulo de historial/gráfica de ergómetro (tanto en la vista personal de remero vía `Dashboard_Remero` como en la ficha individual del entrenador/admin vía `Consulta_Ergometro_Remero`) para procesar el campo booleano `es_resumen` en raíz y por registro.
+    - Para ítems con `es_resumen = true`: renderiza etiqueta mensual (`mes`, ej. `nov 2026`) sin día, añade la indicación con singular/plural correcto (`"media mensual (1 sesión)"` / `"media mensual (N sesiones)"`), suma el campo `sesiones` en los badges/contadores de cabecera (`#ergo-modal-sessions-count`, `#ergo-filter-matches-badge` y `#ergo-filter-count-text`), muestra en la ficha de detalle la tarjeta `PESO` con `peso_usado` (o `"—"` si es `0`/ausente) igual que en sesiones normales, muestra en el detalle/tooltip los mejores registros del mes (`mejor_ratio`, `mejor_watts`, `mejor_metros`, ocultando los nulos), oculta el desglose/botón de intervalos, y trata `ratio_potencia_peso = null` como `"sin dato"` dejando un hueco en la línea de la gráfica (sin trazar como `0`), conservando intacta la agrupación por tipo de prueba, banco y duración (`tiempo_total` en segundos).
+    - El tooltip de la gráfica SVG (`showErgoTooltip`) mide su ancho real tras mostrarse y se voltea/ajusta a la izquierda del punto dentro del contenedor visible (teniendo en cuenta `scrollLeft`) para evitar recortes en el borde derecho en los últimos puntos.
+  - **Adaptación de Temporadas Cerradas en Panel Técnico (`Dashboard_Entrenador` en `dashboard-entrenador.html` y `dashboard-admin.html`)**:
+    - Cuando `es_resumen === true` en la respuesta raíz de `Dashboard_Entrenador`, se oculta la matriz de asistencia por sesión (`entrenamientos[].asistencias`), los indicadores de inactividad / días sin ergómetro (`alerta_inactividad`, `ultimo_ergometro_fecha`, `ultimo_ergometro_dias`) y la tarjeta KPI `remeros_sin_peso_reciente` (ajustando el grid de 5 a 4 tarjetas), manteniendo sin cambios el resumen por remero (`equipo[].resumen_entrenamientos`: `agua`, `gimnasio`, `ambas`) y el último peso registrado (`ultimo_peso`, `fecha_ultimo_peso`).
+  - **Ranking de Ergómetro en Temporadas Cerradas (`Ranking_Ergometro` en los 3 Dashboards)**:
+    - Soporte completo para `es_resumen` en raíz y por sesión dentro de `Ranking_Ergometro`:
+      - Muestra la nota informativa `"Temporada cerrada: mejores marcas de cada mes"` cuando la raíz devuelve `es_resumen = true`.
+      - Contabiliza el valor real de `sesiones` por registro en lugar de `1` cuando `es_resumen = true`.
+      - Formatea la fecha de la mejor marca como mes y año (`mes`, ej. `nov 2026`) y en la tabla del ranking técnico muestra el campo `peso` debajo del valor `W/kg` igual que en sesiones normales (`XX.X kg`, o `"—"` si es `0` o falta).
+      - Si un registro con `es_resumen = true` incluye un campo numérico `eficiencia_wpal`, lo utiliza directamente como métrica de eficiencia (`W/pal`) en lugar de `watts_medios / paladas_medias` (conservando el cálculo estándar cuando es `null` o falta, y manteniendo `paladas_medias` en `ppm`).
+      - Excluye del ranking por `ratio` los registros con `ratio_potencia_peso = null` y muestra `"sin dato"` en el resto de métricas sin interpretarlo nunca como `0`.
+  - **Corrección de Cambio de Temporada y Desacoplamiento de Vistas en Ranking de Ergómetro**:
+    - Implementado seguimiento de temporada consultada y en vuelo (`teamErgoLastFetchedSeason`, `teamErgoInFlightSeason`, `teamErgoFetchSeq` y `remeroLastFetchedSeason`, `remeroInFlightSeason`, `remeroErgoFetchSeq`), desacoplando por completo las pestañas de *Equipo* y *Mis Datos* en `dashboard-entrenador.html` y `dashboard-admin.html` para que `#trainer-season-selector` y `#season-selector` no interfieran entre sí.
+    - En `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`, al cambiar de temporada se solicita la temporada correcta aunque exista otra petición previa en vuelo (descartando respuestas tardías obsoletas), se muestran estados vacíos reales cuando `sesiones: []` (limitando `defaultErgometerSampleSessions` únicamente al `catch` offline) y se restablecen automáticamente a `todos` / `GLOBAL` los filtros de mes o duración que no existan en la nueva temporada.
+  - **Propuesta de Baremos en Markdown (`PROPUESTA_BAREMOS_AIRTABLE.md`)**:
+    - Añadido documento técnico de referencia con la propuesta de cálculo y ponderación de baremos por asistencia a entrenamientos y marcas de ergómetro para su eventual implementación en Airtable.
+  - **Sincronización Universal de Versión `V2.6.0`**:
+    - Actualizado el indicador de versión a `V2.6.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+
 * **Versión V2.5.0 - Autenticación Bearer en Webhooks de n8n, Sistema de Apodos de Remeros en Mayúsculas (Opción A - Capa Visual Frontend), Ranking Global de Rendimiento en Ergómetro y Optimización de Sincronización de Temporada 2027**:
   - **Autenticación Bearer en Webhooks de n8n y Control de Expiración de Sesión (`assets/auth-webhook.js`)**:
     - **Almacenamiento de `token` en Login**: En `index.html` y `login.html`, al recibir `LOGIN_OK` desde `https://appia.mi-lab.es/webhook/login`, se guarda `data.token` en `sessionStorage` junto con `rol`, `remero_record_id`, `email`, `usuario_id`, `nombre` y `foto_url`.
     - **Cabecera `Authorization: Bearer <token>` Centralizada**: El script compartido `assets/auth-webhook.js` (cargado en `<head>` en `index.html`, `login.html`, `dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`, `contacto.html`, `registro.html` y `solicitar-reset.html`) intercepta las llamadas a `https://appia.mi-lab.es/webhook/*` (excepto `/webhook/login`) mediante `buildWebhookAuthHeaders()` para añadir `Authorization: Bearer <token>` sin enviar nunca el token a URLs fuera de la base de webhooks ni alterar payloads o lógica de negocio.
     - **Expiración ante HTTP `401` / `403`**: Cualquier respuesta `401` o `403` de un webhook protegido limpia `sessionStorage` (incluido el `token`), redirige a `login.html` y muestra el aviso `"Tu sesión ha caducado. Vuelve a entrar."`.
     - **Cierre de Sesión y Compatibilidad con Sesiones Previas**: `logout()` elimina el `token` mediante `clearAuthSession()`, `admin_impersonator_backup` conserva el `token` al volver de la vista espejo, y `handleLegacySessionOnStartup()` detecta al iniciar cualquier sesión guardada sin `token` (anterior a este cambio), limpiándola y mostrando la pantalla de login con el aviso de sesión caducada.
+  - **Estandarización de Fecha/Hora en Registro de Peso (`registrar-peso`)**:
+    - Unificada la función `formatFechaToSpainISO(dateVal)` y `submitWeightForm(e)` en `dashboard-entrenador.html` y `dashboard-admin.html` (pestaña *Mis Datos*) para igualar el comportamiento de `dashboard-remero.html`: el campo `fecha` se envía ahora siempre como marca temporal ISO completa con la hora local actual y offset español (`+01:00` / `+02:00`, p. ej. `2026-11-17T22:10:55.123+01:00`) en lugar de una fecha plana `YYYY-MM-DD`, incorporando además validación HTTP (`res.ok`) y feedback inline de error.
   - **Sistema de Apodos en Mayúsculas de Remeros (Frontend Mapping)**:
     - Implementado mediante la **Opción A** (capa de presentación frontend), sin modificar esquemas de base de datos en Airtable ni alterar webhooks en n8n:
       - **`GORKA`** $\rightarrow$ **`GIZONTXIKI`**
@@ -1056,7 +1102,7 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
       - 1.º Puesto: Borde dorado, corona dorada e insignia `1º PUESTO`.
       - 2.º Puesto: Borde plateado e insignia `2º PUESTO`.
       - 3.º Puesto: Borde bronce e insignia `3º PUESTO`.
-    - **Tabla Completa de Posiciones**: Clasificación con medallas visuales para el Top 3, nombre, insignias de banco (Fijo en cian, Móvil en púrpura), tipo (Entreno en verde, Test en ámbar), tiempo (`mm:ss`), metros totales, watts medios, columna **`EFIC. (W/PAL)`** (eficiencia en `W/pal` con cadencia en `ppm` debajo), ratio `W/kg` resaltado en oro y fecha local (`Europe/Madrid`).
+    - **Tabla Completa de Posiciones**: Clasificación con medallas visuales para el Top 3, nombre, insignias de banco (Fijo en cian, Móvil en púrpura), tipo (Entreno en verde, Test en ámbar), tiempo (`mm:ss`), metros totales, watts medios, columna **`EFIC. (W/PAL)`** (eficiencia en `W/pal` con cadencia en `ppm` debajo), ratio `W/kg` resaltado en oro (con el peso registrado en `kg` debajo exclusivamente en la vista *Equipo* de Entrenador y Admin, oculto en el ranking compartido de remeros por privacidad) y fecha local (`Europe/Madrid`).
   - **Métricas Intercambiables con Recálculo Inmediato**:
     - Conmutador con 4 métricas que reordenan en tiempo real la tarjeta personal, la gráfica anónima, las tarjetas del podio y la tabla de posiciones:
       - **Ratio W/kg** (`ratio`, métrica por defecto para potencia relativa al peso corporal).

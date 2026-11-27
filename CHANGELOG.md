@@ -5,6 +5,63 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2026-11-27
+
+### Añadido en 2.7.0
+
+- **Columnas Automáticas de Rendimiento en Tabla de Métricas del Equipo (`dashboard-entrenador.html` y `dashboard-admin.html`)**:
+  - **`ENTRENAMIENTO` con badge `AUTO` (solo lectura)**: Eliminada la edición manual inline (`✎`) de `Calidad_Entrenamiento` en la tabla de métricas clave, incorporando el distintivo `AUTO` para reflejar que la puntuación procede del cálculo automatizado por asistencia.
+  - **Nueva columna `ERGÓMETRO` con badge `AUTO` (solo lectura)**: Añadida a la derecha de `NIVEL TÉCNICO ✎` (manteniendo la edición manual inline de Técnica en Agua). Muestra `nota_ergometro` como `X/10`, presenta `"Sin test"` en tono ámbar tenue cuando `nota_ergometro === 0`, e incluye el tooltip nativo `"Último test: X.XX W/kg"` cuando `ratio_ultimo_test > 0` en temporadas abiertas (`es_resumen === false`).
+- **Desglose de Nivel Técnico en Pilar A (`dashboard-remero.html` — *Mis Datos*)**:
+  - Para temporadas **`>= 2027`**, el apartado de Nivel Técnico dentro del desglose de **Pilar A** se bifurca en dos líneas independientes: `"Técnica en agua: X/10"` (`nivel_tecnico`) y `"Ergómetro: Y/10"` (`nota_ergometro`).
+  - Si `nota_ergometro` es `0`, despliega junto a Ergómetro la indicación de ayuda `"Sin test — haz un test de ergómetro para sumar hasta 10 puntos"`.
+  - Para temporadas **anteriores a `2027`**, mantiene intacta la visualización histórica tradicional en una sola línea.
+- **Filtro por Duración / Tiempo en Ficha Individual de Ergómetro (`dashboard-entrenador.html` y `dashboard-admin.html`)**:
+  - Selector desplegable **`DURACIÓN`** / **`IRAUPENA`** (`#ergo-filter-tiempo`, opción por defecto `"Todas las duraciones"`) en `#rower-ergometer-modal` junto al filtro de `MES`, ordenado cronológicamente de menor a mayor duración en segundos y con compatibilidad para formatos `"mm:ss"`, `"h:mm:ss"` y segundos numéricos.
+- **Actualización de Propuesta de Baremos (`PROPUESTA_BAREMOS_AIRTABLE.md`)**:
+  - Documentación del **Enfoque 1** (`Score_Pilar_A` fijo sobre `70` puntos: `30` Experiencia + `20` Nivel Técnico [`Tecnica_Agua` 0–10 manual + `Nota_Ergometro` 0–10 auto] + `20` Entrenamiento).
+  - Definición del baremo de `Nota_Ergometro` calibrado exclusivamente por el **último `Test`** de la temporada activa (`0` si no hay test), sin restricción de banco ni duración en la fórmula, ajustado por `Sexo` (`Hombre` / `Mujer`) para **remeros veteranos (> 45 años)** con referencia base de 6 minutos en banco fijo.
+
+### Cambiado en 2.7.0
+
+- **Ajuste y Posicionamiento Vertical del Tooltip SVG en Gráfica de Ergómetro**:
+  - La función `showErgoTooltip()` evalúa `tooltip.offsetHeight` contra la altura visible del contenedor (`#ergo-chart-wrapper` / `#ergo-chart-container`) y voltea automáticamente el tooltip hacia arriba del punto cuando colisiona con el borde inferior, previniendo recortes visuales en marcas de valor bajo.
+- **Sincronización Universal de Versión `V2.7.0`**:
+  - Actualización transversal del indicador de versión a `V2.7.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+
+## [2.6.0] - 2026-11-20
+
+### Añadido en 2.6.0
+
+- **Historial y Gráfica de Ergómetro en Temporadas Cerradas (`dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`)**:
+  - Soporte integral en `Dashboard_Remero` y `Consulta_Ergometro_Remero` para procesar el indicador booleano `es_resumen` en raíz y por registro.
+  - Para registros consolidados (`es_resumen = true`):
+    - Visualización con etiqueta mensual (`mes`, ej. `nov 2026`) sin día y desglose textual en singular/plural (`"media mensual (1 sesión)"` / `"media mensual (N sesiones)"`).
+    - Cómputo agregativo sumando el campo `sesiones` en badges y contadores de cabecera (`#ergo-modal-sessions-count`, `#ergo-filter-matches-badge` y `#ergo-filter-count-text`).
+    - Tarjeta de detalle `PESO` con `peso_usado` (o `"—"` si falta o es `0`), e indicación en detalle/tooltip de las mejores marcas del mes (`mejor_ratio`, `mejor_watts`, `mejor_metros`, excluyendo nulos).
+    - Ocultación automática del botón y desglose de intervalos en sesiones resumidas.
+    - Tratamiento defensivo de `ratio_potencia_peso = null` como `"sin dato"`, generando un corte discontinuo en el trazado de la gráfica en lugar de forzar valor `0`.
+  - Detección de ancho real en `showErgoTooltip()` con volteo automático hacia la izquierda del punto dentro del contenedor visible (`scrollLeft`), evitando recortes en los puntos situados en el extremo derecho.
+- **Adaptación de Temporadas Cerradas en Panel Técnico (`Dashboard_Entrenador`)**:
+  - Cuando `es_resumen === true` en la respuesta de `Dashboard_Entrenador`, se oculta la matriz detallada de asistencia por sesión (`entrenamientos[].asistencias`), los indicadores de inactividad (`alerta_inactividad`, `ultimo_ergometro_fecha`, `ultimo_ergometro_dias`) y la tarjeta KPI `remeros_sin_peso_reciente` (reconfigurando el grid a 4 tarjetas), manteniendo el resumen acumulado por deportista (`equipo[].resumen_entrenamientos`: `agua`, `gimnasio`, `ambas`) y su último peso (`ultimo_peso`, `fecha_ultimo_peso`).
+- **Ranking de Ergómetro en Temporadas Cerradas (`Ranking_Ergometro` en los 3 Dashboards)**:
+  - Soporte completo para `es_resumen` en el ranking del equipo:
+    - Mensaje contextual `"Temporada cerrada: mejores marcas de cada mes"` ante `es_resumen = true` en raíz.
+    - Contabilización del total acumulado en `sesiones` por fila en lugar de `1`.
+    - Formateo de fecha como mes/año (`mes`, ej. `nov 2026`) y reflejo del campo `peso` bajo `W/kg` en la vista técnica (`XX.X kg` o `"—"`).
+    - Uso prioritario de `eficiencia_wpal` cuando viene provisto en registros consolidados, con fallback al cálculo dinámico `watts_medios / paladas_medias` en ausencia del campo.
+    - Exclusión del ranking por ratio de registros con `ratio_potencia_peso = null` y despliegue como `"sin dato"` en otras métricas.
+- **Documentación de Propuesta de Baremos (`PROPUESTA_BAREMOS_AIRTABLE.md`)**:
+  - Incorporación del documento técnico de referencia con la propuesta de cálculo y ponderación de baremos por asistencia a entrenamientos y marcas de ergómetro para Airtable.
+
+### Cambiado en 2.6.0
+
+- **Desacoplamiento de Vistas y Robustez en Cambio de Temporada (Ranking de Ergómetro)**:
+  - Trazabilidad de peticiones en vuelo y secuencia (`teamErgoLastFetchedSeason`, `teamErgoInFlightSeason`, `teamErgoFetchSeq` y `remeroLastFetchedSeason`, `remeroInFlightSeason`, `remeroErgoFetchSeq`), desacoplando totalmente las pestañas *Equipo* y *Mis Datos* en `dashboard-entrenador.html` y `dashboard-admin.html` para evitar colisiones entre `#trainer-season-selector` y `#season-selector`.
+  - Descarte inmediato de respuestas tardías obsoletas, estados vacíos limpios cuando `sesiones: []` (restringiendo `defaultErgometerSampleSessions` al modo offline) y reinicio preventivo a `todos` / `GLOBAL` en filtros de mes o duración inexistentes en la temporada destino.
+- **Sincronización Universal de Versión `V2.6.0`**:
+  - Actualización transversal del indicador de versión a `V2.6.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML.
+
 ## [2.5.0] - 2026-11-13
 
 ### Añadido en 2.5.0
@@ -16,6 +73,8 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
   - **Control de Expiración y Redirección ante HTTP `401` / `403`**: Gestión transversal ante credenciales caducadas o rechazadas: purga integral de `sessionStorage` (incluido `token`), redirección automática a `login.html` y despliegue del mensaje contextual *"Tu sesión ha caducado. Vuelve a entrar."* en `#error-message`.
   - **Cierre de Sesión Seguro y Suplantación de Administrador**: Función `clearAuthSession()` integrada en `logout()` de todos los paneles para eliminar el token. Preservación íntegra y restauración transparente de `token` durante la vista espejo/suplantación de usuarios del administrador (`admin_impersonator_backup`).
   - **Validación de Sesiones Heredadas al Arranque**: Detección preventiva al cargar la interfaz (`handleLegacySessionOnStartup()` en `DOMContentLoaded`); si detecta sesiones previas sin `token` generadas antes de esta actualización, las invalida como caducadas, limpia el almacenamiento y redirige al usuario a la pantalla de login.
+- **Estandarización de Fecha/Hora en Registro de Peso (`registrar-peso`)**:
+  - Unificada la función `formatFechaToSpainISO(dateVal)` y `submitWeightForm(e)` en `dashboard-entrenador.html` y `dashboard-admin.html` (pestaña *Mis Datos*) para igualar el comportamiento de `dashboard-remero.html`: el campo `fecha` se envía ahora siempre como marca temporal ISO completa con la hora local actual y offset español (`+01:00` / `+02:00`, p. ej. `2026-11-17T22:10:55.123+01:00`) en lugar de una fecha plana `YYYY-MM-DD`, incorporando además validación HTTP (`res.ok`) y feedback inline de error.
 - **Sistema de Apodos en Mayúsculas de Remeros (Frontend Mapping)**:
   - Implementación visual mediante la Opción A (capa de presentación frontend), sin alterar esquemas en Airtable ni endpoints en n8n.
   - Función centralizada `getRowerDisplayName(rawName)` y diccionario `ROWER_NICKNAMES` desplegados transversalmente en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`:
@@ -34,7 +93,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 - **Módulo de Clasificación y Ranking de Rendimiento del Equipo (`#block-ranking-ergometro`)**:
   - Despliegue transversal en `dashboard-remero.html`, y tanto en las pestañas *Mis Datos* como *Equipo* en `dashboard-entrenador.html` y `dashboard-admin.html`.
   - **Podio de Honor Top 3**: Tarjetas destacadas con diseño dark premium, avatar oficial, tipo de banco, tipo de sesión, fecha, tiempo, vatios y paladas (1º puesto con borde y corona dorada, 2º puesto plata, 3º puesto bronce).
-  - **Tabla Completa de Posiciones**: Clasificación con medallas visuales para el Top 3, insignias de banco (Fijo en cian, Móvil en púrpura), tipo (Entreno en verde, Test en ámbar), tiempo (`mm:ss`), metros totales, watts medios, columna **`EFIC. (W/PAL)`** (eficiencia en `W/pal` con cadencia en `ppm` debajo), ratio `W/kg` destacado en oro y fecha local (`Europe/Madrid`).
+  - **Tabla Completa de Posiciones**: Clasificación con medallas visuales para el Top 3, insignias de banco (Fijo en cian, Móvil en púrpura), tipo (Entreno en verde, Test en ámbar), tiempo (`mm:ss`), metros totales, watts medios, columna **`EFIC. (W/PAL)`** (eficiencia en `W/pal` con cadencia en `ppm` debajo), ratio `W/kg` destacado en oro (con el peso registrado en `kg` debajo exclusivamente en la vista *Equipo* de Entrenador y Admin, oculto en el ranking compartido de remeros por privacidad) y fecha local (`Europe/Madrid`).
   - **Conmutador de Métricas Reactivo**: Reordenación en tiempo real de la tarjeta personal, la gráfica anónima, las tarjetas del podio y la tabla de posiciones según 4 métricas deportivas:
     - Ratio W/kg (`ratio`, métrica por defecto).
     - Watts Medios (`watts`).

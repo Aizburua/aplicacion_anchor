@@ -1,7 +1,7 @@
 {
   "name": "club-remo-aizburua",
   "private": true,
-  "version": "2.5.0",
+  "version": "2.7.0",
   "type": "module",
   "scripts": {
     "dev": "node dev-server.js",

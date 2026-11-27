@@ -709,6 +709,7 @@
                     <p class="text-xs sm:text-sm text-gray-400 font-mono mt-1" data-text-es="Clasificación oficial del equipo por potencia relativa, watts y ritmos en remoergómetro" data-text-eu="Taldearen sailkapen ofiziala potentzia erlatiboaren, watten eta erritmoen arabera">
                         Clasificación oficial del equipo por potencia relativa, watts y ritmos en remoergómetro
                     </p>
+                    <p id="remero-ergo-closed-season-note" class="hidden text-xs font-mono text-yellow-400/90 mt-1.5" data-text-es="Temporada cerrada: mejores marcas de cada mes" data-text-eu="Denboraldi itxia: hilabete bakoitzeko marka onenak">Temporada cerrada: mejores marcas de cada mes</p>
                 </div>
 
                 <div class="flex items-center gap-2.5 flex-wrap">
@@ -1813,7 +1814,7 @@
         </div>
 
         <!-- BLOCK 1 — KPIs Grid -->
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div id="trainer-kpis-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             <div class="glass-card p-4 rounded text-center border border-[#222222] bg-black/50">
                 <span class="text-xs text-gray-400 block uppercase" data-text-es="Total Remeros" data-text-eu="Arraunlariak Guztira">Total Remeros</span>
                 <span id="kpi-total-remeros" class="text-3xl font-black text-white font-mono mt-1 block">0</span>
@@ -1826,7 +1827,7 @@
                 <span class="text-xs text-gray-400 block uppercase" data-text-es="Total Regatas" data-text-eu="Estropadak Guztira">Total Regatas</span>
                 <span id="kpi-total-regatas" class="text-3xl font-black text-white font-mono mt-1 block">0</span>
             </div>
-            <div class="glass-card p-4 rounded text-center border border-[#222222] bg-black/50">
+            <div id="kpi-card-remeros-sin-peso" class="glass-card p-4 rounded text-center border border-[#222222] bg-black/50">
                 <span class="text-xs text-gray-400 block uppercase" data-text-es="Inactivos / Alerta Peso" data-text-eu="Inaktiboak / Pisu Alerta">Inactivos / Alerta Peso</span>
                 <span id="kpi-remeros-sin-peso" class="text-3xl font-black text-red-500 font-mono mt-1 block">0</span>
             </div>
@@ -1871,7 +1872,18 @@
                             <th class="py-4 px-3 sm:px-4" data-text-es="POSICIÓN" data-text-eu="POSIZIOA">POSICIÓN</th>
                             <th class="py-4 px-3 sm:px-4 text-center" data-text-es="REGATAS" data-text-eu="ESTROPADAK">REGATAS</th>
                             <th class="py-4 px-3 sm:px-4 text-center bg-yellow-500/10 text-yellow-400 border border-yellow-500/20" data-text-es="NIVEL TÉCNICO ✎" data-text-eu="MAILA TEKNIKOA ✎">NIVEL TÉCNICO ✎</th>
-                            <th class="py-4 px-3 sm:px-4 text-center bg-yellow-500/10 text-yellow-400 border border-yellow-500/20" data-text-es="ENTRENAMIENTO ✎" data-text-eu="ENTRENAMENDUA ✎">ENTRENAMIENTO ✎</th>
+                            <th class="py-4 px-3 sm:px-4 text-center">
+                                <span class="inline-flex items-center justify-center gap-1.5">
+                                    <span data-text-es="ERGÓMETRO" data-text-eu="ERGOMETROA">ERGÓMETRO</span>
+                                    <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-gray-300 border border-zinc-700">AUTO</span>
+                                </span>
+                            </th>
+                            <th class="py-4 px-3 sm:px-4 text-center">
+                                <span class="inline-flex items-center justify-center gap-1.5">
+                                    <span data-text-es="ENTRENAMIENTO" data-text-eu="ENTRENAMENDUA">ENTRENAMIENTO</span>
+                                    <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-gray-300 border border-zinc-700">AUTO</span>
+                                </span>
+                            </th>
                             <th class="py-4 px-3 sm:px-4 text-center" data-text-es="PILAR A" data-text-eu="PILAR A">PILAR A</th>
                             <th class="py-4 px-3 sm:px-4 text-center" data-text-es="BIO PROA" data-text-eu="BIO PROA">BIO PROA</th>
                             <th class="py-4 px-3 sm:px-4 text-center" data-text-es="BIO B1" data-text-eu="BIO B1">BIO B1</th>
@@ -1902,7 +1914,7 @@
                             <th class="py-4 px-3 sm:px-4" data-text-es="NOMBRE" data-text-eu="IZENA">NOMBRE</th>
                             <th class="py-4 px-3 sm:px-4 text-center" data-text-es="ÚLTIMO PESO REGISTRADO" data-text-eu="AZKEN PISU ERREGISTRATUA">ÚLTIMO PESO REGISTRADO</th>
                             <th class="py-4 px-3 sm:px-4 text-center" data-text-es="FECHA REGISTRO" data-text-eu="ERREGISTRO DATA">FECHA REGISTRO</th>
-                            <th class="py-4 px-3 sm:px-4 text-center" data-text-es="DÍAS DESDE ÚLTIMO PESO" data-text-eu="EGUNAK AZKEN PISUTIK">DÍAS DESDE ÚLTIMO PESO</th>
+                            <th id="trainer-weight-th-inactivity" class="py-4 px-3 sm:px-4 text-center" data-text-es="DÍAS DESDE ÚLTIMO PESO" data-text-eu="EGUNAK AZKEN PISUTIK">DÍAS DESDE ÚLTIMO PESO</th>
                             <th class="py-4 px-3 sm:px-4 text-right" data-text-es="EVOLUCIÓN" data-text-eu="BILAKAERA">EVOLUCIÓN</th>
                         </tr>
                     </thead>
@@ -1925,6 +1937,7 @@
                     <p class="text-xs sm:text-sm text-gray-400 font-mono mt-1" data-text-es="Clasificación del equipo por potencia relativa, watts y ritmos sobre remoergómetro" data-text-eu="Taldearen sailkapena potentzia erlatiboaren, watten eta erritmoen arabera">
                         Clasificación del equipo por potencia relativa, watts y ritmos sobre remoergómetro
                     </p>
+                    <p id="ergo-closed-season-note" class="hidden text-xs font-mono text-yellow-400/90 mt-1.5" data-text-es="Temporada cerrada: mejores marcas de cada mes" data-text-eu="Denboraldi itxia: hilabete bakoitzeko marka onenak">Temporada cerrada: mejores marcas de cada mes</p>
                 </div>
                 
                 <div class="flex items-center gap-3 flex-wrap">
@@ -2966,7 +2979,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V2.5.0
+                V2.7.0
             </span>
         </div>
         
@@ -3212,11 +3225,7 @@
                 const sessionNombreNormalized = normalizeStr(sessionNombre);
                 if (nameStrNormalized && sessionNombreNormalized) {
                     if (nameStrNormalized === sessionNombreNormalized) return true;
-                    if (nameStrNormalized.includes(sessionNombreNormalized) || sessionNombreNormalized.includes(nameStrNormalized)) return true;
-                    
-                    const first1 = nameStrNormalized.split(" ")[0];
-                    const first2 = sessionNombreNormalized.split(" ")[0];
-                    if (first1 && first2 && first1 === first2 && first1.length > 2) return true;
+                    if (nameStrNormalized.replace(/\s+/g, '') === sessionNombreNormalized.replace(/\s+/g, '')) return true;
                 }
             }
             
@@ -3249,13 +3258,7 @@
         if (!nA || !nB) return false;
 
         if (nA === nB) return true;
-        if (nA.includes(nB) || nB.includes(nA)) return true;
-
-        const firstA = nA.split(" ")[0];
-        const firstB = nB.split(" ")[0];
-        if (firstA && firstB && firstA === firstB && firstA.length > 2) {
-            return true;
-        }
+        if (nA.replace(/\s+/g, '') === nB.replace(/\s+/g, '')) return true;
 
         return false;
     }
@@ -3308,7 +3311,9 @@
         if (typeof teamErgoSessionsRaw !== 'undefined' && teamErgoSessionsRaw) {
             populateErgoMonthsFilter(teamErgoSessionsRaw);
             updateErgoRankingsUI();
-            if (typeof populateRemeroErgoMonthsFilter === 'function') populateRemeroErgoMonthsFilter(teamErgoSessionsRaw);
+        }
+        if (typeof remeroTeamErgoSessionsRaw !== 'undefined' && remeroTeamErgoSessionsRaw) {
+            if (typeof populateRemeroErgoMonthsFilter === 'function') populateRemeroErgoMonthsFilter(remeroTeamErgoSessionsRaw);
             if (typeof updateRemeroErgoRankingsUI === 'function') updateRemeroErgoRankingsUI();
         }
     }
@@ -3721,9 +3726,13 @@
         `;
     }
 
-    function renderTrainerEntrenamientos(entrenamientosList) {
+    function renderTrainerEntrenamientos(entrenamientosList, isResumenRoot) {
         const listContainer = document.getElementById('trainer-entrenamientos-list');
         if (!listContainer) return;
+
+        const isResumen = typeof isResumenRoot === 'boolean'
+            ? isResumenRoot
+            : Boolean(window.trainerRootEsResumen);
 
         if (!entrenamientosList || entrenamientosList.length === 0) {
             listContainer.innerHTML = `
@@ -3771,80 +3780,9 @@
             const tipo = s.tipo_sesion || s.tipo || s.categoria || s.categoria_sesion || s.tipo_entrenamiento || s.categoria_entrenamiento || s.modalidad || s.nombre_sesion || s.nombre || 'Gimnasio';
             const notas = s.notas || '';
 
-            let rawConfirmados = s.remeros_confirmados || s.asistencias || s.confirmaciones || s.respuestas || s.remeros || s.asistencia_remeros || [];
-            if (typeof rawConfirmados === 'string') {
-                try { rawConfirmados = JSON.parse(rawConfirmados); } catch (e) {}
-            }
-
-            const siList = [];
-            const otroHorarioList = [];
-            const noList = [];
-            const answeredSet = new Set();
-
-            if (Array.isArray(s.si_lista)) s.si_lista.forEach(n => { if (typeof n === 'string' && n.trim()) { const name = n.trim(); if (!siList.includes(name)) siList.push(name); answeredSet.add(name.toLowerCase()); } });
-            if (Array.isArray(s.otro_horario_lista)) s.otro_horario_lista.forEach(n => { if (typeof n === 'string' && n.trim()) { const name = n.trim(); if (!otroHorarioList.includes(name)) otroHorarioList.push(name); answeredSet.add(name.toLowerCase()); } });
-            if (Array.isArray(s.no_lista)) s.no_lista.forEach(n => { if (typeof n === 'string' && n.trim()) { const name = n.trim(); if (!noList.includes(name)) noList.push(name); answeredSet.add(name.toLowerCase()); } });
-
-            if (Array.isArray(rawConfirmados)) {
-                rawConfirmados.forEach(r => {
-                    if (!r) return;
-                    if (typeof r === 'string') {
-                        const name = r.trim();
-                        if (name && !siList.includes(name)) siList.push(name);
-                        if (name) answeredSet.add(name.toLowerCase());
-                        return;
-                    }
-                    const val = (r.asistencia || r.estado || r.respuesta || r.confirmacion || r.valor || '').toString().toLowerCase().trim();
-                    let rName = (r.nombre || r.remero || r.remero_nombre || r.usuario || r.name || (r.id_unico ? r.id_unico.split(' - ')[0] : '') || '').trim();
-                    if (val === 'si' || val === 'sí' || val === 'yes') {
-                        if (rName && !siList.includes(rName)) siList.push(rName);
-                        if (rName) answeredSet.add(rName.toLowerCase());
-                    } else if (val === 'otro horario' || val === 'otro_horario' || val === 'otrohorario') {
-                        if (rName && !otroHorarioList.includes(rName)) otroHorarioList.push(rName);
-                        if (rName) answeredSet.add(rName.toLowerCase());
-                    } else if (val === 'no') {
-                        if (rName && !noList.includes(rName)) noList.push(rName);
-                        if (rName) answeredSet.add(rName.toLowerCase());
-                    }
-                });
-            }
-
-            const pendienteList = [];
-            fullTeam.forEach(member => {
-                const mName = (member.nombre || member.remero || '').trim();
-                if (mName && !answeredSet.has(mName.toLowerCase())) {
-                    pendienteList.push(mName);
-                }
-            });
-
-            siList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-            otroHorarioList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-            noList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-            pendienteList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-
-            const countSi = siList.length;
-            const countOtro = otroHorarioList.length;
-            const countNo = noList.length;
-            let countPendiente = fullTeam.length ? pendienteList.length : (s.count_pendiente !== undefined ? s.count_pendiente : (s.pendiente || 0));
-
-            window.trainingRowerListsMap[safeId] = {
-                siList: siList,
-                otroHorarioList: otroHorarioList,
-                noList: noList,
-                pendienteList: pendienteList
-            };
-
             const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
-            const yesLabel = isEu ? 'Bai' : 'Sí';
-            const otroHorarioLabel = isEu ? 'Beste ordutegi bat' : 'Otro horario';
-            const noLabel = isEu ? 'Ez' : 'No';
-            const pendingLabel = isEu ? 'Erantzun gabe' : 'Sin responder';
             const editBtnTitle = isEu ? 'Editatu' : 'Editar';
             const deleteBtnTitle = isEu ? 'Ezabatu' : 'Eliminar';
-            const titleSi = isEu ? 'Ikus Bai erantzun duten arraunlariak' : 'Ver remeros que confirmaron Sí';
-            const titleOtro = isEu ? 'Ikus Beste ordutegi bat erantzun duten arraunlariak' : 'Ver remeros que confirmaron Otro horario';
-            const titleNo = isEu ? 'Ikus Ez erantzun duten arraunlariak' : 'Ver remeros que confirmaron No';
-            const titlePending = isEu ? 'Ikus erantzun gabe dauden arraunlariak' : 'Ver remeros pendientes';
 
             const rawIntensidad = s.intensidad || s.Intensidad || s.intensidad_sesion || '';
             let intensidadBadge = '';
@@ -3856,6 +3794,100 @@
                 } else {
                     intensidadBadge = `<span class="bg-blue-500/10 text-blue-400 border border-blue-500/30 px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider">${intensidadLabel}</span>`;
                 }
+            }
+
+            let sessionAttendanceHtml = '';
+            if (!isResumen) {
+                let rawConfirmados = s.remeros_confirmados || s.asistencias || s.confirmaciones || s.respuestas || s.remeros || s.asistencia_remeros || [];
+                if (typeof rawConfirmados === 'string') {
+                    try { rawConfirmados = JSON.parse(rawConfirmados); } catch (e) {}
+                }
+
+                const siList = [];
+                const otroHorarioList = [];
+                const noList = [];
+                const answeredSet = new Set();
+
+                if (Array.isArray(s.si_lista)) s.si_lista.forEach(n => { if (typeof n === 'string' && n.trim()) { const name = n.trim(); if (!siList.includes(name)) siList.push(name); answeredSet.add(name.toLowerCase()); } });
+                if (Array.isArray(s.otro_horario_lista)) s.otro_horario_lista.forEach(n => { if (typeof n === 'string' && n.trim()) { const name = n.trim(); if (!otroHorarioList.includes(name)) otroHorarioList.push(name); answeredSet.add(name.toLowerCase()); } });
+                if (Array.isArray(s.no_lista)) s.no_lista.forEach(n => { if (typeof n === 'string' && n.trim()) { const name = n.trim(); if (!noList.includes(name)) noList.push(name); answeredSet.add(name.toLowerCase()); } });
+
+                if (Array.isArray(rawConfirmados)) {
+                    rawConfirmados.forEach(r => {
+                        if (!r) return;
+                        if (typeof r === 'string') {
+                            const name = r.trim();
+                            if (name && !siList.includes(name)) siList.push(name);
+                            if (name) answeredSet.add(name.toLowerCase());
+                            return;
+                        }
+                        const val = (r.asistencia || r.estado || r.respuesta || r.confirmacion || r.valor || '').toString().toLowerCase().trim();
+                        let rName = (r.nombre || r.remero || r.remero_nombre || r.usuario || r.name || (r.id_unico ? r.id_unico.split(' - ')[0] : '') || '').trim();
+                        if (val === 'si' || val === 'sí' || val === 'yes') {
+                            if (rName && !siList.includes(rName)) siList.push(rName);
+                            if (rName) answeredSet.add(rName.toLowerCase());
+                        } else if (val === 'otro horario' || val === 'otro_horario' || val === 'otrohorario') {
+                            if (rName && !otroHorarioList.includes(rName)) otroHorarioList.push(rName);
+                            if (rName) answeredSet.add(rName.toLowerCase());
+                        } else if (val === 'no') {
+                            if (rName && !noList.includes(rName)) noList.push(rName);
+                            if (rName) answeredSet.add(rName.toLowerCase());
+                        }
+                    });
+                }
+
+                const pendienteList = [];
+                fullTeam.forEach(member => {
+                    const mName = (member.nombre || member.remero || '').trim();
+                    if (mName && !answeredSet.has(mName.toLowerCase())) {
+                        pendienteList.push(mName);
+                    }
+                });
+
+                siList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+                otroHorarioList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+                noList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+                pendienteList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
+                const countSi = siList.length;
+                const countOtro = otroHorarioList.length;
+                const countNo = noList.length;
+                let countPendiente = fullTeam.length ? pendienteList.length : (s.count_pendiente !== undefined ? s.count_pendiente : (s.pendiente || 0));
+
+                window.trainingRowerListsMap[safeId] = {
+                    siList: siList,
+                    otroHorarioList: otroHorarioList,
+                    noList: noList,
+                    pendienteList: pendienteList
+                };
+
+                const yesLabel = isEu ? 'Bai' : 'Sí';
+                const otroHorarioLabel = isEu ? 'Beste ordutegi bat' : 'Otro horario';
+                const pendingLabel = isEu ? 'Erantzun gabe' : 'Sin responder';
+                const titleSi = isEu ? 'Ikus Bai erantzun duten arraunlariak' : 'Ver remeros que confirmaron Sí';
+                const titleOtro = isEu ? 'Ikus Beste ordutegi bat erantzun duten arraunlariak' : 'Ver remeros que confirmaron Otro horario';
+                const titleNo = isEu ? 'Ikus Ez erantzun duten arraunlariak' : 'Ver remeros que confirmaron No';
+                const titlePending = isEu ? 'Ikus erantzun gabe dauden arraunlariak' : 'Ver remeros pendientes';
+
+                sessionAttendanceHtml = `
+                    <div>
+                        <div class="flex items-center gap-2 pt-2 border-t border-[#222]/80 text-xs font-mono flex-wrap">
+                            <button type="button" onclick="toggleTrainingRowerList('${safeId}', 'si', this)" class="text-green-400 bg-green-950/40 hover:bg-green-900/60 border border-green-500/30 px-2.5 py-1 rounded font-bold transition-all flex items-center gap-1 cursor-pointer" title="${titleSi}">
+                                ✓ ${yesLabel}: ${countSi}
+                            </button>
+                            <button type="button" onclick="toggleTrainingRowerList('${safeId}', 'otro', this)" class="text-amber-400 bg-amber-950/40 hover:bg-amber-900/60 border border-amber-500/30 px-2.5 py-1 rounded font-bold transition-all flex items-center gap-1 cursor-pointer" title="${titleOtro}">
+                                <span class="material-symbols-outlined text-xs sm:text-sm leading-none">schedule</span><span class="font-mono text-xs">${otroHorarioLabel}: ${countOtro}</span>
+                            </button>
+                            <button type="button" onclick="toggleTrainingRowerList('${safeId}', 'no', this)" class="text-red-400 bg-red-950/40 hover:bg-red-900/60 border border-red-500/30 px-2.5 py-1 rounded font-bold transition-all flex items-center gap-1.5 cursor-pointer" title="${titleNo}">
+                                <span class="text-base sm:text-lg leading-none">🐔</span><span class="font-mono text-xs">${countNo}</span>
+                            </button>
+                            <button type="button" onclick="toggleTrainingRowerList('${safeId}', 'pending', this)" class="text-gray-400 bg-gray-900 hover:bg-gray-800 border border-gray-700/50 px-2.5 py-1 rounded font-bold transition-all flex items-center gap-1 cursor-pointer" title="${titlePending}">
+                                ? ${pendingLabel}: ${countPendiente}
+                            </button>
+                        </div>
+                        <div id="training-rowers-${safeId}" class="training-rower-box hidden mt-2 p-3 bg-[#111] border border-[#222] rounded-lg text-xs font-mono"></div>
+                    </div>
+                `;
             }
 
             return `
@@ -3884,23 +3916,7 @@
                         </div>
                     </div>
 
-                    <div>
-                        <div class="flex items-center gap-2 pt-2 border-t border-[#222]/80 text-xs font-mono flex-wrap">
-                            <button type="button" onclick="toggleTrainingRowerList('${safeId}', 'si', this)" class="text-green-400 bg-green-950/40 hover:bg-green-900/60 border border-green-500/30 px-2.5 py-1 rounded font-bold transition-all flex items-center gap-1 cursor-pointer" title="${titleSi}">
-                                ✓ ${yesLabel}: ${countSi}
-                            </button>
-                            <button type="button" onclick="toggleTrainingRowerList('${safeId}', 'otro', this)" class="text-amber-400 bg-amber-950/40 hover:bg-amber-900/60 border border-amber-500/30 px-2.5 py-1 rounded font-bold transition-all flex items-center gap-1 cursor-pointer" title="${titleOtro}">
-                                <span class="material-symbols-outlined text-xs sm:text-sm leading-none">schedule</span><span class="font-mono text-xs">${otroHorarioLabel}: ${countOtro}</span>
-                            </button>
-                            <button type="button" onclick="toggleTrainingRowerList('${safeId}', 'no', this)" class="text-red-400 bg-red-950/40 hover:bg-red-900/60 border border-red-500/30 px-2.5 py-1 rounded font-bold transition-all flex items-center gap-1.5 cursor-pointer" title="${titleNo}">
-                                <span class="text-base sm:text-lg leading-none">🐔</span><span class="font-mono text-xs">${countNo}</span>
-                            </button>
-                            <button type="button" onclick="toggleTrainingRowerList('${safeId}', 'pending', this)" class="text-gray-400 bg-gray-900 hover:bg-gray-800 border border-gray-700/50 px-2.5 py-1 rounded font-bold transition-all flex items-center gap-1 cursor-pointer" title="${titlePending}">
-                                ? ${pendingLabel}: ${countPendiente}
-                            </button>
-                        </div>
-                        <div id="training-rowers-${safeId}" class="training-rower-box hidden mt-2 p-3 bg-[#111] border border-[#222] rounded-lg text-xs font-mono"></div>
-                    </div>
+                    ${sessionAttendanceHtml}
                 </div>
             `;
         }).join('');
@@ -5414,7 +5430,11 @@
     }
 
     function changeRowerSeason(s) {
+        selectedRowerSeason = s;
         loadRowerDashboardData(s);
+        if (typeof fetchRemeroTeamErgometerRankings === 'function') {
+            fetchRemeroTeamErgometerRankings(false, s);
+        }
     }
 
     function renderRowerDashboard(data) {
@@ -5587,7 +5607,7 @@
         renderCalendarTable(data.calendario || []);
         renderProximosEntrenamientos(data.entrenamientos || []);
         if (typeof renderErgometroHistory === 'function') {
-            renderErgometroHistory(data.historial_ergometro || []);
+            renderErgometroHistory(data.historial_ergometro || [], Boolean(data && data.es_resumen));
         }
         
         // Draw charts dynamically
@@ -5606,12 +5626,18 @@
         }
 
         // Render team rankings in rower view
-        if (typeof updateRemeroErgoRankingsUI === 'function') {
-            if (teamErgoSessionsRaw && teamErgoSessionsRaw.length > 0) {
-                updateRemeroErgoRankingsUI();
-            } else if (typeof fetchTeamErgometerRankings === 'function') {
-                fetchTeamErgometerRankings();
-            }
+        const activeRowerErgoSeason = String(
+            selectedRowerSeason ||
+            (temp && temp.anio) ||
+            (typeof data.temporada === 'string' && data.temporada) ||
+            (typeof data.temporada === 'number' && String(data.temporada)) ||
+            (data.temporada_registro && data.temporada_registro.anio) ||
+            ''
+        ).trim();
+        if (typeof fetchRemeroTeamErgometerRankings === 'function') {
+            fetchRemeroTeamErgometerRankings(false, activeRowerErgoSeason || null);
+        } else if (typeof updateRemeroErgoRankingsUI === 'function') {
+            updateRemeroErgoRankingsUI();
         }
     }
 
@@ -6708,6 +6734,45 @@
         }
     }
 
+    function formatFechaToSpainISO(dateVal) {
+        if (!dateVal) return "";
+        const now = new Date();
+        const parts = dateVal.split('-');
+        const year = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10) - 1;
+        const day = parseInt(parts[2], 10);
+
+        const d = new Date(year, month, day, now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
+
+        let tzo = -d.getTimezoneOffset();
+        if (tzo === 0) {
+            const m = d.getMonth() + 1;
+            if (m > 3 && m < 11) {
+                tzo = 120; // UTC+2 (Spain Summer CEST)
+            } else {
+                tzo = 60;  // UTC+1 (Spain Winter CET)
+            }
+        }
+
+        const dif = tzo >= 0 ? '+' : '-';
+        const pad = num => (num < 10 ? '0' : '') + num;
+        const padMs = num => {
+            if (num < 10) return '00' + num;
+            if (num < 100) return '0' + num;
+            return num;
+        };
+
+        return d.getFullYear() +
+            '-' + pad(d.getMonth() + 1) +
+            '-' + pad(d.getDate()) +
+            'T' + pad(d.getHours()) +
+            ':' + pad(d.getMinutes()) +
+            ':' + pad(d.getSeconds()) +
+            '.' + padMs(d.getMilliseconds()) +
+            dif + pad(Math.floor(Math.abs(tzo) / 60)) +
+            ':' + pad(Math.abs(tzo) % 60);
+    }
+
     function submitWeightForm(e) {
         e.preventDefault();
         const input = document.getElementById('weight-input');
@@ -6717,30 +6782,54 @@
         const successMsg = document.getElementById('weight-success-msg');
 
         const weight = parseFloat(input.value);
-        if (isNaN(weight)) return;
+        const rawDate = dateInput ? dateInput.value : '';
+        const fecha = formatFechaToSpainISO(rawDate);
+        const rowerRecordId = sessionStorage.getItem('remero_record_id');
 
+        if (isNaN(weight) || !rowerRecordId) return;
+
+        const origBtnText = submitBtn.innerHTML;
         submitBtn.disabled = true;
+        submitBtn.textContent = currentLang === 'eu' ? 'BIDALTZEN...' : 'ENVIANDO...';
+
         fetch('https://appia.mi-lab.es/webhook/registrar-peso', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                remero_record_id: sessionStorage.getItem('remero_record_id'),
+                remero_record_id: rowerRecordId,
                 peso: weight,
                 notas: notes.value || '',
                 temporada: selectedRowerSeason,
-                fecha: dateInput.value
+                fecha: fecha
             })
         })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error('Error status: ' + res.status);
+            }
+            return res.json();
+        })
         .then(() => {
-            successMsg.textContent = 'PESO REGISTRADO!';
-            successMsg.classList.remove('hidden');
+            successMsg.classList.remove('text-red-500', 'hidden');
+            successMsg.classList.add('text-green-500');
+            successMsg.textContent = currentLang === 'eu' ? 'PISUA ERREGISTRATU DA!' : '¡PESO REGISTRADO CON ÉXITO!';
             input.value = '';
             notes.value = '';
-            setTimeout(() => successMsg.classList.add('hidden'), 3000);
+            if (dateInput) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+            setTimeout(() => successMsg.classList.add('hidden'), 4000);
             loadRowerDashboardData(selectedRowerSeason);
+        })
+        .catch(err => {
+            console.error('Weight submission error:', err);
+            successMsg.classList.remove('text-green-500', 'hidden');
+            successMsg.classList.add('text-red-500');
+            successMsg.textContent = currentLang === 'eu' ? 'Errorea pisua bidaltzean: ' + err.message : 'Error al registrar el peso: ' + err.message;
         })
         .finally(() => {
             submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnText;
         });
     }
 
@@ -6798,6 +6887,7 @@
     let currentErgometroTipoFilter = 'todos'; // 'todos' | 'Entrenamiento' | 'Test'
     let currentErgometroBancoFilter = 'todos'; // 'todos' | 'Fijo' | 'Movil'
     window.ergometroRawHistory = [];
+    window.ergometroRootIsResumen = false;
 
     // Formatter: UTC ISO timestamp to Europe/Madrid local date & time
     function formatErgometroDate(isoStr) {
@@ -6816,6 +6906,26 @@
         }
     }
     window.formatErgometroDate = formatErgometroDate;
+
+    // Formatter: Month/Year only from "mes" ("YYYY-MM") or fallback "YYYY-MM-DD" without day
+    function formatErgometroResumenMonth(session) {
+        const rawMes = session && session.mes ? String(session.mes).trim() : '';
+        let ymMatch = rawMes.match(/^(\d{4})-(\d{1,2})/);
+        if (!ymMatch && session && session.fecha) {
+            ymMatch = String(session.fecha).trim().match(/^(\d{4})-(\d{1,2})/);
+        }
+        if (ymMatch) {
+            const year = ymMatch[1];
+            const monthIdx = parseInt(ymMatch[2], 10) - 1;
+            const monthsEs = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+            const monthsEu = ['urt', 'ots', 'mar', 'api', 'mai', 'eka', 'uzt', 'abu', 'ira', 'urr', 'aza', 'abe'];
+            const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+            const mName = (isEu ? monthsEu[monthIdx] : monthsEs[monthIdx]);
+            if (mName) return `${mName} ${year}`;
+        }
+        return rawMes || '—';
+    }
+    window.formatErgometroResumenMonth = formatErgometroResumenMonth;
 
     // Formatter: seconds integer to mm:ss (or h:mm:ss if >= 3600s)
     function formatSecondsToTime(sec) {
@@ -6928,9 +7038,12 @@
     window.setErgometroFilter = setErgometroFilter;
 
     // Main entry point for Rendering Ergometer History
-    function renderErgometroHistory(list) {
+    function renderErgometroHistory(list, rootIsResumen) {
         if (list) {
             window.ergometroRawHistory = list;
+        }
+        if (rootIsResumen !== undefined) {
+            window.ergometroRootIsResumen = Boolean(rootIsResumen);
         }
         renderFilteredErgometroHistory();
     }
@@ -6981,12 +7094,18 @@
             return true;
         });
 
-        // Update count indicator
+        // Update count indicator (sum sesiones for monthly summaries)
         if (countText) {
+            const sumSessionUnits = (items) => (items || []).reduce((acc, s) => {
+                const isRes = s && s.es_resumen !== undefined ? Boolean(s.es_resumen) : Boolean(window.ergometroRootIsResumen);
+                return acc + (isRes ? (Number(s.sesiones != null ? s.sesiones : 0) || 0) : 1);
+            }, 0);
+            const filteredCount = sumSessionUnits(filtered);
+            const allCount = sumSessionUnits(all);
             if (currentLang === 'eu') {
-                countText.textContent = `${filtered.length} / ${all.length} saio ikusgai`;
+                countText.textContent = `${filteredCount} / ${allCount} saio ikusgai`;
             } else {
-                countText.textContent = `Mostrando ${filtered.length} de ${all.length} sesiones`;
+                countText.textContent = `Mostrando ${filteredCount} de ${allCount} ${allCount === 1 ? 'sesión' : 'sesiones'}`;
             }
         }
 
@@ -7008,20 +7127,61 @@
         if (noMsg) noMsg.classList.add('hidden');
 
         // Sort descending by date (newest first)
-        const sorted = [...filtered].sort((a, b) => new Date(b.fecha || 0) - new Date(a.fecha || 0));
+        const sorted = [...filtered].sort((a, b) => {
+            const ta = new Date(a.fecha || (a.mes ? `${a.mes}-01` : 0)).getTime() || 0;
+            const tb = new Date(b.fecha || (b.mes ? `${b.mes}-01` : 0)).getTime() || 0;
+            if (tb !== ta) return tb - ta;
+            return (Number(a.tiempo_total) || 0) - (Number(b.tiempo_total) || 0);
+        });
 
         let html = '';
         sorted.forEach((session, idx) => {
-            const hasIntervals = session.intervalos && Array.isArray(session.intervalos) && session.intervalos.length > 0;
-            const ratioVal = (session.ratio_potencia_peso !== null && session.ratio_potencia_peso !== undefined && !isNaN(session.ratio_potencia_peso)) ? Number(session.ratio_potencia_peso) : null;
-            const formattedDate = formatErgometroDate(session.fecha);
+            const isResumen = session && session.es_resumen !== undefined ? Boolean(session.es_resumen) : Boolean(window.ergometroRootIsResumen);
+            const hasIntervals = !isResumen && session.intervalos && Array.isArray(session.intervalos) && session.intervalos.length > 0;
+            const ratioVal = (session.ratio_potencia_peso !== null && session.ratio_potencia_peso !== undefined && session.ratio_potencia_peso !== '' && !isNaN(session.ratio_potencia_peso)) ? Number(session.ratio_potencia_peso) : null;
+            const formattedDate = isResumen ? formatErgometroResumenMonth(session) : formatErgometroDate(session.fecha);
             const formattedTime = formatSecondsToTime(session.tiempo_total);
             const formattedMeters = session.metros_totales ? Number(session.metros_totales).toLocaleString('es-ES') + ' m' : '—';
             const formattedWatts = session.watts_medios ? session.watts_medios + ' W' : '—';
             const formattedStrokes = session.paladas_medias ? session.paladas_medias + ' ppm' : '—';
-            const formattedRatio = ratioVal !== null ? `${ratioVal.toFixed(2)}` : '—';
+            const formattedRatio = ratioVal !== null ? `${ratioVal.toFixed(2)}` : (isResumen ? 'sin dato' : '—');
             const tipoBadge = getTipoPruebaBadge(session.tipo_prueba);
             const bancoBadge = getTipoBancoBadge(session.tipo_banco);
+
+            if (isResumen) {
+                const sesionesCount = Number(session.sesiones != null ? session.sesiones : 0);
+                const bestParts = [];
+                if (session.mejor_ratio !== null && session.mejor_ratio !== undefined && session.mejor_ratio !== '' && !isNaN(parseFloat(session.mejor_ratio))) {
+                    bestParts.push(`<span>mejor ratio: <strong class="text-red-400">${parseFloat(session.mejor_ratio).toFixed(2)} W/kg</strong></span>`);
+                }
+                if (session.mejor_watts !== null && session.mejor_watts !== undefined && session.mejor_watts !== '' && !isNaN(Number(session.mejor_watts))) {
+                    bestParts.push(`<span>mejor watts: <strong class="text-white">${Number(session.mejor_watts)} W</strong></span>`);
+                }
+                if (session.mejor_metros !== null && session.mejor_metros !== undefined && session.mejor_metros !== '' && !isNaN(Number(session.mejor_metros))) {
+                    bestParts.push(`<span>mejor metros: <strong class="text-white">${Number(session.mejor_metros).toLocaleString('es-ES')} m</strong></span>`);
+                }
+
+                html += `
+                    <tr class="hover:bg-[#18181c] transition-colors border-b border-[#222222]">
+                        <td class="py-4 px-3 text-center"></td>
+                        <td class="py-4 px-4 font-bold text-white whitespace-nowrap">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span>${formattedDate}</span>
+                                <span class="text-[11px] font-mono font-normal text-gray-400">media mensual (${sesionesCount} ${sesionesCount === 1 ? 'sesión' : 'sesiones'})</span>
+                                ${tipoBadge}
+                                ${bancoBadge}
+                            </div>
+                            ${bestParts.length > 0 ? `<div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono font-normal text-gray-400">${bestParts.join('')}</div>` : ''}
+                        </td>
+                        <td class="py-4 px-4 text-center font-bold text-yellow-400 whitespace-nowrap">${formattedTime}</td>
+                        <td class="py-4 px-4 text-center whitespace-nowrap text-gray-200">${formattedMeters}</td>
+                        <td class="py-4 px-4 text-center whitespace-nowrap text-gray-200">${formattedWatts}</td>
+                        <td class="py-4 px-4 text-center whitespace-nowrap text-gray-200">${formattedStrokes}</td>
+                        <td class="py-4 px-4 text-right whitespace-nowrap font-bold ${ratioVal !== null ? 'text-red-400' : 'text-gray-500'}">${formattedRatio}</td>
+                    </tr>
+                `;
+                return;
+            }
 
             html += `
                 <tr onclick="toggleErgometroRow(${idx})" class="group hover:bg-[#18181c] cursor-pointer transition-colors border-b border-[#222222]">
@@ -8184,7 +8344,49 @@
     let currentErgoTipoFilter = 'Entrenamiento + Test';
     let currentErgoBancoFilter = 'Todos';
     let currentErgoMesFilter = 'Todos';
+    let currentErgoTiempoFilter = 'Todos';
     let currentErgoMetric = 'ratio';
+    let currentErgoIsResumenRoot = false;
+
+    function getErgoResumenFlag(s) {
+        if (s && s.es_resumen !== undefined) return Boolean(s.es_resumen);
+        return Boolean(currentErgoIsResumenRoot);
+    }
+
+    function getErgoYearMonthKey(s) {
+        if (s && s.mes) {
+            const m = String(s.mes).trim().match(/^(\d{4})-(\d{1,2})/);
+            if (m) return `${m[1]}-${m[2].padStart(2, '0')}`;
+        }
+        if (!s || !s.fecha) return '';
+        const directMatch = String(s.fecha).trim().match(/^(\d{4})-(\d{1,2})/);
+        if (getErgoResumenFlag(s) && directMatch) {
+            return `${directMatch[1]}-${directMatch[2].padStart(2, '0')}`;
+        }
+        try {
+            const sp = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit' }).formatToParts(new Date(s.fecha));
+            const y = sp.find(p => p.type === 'year').value;
+            const m = sp.find(p => p.type === 'month').value;
+            return `${y}-${m}`;
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function formatErgoResumenMonth(s) {
+        const key = getErgoYearMonthKey(s);
+        const match = key.match(/^(\d{4})-(\d{2})$/);
+        if (match) {
+            const year = match[1];
+            const mIdx = parseInt(match[2], 10) - 1;
+            const monthsEs = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+            const monthsEu = ['urt', 'ots', 'mar', 'api', 'mai', 'eka', 'uzt', 'abu', 'ira', 'urr', 'aza', 'abe'];
+            const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+            const mName = isEu ? monthsEu[mIdx] : monthsEs[mIdx];
+            if (mName) return `${mName} ${year}`;
+        }
+        return (s && s.mes) || '—';
+    }
 
     function getMadridDateKey(dateInput) {
         if (!dateInput) return '';
@@ -8283,20 +8485,69 @@
 
             // Mes filter
             if (currentErgoMesFilter && currentErgoMesFilter !== 'Todos') {
-                if (!s.fecha) return false;
-                try {
-                    const sp = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit' }).formatToParts(new Date(s.fecha));
-                    const y = sp.find(p => p.type === 'year').value;
-                    const m = sp.find(p => p.type === 'month').value;
-                    const key = `${y}-${m}`;
-                    if (key !== currentErgoMesFilter) return false;
-                } catch (e) {
-                    return false;
-                }
+                const key = getErgoYearMonthKey(s);
+                if (!key || key !== currentErgoMesFilter) return false;
+            }
+
+            // Duración / Tiempo filter
+            if (currentErgoTiempoFilter && currentErgoTiempoFilter !== 'Todos') {
+                const tVal = getErgoSessionTiempoValue(s);
+                if (!tVal || tVal !== currentErgoTiempoFilter) return false;
             }
 
             return true;
         });
+    }
+
+    function getErgoSessionTiempoValue(s) {
+        if (!s || s.tiempo_total === null || s.tiempo_total === undefined || s.tiempo_total === '') return '';
+        if (typeof s.tiempo_total === 'string') {
+            const str = s.tiempo_total.trim();
+            if (!str || str === '0' || str === '-' || str === '—') return '';
+            if (str.includes(':')) return str;
+        }
+        const num = Number(s.tiempo_total);
+        if (isNaN(num) || num <= 0) return '';
+        const total = Math.round(num);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const sec = total % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+    }
+
+    function parseErgoTiempoToSeconds(label) {
+        if (!label || typeof label !== 'string') return Infinity;
+        const parts = label.trim().split(':').map(Number);
+        if (parts.some(isNaN)) return Infinity;
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        return Infinity;
+    }
+
+    function populateErgoTiempoFilterOptions(sessions) {
+        const tiempoSel = document.getElementById('ergo-filter-tiempo');
+        if (!tiempoSel) return;
+
+        const uniqueTimes = [...new Set((sessions || []).map(getErgoSessionTiempoValue).filter(Boolean))].sort((a, b) => {
+            const diff = parseErgoTiempoToSeconds(a) - parseErgoTiempoToSeconds(b);
+            return diff !== 0 ? diff : a.localeCompare(b);
+        });
+
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        tiempoSel.innerHTML = `<option value="Todos" ${currentErgoTiempoFilter === 'Todos' ? 'selected' : ''} data-text-es="Todas las duraciones" data-text-eu="Iraupen guztiak">${isEu ? 'Iraupen guztiak' : 'Todas las duraciones'}</option>`;
+        uniqueTimes.forEach(t => {
+            const opt = document.createElement('option');
+            opt.value = t;
+            opt.textContent = t;
+            if (t === currentErgoTiempoFilter) opt.selected = true;
+            tiempoSel.appendChild(opt);
+        });
+
+        if (currentErgoTiempoFilter && currentErgoTiempoFilter !== 'Todos' && !uniqueTimes.includes(currentErgoTiempoFilter)) {
+            currentErgoTiempoFilter = 'Todos';
+            tiempoSel.value = 'Todos';
+        }
     }
 
     function populateErgoMesFilterOptions(sessions) {
@@ -8308,19 +8559,17 @@
         const monthNamesEu = ['Urtarrila', 'Otsaila', 'Martxoa', 'Apirila', 'Maiatza', 'Ekaina', 'Uztaila', 'Abuztua', 'Iraila', 'Urria', 'Azaroa', 'Abendua'];
 
         (sessions || []).forEach(s => {
-            if (!s.fecha) return;
-            try {
-                const sp = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit' }).formatToParts(new Date(s.fecha));
-                const y = sp.find(p => p.type === 'year').value;
-                const m = sp.find(p => p.type === 'month').value;
-                const mIdx = parseInt(m, 10) - 1;
-                const key = `${y}-${m}`;
-                if (!monthsMap.has(key)) {
-                    const labelEs = `${monthNamesEs[mIdx]} ${y}`;
-                    const labelEu = `${y} ${monthNamesEu[mIdx]}`;
-                    monthsMap.set(key, { key, labelEs, labelEu });
-                }
-            } catch (e) {}
+            const key = getErgoYearMonthKey(s);
+            const parts = key.split('-');
+            if (parts.length !== 2) return;
+            const y = parts[0];
+            const m = parts[1];
+            const mIdx = parseInt(m, 10) - 1;
+            if (!monthsMap.has(key) && monthNamesEs[mIdx]) {
+                const labelEs = `${monthNamesEs[mIdx]} ${y}`;
+                const labelEu = `${y} ${monthNamesEu[mIdx]}`;
+                monthsMap.set(key, { key, labelEs, labelEu });
+            }
         });
 
         const sortedMonths = Array.from(monthsMap.values()).sort((a, b) => b.key.localeCompare(a.key));
@@ -8340,10 +8589,12 @@
         const tipoSel = document.getElementById('ergo-filter-tipo');
         const bancoSel = document.getElementById('ergo-filter-banco');
         const mesSel = document.getElementById('ergo-filter-mes');
+        const tiempoSel = document.getElementById('ergo-filter-tiempo');
         if (sexoSel) currentErgoSexoFilter = sexoSel.value;
         if (tipoSel) currentErgoTipoFilter = tipoSel.value;
         if (bancoSel) currentErgoBancoFilter = bancoSel.value;
         if (mesSel) currentErgoMesFilter = mesSel.value;
+        if (tiempoSel) currentErgoTiempoFilter = tiempoSel.value;
 
         updateErgoView();
     }
@@ -8365,11 +8616,20 @@
         renderErgoChart(filtered);
     }
 
+    function getErgoTotalSesionesCount(items) {
+        return (items || []).reduce((acc, s) => {
+            const isRes = getErgoResumenFlag(s);
+            return acc + (isRes ? (Number(s.sesiones != null ? s.sesiones : 0) || 0) : 1);
+        }, 0);
+    }
+
     function updateErgoView() {
         const filtered = getFilteredErgoSessions();
         const badge = document.getElementById('ergo-filter-matches-badge');
         if (badge) {
-            badge.textContent = `${filtered.length} / ${rawErgoSessions.length} ${currentLang === 'eu' ? 'saio' : 'sesiones'}`;
+            const filteredCount = getErgoTotalSesionesCount(filtered);
+            const totalCount = getErgoTotalSesionesCount(rawErgoSessions);
+            badge.textContent = `${filteredCount} / ${totalCount} ${currentLang === 'eu' ? 'saio' : (totalCount === 1 ? 'sesión' : 'sesiones')}`;
         }
 
         renderErgoKpis(filtered);
@@ -8452,6 +8712,13 @@
                                         <span class="text-gray-400 uppercase font-mono font-bold text-[11px]" data-text-es="MES:" data-text-eu="HILA:">MES:</span>
                                         <select id="ergo-filter-mes" onchange="onErgoFilterChange()" class="bg-black text-white border border-[#333333] rounded px-2.5 py-1 text-xs font-mono focus:border-yellow-500 focus:outline-none cursor-pointer">
                                             <option value="Todos" selected data-text-es="Todos los meses" data-text-eu="Hilabete guztiak">Todos los meses</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-gray-400 uppercase font-mono font-bold text-[11px]" data-text-es="DURACIÓN:" data-text-eu="IRAUPENA:">DURACIÓN:</span>
+                                        <select id="ergo-filter-tiempo" onchange="onErgoFilterChange()" class="bg-black text-white border border-[#333333] rounded px-2.5 py-1 text-xs font-mono focus:border-yellow-500 focus:outline-none cursor-pointer">
+                                            <option value="Todos" selected data-text-es="Todas las duraciones" data-text-eu="Iraupen guztiak">Todas las duraciones</option>
                                         </select>
                                     </div>
                                 </div>
@@ -8555,7 +8822,7 @@
                                         <span class="material-symbols-outlined text-yellow-500 text-lg">format_list_bulleted</span>
                                         <span data-text-es="Listado de Sesiones" data-text-eu="Saioen Zerrenda">Listado de Sesiones</span>
                                     </h4>
-                                    <span class="text-xs text-gray-400 font-mono" data-text-es="Pulsa en una fila para ver parciales" data-text-eu="Sakatu errenkada batean tartekoak ikusteko">Pulsa en una fila para ver parciales</span>
+                                    <span id="ergo-modal-expand-hint" class="text-xs text-gray-400 font-mono" data-text-es="Pulsa en una fila para ver parciales" data-text-eu="Sakatu errenkada batean tartekoak ikusteko">Pulsa en una fila para ver parciales</span>
                                 </div>
                                 <div id="ergo-modal-sessions-list" class="space-y-3 pb-2"></div>
                             </div>
@@ -8593,13 +8860,16 @@
         currentErgoTipoFilter = 'Entrenamiento + Test';
         currentErgoBancoFilter = 'Todos';
         currentErgoMesFilter = 'Todos';
+        currentErgoTiempoFilter = 'Todos';
         currentErgoMetric = 'ratio';
         const sexoSel = document.getElementById('ergo-filter-sexo');
         const tipoSel = document.getElementById('ergo-filter-tipo');
         const bancoSel = document.getElementById('ergo-filter-banco');
+        const tiempoSel = document.getElementById('ergo-filter-tiempo');
         if (sexoSel) sexoSel.value = currentErgoSexoFilter;
         if (tipoSel) tipoSel.value = currentErgoTipoFilter;
         if (bancoSel) bancoSel.value = currentErgoBancoFilter;
+        if (tiempoSel) tiempoSel.value = currentErgoTiempoFilter;
         setErgoChartMetric('ratio');
 
         const sexoBadge = document.getElementById('ergo-modal-rower-sexo');
@@ -8629,12 +8899,14 @@
             }
 
             const sessions = (data && data.historial_ergometro) || [];
+            currentErgoIsResumenRoot = Boolean(data && data.es_resumen);
             if (plantillaId) {
                 rowerErgometerCache[plantillaId] = sessions;
             }
 
             rawErgoSessions = sessions;
             populateErgoMesFilterOptions(rawErgoSessions);
+            populateErgoTiempoFilterOptions(rawErgoSessions);
             loadingEl.classList.add('hidden');
 
             if (sexoBadge) {
@@ -8655,7 +8927,8 @@
                 emptyEl.classList.remove('hidden');
             } else {
                 contentEl.classList.remove('hidden');
-                countBadge.textContent = `${sessions.length} ${currentLang === 'eu' ? 'saio' : 'sesiones'}`;
+                const totalSessionsCount = getErgoTotalSesionesCount(sessions);
+                countBadge.textContent = `${totalSessionsCount} ${currentLang === 'eu' ? 'saio' : (totalSessionsCount === 1 ? 'sesión' : 'sesiones')}`;
                 countBadge.classList.remove('hidden');
                 renderErgoHeatmap(sessions);
                 updateErgoView();
@@ -8704,12 +8977,22 @@
             return;
         }
 
-        const sortedDesc = [...filtered].sort((a, b) => new Date(b.fecha || 0) - new Date(a.fecha || 0));
+        const sortedDesc = [...filtered].sort((a, b) => {
+            const ta = new Date(a.fecha || (a.mes ? `${a.mes}-01` : 0)).getTime() || 0;
+            const tb = new Date(b.fecha || (b.mes ? `${b.mes}-01` : 0)).getTime() || 0;
+            if (tb !== ta) return tb - ta;
+            return (Number(a.tiempo_total) || 0) - (Number(b.tiempo_total) || 0);
+        });
         const now = new Date();
 
         // KPI 1: Última sesión
         const ult = sortedDesc[0];
-        if (ult && ult.fecha) {
+        if (ult && getErgoResumenFlag(ult)) {
+            const resumenMonth = formatErgoResumenMonth(ult);
+            const nSes = Number(ult.sesiones != null ? ult.sesiones : 0);
+            if (uVal) uVal.textContent = resumenMonth;
+            if (uSub) uSub.textContent = `media mensual (${nSes} ${nSes === 1 ? 'sesión' : 'sesiones'})`;
+        } else if (ult && ult.fecha) {
             const d = new Date(ult.fecha);
             const diffDays = Math.max(0, Math.floor((now.getTime() - d.getTime()) / 86400000));
             const labelEs = diffDays === 0 ? 'Hoy' : (diffDays === 1 ? 'Hace 1 día' : `Hace ${diffDays} días`);
@@ -8725,7 +9008,9 @@
         let bestSession = null;
         let bestRatio = -1;
         filtered.forEach(s => {
-            const r = s.ratio_potencia_peso != null ? parseFloat(s.ratio_potencia_peso) : null;
+            const isRes = getErgoResumenFlag(s);
+            const rawR = isRes && s.mejor_ratio !== null && s.mejor_ratio !== undefined && s.mejor_ratio !== '' ? s.mejor_ratio : s.ratio_potencia_peso;
+            const r = (rawR !== null && rawR !== undefined && rawR !== '') ? parseFloat(rawR) : null;
             if (r != null && !isNaN(r) && r > bestRatio) {
                 bestRatio = r;
                 bestSession = s;
@@ -8733,9 +9018,10 @@
         });
         if (bestSession && bestRatio > 0) {
             if (mVal) mVal.textContent = `${bestRatio.toFixed(2)} W/kg`;
-            if (mSub) mSub.textContent = formatMadridDate(bestSession.fecha);
+            if (mSub) mSub.textContent = getErgoResumenFlag(bestSession) ? formatErgoResumenMonth(bestSession) : formatMadridDate(bestSession.fecha);
         } else {
-            if (mVal) mVal.textContent = '—';
+            const allResumen = filtered.every(s => getErgoResumenFlag(s));
+            if (mVal) mVal.textContent = allResumen ? 'sin dato' : '—';
             if (mSub) mSub.textContent = '—';
         }
 
@@ -8743,8 +9029,8 @@
         const p1 = [];
         const p2 = [];
         filtered.forEach(s => {
-            if (!s.fecha) return;
-            const r = s.ratio_potencia_peso != null ? parseFloat(s.ratio_potencia_peso) : null;
+            if (!s.fecha || getErgoResumenFlag(s)) return;
+            const r = (s.ratio_potencia_peso !== null && s.ratio_potencia_peso !== undefined && s.ratio_potencia_peso !== '') ? parseFloat(s.ratio_potencia_peso) : null;
             if (r == null || isNaN(r)) return;
             const diffDays = (now.getTime() - new Date(s.fecha).getTime()) / 86400000;
             if (diffDays >= 0 && diffDays < 30) {
@@ -8775,13 +9061,11 @@
             const nowParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit' }).formatToParts(now);
             const curY = nowParts.find(p => p.type === 'year').value;
             const curM = nowParts.find(p => p.type === 'month').value;
-            const monthSessions = filtered.filter(s => {
-                if (!s.fecha) return false;
-                const sp = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit' }).formatToParts(new Date(s.fecha));
-                return sp.find(p => p.type === 'year').value === curY && sp.find(p => p.type === 'month').value === curM;
-            });
+            const curYM = `${curY}-${curM}`;
+            const monthSessions = filtered.filter(s => getErgoYearMonthKey(s) === curYM);
+            const totalSesionesMes = monthSessions.reduce((acc, s) => acc + (getErgoResumenFlag(s) ? (Number(s.sesiones) || 0) : 1), 0);
             const sumM = monthSessions.reduce((acc, s) => acc + (Number(s.metros_totales) || 0), 0);
-            if (mesVal) mesVal.textContent = `${monthSessions.length} ${currentLang === 'eu' ? 'saio' : 'sesiones'}`;
+            if (mesVal) mesVal.textContent = `${totalSesionesMes} ${currentLang === 'eu' ? 'saio' : (totalSesionesMes === 1 ? 'sesión' : 'sesiones')}`;
             if (mesSub) mesSub.textContent = `${sumM.toLocaleString('es-ES')} m`;
         } catch (e) {
             if (mesVal) mesVal.textContent = '—';
@@ -8804,17 +9088,31 @@
         }
 
         // Sort chronologically ascending for line chart
-        const sortedAsc = [...filtered].sort((a, b) => new Date(a.fecha || 0) - new Date(b.fecha || 0));
+        const sortedAsc = [...filtered].sort((a, b) => {
+            const ta = new Date(a.fecha || (a.mes ? `${a.mes}-01` : 0)).getTime() || 0;
+            const tb = new Date(b.fecha || (b.mes ? `${b.mes}-01` : 0)).getTime() || 0;
+            if (ta !== tb) return ta - tb;
+            return (Number(a.tiempo_total) || 0) - (Number(b.tiempo_total) || 0);
+        });
 
-        // Extract numeric points
+        // Extract numeric points (strict null check so null is never converted to 0)
         const points = sortedAsc.map((s, idx) => {
             let val = null;
             if (currentErgoMetric === 'ratio') {
-                val = s.ratio_potencia_peso != null ? parseFloat(s.ratio_potencia_peso) : null;
+                if (s.ratio_potencia_peso !== null && s.ratio_potencia_peso !== undefined && s.ratio_potencia_peso !== '') {
+                    const parsed = parseFloat(s.ratio_potencia_peso);
+                    if (!isNaN(parsed)) val = parsed;
+                }
             } else if (currentErgoMetric === 'watts') {
-                val = s.watts_medios != null ? Number(s.watts_medios) : null;
+                if (s.watts_medios !== null && s.watts_medios !== undefined && s.watts_medios !== '') {
+                    const parsed = Number(s.watts_medios);
+                    if (!isNaN(parsed)) val = parsed;
+                }
             } else if (currentErgoMetric === 'metros') {
-                val = s.metros_totales != null ? Number(s.metros_totales) : null;
+                if (s.metros_totales !== null && s.metros_totales !== undefined && s.metros_totales !== '') {
+                    const parsed = Number(s.metros_totales);
+                    if (!isNaN(parsed)) val = parsed;
+                }
             }
             const isFijo = s.tipo_banco === 'Fijo';
             const isTest = s.tipo_prueba === 'Test';
@@ -8823,9 +9121,10 @@
 
         const validVals = points.map(p => p.val).filter(v => v != null && !isNaN(v));
         if (validVals.length === 0) {
+            const hasResumen = filtered.some(s => getErgoResumenFlag(s));
             container.innerHTML = `
                 <div class="h-48 flex items-center justify-center text-gray-500 font-mono text-xs italic">
-                    ${currentLang === 'eu' ? 'Ez dago baliorik hautatutako metrikarentzat.' : 'Sin valores para la métrica seleccionada.'}
+                    ${hasResumen && currentErgoMetric === 'ratio' ? 'sin dato' : (currentLang === 'eu' ? 'Ez dago baliorik hautatutako metrikarentzat.' : 'Sin valores para la métrica seleccionada.')}
                 </div>
             `;
             return;
@@ -8879,18 +9178,27 @@
             `;
         }
 
-        // Lines for Fijo & Movil
-        let lineFijoPath = '';
-        let lineMovilPath = '';
-        const fijoPoints = coordPoints.filter(p => p.isFijo && p.val != null);
-        const movilPoints = coordPoints.filter(p => !p.isFijo && p.val != null);
+        // Segmented polylines for Fijo & Movil (break at null values so gaps are preserved)
+        const buildSegmentedPolyline = (seriesPoints, strokeColor) => {
+            const segments = [];
+            let currentSeg = [];
+            seriesPoints.forEach(pt => {
+                if (pt.val != null && !isNaN(pt.val)) {
+                    currentSeg.push(pt);
+                } else if (currentSeg.length > 0) {
+                    segments.push(currentSeg);
+                    currentSeg = [];
+                }
+            });
+            if (currentSeg.length > 0) segments.push(currentSeg);
+            return segments
+                .filter(seg => seg.length > 1)
+                .map(seg => `<polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${seg.map(p => `${p.cx},${p.cy}`).join(' ')}" />`)
+                .join('');
+        };
 
-        if (fijoPoints.length > 1) {
-            lineFijoPath = `<polyline fill="none" stroke="#eab308" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${fijoPoints.map(p => `${p.cx},${p.cy}`).join(' ')}" />`;
-        }
-        if (movilPoints.length > 1) {
-            lineMovilPath = `<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${movilPoints.map(p => `${p.cx},${p.cy}`).join(' ')}" />`;
-        }
+        const lineFijoPath = buildSegmentedPolyline(coordPoints.filter(p => p.isFijo), '#eab308');
+        const lineMovilPath = buildSegmentedPolyline(coordPoints.filter(p => !p.isFijo), '#38bdf8');
 
         // Circles & X Labels
         let circlesHtml = '';
@@ -8898,27 +9206,46 @@
         const labelInterval = Math.max(1, Math.floor(points.length / 5));
 
         coordPoints.forEach((p, i) => {
-            if (p.val == null) return;
-            const color = p.isFijo ? '#eab308' : '#38bdf8';
             const s = p.s;
+            const isResumen = getErgoResumenFlag(s);
 
-            // X-axis date label
+            // X-axis date label (render even for gap slots so temporal progression remains visible)
             if (i === 0 || i === points.length - 1 || i % labelInterval === 0) {
-                const dateLabel = formatMadridDate(s.fecha).slice(0, 5); // DD/MM
+                const dateLabel = isResumen ? formatErgoResumenMonth(s) : formatMadridDate(s.fecha).slice(0, 5);
                 xLabelsHtml += `
                     <text x="${p.cx}" y="${svgH - 12}" text-anchor="middle" fill="#777777" font-size="10" font-family="monospace">${dateLabel}</text>
                 `;
             }
 
-            const payloadStr = encodeURIComponent(JSON.stringify({
-                fecha: formatMadridDateTime(s.fecha),
+            if (p.val == null) return;
+            const color = p.isFijo ? '#eab308' : '#38bdf8';
+            const hasRatio = s.ratio_potencia_peso !== null && s.ratio_potencia_peso !== undefined && s.ratio_potencia_peso !== '' && !isNaN(parseFloat(s.ratio_potencia_peso));
+
+            const payloadObj = {
+                es_resumen: isResumen,
+                sesiones: isResumen && s.sesiones != null ? Number(s.sesiones) : null,
+                fecha: isResumen ? formatErgoResumenMonth(s) : formatMadridDateTime(s.fecha),
                 tipo: s.tipo_prueba || 'Entrenamiento',
                 banco: s.tipo_banco || 'Fijo',
-                watts: s.watts_medios != null ? `${s.watts_medios} W` : '—',
-                metros: s.metros_totales != null ? `${Number(s.metros_totales).toLocaleString('es-ES')} m` : '—',
+                watts: s.watts_medios != null && !isNaN(s.watts_medios) ? `${s.watts_medios} W` : '—',
+                metros: s.metros_totales != null && !isNaN(s.metros_totales) ? `${Number(s.metros_totales).toLocaleString('es-ES')} m` : '—',
                 tiempo: formatSecondsToTime(s.tiempo_total),
-                ratio: s.ratio_potencia_peso != null ? `${parseFloat(s.ratio_potencia_peso).toFixed(2)} W/kg` : '—'
-            }));
+                ratio: hasRatio ? `${parseFloat(s.ratio_potencia_peso).toFixed(2)} W/kg` : (isResumen ? 'sin dato' : '—')
+            };
+
+            if (isResumen) {
+                if (s.mejor_ratio !== null && s.mejor_ratio !== undefined && s.mejor_ratio !== '' && !isNaN(parseFloat(s.mejor_ratio))) {
+                    payloadObj.mejor_ratio = `${parseFloat(s.mejor_ratio).toFixed(2)} W/kg`;
+                }
+                if (s.mejor_watts !== null && s.mejor_watts !== undefined && s.mejor_watts !== '' && !isNaN(Number(s.mejor_watts))) {
+                    payloadObj.mejor_watts = `${Number(s.mejor_watts)} W`;
+                }
+                if (s.mejor_metros !== null && s.mejor_metros !== undefined && s.mejor_metros !== '' && !isNaN(Number(s.mejor_metros))) {
+                    payloadObj.mejor_metros = `${Number(s.mejor_metros).toLocaleString('es-ES')} m`;
+                }
+            }
+
+            const payloadStr = encodeURIComponent(JSON.stringify(payloadObj));
 
             if (p.isTest) {
                 // Ring marker for Test
@@ -8952,30 +9279,87 @@
         if (!payloadStr) return;
         const data = JSON.parse(decodeURIComponent(payloadStr));
 
+        const tooltipSes = Number(data.sesiones != null ? data.sesiones : 0);
+        const headerText = data.es_resumen
+            ? `${data.fecha} · media mensual (${tooltipSes} ${tooltipSes === 1 ? 'sesión' : 'sesiones'})`
+            : data.fecha;
+
+        let bestRowsHtml = '';
+        if (data.es_resumen) {
+            const rows = [];
+            if (data.mejor_ratio) rows.push(`<div><span class="text-gray-500">mejor ratio:</span> <span class="text-emerald-400 font-bold">${data.mejor_ratio}</span></div>`);
+            if (data.mejor_watts) rows.push(`<div><span class="text-gray-500">mejor watts:</span> <span class="text-yellow-400 font-bold">${data.mejor_watts}</span></div>`);
+            if (data.mejor_metros) rows.push(`<div><span class="text-gray-500">mejor metros:</span> <span class="text-white font-bold">${data.mejor_metros}</span></div>`);
+            if (rows.length > 0) {
+                bestRowsHtml = `<div class="pt-1 mt-1 border-t border-[#333333] space-y-0.5">${rows.join('')}</div>`;
+            }
+        }
+
+        const ratioClass = data.ratio === 'sin dato' ? 'text-gray-400 italic' : 'text-emerald-400 font-black';
+
         tooltip.innerHTML = `
-            <div class="font-bold text-yellow-400 mb-1 border-b border-[#333333] pb-1">${data.fecha}</div>
+            <div class="font-bold text-yellow-400 mb-1 border-b border-[#333333] pb-1">${headerText}</div>
             <div class="text-[11px] space-y-0.5 text-gray-300">
                 <div><span class="text-gray-500">Tipo:</span> <span class="text-white">${data.tipo}</span> · <span class="text-white">${data.banco}</span></div>
                 <div><span class="text-gray-500">Tiempo:</span> <span class="text-white font-bold">${data.tiempo}</span> · <span class="text-white">${data.metros}</span></div>
                 <div><span class="text-gray-500">Potencia:</span> <span class="text-yellow-400 font-bold">${data.watts}</span></div>
-                <div><span class="text-gray-500">Ratio:</span> <span class="text-emerald-400 font-black">${data.ratio}</span></div>
+                <div><span class="text-gray-500">Ratio:</span> <span class="${ratioClass}">${data.ratio}</span></div>
+                ${bestRowsHtml}
             </div>
         `;
 
         const container = document.getElementById('ergo-chart-container');
+        const wrapper = tooltip.offsetParent || (container ? container.parentElement : null);
         const cRect = container ? container.getBoundingClientRect() : { left: 0, top: 0 };
         const clientX = evt.clientX || (evt.touches && evt.touches[0] ? evt.touches[0].clientX : 0);
         const clientY = evt.clientY || (evt.touches && evt.touches[0] ? evt.touches[0].clientY : 0);
 
-        let leftPos = clientX - cRect.left + 15;
-        let topPos = clientY - cRect.top - 20;
-        if (leftPos + 180 > (container ? container.offsetWidth : 600)) {
-            leftPos = Math.max(10, leftPos - 190);
+        tooltip.classList.remove('hidden');
+
+        const scrollLeft = wrapper && wrapper.scrollLeft ? wrapper.scrollLeft : 0;
+        const wrapperClientW = wrapper && wrapper.clientWidth ? wrapper.clientWidth : 0;
+        const containerW = container && container.offsetWidth ? container.offsetWidth : 600;
+        const visibleWidth = wrapperClientW > 0 ? Math.min(wrapperClientW, containerW) : containerW;
+        const visibleLeft = scrollLeft + 8;
+        const visibleRight = scrollLeft + visibleWidth - 8;
+
+        const wrapperClientH = wrapper && wrapper.clientHeight ? wrapper.clientHeight : 0;
+        const containerH = container && container.offsetHeight ? container.offsetHeight : 0;
+        const visibleHeight = wrapperClientH > 0 && containerH > 0
+            ? Math.min(wrapperClientH, containerH)
+            : (containerH || wrapperClientH || 260);
+        const visibleTop = 4;
+        const visibleBottom = visibleHeight - 4;
+
+        const tipWidth = tooltip.offsetWidth || 240;
+        const tipHeight = tooltip.offsetHeight || 110;
+        const pointX = clientX - cRect.left;
+        const pointY = clientY - cRect.top;
+        let leftPos = pointX + 15;
+        let topPos = Math.max(visibleTop, pointY - 20);
+
+        if (leftPos + tipWidth > visibleRight) {
+            leftPos = pointX - tipWidth - 15;
+        }
+        if (leftPos + tipWidth > visibleRight) {
+            leftPos = visibleRight - tipWidth;
+        }
+        if (leftPos < visibleLeft) {
+            leftPos = visibleLeft;
+        }
+
+        if (topPos + tipHeight > visibleBottom) {
+            topPos = pointY - tipHeight - 12;
+        }
+        if (topPos + tipHeight > visibleBottom) {
+            topPos = visibleBottom - tipHeight;
+        }
+        if (topPos < visibleTop) {
+            topPos = visibleTop;
         }
 
         tooltip.style.left = `${leftPos}px`;
         tooltip.style.top = `${topPos}px`;
-        tooltip.classList.remove('hidden');
     };
 
     window.hideErgoTooltip = function() {
@@ -8988,10 +9372,10 @@
         const container = document.getElementById('ergo-heatmap-container');
         if (!container) return;
 
-        // Count sessions by Madrid date
+        // Count individual sessions by Madrid date (skip monthly summary rows)
         const dateCounts = {};
         (allSessions || []).forEach(s => {
-            if (!s.fecha) return;
+            if (!s.fecha || getErgoResumenFlag(s)) return;
             const key = getMadridDateKey(s.fecha);
             if (key) {
                 dateCounts[key] = (dateCounts[key] || 0) + 1;
@@ -9075,7 +9459,10 @@
         const listEl = document.getElementById('ergo-modal-sessions-list');
         if (!listEl) return;
 
+        const expandHint = document.getElementById('ergo-modal-expand-hint');
+
         if (!sessions || sessions.length === 0) {
+            if (expandHint) expandHint.classList.add('hidden');
             listEl.innerHTML = `
                 <div class="p-8 text-center text-gray-500 italic text-xs font-mono">
                     ${currentLang === 'eu' ? 'Ez dago saiorik hautatutako iragazkiekin.' : 'Sin sesiones para los filtros seleccionados.'}
@@ -9084,10 +9471,20 @@
             return;
         }
 
-        const sorted = [...sessions].sort((a, b) => new Date(b.fecha || 0) - new Date(a.fecha || 0));
+        if (expandHint) {
+            expandHint.classList.toggle('hidden', sessions.every(s => getErgoResumenFlag(s)));
+        }
+
+        const sorted = [...sessions].sort((a, b) => {
+            const ta = new Date(a.fecha || (a.mes ? `${a.mes}-01` : 0)).getTime() || 0;
+            const tb = new Date(b.fecha || (b.mes ? `${b.mes}-01` : 0)).getTime() || 0;
+            if (tb !== ta) return tb - ta;
+            return (Number(a.tiempo_total) || 0) - (Number(b.tiempo_total) || 0);
+        });
 
         listEl.innerHTML = sorted.map((s, idx) => {
-            const fechaMadrid = formatMadridDateTime(s.fecha);
+            const isResumen = getErgoResumenFlag(s);
+            const fechaLabel = isResumen ? formatErgoResumenMonth(s) : formatMadridDateTime(s.fecha);
 
             // Badges
             let pruebaColor = 'bg-gray-500/15 text-gray-400 border border-gray-500/30';
@@ -9104,10 +9501,74 @@
             const metrosFmt = s.metros_totales != null && !isNaN(s.metros_totales) ? `${Number(s.metros_totales).toLocaleString('es-ES')} m` : '—';
             const wattsFmt = s.watts_medios != null && !isNaN(s.watts_medios) ? `${s.watts_medios} W` : '—';
             const paladasFmt = s.paladas_medias != null && !isNaN(s.paladas_medias) ? `${s.paladas_medias} s/m` : '—';
-            const rawPeso = s.peso != null ? s.peso : s.peso_usado;
-            const pesoFmt = rawPeso != null && !isNaN(rawPeso) && rawPeso !== '' ? `${parseFloat(rawPeso).toFixed(1)} kg` : '—';
-            const ratioVal = s.ratio_potencia_peso != null ? s.ratio_potencia_peso : s.ratio_w_kg;
-            const ratioFmt = ratioVal != null && !isNaN(ratioVal) ? `${parseFloat(ratioVal).toFixed(2)} W/kg` : '—';
+            const rawRatio = s.ratio_potencia_peso != null ? s.ratio_potencia_peso : s.ratio_w_kg;
+            const hasRatio = rawRatio !== null && rawRatio !== undefined && rawRatio !== '' && !isNaN(parseFloat(rawRatio));
+            const ratioFmt = hasRatio ? `${parseFloat(rawRatio).toFixed(2)} W/kg` : (isResumen ? 'sin dato' : '—');
+
+            const rawPeso = isResumen
+                ? s.peso_usado
+                : (s.peso != null && s.peso !== '' ? s.peso : s.peso_usado);
+            const parsedPeso = rawPeso != null && rawPeso !== '' ? parseFloat(rawPeso) : NaN;
+            const pesoFmt = (!isNaN(parsedPeso) && parsedPeso > 0) ? `${parsedPeso.toFixed(1)} kg` : '—';
+
+            if (isResumen) {
+                const sesionesCount = Number(s.sesiones != null ? s.sesiones : 0);
+                const bestItems = [];
+                if (s.mejor_ratio !== null && s.mejor_ratio !== undefined && s.mejor_ratio !== '' && !isNaN(parseFloat(s.mejor_ratio))) {
+                    bestItems.push(`<span><span class="text-gray-500">mejor ratio:</span> <strong class="text-emerald-400">${parseFloat(s.mejor_ratio).toFixed(2)} W/kg</strong></span>`);
+                }
+                if (s.mejor_watts !== null && s.mejor_watts !== undefined && s.mejor_watts !== '' && !isNaN(Number(s.mejor_watts))) {
+                    bestItems.push(`<span><span class="text-gray-500">mejor watts:</span> <strong class="text-yellow-400">${Number(s.mejor_watts)} W</strong></span>`);
+                }
+                if (s.mejor_metros !== null && s.mejor_metros !== undefined && s.mejor_metros !== '' && !isNaN(Number(s.mejor_metros))) {
+                    bestItems.push(`<span><span class="text-gray-500">mejor metros:</span> <strong class="text-white">${Number(s.mejor_metros).toLocaleString('es-ES')} m</strong></span>`);
+                }
+
+                return `
+                    <div class="bg-[#111111]/90 border border-[#222222] rounded-lg p-3 sm:p-4 transition-all">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#222222]/60 pb-2.5 mb-3">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="material-symbols-outlined text-yellow-500 text-lg">calendar_today</span>
+                                    <span class="text-xs sm:text-sm font-bold text-white font-mono">${fechaLabel}</span>
+                                    <span class="text-[11px] font-mono text-gray-400">media mensual (${sesionesCount} ${sesionesCount === 1 ? 'sesión' : 'sesiones'})</span>
+                                </div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    ${tipoPruebaBadge}
+                                    ${tipoBancoBadge}
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center">
+                                <div class="bg-black/50 p-2 sm:p-2.5 rounded border border-[#222222]/50">
+                                    <span class="text-[10px] text-gray-400 uppercase tracking-wider block font-mono mb-0.5" data-text-es="TIEMPO" data-text-eu="DENBORA">TIEMPO</span>
+                                    <span class="text-xs sm:text-base font-black text-white font-mono">${tiempoFmt}</span>
+                                </div>
+                                <div class="bg-black/50 p-2 sm:p-2.5 rounded border border-[#222222]/50">
+                                    <span class="text-[10px] text-gray-400 uppercase tracking-wider block font-mono mb-0.5" data-text-es="METROS" data-text-eu="METROAK">METROS</span>
+                                    <span class="text-xs sm:text-base font-black text-white font-mono">${metrosFmt}</span>
+                                </div>
+                                <div class="bg-black/50 p-2 sm:p-2.5 rounded border border-[#222222]/50">
+                                    <span class="text-[10px] text-gray-400 uppercase tracking-wider block font-mono mb-0.5" data-text-es="WATTS" data-text-eu="WATT-AK">WATTS</span>
+                                    <span class="text-xs sm:text-base font-black text-yellow-400 font-mono">${wattsFmt}</span>
+                                </div>
+                                <div class="bg-black/50 p-2 sm:p-2.5 rounded border border-[#222222]/50">
+                                    <span class="text-[10px] text-gray-400 uppercase tracking-wider block font-mono mb-0.5" data-text-es="PALADAS" data-text-eu="PALADAK">PALADAS</span>
+                                    <span class="text-xs sm:text-base font-black text-white font-mono">${paladasFmt}</span>
+                                </div>
+                                <div class="bg-black/50 p-2 sm:p-2.5 rounded border border-[#222222]/50">
+                                    <span class="text-[10px] text-gray-400 uppercase tracking-wider block font-mono mb-0.5" data-text-es="PESO" data-text-eu="PISUA">PESO</span>
+                                    <span class="text-xs sm:text-base font-black text-white font-mono">${pesoFmt}</span>
+                                </div>
+                                <div class="bg-black/50 p-2 sm:p-2.5 rounded border border-[#222222]/50">
+                                    <span class="text-[10px] text-gray-400 uppercase tracking-wider block font-mono mb-0.5" data-text-es="RATIO W/KG" data-text-eu="W/KG ERATIOA">RATIO W/KG</span>
+                                    <span class="text-xs sm:text-base font-black ${hasRatio ? 'text-emerald-400' : 'text-gray-400'} font-mono">${ratioFmt}</span>
+                                </div>
+                            </div>
+                            ${bestItems.length > 0 ? `<div class="mt-2.5 pt-2.5 border-t border-[#222222]/60 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-gray-300">${bestItems.join('')}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
 
             // Intervals block
             const hasIntervals = s.intervalos && Array.isArray(s.intervalos) && s.intervalos.length > 0;
@@ -9160,7 +9621,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#222222]/60 pb-2.5 mb-3">
                             <div class="flex items-center gap-2">
                                 <span class="material-symbols-outlined text-yellow-500 text-lg">calendar_today</span>
-                                <span class="text-xs sm:text-sm font-bold text-white font-mono">${fechaMadrid}</span>
+                                <span class="text-xs sm:text-sm font-bold text-white font-mono">${fechaLabel}</span>
                             </div>
                             <div class="flex items-center gap-2 flex-wrap">
                                 ${tipoPruebaBadge}
@@ -9230,6 +9691,11 @@
     // ====== TEAM ERGOMETER RANKINGS ENGINE (WEBHOOK INTEGRATION) ===
     // ==============================================================
     let teamErgoSessionsRaw = null;
+    let teamErgoIsResumenRoot = false;
+    let isFetchingTeamErgo = false;
+    let teamErgoInFlightSeason = null;
+    let teamErgoFetchSeq = 0;
+    let teamErgoLastFetchedSeason = null;
     let ergoRankMetric = 'ratio'; // 'ratio' | 'watts' | 'metros' | 'ritmo'
     let ergoRankMesFilter = 'todos';
     let ergoRankSexoFilter = 'todos';
@@ -9314,11 +9780,36 @@
     }
     window.refreshTeamErgometerRankings = refreshTeamErgometerRankings;
 
-    async function fetchTeamErgometerRankings(forceRefresh = false) {
-        if (teamErgoSessionsRaw && !forceRefresh) {
+    async function fetchTeamErgometerRankings(forceRefresh = false, explicitSeason = null) {
+        let seasonToUse = explicitSeason;
+        if (!seasonToUse) {
+            seasonToUse = (document.getElementById('trainer-season-selector') && document.getElementById('trainer-season-selector').value) || selectedTrainerSeason;
+        }
+        if (!seasonToUse && trainerDataCache) {
+            const t = trainerDataCache.temporada;
+            seasonToUse = (typeof t === 'object' && t) ? (t.anio || '') : (t || '');
+        }
+        if (seasonToUse && typeof seasonToUse === 'object') {
+            seasonToUse = seasonToUse.anio || '';
+        }
+        seasonToUse = seasonToUse ? String(seasonToUse).trim() : '';
+
+        if (!seasonToUse) {
+            return;
+        }
+
+        if (teamErgoSessionsRaw && !forceRefresh && teamErgoLastFetchedSeason === seasonToUse) {
             updateErgoRankingsUI();
             return;
         }
+
+        if (isFetchingTeamErgo && !forceRefresh && teamErgoInFlightSeason === seasonToUse) {
+            return;
+        }
+
+        const reqId = ++teamErgoFetchSeq;
+        isFetchingTeamErgo = true;
+        teamErgoInFlightSeason = seasonToUse;
 
         const loadingEl = document.getElementById('ergo-ranking-loading');
         const errorEl = document.getElementById('ergo-ranking-error');
@@ -9331,16 +9822,6 @@
         if (emptyEl) emptyEl.classList.add('hidden');
 
         try {
-            let seasonToUse = (document.getElementById('trainer-season-selector') && document.getElementById('trainer-season-selector').value) || selectedTrainerSeason;
-            if (!seasonToUse && trainerDataCache) {
-                const t = trainerDataCache.temporada;
-                seasonToUse = (typeof t === 'object' && t) ? (t.anio || '') : (t || '');
-            }
-            if (seasonToUse && typeof seasonToUse === 'object') {
-                seasonToUse = seasonToUse.anio || '';
-            }
-            seasonToUse = seasonToUse ? String(seasonToUse).trim() : '2027';
-
             const res = await fetch('https://appia.mi-lab.es/webhook/ranking-ergometro', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -9349,16 +9830,19 @@
 
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
+            if (reqId !== teamErgoFetchSeq) return;
             const list = (data && (Array.isArray(data.sesiones) ? data.sesiones : (Array.isArray(data.historial_ergometro) ? data.historial_ergometro : []))) || [];
             
-            teamErgoSessionsRaw = list.length > 0 ? list : defaultErgometerSampleSessions;
+            teamErgoSessionsRaw = list;
+            teamErgoIsResumenRoot = Boolean(data && data.es_resumen);
+            teamErgoLastFetchedSeason = seasonToUse;
 
-            if (data && data.temporada) {
-                const sDisplay = typeof data.temporada === 'object' ? (data.temporada.anio || seasonToUse) : data.temporada;
-                const seasonBadge = document.getElementById('ergo-ranking-season-badge');
-                if (seasonBadge) seasonBadge.textContent = `TEMPORADA ${sDisplay}`;
-                const remeroSeasonBadge = document.getElementById('remero-ergo-rank-season-badge');
-                if (remeroSeasonBadge) remeroSeasonBadge.textContent = `TEMPORADA ${sDisplay}`;
+            const seasonBadge = document.getElementById('ergo-ranking-season-badge');
+            if (seasonBadge) {
+                const sDisplay = (data && data.temporada)
+                    ? (typeof data.temporada === 'object' ? (data.temporada.anio || seasonToUse) : data.temporada)
+                    : seasonToUse;
+                seasonBadge.textContent = `TEMPORADA ${sDisplay}`;
             }
 
             // Populate individual rower cache
@@ -9373,26 +9857,24 @@
             populateErgoMonthsFilter(teamErgoSessionsRaw);
             populateErgoDurationsFilter(teamErgoSessionsRaw);
             updateErgoRankingsUI();
-
-            if (typeof populateRemeroErgoMonthsFilter === 'function') populateRemeroErgoMonthsFilter(teamErgoSessionsRaw);
-            if (typeof populateRemeroErgoDurationsFilter === 'function') populateRemeroErgoDurationsFilter(teamErgoSessionsRaw);
-            if (typeof updateRemeroErgoRankingsUI === 'function') updateRemeroErgoRankingsUI();
         } catch (err) {
+            if (reqId !== teamErgoFetchSeq) return;
             console.warn('Webhook ranking-ergometro offline/fallback:', err);
             teamErgoSessionsRaw = defaultErgometerSampleSessions;
+            teamErgoIsResumenRoot = false;
+            teamErgoLastFetchedSeason = seasonToUse;
             populateErgoMonthsFilter(teamErgoSessionsRaw);
             populateErgoDurationsFilter(teamErgoSessionsRaw);
             updateErgoRankingsUI();
-
-            if (typeof populateRemeroErgoMonthsFilter === 'function') populateRemeroErgoMonthsFilter(teamErgoSessionsRaw);
-            if (typeof populateRemeroErgoDurationsFilter === 'function') populateRemeroErgoDurationsFilter(teamErgoSessionsRaw);
-            if (typeof updateRemeroErgoRankingsUI === 'function') updateRemeroErgoRankingsUI();
         } finally {
-            if (loadingEl) loadingEl.classList.add('hidden');
-            const remeroLoadingEl = document.getElementById('remero-ergo-ranking-loading');
-            if (remeroLoadingEl) remeroLoadingEl.classList.add('hidden');
+            if (reqId === teamErgoFetchSeq) {
+                isFetchingTeamErgo = false;
+                teamErgoInFlightSeason = null;
+                if (loadingEl) loadingEl.classList.add('hidden');
+            }
         }
     }
+    window.fetchTeamErgometerRankings = fetchTeamErgometerRankings;
 
     function populateErgoMonthsFilter(sessions) {
         const select = document.getElementById('ergo-rank-filter-mes');
@@ -9401,8 +9883,11 @@
 
         const monthsSet = new Set();
         (sessions || []).forEach(s => {
-            if (s.fecha && s.fecha.length >= 7) {
-                monthsSet.add(s.fecha.substring(0, 7));
+            const ym = (s && s.mes && String(s.mes).trim().length >= 7)
+                ? String(s.mes).trim().substring(0, 7)
+                : (s && s.fecha && String(s.fecha).trim().length >= 7 ? String(s.fecha).trim().substring(0, 7) : '');
+            if (ym) {
+                monthsSet.add(ym);
             }
         });
         const sortedMonths = [...monthsSet].sort().reverse();
@@ -9422,6 +9907,15 @@
         });
 
         select.innerHTML = html;
+        if (currentVal && currentVal !== 'todos' && !monthsSet.has(currentVal)) {
+            select.value = 'todos';
+            ergoRankMesFilter = 'todos';
+            const periodBadge = document.getElementById('ergo-ranking-period-badge');
+            if (periodBadge) {
+                periodBadge.textContent = 'GLOBAL';
+                periodBadge.className = "px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-yellow-500/15 border border-yellow-500/40 text-yellow-300";
+            }
+        }
     }
 
     function populateErgoDurationsFilter(sessions) {
@@ -9438,6 +9932,10 @@
             if (t === currentVal) opt.selected = true;
             select.appendChild(opt);
         });
+        if (currentVal && currentVal !== 'todos' && !uniqueTimes.includes(currentVal)) {
+            select.value = 'todos';
+            ergoRankTiempoFilter = 'todos';
+        }
     }
 
     function updateErgoMetricLegend() {
@@ -9546,8 +10044,37 @@
         updateErgoRankingsUI();
     }
 
+    function hasValidErgoRatio(s) {
+        if (!s || s.ratio_potencia_peso === null || s.ratio_potencia_peso === undefined || s.ratio_potencia_peso === '') return false;
+        const val = parseFloat(s.ratio_potencia_peso);
+        return !isNaN(val);
+    }
+
+    function formatErgoRankDateLabel(s) {
+        if (!s) return '—';
+        if (s.es_resumen) {
+            return typeof formatErgometroResumenMonth === 'function'
+                ? formatErgometroResumenMonth(s)
+                : (s.mes || (s.fecha ? String(s.fecha).slice(0, 7) : '—'));
+        }
+        return s.fecha || '—';
+    }
+
+    function getErgoSessionCount(s) {
+        if (!s) return 0;
+        if (s.es_resumen) {
+            const n = Number(s.sesiones);
+            return isNaN(n) ? 0 : n;
+        }
+        return 1;
+    }
+
     function getSessionErgoEfficiency(s) {
         if (!s) return 0;
+        if (s.es_resumen && s.eficiencia_wpal !== null && s.eficiencia_wpal !== undefined && s.eficiencia_wpal !== '') {
+            const directEff = parseFloat(s.eficiencia_wpal);
+            if (!isNaN(directEff)) return directEff;
+        }
         const watts = parseFloat(s.watts_medios) || 0;
         const pal = parseFloat(s.paladas_medias) || parseFloat(s.cadencia_media) || 0;
         if (watts <= 0 || pal <= 0) return 0;
@@ -9557,7 +10084,9 @@
     function compareErgoSessions(a, b, metric) {
         let diff = 0;
         if (metric === 'ratio') {
-            diff = (parseFloat(b.ratio_potencia_peso) || 0) - (parseFloat(a.ratio_potencia_peso) || 0);
+            const bRatio = hasValidErgoRatio(b) ? parseFloat(b.ratio_potencia_peso) : -Infinity;
+            const aRatio = hasValidErgoRatio(a) ? parseFloat(a.ratio_potencia_peso) : -Infinity;
+            diff = bRatio - aRatio;
         } else if (metric === 'watts') {
             diff = (parseFloat(b.watts_medios) || 0) - (parseFloat(a.watts_medios) || 0);
         } else if (metric === 'metros') {
@@ -9585,6 +10114,12 @@
 
     function updateErgoRankingsUI() {
         updateErgoMetricLegend();
+        const closedNoteEl = document.getElementById('ergo-closed-season-note');
+        if (closedNoteEl) {
+            if (teamErgoIsResumenRoot) closedNoteEl.classList.remove('hidden');
+            else closedNoteEl.classList.add('hidden');
+        }
+
         const contentEl = document.getElementById('ergo-ranking-content');
         const emptyEl = document.getElementById('ergo-ranking-empty');
         const countText = document.getElementById('ergo-ranking-count-text');
@@ -9598,7 +10133,12 @@
 
         // Apply filters
         let filtered = teamErgoSessionsRaw.filter(s => {
-            if (ergoRankMesFilter !== 'todos' && !(s.fecha || '').startsWith(ergoRankMesFilter)) return false;
+            if (ergoRankMesFilter !== 'todos') {
+                const sYm = (s.mes && String(s.mes).trim().length >= 7)
+                    ? String(s.mes).trim().substring(0, 7)
+                    : (s.fecha ? String(s.fecha).trim().substring(0, 7) : '');
+                if (sYm !== ergoRankMesFilter) return false;
+            }
             if (ergoRankSexoFilter !== 'todos') {
                 const sSexo = (s.sexo || '').trim().toLowerCase();
                 if (sSexo !== ergoRankSexoFilter.toLowerCase()) return false;
@@ -9610,11 +10150,16 @@
             return true;
         });
 
+        const rankingCandidates = (ergoRankMetric === 'ratio')
+            ? filtered.filter(hasValidErgoRatio)
+            : filtered;
+
+        const totalSessionsCount = rankingCandidates.reduce((acc, s) => acc + getErgoSessionCount(s), 0);
         if (countText) {
-            countText.textContent = `${filtered.length} ${currentLang === 'eu' ? 'saio' : 'sesiones'}`;
+            countText.textContent = `${totalSessionsCount} ${currentLang === 'eu' ? 'saio' : 'sesiones'}`;
         }
 
-        if (filtered.length === 0) {
+        if (rankingCandidates.length === 0) {
             if (contentEl) contentEl.classList.add('hidden');
             if (emptyEl) emptyEl.classList.remove('hidden');
             return;
@@ -9627,7 +10172,7 @@
         let processedList = [];
         if (ergoRankModo === 'best_per_rower') {
             const grouped = {};
-            filtered.forEach(s => {
+            rankingCandidates.forEach(s => {
                 const key = s.plantilla_id || s.remero_nombre;
                 if (!grouped[key]) {
                     grouped[key] = s;
@@ -9639,7 +10184,7 @@
             });
             processedList = Object.values(grouped);
         } else {
-            processedList = [...filtered];
+            processedList = [...rankingCandidates];
         }
 
         // Sort by active metric with tie-breakers (watts then metros)
@@ -9685,8 +10230,9 @@
             let primaryDisplay = '';
             let primaryUnit = '';
             if (ergoRankMetric === 'ratio') {
-                primaryDisplay = s.ratio_potencia_peso ? parseFloat(s.ratio_potencia_peso).toFixed(2) : '—';
-                primaryUnit = 'W/kg';
+                const validRatio = hasValidErgoRatio(s);
+                primaryDisplay = validRatio ? parseFloat(s.ratio_potencia_peso).toFixed(2) : 'sin dato';
+                primaryUnit = validRatio ? 'W/kg' : '';
             } else if (ergoRankMetric === 'watts') {
                 primaryDisplay = s.watts_medios != null ? s.watts_medios : '—';
                 primaryUnit = 'W';
@@ -9714,7 +10260,7 @@
                         <img src="${photoUrl}" alt="${s.remero_nombre}" class="w-14 h-14 rounded-full object-cover border-2 ${borderColor} shadow-md group-hover:border-yellow-400 transition-colors" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                         <div>
                             <h4 class="text-base sm:text-lg font-black text-white group-hover:text-yellow-400 transition-colors font-sans tracking-tight">${getRowerDisplayName(s.remero_nombre)}</h4>
-                            <div class="text-[11px] font-mono text-gray-400">${s.fecha} · ${s.tipo_prueba || 'Entrenamiento'}</div>
+                            <div class="text-[11px] font-mono text-gray-400">${formatErgoRankDateLabel(s)} · ${s.tipo_prueba || 'Entrenamiento'}</div>
                         </div>
                     </div>
 
@@ -9771,8 +10317,14 @@
             const tipoClass = isTest ? 'bg-amber-950/60 text-amber-400 border-amber-500/40' : 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40';
             const tipoLabel = isTest ? 'Test' : 'Entreno';
 
-            const ratioVal = s.ratio_potencia_peso ? parseFloat(s.ratio_potencia_peso).toFixed(2) : '—';
+            const validRatio = hasValidErgoRatio(s);
+            const ratioVal = validRatio ? parseFloat(s.ratio_potencia_peso).toFixed(2) : 'sin dato';
+            const ratioUnitHtml = validRatio ? '<span class="text-[10px] text-gray-500 font-normal">W/kg</span>' : '';
             const isRatioHighlight = ergoRankMetric === 'ratio';
+            const rawPeso = s.es_resumen
+                ? (s.peso != null && s.peso !== '' ? parseFloat(s.peso) : NaN)
+                : (s.peso != null && s.peso !== '' ? parseFloat(s.peso) : (s.peso_usado != null && s.peso_usado !== '' ? parseFloat(s.peso_usado) : NaN));
+            const pesoLabel = (!isNaN(rawPeso) && rawPeso > 0) ? `${rawPeso.toFixed(1)} kg` : '—';
             const effVal = getSessionErgoEfficiency(s);
             const rawPal = s.paladas_medias != null ? s.paladas_medias : s.cadencia_media;
 
@@ -9801,16 +10353,25 @@
                         <span class="block text-[10px] text-gray-500 font-normal">${rawPal != null ? rawPal + ' ppm' : '—'}</span>
                     </td>
                     <td class="py-3 px-4 text-right border-l border-[#222] bg-yellow-500/5">
-                        <span class="font-black ${isRatioHighlight ? 'text-yellow-400 text-sm sm:text-base' : 'text-emerald-400'}">${ratioVal}</span>
-                        <span class="text-[10px] text-gray-500 font-normal">W/kg</span>
+                        <div>
+                            <span class="${validRatio ? `font-black ${isRatioHighlight ? 'text-yellow-400 text-sm sm:text-base' : 'text-emerald-400'}` : 'text-gray-400 italic text-xs font-normal'}">${ratioVal}</span>
+                            ${ratioUnitHtml}
+                        </div>
+                        <span class="block text-[10px] text-gray-500 font-mono font-normal">${pesoLabel}</span>
                     </td>
-                    <td class="py-3 px-3 text-center text-gray-400 text-[11px]">${s.fecha}</td>
+                    <td class="py-3 px-3 text-center text-gray-400 text-[11px]">${formatErgoRankDateLabel(s)}</td>
                 </tr>
             `;
         }).join('');
     }
 
     // ----------------- ROWER TAB ERGOMETER RANKING FUNCTIONS -----------------
+    let remeroTeamErgoSessionsRaw = null;
+    let remeroTeamErgoIsResumenRoot = false;
+    let isFetchingRemeroTeamErgo = false;
+    let remeroInFlightSeason = null;
+    let remeroErgoFetchSeq = 0;
+    let remeroLastFetchedSeason = null;
     let remeroErgoRankMetric = 'ratio';
     let remeroErgoRankMesFilter = 'todos';
     let remeroErgoRankSexoFilter = 'todos';
@@ -9820,8 +10381,107 @@
     let remeroErgoRankModo = 'best_per_rower';
     let remeroErgoRankSearchQuery = '';
 
+    async function fetchRemeroTeamErgometerRankings(forceRefresh = false, explicitSeason = null) {
+        let seasonToUse = explicitSeason;
+        if (!seasonToUse) {
+            const seasonSelector = document.getElementById('season-selector');
+            if (seasonSelector && seasonSelector.value && seasonSelector.value.trim()) {
+                seasonToUse = seasonSelector.value.trim();
+            }
+        }
+        if (!seasonToUse && typeof selectedRowerSeason !== 'undefined' && selectedRowerSeason) {
+            seasonToUse = selectedRowerSeason;
+        }
+        if (!seasonToUse && typeof remeroDataCache !== 'undefined' && remeroDataCache) {
+            const d = remeroDataCache;
+            if (d.temporada_registro && d.temporada_registro.anio) {
+                seasonToUse = String(d.temporada_registro.anio);
+            } else if (d.temporada) {
+                if (typeof d.temporada === 'string') seasonToUse = d.temporada;
+                else if (typeof d.temporada === 'object' && d.temporada.anio) seasonToUse = String(d.temporada.anio);
+            }
+        }
+        if (!seasonToUse && typeof selectedTrainerSeason !== 'undefined' && selectedTrainerSeason) {
+            seasonToUse = selectedTrainerSeason;
+        }
+        if (seasonToUse && typeof seasonToUse === 'object') {
+            seasonToUse = String(seasonToUse.anio || '');
+        }
+        seasonToUse = seasonToUse ? String(seasonToUse).trim() : '';
+
+        if (!seasonToUse) {
+            return;
+        }
+
+        if (remeroTeamErgoSessionsRaw && !forceRefresh && remeroLastFetchedSeason === seasonToUse) {
+            updateRemeroErgoRankingsUI();
+            return;
+        }
+
+        if (isFetchingRemeroTeamErgo && !forceRefresh && remeroInFlightSeason === seasonToUse) {
+            return;
+        }
+
+        const reqId = ++remeroErgoFetchSeq;
+        isFetchingRemeroTeamErgo = true;
+        remeroInFlightSeason = seasonToUse;
+
+        const loadingEl = document.getElementById('remero-ergo-ranking-loading');
+        const contentEl = document.getElementById('remero-ergo-ranking-content');
+        const emptyEl = document.getElementById('remero-ergo-ranking-empty');
+
+        if (loadingEl) loadingEl.classList.remove('hidden');
+        if (contentEl) contentEl.classList.add('hidden');
+        if (emptyEl) emptyEl.classList.add('hidden');
+
+        try {
+            const res = await fetch('https://appia.mi-lab.es/webhook/ranking-ergometro', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ temporada: seasonToUse })
+            });
+
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (reqId !== remeroErgoFetchSeq) return;
+            const list = (data && (Array.isArray(data.sesiones) ? data.sesiones : (Array.isArray(data.historial_ergometro) ? data.historial_ergometro : []))) || [];
+
+            remeroTeamErgoSessionsRaw = list;
+            remeroTeamErgoIsResumenRoot = Boolean(data && data.es_resumen);
+            remeroLastFetchedSeason = seasonToUse;
+
+            const seasonBadge = document.getElementById('remero-ergo-rank-season-badge');
+            if (seasonBadge) {
+                const sDisplay = (data && data.temporada)
+                    ? (typeof data.temporada === 'object' ? (data.temporada.anio || seasonToUse) : data.temporada)
+                    : seasonToUse;
+                seasonBadge.textContent = `TEMPORADA ${sDisplay}`;
+            }
+
+            populateRemeroErgoMonthsFilter(remeroTeamErgoSessionsRaw);
+            populateRemeroErgoDurationsFilter(remeroTeamErgoSessionsRaw);
+            updateRemeroErgoRankingsUI();
+        } catch (err) {
+            if (reqId !== remeroErgoFetchSeq) return;
+            console.warn('Webhook ranking-ergometro offline/fallback (remero):', err);
+            remeroTeamErgoSessionsRaw = defaultErgometerSampleSessions;
+            remeroTeamErgoIsResumenRoot = false;
+            remeroLastFetchedSeason = seasonToUse;
+            populateRemeroErgoMonthsFilter(remeroTeamErgoSessionsRaw);
+            populateRemeroErgoDurationsFilter(remeroTeamErgoSessionsRaw);
+            updateRemeroErgoRankingsUI();
+        } finally {
+            if (reqId === remeroErgoFetchSeq) {
+                isFetchingRemeroTeamErgo = false;
+                remeroInFlightSeason = null;
+                if (loadingEl) loadingEl.classList.add('hidden');
+            }
+        }
+    }
+    window.fetchRemeroTeamErgometerRankings = fetchRemeroTeamErgometerRankings;
+
     function refreshRemeroTeamErgometerRankings(force = true) {
-        fetchTeamErgometerRankings(force);
+        fetchRemeroTeamErgometerRankings(force);
     }
     window.refreshRemeroTeamErgometerRankings = refreshRemeroTeamErgometerRankings;
 
@@ -9832,8 +10492,11 @@
 
         const monthsSet = new Set();
         (sessions || []).forEach(s => {
-            if (s.fecha && s.fecha.length >= 7) {
-                monthsSet.add(s.fecha.substring(0, 7));
+            const ym = (s && s.mes && String(s.mes).trim().length >= 7)
+                ? String(s.mes).trim().substring(0, 7)
+                : (s && s.fecha && String(s.fecha).trim().length >= 7 ? String(s.fecha).trim().substring(0, 7) : '');
+            if (ym) {
+                monthsSet.add(ym);
             }
         });
         const sortedMonths = [...monthsSet].sort().reverse();
@@ -9853,6 +10516,15 @@
         });
 
         select.innerHTML = html;
+        if (currentVal && currentVal !== 'todos' && !monthsSet.has(currentVal)) {
+            select.value = 'todos';
+            remeroErgoRankMesFilter = 'todos';
+            const periodBadge = document.getElementById('remero-ergo-ranking-period-badge');
+            if (periodBadge) {
+                periodBadge.textContent = 'GLOBAL';
+                periodBadge.className = "px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-yellow-500/15 border border-yellow-500/40 text-yellow-300";
+            }
+        }
     }
 
     function populateRemeroErgoDurationsFilter(sessions) {
@@ -9869,6 +10541,10 @@
             if (t === currentVal) opt.selected = true;
             select.appendChild(opt);
         });
+        if (currentVal && currentVal !== 'todos' && !uniqueTimes.includes(currentVal)) {
+            select.value = 'todos';
+            remeroErgoRankTiempoFilter = 'todos';
+        }
     }
 
     function updateRemeroErgoMetricLegend() {
@@ -9983,29 +10659,37 @@
 
     function getLoggedInRowerIdentifier() {
         const rawName = (
-            (window.dashboardData && window.dashboardData.remero && window.dashboardData.remero.nombre) ||
-            (typeof remeroDataCache !== 'undefined' && remeroDataCache && remeroDataCache.remero && remeroDataCache.remero.nombre) ||
+            (window.dashboardData && window.dashboardData.remero && (window.dashboardData.remero.nombre || window.dashboardData.remero.remero_nombre)) ||
+            (typeof remeroDataCache !== 'undefined' && remeroDataCache && remeroDataCache.remero && (remeroDataCache.remero.nombre || remeroDataCache.remero.remero_nombre)) ||
             sessionStorage.getItem('remero_nombre') ||
             sessionStorage.getItem('nombre') ||
             ''
         ).trim();
-        const rawId = (
-            sessionStorage.getItem('remero_record_id') ||
-            sessionStorage.getItem('usuario_id') ||
-            (window.dashboardData && window.dashboardData.remero && (window.dashboardData.remero.plantilla_id || window.dashboardData.remero.id || window.dashboardData.remero.record_id)) ||
+        const plantillaId = (
+            (window.dashboardData && window.dashboardData.remero && window.dashboardData.remero.plantilla_id) ||
+            (typeof remeroDataCache !== 'undefined' && remeroDataCache && remeroDataCache.remero && remeroDataCache.remero.plantilla_id) ||
             ''
         ).trim();
-        return { name: rawName, id: rawId };
+        const remeroRecordId = (
+            sessionStorage.getItem('remero_record_id') ||
+            (window.dashboardData && window.dashboardData.remero && (window.dashboardData.remero.remero_record_id || window.dashboardData.remero.record_id || window.dashboardData.remero.id)) ||
+            (typeof remeroDataCache !== 'undefined' && remeroDataCache && remeroDataCache.remero && (remeroDataCache.remero.remero_record_id || remeroDataCache.remero.record_id || remeroDataCache.remero.id)) ||
+            ''
+        ).trim();
+        return { name: rawName, id: remeroRecordId || plantillaId, plantillaId, remeroRecordId };
     }
 
     function isCurrentLoggedInRower(session) {
         if (!session) return false;
-        const { name: myName, id: myId } = getLoggedInRowerIdentifier();
-        
-        if (myId && session.plantilla_id && myId === session.plantilla_id) {
+        const { name: myName, plantillaId, remeroRecordId } = getLoggedInRowerIdentifier();
+
+        if (plantillaId && session.plantilla_id && plantillaId === String(session.plantilla_id).trim()) {
             return true;
         }
-        
+        if (remeroRecordId && session.remero_record_id && remeroRecordId === String(session.remero_record_id).trim()) {
+            return true;
+        }
+
         if (!myName) return false;
         const sName = session.remero_nombre || (typeof session === 'string' ? session : '');
         if (!sName) return false;
@@ -10014,11 +10698,7 @@
         const n1 = norm(myName);
         const n2 = norm(sName);
 
-        if (n1 === n2) return true;
-        if (n1.length >= 4 && n2.length >= 4 && (n1.includes(n2) || n2.includes(n1))) {
-            return true;
-        }
-        return false;
+        return Boolean(n1 && n2 && n1 === n2);
     }
 
     function updateRemeroErgoRankingsUI() {
@@ -10026,19 +10706,30 @@
         const loadingEl = document.getElementById('remero-ergo-ranking-loading');
         if (loadingEl) loadingEl.classList.add('hidden');
 
+        const closedNoteEl = document.getElementById('remero-ergo-closed-season-note');
+        if (closedNoteEl) {
+            if (remeroTeamErgoIsResumenRoot) closedNoteEl.classList.remove('hidden');
+            else closedNoteEl.classList.add('hidden');
+        }
+
         const contentEl = document.getElementById('remero-ergo-ranking-content');
         const emptyEl = document.getElementById('remero-ergo-ranking-empty');
         const countText = document.getElementById('remero-ergo-rank-count-text');
 
-        if (!teamErgoSessionsRaw || teamErgoSessionsRaw.length === 0) {
+        if (!remeroTeamErgoSessionsRaw || remeroTeamErgoSessionsRaw.length === 0) {
             if (contentEl) contentEl.classList.add('hidden');
             if (emptyEl) emptyEl.classList.remove('hidden');
             if (countText) countText.textContent = `0 ${currentLang === 'eu' ? 'saio' : 'sesiones'}`;
             return;
         }
 
-        let filtered = teamErgoSessionsRaw.filter(s => {
-            if (remeroErgoRankMesFilter !== 'todos' && !(s.fecha || '').startsWith(remeroErgoRankMesFilter)) return false;
+        let filtered = remeroTeamErgoSessionsRaw.filter(s => {
+            if (remeroErgoRankMesFilter !== 'todos') {
+                const sYm = (s.mes && String(s.mes).trim().length >= 7)
+                    ? String(s.mes).trim().substring(0, 7)
+                    : (s.fecha ? String(s.fecha).trim().substring(0, 7) : '');
+                if (sYm !== remeroErgoRankMesFilter) return false;
+            }
             if (remeroErgoRankSexoFilter !== 'todos') {
                 const sSexo = (s.sexo || '').trim().toLowerCase();
                 if (sSexo !== remeroErgoRankSexoFilter.toLowerCase()) return false;
@@ -10051,17 +10742,23 @@
                 const isMe = isCurrentLoggedInRower(s);
                 const sName = (s.remero_nombre || '').toLowerCase();
                 const matchedSelf = isMe && (sName.includes(q) || 'tú'.includes(q) || 'zu'.includes(q));
-                const matchedDate = (s.fecha || '').includes(q);
+                const dateStr = s.es_resumen ? formatErgoRankDateLabel(s).toLowerCase() : (s.fecha || '').toLowerCase();
+                const matchedDate = dateStr.includes(q) || (s.mes || '').toLowerCase().includes(q);
                 if (!matchedSelf && !matchedDate) return false;
             }
             return true;
         });
 
+        const rankingCandidates = (remeroErgoRankMetric === 'ratio')
+            ? filtered.filter(hasValidErgoRatio)
+            : filtered;
+
+        const totalSessionsCount = rankingCandidates.reduce((acc, s) => acc + getErgoSessionCount(s), 0);
         if (countText) {
-            countText.textContent = `${filtered.length} ${currentLang === 'eu' ? 'saio' : 'sesiones'}`;
+            countText.textContent = `${totalSessionsCount} ${currentLang === 'eu' ? 'saio' : 'sesiones'}`;
         }
 
-        if (filtered.length === 0) {
+        if (rankingCandidates.length === 0) {
             if (contentEl) contentEl.classList.add('hidden');
             if (emptyEl) emptyEl.classList.remove('hidden');
             return;
@@ -10073,7 +10770,7 @@
         let processedList = [];
         if (remeroErgoRankModo === 'best_per_rower') {
             const grouped = {};
-            filtered.forEach(s => {
+            rankingCandidates.forEach(s => {
                 const key = s.plantilla_id || s.remero_nombre;
                 if (!grouped[key]) {
                     grouped[key] = s;
@@ -10085,7 +10782,7 @@
             });
             processedList = Object.values(grouped);
         } else {
-            processedList = [...filtered];
+            processedList = [...rankingCandidates];
         }
 
         // Sort by active metric with tie-breakers (watts then metros)
@@ -10142,13 +10839,18 @@
         let diffText = '';
 
         if (remeroErgoRankMetric === 'ratio') {
-            const myVal = parseFloat(mySession.ratio_potencia_peso) || 0;
-            const topVal = parseFloat(topSession.ratio_potencia_peso) || 0;
-            myStat = `${myVal.toFixed(2)} W/kg`;
-            const diff = myVal - topVal;
-            diffText = myRank === 1 
-                ? (isEu ? '🏆 Taldeko marka onena!' : '🏆 ¡Líder de la clasificación!') 
-                : `${diff.toFixed(2)} W/kg ${isEu ? '1.arekiko' : 'vs 1º puesto'}`;
+            if (hasValidErgoRatio(mySession)) {
+                const myVal = parseFloat(mySession.ratio_potencia_peso);
+                const topVal = hasValidErgoRatio(topSession) ? parseFloat(topSession.ratio_potencia_peso) : myVal;
+                myStat = `${myVal.toFixed(2)} W/kg`;
+                const diff = myVal - topVal;
+                diffText = myRank === 1 
+                    ? (isEu ? '🏆 Taldeko marka onena!' : '🏆 ¡Líder de la clasificación!') 
+                    : `${diff.toFixed(2)} W/kg ${isEu ? '1.arekiko' : 'vs 1º puesto'}`;
+            } else {
+                myStat = 'sin dato';
+                diffText = '—';
+            }
         } else if (remeroErgoRankMetric === 'watts') {
             const myVal = parseFloat(mySession.watts_medios) || 0;
             const topVal = parseFloat(topSession.watts_medios) || 0;
@@ -10185,7 +10887,7 @@
 
         if (descEl) {
             const myPal = parseFloat(mySession.paladas_medias) || parseFloat(mySession.cadencia_media) || 0;
-            descEl.textContent = `${mySession.fecha} · ${mySession.tipo_banco || 'Fijo'} · ${mySession.tiempo_total} (${mySession.metros_totales ? Number(mySession.metros_totales).toLocaleString('es-ES') + 'm' : ''}) · ${mySession.watts_medios || 0}W${myPal > 0 ? ' @ ' + myPal + ' ppm' : ''}`;
+            descEl.textContent = `${formatErgoRankDateLabel(mySession)} · ${mySession.tipo_banco || 'Fijo'} · ${mySession.tiempo_total} (${mySession.metros_totales ? Number(mySession.metros_totales).toLocaleString('es-ES') + 'm' : ''}) · ${mySession.watts_medios || 0}W${myPal > 0 ? ' @ ' + myPal + ' ppm' : ''}`;
         }
     }
 
@@ -10214,7 +10916,7 @@
             let val = 0;
             let unit = '';
             if (remeroErgoRankMetric === 'ratio') {
-                val = parseFloat(s.ratio_potencia_peso) || 0;
+                val = hasValidErgoRatio(s) ? parseFloat(s.ratio_potencia_peso) : 0;
                 unit = 'W/kg';
             } else if (remeroErgoRankMetric === 'watts') {
                 val = parseFloat(s.watts_medios) || 0;
@@ -10243,13 +10945,15 @@
                 rank,
                 isMe,
                 remeroNombre: s.remero_nombre,
-                valDisplay: `${val.toFixed((remeroErgoRankMetric === 'ratio' || remeroErgoRankMetric === 'paladas') ? 2 : 0)} ${unit}`,
+                valDisplay: (remeroErgoRankMetric === 'ratio' && !hasValidErgoRatio(s))
+                    ? 'sin dato'
+                    : `${val.toFixed((remeroErgoRankMetric === 'ratio' || remeroErgoRankMetric === 'paladas') ? 2 : 0)} ${unit}`,
                 tiempo: s.tiempo_total || '—',
                 metros: s.metros_totales ? `${Number(s.metros_totales).toLocaleString('es-ES')} m` : '—',
                 watts: s.watts_medios ? `${s.watts_medios} W` : '—',
                 paladas: rawPal != null ? `${rawPal} ppm` : '—',
                 banco: s.tipo_banco === 'Movil' ? (isEu ? 'Mugikorra' : 'Móvil') : (isEu ? 'Finkoa' : 'Fijo'),
-                fecha: s.fecha || '—'
+                fecha: formatErgoRankDateLabel(s)
             });
         });
 
@@ -10381,8 +11085,9 @@
             let primaryDisplay = '';
             let primaryUnit = '';
             if (remeroErgoRankMetric === 'ratio') {
-                primaryDisplay = s.ratio_potencia_peso ? parseFloat(s.ratio_potencia_peso).toFixed(2) : '—';
-                primaryUnit = 'W/kg';
+                const validRatio = hasValidErgoRatio(s);
+                primaryDisplay = validRatio ? parseFloat(s.ratio_potencia_peso).toFixed(2) : 'sin dato';
+                primaryUnit = validRatio ? 'W/kg' : '';
             } else if (remeroErgoRankMetric === 'watts') {
                 primaryDisplay = s.watts_medios != null ? s.watts_medios : '—';
                 primaryUnit = 'W';
@@ -10417,7 +11122,7 @@
                         ${avatarHtml}
                         <div>
                             <h4 class="text-base font-black ${isMe ? 'text-yellow-400' : 'text-white'} font-sans tracking-tight">${displayName}</h4>
-                            <div class="text-[11px] font-mono text-gray-400">${s.fecha} · ${s.tipo_prueba || 'Entrenamiento'}</div>
+                            <div class="text-[11px] font-mono text-gray-400">${formatErgoRankDateLabel(s)} · ${s.tipo_prueba || 'Entrenamiento'}</div>
                         </div>
                     </div>
 
@@ -10472,7 +11177,9 @@
             const tipoClass = isTest ? 'bg-amber-950/60 text-amber-400 border-amber-500/40' : 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40';
             const tipoLabel = isTest ? 'Test' : (isEu ? 'Entrenamendua' : 'Entreno');
 
-            const ratioVal = s.ratio_potencia_peso ? parseFloat(s.ratio_potencia_peso).toFixed(2) : '—';
+            const validRatio = hasValidErgoRatio(s);
+            const ratioVal = validRatio ? parseFloat(s.ratio_potencia_peso).toFixed(2) : 'sin dato';
+            const ratioUnitHtml = validRatio ? '<span class="text-[10px] text-gray-500 font-normal">W/kg</span>' : '';
             const isRatioHighlight = remeroErgoRankMetric === 'ratio';
             const effVal = getSessionErgoEfficiency(s);
             const rawPal = s.paladas_medias != null ? s.paladas_medias : s.cadencia_media;
@@ -10508,10 +11215,10 @@
                         <span class="block text-[10px] text-gray-500 font-normal">${rawPal != null ? rawPal + ' ppm' : '—'}</span>
                     </td>
                     <td class="py-3 px-4 text-right border-l border-[#222] bg-yellow-500/5">
-                        <span class="font-black ${isRatioHighlight ? 'text-yellow-400 text-sm sm:text-base' : 'text-emerald-400'}">${ratioVal}</span>
-                        <span class="text-[10px] text-gray-500 font-normal">W/kg</span>
+                        <span class="${validRatio ? `font-black ${isRatioHighlight ? 'text-yellow-400 text-sm sm:text-base' : 'text-emerald-400'}` : 'text-gray-400 italic text-xs font-normal'}">${ratioVal}</span>
+                        ${ratioUnitHtml}
                     </td>
-                    <td class="py-3 px-3 text-center text-gray-400 text-[11px]">${s.fecha}</td>
+                    <td class="py-3 px-3 text-center text-gray-400 text-[11px]">${formatErgoRankDateLabel(s)}</td>
                 </tr>
             `;
         }).join('');
@@ -10616,6 +11323,9 @@
             openUnsavedChangesModal(() => {
                 selectedTrainerSeason = s;
                 loadTrainerDashboardData(s);
+                if (typeof fetchTeamErgometerRankings === 'function') {
+                    fetchTeamErgometerRankings(false, s);
+                }
             });
             const sel = document.getElementById('trainer-season-selector');
             if (sel) sel.value = previousSeason;
@@ -10623,9 +11333,15 @@
         }
         selectedTrainerSeason = s;
         loadTrainerDashboardData(s);
+        if (typeof fetchTeamErgometerRankings === 'function') {
+            fetchTeamErgometerRankings(false, s);
+        }
     }
 
     function renderTrainerDashboard(data) {
+        const isResumenRoot = Boolean(data && data.es_resumen);
+        window.trainerRootEsResumen = isResumenRoot;
+
         // Season dropdown fill
         const selector = document.getElementById('trainer-season-selector');
         if (selector) {
@@ -10663,9 +11379,26 @@
         document.getElementById('kpi-media-pilar-a').textContent = kpis.media_pilar_a || 0;
         document.getElementById('kpi-total-regatas').textContent = kpis.total_regatas || 0;
         
-        // Rows with alert >= 13
-        const inactiveCount = (data.equipo || []).filter(r => r.alerta_inactividad >= 13).length;
-        document.getElementById('kpi-remeros-sin-peso').textContent = inactiveCount;
+        // Rows with alert >= 13 ("remeros_sin_peso_reciente" KPI)
+        const kpisGridEl = document.getElementById('trainer-kpis-grid');
+        const sinPesoEl = document.getElementById('kpi-remeros-sin-peso');
+        const sinPesoCardEl = document.getElementById('kpi-card-remeros-sin-peso') || (sinPesoEl && sinPesoEl.closest ? sinPesoEl.closest('.glass-card') : null);
+        if (isResumenRoot) {
+            if (sinPesoCardEl) sinPesoCardEl.classList.add('hidden');
+            if (kpisGridEl) {
+                kpisGridEl.classList.remove('lg:grid-cols-5');
+                kpisGridEl.classList.add('lg:grid-cols-4');
+            }
+            if (sinPesoEl) sinPesoEl.textContent = '0';
+        } else {
+            if (sinPesoCardEl) sinPesoCardEl.classList.remove('hidden');
+            if (kpisGridEl) {
+                kpisGridEl.classList.remove('lg:grid-cols-4');
+                kpisGridEl.classList.add('lg:grid-cols-5');
+            }
+            const inactiveCount = (data.equipo || []).filter(r => r.alerta_inactividad >= 13).length;
+            if (sinPesoEl) sinPesoEl.textContent = inactiveCount;
+        }
 
         // Próxima Regata KPI calculation
         const cal = data.calendario || [];
@@ -10689,16 +11422,23 @@
         }
 
         // Populate Blocks
-        renderTrainerRankingTable(data.equipo || []);
+        renderTrainerRankingTable(data.equipo || [], isResumenRoot);
         renderTrainerRacesTable(data.regatas || []);
-        renderTrainerWeightTable(data.equipo || []);
+        renderTrainerWeightTable(data.equipo || [], isResumenRoot);
         renderTrainerAttendanceTable(data.equipo || [], data.calendario || []);
         renderTrainerCalendarRaces(data.calendario || []);
-        renderTrainerEntrenamientos(data.entrenamientos || []);
+        renderTrainerEntrenamientos(data.entrenamientos || [], isResumenRoot);
         renderTrainerSimulator(data.equipo || []);
         renderTrainerAnnouncements(data.avisos || []);
         renderNotices(data.avisos || []);
-        fetchTeamErgometerRankings();
+        const activeTrainerErgoSeason = String(
+            selectedTrainerSeason ||
+            (typeof data.temporada === 'string' && data.temporada) ||
+            (typeof data.temporada === 'number' && String(data.temporada)) ||
+            (data.temporada && typeof data.temporada === 'object' && data.temporada.anio) ||
+            ''
+        ).trim();
+        fetchTeamErgometerRankings(false, activeTrainerErgoSeason || null);
     }
 
     function formatResumenEntrenamientos(resumen) {
@@ -10854,9 +11594,15 @@
         const origVal = (originalCrewMetrics[rowerId] && originalCrewMetrics[rowerId][campo] !== undefined)
             ? originalCrewMetrics[rowerId][campo]
             : 0;
-        const currentVal = isPending ? pendingMetricChanges[pendingKey].valor : origVal;
 
-        const editFn = campo === 'nivel_tecnico' ? `editTechnicalLevel('${rowerId}')` : `editTrainingQuality('${rowerId}')`;
+        if (campo === 'calidad_entrenamiento') {
+            return `
+                <span class="font-mono text-yellow-500 block px-3 py-1.5 rounded bg-yellow-500/5 border border-yellow-500/15">${origVal}</span>
+            `;
+        }
+
+        const currentVal = isPending ? pendingMetricChanges[pendingKey].valor : origVal;
+        const editFn = `editTechnicalLevel('${rowerId}')`;
 
         if (isPending) {
             return `
@@ -10880,7 +11626,8 @@
     }
 
     function openMetricInlineInput(rowerId, campo) {
-        const cellId = campo === 'nivel_tecnico' ? `tech-level-cell-${rowerId}` : `training-quality-cell-${rowerId}`;
+        if (campo !== 'nivel_tecnico') return;
+        const cellId = `tech-level-cell-${rowerId}`;
         const cell = document.getElementById(cellId);
         if (!cell || cell.querySelector('input')) return;
 
@@ -10938,9 +11685,9 @@
         openMetricInlineInput(rowerId, 'nivel_tecnico');
     }
 
-    // Inline edit training quality
-    function editTrainingQuality(rowerId) {
-        openMetricInlineInput(rowerId, 'calidad_entrenamiento');
+    // Read-only: calidad_entrenamiento is calculated automatically
+    function editTrainingQuality() {
+        return;
     }
 
     function cancelPendingMetricChanges() {
@@ -11028,9 +11775,13 @@
     }
 
     // Block 2 Ranking with editable technical level and training quality
-    function renderTrainerRankingTable(crew) {
+    function renderTrainerRankingTable(crew, isResumenRoot) {
         const tbody = document.getElementById('trainer-ranking-table-body');
         if (!tbody) return;
+
+        const isResumen = typeof isResumenRoot === 'boolean'
+            ? isResumenRoot
+            : Boolean(window.trainerRootEsResumen);
 
         currentCrewData = crew || [];
 
@@ -11061,7 +11812,7 @@
             let rowClass = 'hover:bg-white/5';
             const indicatorBar = '<div class="absolute left-0 top-2 bottom-2 w-1 bg-yellow-500 rounded-r shadow-[0_0_8px_rgba(234,179,8,0.5)]"></div>';
             
-            if (r.alerta_inactividad >= 13) {
+            if (!isResumen && r.alerta_inactividad >= 13) {
                 rowClass = 'bg-yellow-950/20 text-yellow-100 hover:bg-yellow-900/10';
             } else if (r.tiene_cuenta === false) {
                 rowClass = 'bg-red-950/15 text-red-100 hover:bg-red-900/10';
@@ -11072,6 +11823,18 @@
 
             const techCellHtml = getMetricCellInnerHtml(rowerId, 'nivel_tecnico');
             const trainCellHtml = getMetricCellInnerHtml(rowerId, 'calidad_entrenamiento');
+
+            const rowIsResumen = (r.es_resumen !== undefined) ? Boolean(r.es_resumen) : isResumen;
+            const notaErgo = (r.nota_ergometro !== null && r.nota_ergometro !== undefined && r.nota_ergometro !== '' && !isNaN(Number(r.nota_ergometro)))
+                ? Number(r.nota_ergometro)
+                : 0;
+            const ratioUltimoTest = parseFloat(r.ratio_ultimo_test);
+            const ergoTooltipAttr = (!rowIsResumen && !isNaN(ratioUltimoTest) && ratioUltimoTest > 0)
+                ? ` title="Último test: ${ratioUltimoTest.toFixed(2)} W/kg"`
+                : '';
+            const ergoCellHtml = notaErgo === 0
+                ? `<span class="font-mono text-xs font-semibold text-amber-400/75 block px-3 py-1.5 rounded bg-amber-500/5 border border-amber-500/15 whitespace-nowrap"${ergoTooltipAttr}>Sin test</span>`
+                : `<span class="font-mono text-yellow-500 block px-3 py-1.5 rounded bg-yellow-500/5 border border-yellow-500/15 whitespace-nowrap"${ergoTooltipAttr}>${notaErgo}/10</span>`;
 
             return `
                 <tr class="${rowClass} transition-colors border-b border-[#222222]">
@@ -11087,6 +11850,9 @@
                     <td class="py-4 px-3 sm:px-4 text-center font-mono text-sm sm:text-base">${r.regatas_remadas || 0}</td>
                     <td id="tech-level-cell-${rowerId}" class="py-4 px-3 sm:px-4 text-center font-extrabold text-sm sm:text-base border-x border-[#222222]">
                         ${techCellHtml}
+                    </td>
+                    <td class="py-4 px-3 sm:px-4 text-center font-extrabold text-sm sm:text-base border-x border-[#222222]">
+                        ${ergoCellHtml}
                     </td>
                     <td id="training-quality-cell-${rowerId}" class="py-4 px-3 sm:px-4 text-center font-extrabold text-sm sm:text-base border-x border-[#222222]">
                         ${trainCellHtml}
@@ -11324,9 +12090,22 @@
     }
 
     // Block 4 Weight Control Table
-    function renderTrainerWeightTable(crew) {
+    function renderTrainerWeightTable(crew, isResumenRoot) {
         const tbody = document.getElementById('trainer-weight-table-body');
         if (!tbody) return;
+
+        const isResumen = typeof isResumenRoot === 'boolean'
+            ? isResumenRoot
+            : Boolean(window.trainerRootEsResumen);
+
+        const inactivityTh = document.getElementById('trainer-weight-th-inactivity');
+        if (inactivityTh) {
+            if (isResumen) {
+                inactivityTh.classList.add('hidden');
+            } else {
+                inactivityTh.classList.remove('hidden');
+            }
+        }
 
         const sorted = [...crew].sort((a, b) => {
             const nameA = (a.nombre || "").trim();
@@ -11337,7 +12116,7 @@
             let rowClass = 'hover:bg-white/5';
             const indicatorBar = '<div class="absolute left-0 top-2 bottom-2 w-1 bg-yellow-500 rounded-r shadow-[0_0_8px_rgba(234,179,8,0.5)]"></div>';
             
-            if (r.alerta_inactividad >= 13) {
+            if (!isResumen && r.alerta_inactividad >= 13) {
                 rowClass = 'bg-yellow-950/20 text-yellow-100 hover:bg-yellow-900/10';
             } else if (r.tiene_cuenta === false) {
                 rowClass = 'bg-red-950/15 text-red-100 hover:bg-red-900/10';
@@ -11352,40 +12131,46 @@
             const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
             const resumenHtml = resumenStr ? `<div class="text-[11px] text-gray-400 font-mono font-normal mt-0.5">${resumenStr}</div>` : '';
 
-            // Ergometer indicator
+            // Ergometer indicator (hidden when root es_resumen is true)
             let ergoIndicatorHtml = '';
-            if (r.ultimo_ergometro_dias === null || r.ultimo_ergometro_dias === undefined) {
-                ergoIndicatorHtml = `<div class="text-[11px] text-gray-500 font-mono mt-0.5" data-text-es="Sin ergómetro" data-text-eu="Ergometrorik gabe">${currentLang === 'eu' ? 'Ergometrorik gabe' : 'Sin ergómetro'}</div>`;
-            } else {
-                const ergoDias = Number(r.ultimo_ergometro_dias);
-                const isGreen = ergoDias <= 7;
-                const ergoColorClass = isGreen ? 'text-emerald-400' : 'text-amber-400';
-                
-                let fechaErgoMadrid = '';
-                if (r.ultimo_ergometro_fecha) {
-                    try {
-                        const d = new Date(r.ultimo_ergometro_fecha);
-                        if (!isNaN(d.getTime())) {
-                            fechaErgoMadrid = d.toLocaleDateString('es-ES', {
-                                timeZone: 'Europe/Madrid',
-                                day: '2-digit',
-                                month: '2-digit',
-                                year: 'numeric'
-                            });
-                        }
-                    } catch (e) {}
+            if (!isResumen) {
+                if (r.ultimo_ergometro_dias === null || r.ultimo_ergometro_dias === undefined) {
+                    ergoIndicatorHtml = `<div class="text-[11px] text-gray-500 font-mono mt-0.5" data-text-es="Sin ergómetro" data-text-eu="Ergometrorik gabe">${currentLang === 'eu' ? 'Ergometrorik gabe' : 'Sin ergómetro'}</div>`;
+                } else {
+                    const ergoDias = Number(r.ultimo_ergometro_dias);
+                    const isGreen = ergoDias <= 7;
+                    const ergoColorClass = isGreen ? 'text-emerald-400' : 'text-amber-400';
+                    
+                    let fechaErgoMadrid = '';
+                    if (r.ultimo_ergometro_fecha) {
+                        try {
+                            const d = new Date(r.ultimo_ergometro_fecha);
+                            if (!isNaN(d.getTime())) {
+                                fechaErgoMadrid = d.toLocaleDateString('es-ES', {
+                                    timeZone: 'Europe/Madrid',
+                                    day: '2-digit',
+                                    month: '2-digit',
+                                    year: 'numeric'
+                                });
+                            }
+                        } catch (e) {}
+                    }
+
+                    const diasLabelEs = ergoDias === 1 ? 'hace 1 día' : `hace ${ergoDias} días`;
+                    const diasLabelEu = ergoDias === 1 ? 'duela egun 1' : `duela ${ergoDias} egun`;
+
+                    ergoIndicatorHtml = `
+                        <div class="text-[11px] ${ergoColorClass} font-mono mt-0.5 flex items-center justify-center gap-1" title="${fechaErgoMadrid ? `Ergómetro: ${fechaErgoMadrid}` : ''}">
+                            <span data-text-es="Ergómetro: ${diasLabelEs}" data-text-eu="Ergometroa: ${diasLabelEu}">${currentLang === 'eu' ? `Ergometroa: ${diasLabelEu}` : `Ergómetro: ${diasLabelEs}`}</span>
+                            ${fechaErgoMadrid ? `<span class="text-[10px] opacity-75 font-normal">(${fechaErgoMadrid})</span>` : ''}
+                        </div>
+                    `;
                 }
-
-                const diasLabelEs = ergoDias === 1 ? 'hace 1 día' : `hace ${ergoDias} días`;
-                const diasLabelEu = ergoDias === 1 ? 'duela egun 1' : `duela ${ergoDias} egun`;
-
-                ergoIndicatorHtml = `
-                    <div class="text-[11px] ${ergoColorClass} font-mono mt-0.5 flex items-center justify-center gap-1" title="${fechaErgoMadrid ? `Ergómetro: ${fechaErgoMadrid}` : ''}">
-                        <span data-text-es="Ergómetro: ${diasLabelEs}" data-text-eu="Ergometroa: ${diasLabelEu}">${currentLang === 'eu' ? `Ergometroa: ${diasLabelEu}` : `Ergómetro: ${diasLabelEs}`}</span>
-                        ${fechaErgoMadrid ? `<span class="text-[10px] opacity-75 font-normal">(${fechaErgoMadrid})</span>` : ''}
-                    </div>
-                `;
             }
+
+            const inactivityCellHtml = isResumen
+                ? ''
+                : `<td class="py-4 px-3 sm:px-4 text-center font-bold text-yellow-500 font-mono text-sm sm:text-base">${alertText}</td>`;
 
             return `
                 <tr class="${rowClass} transition-colors border-b border-[#222222]">
@@ -11402,7 +12187,7 @@
                         ${ergoIndicatorHtml}
                     </td>
                     <td class="py-4 px-3 sm:px-4 text-center text-gray-300 font-mono text-sm sm:text-base">${lastDate}</td>
-                    <td class="py-4 px-3 sm:px-4 text-center font-bold text-yellow-500 font-mono text-sm sm:text-base">${alertText}</td>
+                    ${inactivityCellHtml}
                     <td class="py-4 px-3 sm:px-4 text-right">
                         <div class="flex items-center justify-end gap-2 flex-wrap">
                             <button onclick="openRowerWeightChartModal('${plantillaId}', '${r.nombre.replace(/'/g, "\\'")}', '${r.foto_url}')" class="bg-yellow-500/10 hover:bg-yellow-500 text-yellow-500 hover:text-black border border-yellow-500/20 px-3 py-1.5 rounded text-xs tracking-wider uppercase inline-flex items-center gap-1.5 transition-all duration-200 font-bold cursor-pointer" title="Ver pesos">
