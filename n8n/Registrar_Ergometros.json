@@ -1,0 +1,1473 @@
+{
+  "name": "Registrar_Ergometros",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "registrar-ergometro",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1680,
+        240
+      ],
+      "id": "168b0917-e861-472a-9978-6956468a5904",
+      "name": "Webhook",
+      "webhookId": "a455735e-0ccd-4e44-9b5f-d7a6bf80d14c"
+    },
+    {
+      "parameters": {
+        "jsCode": "function parseTiempoASegundos(valor) {\n  if (valor === undefined || valor === null || valor === '') return NaN;\n  if (typeof valor === 'number') return valor;\n  const str = valor.toString().trim();\n  if (/^\\d+$/.test(str)) return Number(str);\n  const partes = str.split(':').map(Number);\n  if (partes.some(isNaN)) return NaN;\n  if (partes.length === 2) return partes[0] * 60 + partes[1];\n  if (partes.length === 3) return partes[0] * 3600 + partes[1] * 60 + partes[2];\n  return NaN;\n}\n\nconst body = $('Webhook').first().json.body || $('Webhook').first().json;\n\n\nconst rawFecha = (body.fecha || '').toString().trim();\nconst fechaNormalizada = rawFecha.replace(' ', 'T');\nconst dt = fechaNormalizada\n  ? DateTime.fromISO(fechaNormalizada, { zone: 'Europe/Madrid' })\n  : null;\nconst fecha = (dt && dt.isValid) ? dt.toUTC().toISO() : '';\nconst fechaSoloDia = (dt && dt.isValid) ? dt.toISODate() : '';\n\nconst idUnico = (body.id_unico || '').toString().trim();\nconst intervalos = Array.isArray(body.intervalos) ? body.intervalos : [];\nconst usaIntervalos = intervalos.length > 0;\n\nconst tiposPruebaValidos = ['Entrenamiento', 'Test'];\nconst tipoPrueba = (body.tipo_prueba || 'Entrenamiento').toString().trim();\n\nconst tiposBancoValidos = ['Fijo', 'Movil'];\nconst tipoBanco = (body.tipo_banco || 'Fijo').toString().trim();\n\nlet tiempo_total, metros_totales, watts_medios, paladas_medias, datosValidos;\n\nif (usaIntervalos) {\n  datosValidos = intervalos.length <= 10 &&\n    intervalos.every(i =>\n      Number.isFinite(parseTiempoASegundos(i.tiempo)) &&\n      Number.isFinite(Number(i.metros)) &&\n      Number.isFinite(Number(i.watts)) &&\n      Number.isFinite(Number(i.paladas))\n    );\n\n  tiempo_total = intervalos.reduce((sum, i) => sum + parseTiempoASegundos(i.tiempo), 0);\n  metros_totales = intervalos.reduce((sum, i) => sum + Number(i.metros || 0), 0);\n  watts_medios = tiempo_total > 0\n  ? intervalos.reduce((sum, i) => sum + Number(i.watts || 0) * parseTiempoASegundos(i.tiempo), 0) / tiempo_total\n  : 0;\npaladas_medias = tiempo_total > 0\n  ? intervalos.reduce((sum, i) => sum + Number(i.paladas || 0) * parseTiempoASegundos(i.tiempo), 0) / tiempo_total\n  : 0;\n} else {\n  tiempo_total = parseTiempoASegundos(body.tiempo_total);\n  metros_totales = Number(body.metros_totales);\n  watts_medios = Number(body.watts_medios);\n  paladas_medias = Number(body.paladas_medias);\n\n  datosValidos = Number.isFinite(tiempo_total) &&\n    Number.isFinite(metros_totales) &&\n    Number.isFinite(watts_medios) &&\n    Number.isFinite(paladas_medias);\n}\n\nconst valido = !!(\n  fecha && idUnico && datosValidos &&\n  tiposPruebaValidos.includes(tipoPrueba) &&\n  tiposBancoValidos.includes(tipoBanco)\n);\n\nconst intervalosFlat = {};\nfor (let i = 0; i < 10; i++) {\n  const n = i + 1;\n  const iv = usaIntervalos ? (intervalos[i] || {}) : {};\n  intervalosFlat[`intervalo_${n}_tiempo`] = iv.tiempo !== undefined ? parseTiempoASegundos(iv.tiempo) : null;\n  intervalosFlat[`intervalo_${n}_metros`] = iv.metros !== undefined ? Number(iv.metros) : null;\n  intervalosFlat[`intervalo_${n}_watts`] = iv.watts !== undefined ? Number(iv.watts) : null;\n  intervalosFlat[`intervalo_${n}_paladas`] = iv.paladas !== undefined ? Number(iv.paladas) : null;\n}\n\nconst filtroPesoFormula = `AND(SEARCH(\"|${idUnico}|\", \"|\"&ARRAYJOIN({Remero_Temporada}, \"|\")&\"|\") > 0, DATETIME_FORMAT({Fecha}, 'YYYY-MM-DD') <= \"${fechaSoloDia}\", {Peso} > 0)`;\n\nreturn [{\n  json: {\n    valido, fecha, fechaSoloDia, idUnico, filtroPesoFormula, tipoPrueba, tipoBanco,\n    tiempo_total,\n    metros_totales,\n    watts_medios: Math.round(watts_medios * 10) / 10,\n    paladas_medias: Math.round(paladas_medias * 10) / 10,\n    ...intervalosFlat\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1056,
+        112
+      ],
+      "id": "797e6a97-cab7-4e7c-838b-8cd2cb01c371",
+      "name": "Code_Valida_Ergometro"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dc307eff-da65-4fe9-b27d-7f6c1a2a8918",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -784,
+        112
+      ],
+      "id": "af5119da-aa77-4e48-b9b9-96dc3d3e3588",
+      "name": "IF_Datos_Validos"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "={ID_Unico}=\"{{ $json.idUnico }}\"",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -544,
+        -16
+      ],
+      "id": "d0f3a61b-7ddb-40d2-a51c-82348ca23962",
+      "name": "Busca_Plantilla",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblmuir3gXdfXuxaY",
+          "mode": "list",
+          "cachedResultName": "Historial_Pesos",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblmuir3gXdfXuxaY"
+        },
+        "filterByFormula": "={{ $('Code_Valida_Ergometro').item.json.filtroPesoFormula }}",
+        "returnAll": false,
+        "limit": 1,
+        "options": {},
+        "sort": {
+          "property": [
+            {
+              "field": "Fecha",
+              "direction": "desc"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        -128
+      ],
+      "id": "b0e6fc8e-b9e6-4a36-8aae-cdfbef6f9b83",
+      "name": "Busca_Peso_Vigente",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const datos = $('Code_Valida_Ergometro').first().json;\nconst pesoItems = $input.all().filter(x => x.json.id);\n\nif (pesoItems.length === 0) {\n  return [{ json: { ...datos, peso_encontrado: false } }];\n}\n\nconst pesoUsado = pesoItems[0].json.fields.Peso;\n\nreturn [{\n  json: {\n    ...datos,\n    peso_encontrado: true,\n    peso_usado: pesoUsado\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        -128
+      ],
+      "id": "65505a5c-e8af-40bc-86a7-76fe7f7a7d13",
+      "name": "Code_Calcula_Ratio"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7c7b4f29-e6cc-4aa7-a9b2-d446f56578a5",
+              "leftValue": "={{ $json.peso_encontrado }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        864,
+        -128
+      ],
+      "id": "e107a97a-fa72-4159-9ed3-3169fb1e1f0a",
+      "name": "IF_Peso_Encontrado"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblkolRcscPWoTmmd",
+          "mode": "list",
+          "cachedResultName": "Resultados_Ergometro",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblkolRcscPWoTmmd"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Remero_Temporada": "={{ [$('Busca_Plantilla').first().json.id] }}",
+            "Fecha": "={{ $json.fecha }}",
+            "Tiempo_Total": "={{ $json.tiempo_total }}",
+            "Metros_Totales": "={{ $json.metros_totales }}",
+            "Paladas_Medias": "={{ $json.paladas_medias }}",
+            "Intervalo_1_Metros": "={{ $json.intervalo_1_metros }}",
+            "Intervalo_1_Paladas": "={{ $json.intervalo_1_paladas }}",
+            "Intervalo_3_Metros": "={{ $json.intervalo_3_metros }}",
+            "Intervalo_3_Watts": "={{ $json.intervalo_3_watts }}",
+            "Intervalo_3_Tiempo": "={{ $json.intervalo_3_tiempo }}",
+            "Intervalo_2_Paladas": "={{ $json.intervalo_2_paladas }}",
+            "Intervalo_2_Watts": "={{ $json.intervalo_2_watts }}",
+            "Intervalo_2_Metros": "={{ $json.intervalo_2_metros }}",
+            "Intervalo_2_Tiempo": "={{ $json.intervalo_2_tiempo }}",
+            "Intervalo_10_Paladas": "={{ $json.intervalo_10_paladas }}",
+            "Intervalo_10_Metros": "={{ $json.intervalo_10_metros }}",
+            "Intervalo_10_Watts": "={{ $json.intervalo_10_watts }}",
+            "Intervalo_10_Tiempo": "={{ $json.intervalo_10_tiempo }}",
+            "Intervalo_9_Paladas": "={{ $json.intervalo_9_paladas }}",
+            "Intervalo_9_Metros": "={{ $json.intervalo_9_metros }}",
+            "Intervalo_9_Watts": "={{ $json.intervalo_9_watts }}",
+            "Intervalo_9_Tiempo": "={{ $json.intervalo_9_tiempo }}",
+            "Intervalo_8_Paladas": "={{ $json.intervalo_8_paladas }}",
+            "Intervalo_8_Metros": "={{ $json.intervalo_8_metros }}",
+            "Intervalo_8_Watts": "={{ $json.intervalo_8_watts }}",
+            "Intervalo_8_Tiempo": "={{ $json.intervalo_8_tiempo }}",
+            "Intervalo_7_Paladas": "={{ $json.intervalo_7_paladas }}",
+            "Intervalo_7_Metros": "={{ $json.intervalo_7_metros }}",
+            "Intervalo_7_Watts": "={{ $json.intervalo_7_watts }}",
+            "Intervalo_7_Tiempo": "={{ $json.intervalo_7_tiempo }}",
+            "Intervalo_6_Paladas": "={{ $json.intervalo_6_paladas }}",
+            "Intervalo_6_Metros": "={{ $json.intervalo_6_metros }}",
+            "Intervalo_6_Watts": "={{ $json.intervalo_6_watts }}",
+            "Intervalo_6_Tiempo": "={{ $json.intervalo_6_tiempo }}",
+            "Intervalo_5_Paladas": "={{ $json.intervalo_5_paladas }}",
+            "Intervalo_5_Metros": "={{ $json.intervalo_5_metros }}",
+            "Intervalo_5_Watts": "={{ $json.intervalo_5_watts }}",
+            "Intervalo_5_Tiempo": "={{ $json.intervalo_5_tiempo }}",
+            "Intervalo_4_Paladas": "={{ $json.intervalo_4_paladas }}",
+            "Intervalo_4_Metros": "={{ $json.intervalo_4_metros }}",
+            "Intervalo_4_Watts": "={{ $json.intervalo_4_watts }}",
+            "Intervalo_4_Tiempo": "={{ $json.intervalo_4_tiempo }}",
+            "Intervalo_3_Paladas": "={{ $json.intervalo_3_paladas }}",
+            "Intervalo_1_Tiempo": "={{ $json.intervalo_1_tiempo }}",
+            "Peso_Usado": "={{ $json.peso_usado }}",
+            "Watts_Medios": "={{ $json.watts_medios }}",
+            "Intervalo_1_Watts": "={{ $json.intervalo_1_watts }}",
+            "Tipo_Prueba": "={{ $json.tipoPrueba }}",
+            "Tipo_Banco": "={{ $json.tipoBanco }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID_Resultado",
+              "displayName": "ID_Resultado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Remero_Temporada",
+              "displayName": "Remero_Temporada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Sexo",
+              "displayName": "Sexo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Nombre_Remero",
+              "displayName": "Nombre_Remero",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Tipo_Prueba",
+              "displayName": "Tipo_Prueba",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Entrenamiento",
+                  "value": "Entrenamiento"
+                },
+                {
+                  "name": "Test",
+                  "value": "Test"
+                },
+                {
+                  "name": "Prueba",
+                  "value": "Prueba"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tipo_Banco",
+              "displayName": "Tipo_Banco",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Fijo",
+                  "value": "Fijo"
+                },
+                {
+                  "name": "Movil",
+                  "value": "Movil"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tiempo_Total",
+              "displayName": "Tiempo_Total",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Metros_Totales",
+              "displayName": "Metros_Totales",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Watts_Medios",
+              "displayName": "Watts_Medios",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Paladas_Medias",
+              "displayName": "Paladas_Medias",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Peso_Usado",
+              "displayName": "Peso_Usado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Ratio_Potencia_Peso",
+              "displayName": "Ratio_Potencia_Peso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Intervalo_1_Tiempo",
+              "displayName": "Intervalo_1_Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_1_Metros",
+              "displayName": "Intervalo_1_Metros",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_1_Watts",
+              "displayName": "Intervalo_1_Watts",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_1_Paladas",
+              "displayName": "Intervalo_1_Paladas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_1_Ratio",
+              "displayName": "Intervalo_1_Ratio",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Intervalo_2_Tiempo",
+              "displayName": "Intervalo_2_Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_2_Metros",
+              "displayName": "Intervalo_2_Metros",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_2_Watts",
+              "displayName": "Intervalo_2_Watts",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_2_Paladas",
+              "displayName": "Intervalo_2_Paladas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_2_Ratio",
+              "displayName": "Intervalo_2_Ratio",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Intervalo_3_Tiempo",
+              "displayName": "Intervalo_3_Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_3_Watts",
+              "displayName": "Intervalo_3_Watts",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_3_Metros",
+              "displayName": "Intervalo_3_Metros",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_3_Paladas",
+              "displayName": "Intervalo_3_Paladas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_3_Ratio",
+              "displayName": "Intervalo_3_Ratio",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Intervalo_4_Tiempo",
+              "displayName": "Intervalo_4_Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_4_Watts",
+              "displayName": "Intervalo_4_Watts",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_4_Metros",
+              "displayName": "Intervalo_4_Metros",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_4_Paladas",
+              "displayName": "Intervalo_4_Paladas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_4_Ratio",
+              "displayName": "Intervalo_4_Ratio",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Intervalo_5_Tiempo",
+              "displayName": "Intervalo_5_Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_5_Watts",
+              "displayName": "Intervalo_5_Watts",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_5_Metros",
+              "displayName": "Intervalo_5_Metros",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_5_Paladas",
+              "displayName": "Intervalo_5_Paladas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_5_Ratio",
+              "displayName": "Intervalo_5_Ratio",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Intervalo_6_Tiempo",
+              "displayName": "Intervalo_6_Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_6_Watts",
+              "displayName": "Intervalo_6_Watts",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_6_Metros",
+              "displayName": "Intervalo_6_Metros",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_6_Paladas",
+              "displayName": "Intervalo_6_Paladas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_6_Ratio",
+              "displayName": "Intervalo_6_Ratio",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Intervalo_7_Tiempo",
+              "displayName": "Intervalo_7_Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_7_Watts",
+              "displayName": "Intervalo_7_Watts",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_7_Metros",
+              "displayName": "Intervalo_7_Metros",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_7_Paladas",
+              "displayName": "Intervalo_7_Paladas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_7_Ratio",
+              "displayName": "Intervalo_7_Ratio",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Intervalo_8_Tiempo",
+              "displayName": "Intervalo_8_Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_8_Watts",
+              "displayName": "Intervalo_8_Watts",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_8_Metros",
+              "displayName": "Intervalo_8_Metros",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_8_Paladas",
+              "displayName": "Intervalo_8_Paladas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_8_Ratio",
+              "displayName": "Intervalo_8_Ratio",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Intervalo_9_Tiempo",
+              "displayName": "Intervalo_9_Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_9_Watts",
+              "displayName": "Intervalo_9_Watts",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_9_Metros",
+              "displayName": "Intervalo_9_Metros",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_9_Paladas",
+              "displayName": "Intervalo_9_Paladas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_9_Ratio",
+              "displayName": "Intervalo_9_Ratio",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Intervalo_10_Tiempo",
+              "displayName": "Intervalo_10_Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_10_Watts",
+              "displayName": "Intervalo_10_Watts",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_10_Metros",
+              "displayName": "Intervalo_10_Metros",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_10_Paladas",
+              "displayName": "Intervalo_10_Paladas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intervalo_10_Ratio",
+              "displayName": "Intervalo_10_Ratio",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1088,
+        -224
+      ],
+      "id": "eab0fbc3-e27b-4d4b-9acc-098de257eca7",
+      "name": "Crea_Resultado_Ergometro",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"ok\", \"code\": \"ERGOMETRO_REGISTRADO\", \"resultado_id\": \"{{ $json.id }}\" }",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1392,
+        -224
+      ],
+      "id": "fad79d20-556c-4e64-b65c-b7f699b8b915",
+      "name": "Respond_OK"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"DATOS_INVALIDOS\" }",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -496,
+        320
+      ],
+      "id": "ef3fde0e-0bba-4b63-94fb-84c8771a35e0",
+      "name": "Respond_Error_Validacion"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e66b22f5-6cb9-4756-853c-7dedc099cb9a",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        80,
+        16
+      ],
+      "id": "426a7f49-8185-48de-bf91-25ebf7c7a674",
+      "name": "IF_Plantilla_Existe"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "  { \"status\": \"error\", \"code\": \"PLANTILLA_NO_ENCONTRADA\" }",
+        "options": {
+          "responseCode": 404,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        416,
+        176
+      ],
+      "id": "979c918b-ba5f-4248-9465-b2ee2c5bce47",
+      "name": "Respond_Error_Plantilla1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "  { \"status\": \"error\", \"code\": \"PESO_NO_REGISTRADO\" }",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1104,
+        144
+      ],
+      "id": "cbf1bd72-a6be-452e-a1ae-4f5c9d4984cf",
+      "name": "Respond_Error_Peso"
+    },
+    {
+      "parameters": {
+        "content": "## FORMATOS\nPodremos introducir los tiempos en segundos, minutos. Solo totales, o parciales y el sistema calculara los totales.",
+        "height": 80,
+        "width": 784
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -736,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "f4eea77f-eb0a-4a8f-831d-91c710450c7a",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Webhook').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -1376,
+        240
+      ],
+      "id": "a5abb018-883c-4203-83b3-aaea57c4e972",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: \"error\", code: \"NO_AUTORIZADO\" }) }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -992,
+        400
+      ],
+      "id": "ea8bb094-8366-4caa-b05f-d9328efa0409",
+      "name": "Respond_401"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a7920e58-5e1d-456a-8964-0bb7a4bf3b3b",
+              "leftValue": "={{ (() => {\n  const t = $('JWT_Verifica').first().json;\n  const p = t.payload ?? t;\n  if (!$json.id) return true;\n  return !!p.rid && p.rid === $json.fields?.Remero?.[0];\n})() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -272,
+        64
+      ],
+      "id": "05917928-a609-47e1-b74d-54fb2560f05b",
+      "name": "IF_Es_Dueno"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_PERMITIDO\" }",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        272
+      ],
+      "id": "ddc5656c-28dd-45e7-8641-3dad9c4fec30",
+      "name": "Respond_403"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "JWT_Verifica",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Valida_Ergometro": {
+      "main": [
+        [
+          {
+            "node": "IF_Datos_Validos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Datos_Validos": {
+      "main": [
+        [
+          {
+            "node": "Busca_Plantilla",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_Error_Validacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Plantilla": {
+      "main": [
+        [
+          {
+            "node": "IF_Es_Dueno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Peso_Vigente": {
+      "main": [
+        [
+          {
+            "node": "Code_Calcula_Ratio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Calcula_Ratio": {
+      "main": [
+        [
+          {
+            "node": "IF_Peso_Encontrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Peso_Encontrado": {
+      "main": [
+        [
+          {
+            "node": "Crea_Resultado_Ergometro",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_Error_Peso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crea_Resultado_Ergometro": {
+      "main": [
+        [
+          {
+            "node": "Respond_OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Plantilla_Existe": {
+      "main": [
+        [
+          {
+            "node": "Busca_Peso_Vigente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_Error_Plantilla1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "Code_Valida_Ergometro",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Es_Dueno": {
+      "main": [
+        [
+          {
+            "node": "IF_Plantilla_Existe",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "f3ed951c-f52e-4337-a3fd-da365629ae42",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "I5sQu6FZbBC73Rse",
+  "tags": []
+}

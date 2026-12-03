@@ -1,0 +1,477 @@
+{
+  "name": "Consulta_Ergometro_Remero",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consulta-ergometro-remero",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1296,
+        192
+      ],
+      "id": "a2cd9626-922a-4681-be20-e3653d64c9ec",
+      "name": "Webhook",
+      "webhookId": "494a2dbf-7698-497d-89ea-3addec4d53d6"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3cd7eeda-ae32-4cda-aaef-dbd8139d9ccd",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -160,
+        -96
+      ],
+      "id": "43f1399c-18b1-4fdb-bab8-e7ea3462d410",
+      "name": "IF_Plantilla_Existe"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblkolRcscPWoTmmd",
+          "mode": "list",
+          "cachedResultName": "Resultados_Ergometro",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblkolRcscPWoTmmd"
+        },
+        "filterByFormula": "=SEARCH('{{ $json.fields.ID_Unico }}', ARRAYJOIN({Remero_Temporada})) > 0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        -272
+      ],
+      "id": "00c24aed-d1dd-4060-bc7c-076693cc7f6c",
+      "name": "Busca_Resultados_Ergometro",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "=RECORD_ID()=\"{{ $('Webhook').first().json.body.plantilla_id }}\"",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -384,
+        -96
+      ],
+      "id": "a3352bad-fa8d-4c18-aa41-ba9c0b86d093",
+      "name": "Busca_Plantilla",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const plantilla = $('Busca_Plantilla').first().json;\nconst plantillaId = plantilla.id;\nconst f0 = plantilla.fields || {};\n\n// Sexo es un lookup en Plantilla_Temporadas: llega como lista ([\"Hombre\"]); se toma el primer valor\nconst sexoCampo = f0.Sexo;\nconst sexo = Array.isArray(sexoCampo) ? (sexoCampo[0] || null) : (sexoCampo || null);\n\nconst cerrada = f0.Estado_Temporada === 'Cerrado' && !!f0.Res_Fecha_Generacion;\n\nlet historialErgometro;\n\nif (cerrada) {\n  // Temporada cerrada: cada grupo mensual de Res_Ergo_Mensual se convierte en un punto con la forma de una sesión\n  let grupos = [];\n  try { grupos = JSON.parse(f0.Res_Ergo_Mensual || '[]'); } catch (e) { grupos = []; }\n  if (!Array.isArray(grupos)) grupos = [];\n\n  historialErgometro = grupos.map(g => {\n    const mes = String(g.mes || '');\n    const fecha = /^\\d{4}-\\d{2}$/.test(mes) ? `${mes}-01` : mes;\n    const n = g.sesiones || 0;\n    return {\n      id: `res-${mes}-${g.tipo_prueba}-${g.tipo_banco}-${g.duracion_s}`,\n      es_resumen: true,\n      sesiones: n,\n      mes,\n      fecha,\n      tipo_prueba: g.tipo_prueba || 'Entrenamiento',\n      tipo_banco: g.tipo_banco || 'Fijo',\n      tiempo_total: g.duracion_s || 0,\n      metros_totales: n > 0 ? Math.round((g.metros || 0) / n) : 0,\n      watts_medios: g.watts_medios || 0,\n      paladas_medias: g.paladas_medias || 0,\n      peso_usado: g.peso_medio ?? 0,\n      ratio_potencia_peso: g.ratio_medio ?? null,\n      mejor_ratio: g.mejor_ratio ?? null,\n      mejor_watts: g.mejor_watts ?? null,\n      mejor_metros: g.mejor_metros ?? null,\n      intervalos: []\n    };\n  }).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));\n} else {\n  // Temporada abierta (o cerrada sin resumen): sesiones en bruto, como hasta ahora\n  const resultados = $input.all().filter(r =>\n    r.json.id && r.json.fields?.Remero_Temporada?.[0] === plantillaId\n  );\n  historialErgometro = resultados.map(r => {\n    const f = r.json.fields;\n    const intervalos = [];\n    for (let i = 1; i <= 10; i++) {\n      if (f[`Intervalo_${i}_Tiempo`] != null) {\n        intervalos.push({\n          numero: i,\n          tiempo: f[`Intervalo_${i}_Tiempo`],\n          metros: f[`Intervalo_${i}_Metros`],\n          watts: f[`Intervalo_${i}_Watts`],\n          paladas: f[`Intervalo_${i}_Paladas`],\n          ratio_potencia_peso: f[`Intervalo_${i}_Ratio`] ?? null\n        });\n      }\n    }\n    return {\n      id: r.json.id,\n      es_resumen: false,\n      fecha: f.Fecha || '',\n      tipo_prueba: f.Tipo_Prueba || 'Entrenamiento',\n      tipo_banco: f.Tipo_Banco || 'Fijo',\n      tiempo_total: f.Tiempo_Total || 0,\n      metros_totales: f.Metros_Totales || 0,\n      watts_medios: f.Watts_Medios || 0,\n      paladas_medias: f.Paladas_Medias || 0,\n      peso_usado: f.Peso_Usado || 0,\n      ratio_potencia_peso: f.Ratio_Potencia_Peso ?? null,\n      intervalos\n    };\n  }).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));\n}\n\nreturn [{ json: { status: 'ok', sexo, es_resumen: cerrada, historial_ergometro: historialErgometro } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        -272
+      ],
+      "id": "ad37c849-f3fa-40b7-87a3-78390b56c131",
+      "name": "Code_Construye_Respuesta"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        544,
+        -272
+      ],
+      "id": "578b1c67-92fa-4936-ab0c-3ca1166f0445",
+      "name": "Respond_OK"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": " { \"status\": \"error\", \"code\": \"PLANTILLA_NO_ENCONTRADA\" }",
+        "options": {
+          "responseCode": 404,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        96,
+        64
+      ],
+      "id": "8eb58ff3-b84c-4572-89d1-8c4e2e80b938",
+      "name": "Respond_Error_Plantilla"
+    },
+    {
+      "parameters": {
+        "content": "## Consulta de Ergometros\nSe ejecuta cuando el entrenado hace click en los ergometros de un remero",
+        "height": 96,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -560,
+        -368
+      ],
+      "typeVersion": 1,
+      "id": "32874936-b6ca-4866-924d-4b256963ae5e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Webhook').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        192
+      ],
+      "id": "d897ec9a-f37e-4baa-be16-08daf8cd7f5a",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "30529429-9f1d-4abf-9839-0404892567ba",
+              "leftValue": "={{ ['Admin', 'Entrenador'].includes($json.payload?.rol ?? $json.rol) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -832,
+        144
+      ],
+      "id": "29ed956a-736a-44a9-9af5-dc5fa8210ead",
+      "name": "IF_Rol_Permitido"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_AUTORIZADO\" }",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -816,
+        400
+      ],
+      "id": "23afc64f-cb6a-420d-aa56-f2d2827dcfdc",
+      "name": "Respond_401"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_PERMITIDO\" }",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -464,
+        160
+      ],
+      "id": "3fb0e0c4-4dec-4a8a-9a19-042507df3f67",
+      "name": "Respond_403"
+    },
+    {
+      "parameters": {
+        "jsCode": "const plantilla = $('Busca_Plantilla').first().json;\nconst plantillaId = plantilla.id;\n\n// Sexo es un lookup en Plantilla_Temporadas: llega como lista ([\"Hombre\"]); se toma el primer valor\nconst sexoCampo = plantilla.fields?.Sexo;\nconst sexo = Array.isArray(sexoCampo) ? (sexoCampo[0] || null) : (sexoCampo || null);\n\nconst resultados = $input.all().filter(r =>\n  r.json.id && r.json.fields?.Remero_Temporada?.[0] === plantillaId\n);\nconst historialErgometro = resultados.map(r => {\n  const f = r.json.fields;\n  const intervalos = [];\n  for (let i = 1; i <= 10; i++) {\n    if (f[`Intervalo_${i}_Tiempo`] != null) {\n      intervalos.push({\n        numero: i,\n        tiempo: f[`Intervalo_${i}_Tiempo`],\n        metros: f[`Intervalo_${i}_Metros`],\n        watts: f[`Intervalo_${i}_Watts`],\n        paladas: f[`Intervalo_${i}_Paladas`],\n        ratio_potencia_peso: f[`Intervalo_${i}_Ratio`] ?? null\n      });\n    }\n  }\n  return {\n    id: r.json.id,\n    fecha: f.Fecha || '',\n    tipo_prueba: f.Tipo_Prueba || 'Entrenamiento',\n    tipo_banco: f.Tipo_Banco || 'Fijo',\n    tiempo_total: f.Tiempo_Total || 0,\n    metros_totales: f.Metros_Totales || 0,\n    watts_medios: f.Watts_Medios || 0,\n    paladas_medias: f.Paladas_Medias || 0,\n    peso_usado: f.Peso_Usado || 0,\n    ratio_potencia_peso: f.Ratio_Potencia_Peso ?? null,\n    intervalos\n  };\n}).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));\n\nreturn [{ json: { status: 'ok', sexo, historial_ergometro: historialErgometro } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        -32
+      ],
+      "id": "836569da-8708-408c-887f-7a5dd9dc7f92",
+      "name": "Code_Construye_Respuesta1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "JWT_Verifica",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Plantilla_Existe": {
+      "main": [
+        [
+          {
+            "node": "Busca_Resultados_Ergometro",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_Error_Plantilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Plantilla": {
+      "main": [
+        [
+          {
+            "node": "IF_Plantilla_Existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Resultados_Ergometro": {
+      "main": [
+        [
+          {
+            "node": "Code_Construye_Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Construye_Respuesta": {
+      "main": [
+        [
+          {
+            "node": "Respond_OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "IF_Rol_Permitido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Rol_Permitido": {
+      "main": [
+        [
+          {
+            "node": "Busca_Plantilla",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "c32d3c87-eab3-4011-855f-aae43e5333f4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "WzSFOzIOxc3cC7vm",
+  "tags": []
+}

@@ -11,8 +11,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -560,
-        -48
+        -1136,
+        208
       ],
       "id": "300f59de-5bb8-46ba-9b34-6cbe9d65b970",
       "name": "Webhook",
@@ -34,7 +34,7 @@
           "cachedResultName": "Usuarios",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblUmt0HlflqGe4US"
         },
-        "id": "={{ $json.body.usuario_id }}",
+        "id": "={{ $('Webhook').first().json.body.usuario_id }}",
         "options": {}
       },
       "type": "n8n-nodes-base.airtable",
@@ -384,6 +384,128 @@
       "typeVersion": 1,
       "id": "fc610f93-c81f-4647-8c6b-f32dbf641adf",
       "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Webhook').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        208
+      ],
+      "id": "3092e360-c832-4e86-a48f-482bb6e9514d",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "30529429-9f1d-4abf-9839-0404892567ba",
+              "leftValue": "={{ ['Admin'].includes($json.payload?.rol ?? $json.rol) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -624,
+        -16
+      ],
+      "id": "1a216d15-ad72-4040-9099-e5ecea44f38e",
+      "name": "IF_Rol_Permitido"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_AUTORIZADO\" }",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -576,
+        320
+      ],
+      "id": "8724ad50-734a-4263-9ffe-7d5be1e110e8",
+      "name": "Respond_401"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_PERMITIDO\" }",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -336,
+        208
+      ],
+      "id": "e2992089-85db-4916-afbf-c731059a09c8",
+      "name": "Respond_403"
     }
   ],
   "pinData": {},
@@ -392,7 +514,7 @@
       "main": [
         [
           {
-            "node": "Busca_Usuario",
+            "node": "JWT_Verifica",
             "type": "main",
             "index": 0
           }
@@ -438,15 +560,54 @@
           }
         ]
       ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "IF_Rol_Permitido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Rol_Permitido": {
+      "main": [
+        [
+          {
+            "node": "Busca_Usuario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "987bdcd5-95e3-4693-a2ec-92cf91f0b2fe",
+  "versionId": "a048572f-4f83-4108-a9ea-2d899114ce82",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

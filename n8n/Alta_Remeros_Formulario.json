@@ -13,10 +13,19 @@
               "fieldOptions": {
                 "values": [
                   {
+                    "option": "Ainhoa"
+                  },
+                  {
                     "option": "Aitor"
                   },
                   {
                     "option": "Alberto"
+                  },
+                  {
+                    "option": "Alberto_A"
+                  },
+                  {
+                    "option": "Andoni"
                   },
                   {
                     "option": "Asier"
@@ -28,25 +37,25 @@
                     "option": "Ekaitz"
                   },
                   {
-                    "option": "F.Javier"
+                    "option": "Eleder"
+                  },
+                  {
+                    "option": "Elsi"
+                  },
+                  {
+                    "option": "F.JAVIER"
                   },
                   {
                     "option": "Fernando"
                   },
                   {
-                    "option": "Gorka"
+                    "option": "Francisco"
                   },
                   {
                     "option": "Igor"
                   },
                   {
                     "option": "Iker"
-                  },
-                  {
-                    "option": "Iñaki"
-                  },
-                  {
-                    "option": "Iratxe"
                   },
                   {
                     "option": "J.Antonio"
@@ -70,19 +79,19 @@
                     "option": "Manuel Camara"
                   },
                   {
-                    "option": "Miguel"
-                  },
-                  {
                     "option": "Oskar"
-                  },
-                  {
-                    "option": "Pedro"
                   },
                   {
                     "option": "Roberto"
                   },
                   {
+                    "option": "Rodolfo"
+                  },
+                  {
                     "option": "Rubens"
+                  },
+                  {
+                    "option": "Santiago"
                   },
                   {
                     "option": "Tomas"
@@ -92,6 +101,9 @@
                   },
                   {
                     "option": "Txema"
+                  },
+                  {
+                    "option": "Yeneko"
                   }
                 ]
               },
@@ -405,7 +417,7 @@
             "Remero": "={{ [$('Remero').first().json.id] }}",
             "Temporada": "={{ [$('Search records').first().json.id] }}",
             "Posicion": "={{ $('On form submission').item.json.Posicion || undefined }}",
-            "ID_Unico": "={{ $('Remero').first().json.fields['Nombre Completo'].toUpperCase() }} - Temp. {{ new Date().getFullYear() }}"
+            "ID_Unico": "={{ $('Remero').first().json.fields['Nombre Completo'].toUpperCase() }} - Temp. {{ $now.year + ($now.month >= 9 ? 1 : 0) }}"
           },
           "matchingColumns": [
             "ID_Unico"
@@ -635,7 +647,7 @@
           "cachedResultName": "Temporadas",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblAKJwBbno0ikUh6"
         },
-        "filterByFormula": "={Nombre_Temporada} = \"{{ new Date().getFullYear() }}\"",
+        "filterByFormula": "={Nombre_Temporada} = \"{{ $now.year + ($now.month >= 9 ? 1 : 0) }}\"",
         "options": {}
       },
       "type": "n8n-nodes-base.airtable",
@@ -742,9 +754,13 @@
   "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
-  "versionId": "3ad7ab67-fb34-40f3-b698-70a055f7f463",
+  "versionId": "63a1f591-a79d-465e-9f79-8e40bf8fce9c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

@@ -1,0 +1,179 @@
+{
+  "name": "Exportar_Plantilla_Remeros",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -16
+      ],
+      "id": "562b2e42-07f6-45a9-909e-a7cb455b4b04",
+      "name": "Inicio_Manual"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "{Estado_Temporada} = \"Abierta\"",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -304,
+        128
+      ],
+      "id": "5d229160-a03b-450e-9cc7-c276c29d8210",
+      "name": "Busca_Plantilla_Abierta",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const MAPA = {\n  'AINHOA': ['Ainhoa', 'Ainhoa'],\n  'AITOR': ['Aitor', 'Aitor'],\n  'ALBERTO': ['Alberto', 'Alberto'],\n  'ALBERTOA': ['Alberto_A', 'Alberto_A'],\n  'ANDONI': ['Andoni', 'Andoni'],\n  'ASIER': ['Asier', 'Asier'],\n  'CLAUDIO': ['Claudio', 'Claudio'],\n  'EKAITZ': ['Ekaitz', 'Ekaitz'],\n  'ELSI': ['Elsi', 'Elsi'],\n  'F.JAVIER': ['F.Javier', 'Jabier'],\n  'FERNANDO': ['Fernando', 'Fer'],\n  'FRANCISCO': ['Francisco', 'Francisco'],\n  'GORKA': ['Gorka', 'GizonTxiki'],\n  'IGOR': ['Igor', 'Igor'],\n  'IKER': ['Iker', 'Iker'],\n  'J.ANTONIO': ['J.Antonio', 'Potxe'],\n  'JAVIER': ['Javier', 'Javi'],\n  'JORGE': ['Jorge', 'Aguayo'],\n  'JUANM.': ['Juan M.', 'JuanMa'],\n  'MAITE': ['Maite', 'Maite'],\n  'MAITEZARRA': ['Maite Zarra', 'Maite Zarra'],\n  'MANUELCAMARA': ['Manuel Camara', 'Manuel'],\n  'OSKAR': ['Oskar', 'Oskar'],\n  'ROBERTO': ['Roberto', 'Txispi'],\n  'RODOLFO': ['Rodolfo', 'Fito'],\n  'RUBENS': ['Rubens', 'Rubens'],\n  'SANTIAGO': ['Santiago', 'Santiago'],\n  'TOMAS': ['Tomas', 'Tomas'],\n  'TXELO': ['Txelo', 'Txelo'],\n  'TXEMA': ['Txema', 'Txema']\n};\nconst primero = v => Array.isArray(v) ? v[0] : v;\nconst num = v => { v = primero(v); return (v === undefined || v === null || v === '') ? 0 : Number(v); };\nconst clave = s => s.toUpperCase().replace(/[\\s_]/g, '');\n\nconst salida = [];\nconst sinApodo = [];\nconst sinPeso = [];\n\nfor (const it of $input.all()) {\n  const f = it.json.fields || it.json;\n  const crudo = String(f.ID_Unico || '').split(' - Temp.')[0].trim();\n  const m = MAPA[clave(crudo)];\n  let nombre, apodo;\n  if (m) {\n    nombre = m[0];\n    apodo = m[1];\n  } else {\n    nombre = crudo.charAt(0).toUpperCase() + crudo.slice(1).toLowerCase();\n    apodo = nombre;\n    sinApodo.push(nombre);\n  }\n  const peso = num(f.Peso_Bio);\n  if (!peso) sinPeso.push(nombre);\n  salida.push({\n    nombre: nombre,\n    genero: primero(f.Sexo) || '',\n    edad: num(f.Edad_Bio),\n    posicion: f.Posicion || '',\n    nivel_agua: num(f.Nivel_Tecnico),\n    ergometro: num(f.Nota_Ergometro_Auto),\n    entrenamiento: num(f.Calidad_Entrenamiento),\n    apodo: apodo,\n    altura_cm: num(f.Altura_Lk),\n    peso_kg: peso,\n    'experiencia_años': num(f.Remando_Total_Lookup),\n    regatas_temporada: num(f['Regatas Remadas']),\n    disponibilidad: 'Si'\n  });\n}\n\nsalida.sort((a, b) => (a.nombre < b.nombre ? -1 : a.nombre > b.nombre ? 1 : 0));\n\nreturn [{\n  json: {\n    contenido: JSON.stringify(salida, null, 4).replace(/\\n/g, '\\r\\n') + '\\r\\n',\n    total: salida.length,\n    remeros_sin_apodo_en_el_json: sinApodo,\n    remeros_sin_peso: sinPeso\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        -32
+      ],
+      "id": "39144d22-6c59-4f11-8e61-cd0c86f17ec9",
+      "name": "Genera_JSON",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "contenido",
+        "options": {
+          "encoding": "utf8",
+          "fileName": "plantilla_remeros.json"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        128
+      ],
+      "id": "fc19cd4c-cd63-4760-a0bf-48bb6d631536",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "name": "=plantilla_remeros_{{ $now.toFormat('yyyy-MM-dd') }}.json",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "15pPXVEhKZcUadLEqwNKFj3JOxv9enjCt",
+          "mode": "list",
+          "cachedResultName": "Datos_Aizburua",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/15pPXVEhKZcUadLEqwNKFj3JOxv9enjCt"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        352,
+        0
+      ],
+      "id": "2b9ccc0e-0f04-4137-8da0-0f139e0ae21e",
+      "name": "Guarda_en_Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "oIR7VB0YBqttwh4n",
+          "name": "Ramon_Drive"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio_Manual": {
+      "main": [
+        [
+          {
+            "node": "Busca_Plantilla_Abierta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Plantilla_Abierta": {
+      "main": [
+        [
+          {
+            "node": "Genera_JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Genera_JSON": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Guarda_en_Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "2e67a4c4-7057-401e-821e-59e8e90e399c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "qb2t8l3mZRJh0mWe",
+  "tags": []
+}

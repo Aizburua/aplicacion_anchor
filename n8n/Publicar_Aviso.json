@@ -11,8 +11,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -528,
-        -16
+        -1072,
+        240
       ],
       "id": "921e4eb8-cf22-42ce-892d-0e21661dac20",
       "name": "Webhook",
@@ -20,7 +20,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body || $input.first().json;\n\nconst titulo = (body.titulo || '').toString().trim();\nconst mensaje = (body.mensaje || '').toString().trim();\nconst urgente = body.urgente ? 'Si' : 'No';\nconst autorNombre = (body.autor_nombre || '').toString().trim();\nconst autorRol = (body.autor_rol || 'Entrenador').toString().trim();\n\nconst valido = !!(titulo && mensaje && autorNombre);\n\nconst fecha = $now.setZone('Europe/Madrid').toISO();\n\nreturn [{\n  json: { valido, titulo, mensaje, urgente, autorNombre, autorRol, fecha }\n}];"
+        "jsCode": "const body = $('Webhook').first().json.body || {};\nconst tok = $('JWT_Verifica').first().json;\nconst rolToken = (tok.payload?.rol ?? tok.rol ?? '').toString().trim();\n\nconst titulo = (body.titulo || '').toString().trim();\nconst mensaje = (body.mensaje || '').toString().trim();\nconst urgente = body.urgente ? 'Si' : 'No';\nconst autorNombre = (body.autor_nombre || '').toString().trim();\nconst autorRol = rolToken || 'Entrenador';\n\nconst valido = !!(titulo && mensaje && autorNombre);\n\nconst fecha = $now.setZone('Europe/Madrid').toISO();\n\nreturn [{\n  json: { valido, titulo, mensaje, urgente, autorNombre, autorRol, fecha }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -299,6 +299,128 @@
       "typeVersion": 1,
       "id": "255bc402-06bb-4f80-8cc5-540df72a4515",
       "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Webhook').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -816,
+        240
+      ],
+      "id": "ae4f2c9e-6bc1-4545-a53c-1c122273c05a",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "30529429-9f1d-4abf-9839-0404892567ba",
+              "leftValue": "={{ ['Admin','Entrenador'].includes($json.payload?.rol ?? $json.rol) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -544,
+        64
+      ],
+      "id": "85b0e2e2-e9ef-4e1d-af85-e2db1bb60262",
+      "name": "IF_Rol_Permitido"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_AUTORIZADO\" }",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -608,
+        400
+      ],
+      "id": "a9bca4fe-cf04-45fb-a110-be6e5c93fbc3",
+      "name": "Respond_401"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_PERMITIDO\" }",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -336,
+        240
+      ],
+      "id": "ea234f13-df89-4a83-83b5-376a8245ec11",
+      "name": "Respond_403"
     }
   ],
   "pinData": {},
@@ -307,7 +429,7 @@
       "main": [
         [
           {
-            "node": "Valida_Aviso",
+            "node": "JWT_Verifica",
             "type": "main",
             "index": 0
           }
@@ -353,6 +475,42 @@
           }
         ]
       ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "IF_Rol_Permitido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Rol_Permitido": {
+      "main": [
+        [
+          {
+            "node": "Valida_Aviso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -364,7 +522,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "12a8f57a-b6bc-4d9d-bab6-14bb43c45fff",
+  "versionId": "335cbf38-fbce-4555-825b-4815c086464b",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

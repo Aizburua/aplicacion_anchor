@@ -1885,12 +1885,12 @@
                                 </span>
                             </th>
                             <th class="py-4 px-3 sm:px-4 text-center" data-text-es="PILAR A" data-text-eu="PILAR A">PILAR A</th>
-                            <th class="py-4 px-3 sm:px-4 text-center" data-text-es="BIO PROA" data-text-eu="BIO PROA">BIO PROA</th>
+                            <th class="py-4 px-3 sm:px-4 text-center" data-text-es="BIO PATRÓN" data-text-eu="BIO PATROIA">BIO PATRÓN</th>
                             <th class="py-4 px-3 sm:px-4 text-center" data-text-es="BIO B1" data-text-eu="BIO B1">BIO B1</th>
                             <th class="py-4 px-3 sm:px-4 text-center" data-text-es="BIO B2" data-text-eu="BIO B2">BIO B2</th>
                             <th class="py-4 px-3 sm:px-4 text-center" data-text-es="BIO B3-B4-B5" data-text-eu="BIO B3-B4-B5">BIO B3-B4-B5</th>
                             <th class="py-4 px-3 sm:px-4 text-center" data-text-es="BIO B6" data-text-eu="BIO B6">BIO B6</th>
-                            <th class="py-4 px-3 sm:px-4 text-center" data-text-es="BIO PATRÓN" data-text-eu="BIO PATROIA">BIO PATRÓN</th>
+                            <th class="py-4 px-3 sm:px-4 text-center" data-text-es="BIO PROA" data-text-eu="BIO PROA">BIO PROA</th>
                         </tr>
                     </thead>
                     <tbody id="trainer-ranking-table-body" class="divide-y divide-[#222222] text-[#e5e2e1]">
@@ -2979,7 +2979,7 @@
         <div class="my-4 md:my-0 flex items-center justify-center">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V2.7.0
+                V2.8.0
             </span>
         </div>
         
@@ -11836,6 +11836,42 @@
                 ? `<span class="font-mono text-xs font-semibold text-amber-400/75 block px-3 py-1.5 rounded bg-amber-500/5 border border-amber-500/15 whitespace-nowrap"${ergoTooltipAttr}>Sin test</span>`
                 : `<span class="font-mono text-yellow-500 block px-3 py-1.5 rounded bg-yellow-500/5 border border-yellow-500/15 whitespace-nowrap"${ergoTooltipAttr}>${notaErgo}/10</span>`;
 
+            const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+            const posRaw = String(r.posicion || '').trim();
+            const posNorm = posRaw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const isPatron = posNorm === 'patron';
+            const bioDefs = [
+                { key: 'bio_patron', label: 'Patrón', patronOnly: true },
+                { key: 'bio_b1', label: 'B1' },
+                { key: 'bio_b2', label: 'B2' },
+                { key: 'bio_b3b4b5', label: 'B3-B4-B5' },
+                { key: 'bio_b6', label: 'B6' },
+                { key: 'bio_proa', label: 'Proa' }
+            ];
+            const getBioVal = (key) => {
+                const raw = r[key];
+                return (raw !== undefined && raw !== null && raw !== '' && !isNaN(Number(raw))) ? Number(raw) : 0;
+            };
+            const bioCandidates = bioDefs.filter(d => !d.patronOnly || isPatron);
+            const maxBio = Math.max(...bioCandidates.map(d => getBioVal(d.key)));
+            const hasBestBio = maxBio > 0;
+            const bestBioLabels = hasBestBio
+                ? bioCandidates.filter(d => getBioVal(d.key) === maxBio).map(d => d.label)
+                : [];
+            const bestBioSubtitleHtml = bestBioLabels.length > 0
+                ? `<div class="text-[11px] font-mono text-emerald-400/90 font-semibold mt-0.5 whitespace-nowrap">★ ${isEu ? 'Egokiena' : 'Ideal'}: ${bestBioLabels.join(' · ')}</div>`
+                : '';
+            const renderBioCell = (def) => {
+                const val = getBioVal(def.key);
+                const isEligible = !def.patronOnly || isPatron;
+                const isBest = hasBestBio && isEligible && val === maxBio;
+                if (isBest) {
+                    const tip = isEu ? 'BIO posizio egokiena' : 'Posición BIO más adecuada';
+                    return `<td class="py-4 px-3 sm:px-4 text-center font-mono text-sm sm:text-base"><span class="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-black shadow-[0_0_10px_rgba(16,185,129,0.15)]" title="${tip}"><span class="text-[10px]">★</span>${val}</span></td>`;
+                }
+                return `<td class="py-4 px-3 sm:px-4 text-center font-mono text-sm sm:text-base text-gray-400">${val}</td>`;
+            };
+
             return `
                 <tr class="${rowClass} transition-colors border-b border-[#222222]">
                     <td class="py-4 px-3 sm:px-4 relative pl-6">
@@ -11846,7 +11882,10 @@
                         <div>${getRowerDisplayName(r.nombre)}</div>
                         ${resumenHtml}
                     </td>
-                    <td class="py-4 px-3 sm:px-4 text-gray-300 text-sm sm:text-base">${r.posicion || '-'}</td>
+                    <td class="py-4 px-3 sm:px-4 text-gray-300 text-sm sm:text-base">
+                        <div>${r.posicion || '-'}</div>
+                        ${bestBioSubtitleHtml}
+                    </td>
                     <td class="py-4 px-3 sm:px-4 text-center font-mono text-sm sm:text-base">${r.regatas_remadas || 0}</td>
                     <td id="tech-level-cell-${rowerId}" class="py-4 px-3 sm:px-4 text-center font-extrabold text-sm sm:text-base border-x border-[#222222]">
                         ${techCellHtml}
@@ -11858,12 +11897,7 @@
                         ${trainCellHtml}
                     </td>
                     <td class="py-4 px-3 sm:px-4 text-center text-yellow-500 font-extrabold text-sm sm:text-base font-mono">${r.pilar_a || 0}</td>
-                    <td class="py-4 px-3 sm:px-4 text-center font-mono text-sm sm:text-base">${r.bio_proa !== undefined ? r.bio_proa : 0}</td>
-                    <td class="py-4 px-3 sm:px-4 text-center font-mono text-sm sm:text-base">${r.bio_b1 !== undefined ? r.bio_b1 : 0}</td>
-                    <td class="py-4 px-3 sm:px-4 text-center font-mono text-sm sm:text-base">${r.bio_b2 !== undefined ? r.bio_b2 : 0}</td>
-                    <td class="py-4 px-3 sm:px-4 text-center font-mono text-sm sm:text-base">${r.bio_b3b4b5 !== undefined ? r.bio_b3b4b5 : 0}</td>
-                    <td class="py-4 px-3 sm:px-4 text-center font-mono text-sm sm:text-base">${r.bio_b6 !== undefined ? r.bio_b6 : 0}</td>
-                    <td class="py-4 px-3 sm:px-4 text-center font-mono text-sm sm:text-base">${r.bio_patron !== undefined ? r.bio_patron : 0}</td>
+                    ${bioDefs.map(renderBioCell).join('\n                    ')}
                 </tr>
             `;
         }).join('');
@@ -12646,7 +12680,27 @@
         });
 
         const usedIds = new Set();
-        const getScore = r => parseFloat(r.pilar_a || r.vatios_2000m || r.vatios || 0) || 50;
+        const getScore = (r, bioKey) => {
+            if (bioKey && typeof getSimulatorSeatScoreDetails === 'function') {
+                const info = getSimulatorSeatScoreDetails(r, bioKey);
+                if (info.valid && info.total !== null) return info.total;
+            }
+            return parseFloat(r.pilar_a || r.vatios_2000m || r.vatios || 0) || 50;
+        };
+        const pickBestCandidate = (pool, bioKey) => {
+            if (!Array.isArray(pool) || pool.length === 0) return null;
+            let best = null;
+            let bestScore = -Infinity;
+            pool.forEach(r => {
+                if (usedIds.has(getSimulatorRowerId(r))) return;
+                const sc = getScore(r, bioKey);
+                if (sc > bestScore) {
+                    bestScore = sc;
+                    best = r;
+                }
+            });
+            return best;
+        };
 
         const isPatronRower = r => {
             const pos = (r.posicion || '').toLowerCase().trim();
@@ -12668,8 +12722,8 @@
             return pos.includes('estribor') || pos === 'e';
         };
 
-        // 1. Assign Patrón (prefer specialized patron)
-        const patronCandidate = activePool.find(r => isPatronRower(r));
+        // 1. Assign Patrón (prefer specialized patron sorted by Pilar A + bio_patron)
+        const patronCandidate = pickBestCandidate(activePool.filter(r => isPatronRower(r)), 'bio_patron');
         if (patronCandidate) {
             const pId = getSimulatorRowerId(patronCandidate);
             lineupState['patron'] = pId;
@@ -12677,8 +12731,8 @@
             usedIds.add(pId);
         }
 
-        // 2. Assign Proa (prefer specialized proel)
-        const proaCandidate = activePool.find(r => !usedIds.has(getSimulatorRowerId(r)) && isProaRower(r));
+        // 2. Assign Proa (prefer specialized proel sorted by Pilar A + bio_proa)
+        const proaCandidate = pickBestCandidate(activePool.filter(r => !usedIds.has(getSimulatorRowerId(r)) && isProaRower(r)), 'bio_proa');
         if (proaCandidate) {
             const prId = getSimulatorRowerId(proaCandidate);
             lineupState['proa'] = prId;
@@ -12707,10 +12761,12 @@
         // Fill Babor seats (1b to 6b)
         for (let i = 1; i <= 6; i++) {
             const seatId = `${i}b`;
-            const candidate = baborCandidates.find(r => !usedIds.has(getSimulatorRowerId(r)))
-                || versatileCandidates.find(r => !usedIds.has(getSimulatorRowerId(r)))
-                || availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)) && !isPatronRower(r))
-                || availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)));
+            const seatDef = SEAT_DEFS.find(x => x.id === seatId);
+            const seatBioKey = seatDef ? seatDef.bioKey : 'bio_b3b4b5';
+            const candidate = pickBestCandidate(baborCandidates, seatBioKey)
+                || pickBestCandidate(versatileCandidates, seatBioKey)
+                || pickBestCandidate(availablePool.filter(r => !isPatronRower(r)), seatBioKey)
+                || pickBestCandidate(availablePool, seatBioKey);
             if (candidate) {
                 const cId = getSimulatorRowerId(candidate);
                 lineupState[seatId] = cId;
@@ -12722,10 +12778,12 @@
         // Fill Estribor seats (1e to 6e)
         for (let i = 1; i <= 6; i++) {
             const seatId = `${i}e`;
-            const candidate = estriborCandidates.find(r => !usedIds.has(getSimulatorRowerId(r)))
-                || versatileCandidates.find(r => !usedIds.has(getSimulatorRowerId(r)))
-                || availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)) && !isPatronRower(r))
-                || availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)));
+            const seatDef = SEAT_DEFS.find(x => x.id === seatId);
+            const seatBioKey = seatDef ? seatDef.bioKey : 'bio_b3b4b5';
+            const candidate = pickBestCandidate(estriborCandidates, seatBioKey)
+                || pickBestCandidate(versatileCandidates, seatBioKey)
+                || pickBestCandidate(availablePool.filter(r => !isPatronRower(r)), seatBioKey)
+                || pickBestCandidate(availablePool, seatBioKey);
             if (candidate) {
                 const cId = getSimulatorRowerId(candidate);
                 lineupState[seatId] = cId;
@@ -12736,9 +12794,9 @@
 
         // Fill Proa if not yet assigned
         if (!lineupState['proa']) {
-            const candidate = versatileCandidates.find(r => !usedIds.has(getSimulatorRowerId(r)))
-                || availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)) && !isPatronRower(r))
-                || availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)));
+            const candidate = pickBestCandidate(versatileCandidates, 'bio_proa')
+                || pickBestCandidate(availablePool.filter(r => !isPatronRower(r)), 'bio_proa')
+                || pickBestCandidate(availablePool, 'bio_proa');
             if (candidate) {
                 const prId = getSimulatorRowerId(candidate);
                 lineupState['proa'] = prId;
@@ -12749,7 +12807,7 @@
 
         // Fill Patrón if not yet assigned and someone is left
         if (!lineupState['patron']) {
-            const candidate = availablePool.find(r => !usedIds.has(getSimulatorRowerId(r)));
+            const candidate = pickBestCandidate(availablePool, 'bio_patron');
             if (candidate) {
                 const pId = getSimulatorRowerId(candidate);
                 lineupState['patron'] = pId;
@@ -12917,10 +12975,19 @@
                                 <span class="text-[9px] sm:text-[10px] md:text-xs text-gray-300 block leading-tight mt-1 font-mono">${r.altura}cm | ${r.ultimo_peso || '-'}kg | <span class="${isUnder45 ? 'text-amber-400 font-bold' : ''}">${ageVal} ${currentLang === 'eu' ? 'urte' : 'años'}</span></span>
                                 ${alertTagHtml}
                             </div>
-                            <div class="text-right flex-shrink-0 ${badgeClass} border rounded px-1.5 py-0.5 sm:px-2 sm:py-1">
-                                <span class="text-[8px] sm:text-[9px] uppercase ${labelClass} font-mono block leading-none font-bold">BIO</span>
-                                <span class="text-xs sm:text-sm font-black text-yellow-400 font-mono leading-none block mt-0.5">${r[s.bioKey] !== undefined ? r[s.bioKey] : '-'}</span>
-                            </div>
+                            ${(() => {
+                                const scoreInfo = getSimulatorSeatScoreDetails(r, s.bioKey);
+                                const totalText = scoreInfo.valid ? formatSimulatorScoreNum(scoreInfo.total) : '-';
+                                const scoreTitle = scoreInfo.valid
+                                    ? `Pilar A (${formatSimulatorScoreNum(scoreInfo.pilarA)}) + BIO (${formatSimulatorScoreNum(scoreInfo.bio)}) = ${totalText}`
+                                    : '';
+                                return `
+                                    <div class="text-right flex-shrink-0 ${badgeClass} border rounded px-1.5 py-0.5 sm:px-2 sm:py-1" title="${scoreTitle}">
+                                        <span class="text-[8px] sm:text-[9px] uppercase ${labelClass} font-mono block leading-none font-bold">A+BIO</span>
+                                        <span class="text-xs sm:text-sm font-black text-yellow-400 font-mono leading-none block mt-0.5">${totalText}</span>
+                                    </div>
+                                `;
+                            })()}
                         </div>
                     `;
                     el.classList.add('border-yellow-500/45');
@@ -12999,16 +13066,170 @@
         renderSimulatorAvailableRoster(availableRowers);
     }
 
+    const SIM_BIO_POSITIONS = [
+        { key: 'bio_patron', label: 'Patrón', patronOnly: true },
+        { key: 'bio_b1', label: 'B1' },
+        { key: 'bio_b2', label: 'B2' },
+        { key: 'bio_b3b4b5', label: 'B3-B4-B5' },
+        { key: 'bio_b6', label: 'B6' },
+        { key: 'bio_proa', label: 'Proa' }
+    ];
+
+    function getSimulatorNumericVal(raw) {
+        return (raw !== undefined && raw !== null && raw !== '' && !isNaN(Number(raw))) ? Number(raw) : null;
+    }
+
+    function formatSimulatorScoreNum(num) {
+        if (num === null || num === undefined || isNaN(num)) return '-';
+        const rounded = Math.round(num * 10) / 10;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+    }
+
+    function getSimulatorSeatScoreDetails(r, bioKey) {
+        if (!r) return { valid: false, hasBio: false, pilarA: 0, bio: 0, total: null };
+        const rawPilar = getSimulatorNumericVal(r.pilar_a);
+        const rawBio = getSimulatorNumericVal(r[bioKey]);
+        const pilarA = rawPilar !== null ? rawPilar : 0;
+        const bio = rawBio !== null ? rawBio : 0;
+        const valid = (rawBio !== null) || (rawPilar !== null);
+        return {
+            valid,
+            hasBio: rawBio !== null,
+            pilarA,
+            bio,
+            total: valid ? (Math.round((pilarA + bio) * 10) / 10) : null
+        };
+    }
+
+    let simAvailableRosterCache = [];
+
+    function ensureSimRowerScoreTooltipEl() {
+        let tip = document.getElementById('sim-rower-score-tooltip');
+        if (!tip) {
+            tip = document.createElement('div');
+            tip.id = 'sim-rower-score-tooltip';
+            tip.className = 'hidden fixed z-[9999] pointer-events-none w-[290px] sm:w-[320px] bg-[#0b0b0d]/95 backdrop-blur-md border border-yellow-500/40 rounded-xl shadow-[0_12px_35px_rgba(0,0,0,0.85)] p-3.5 text-left';
+            document.body.appendChild(tip);
+        }
+        return tip;
+    }
+
+    function hideSimRowerScoreTooltip() {
+        const tip = document.getElementById('sim-rower-score-tooltip');
+        if (tip) tip.classList.add('hidden');
+    }
+
+    function positionSimRowerScoreTooltip(e) {
+        const tip = document.getElementById('sim-rower-score-tooltip');
+        if (!tip || tip.classList.contains('hidden')) return;
+        const cx = e && typeof e.clientX === 'number' ? e.clientX : 0;
+        const cy = e && typeof e.clientY === 'number' ? e.clientY : 0;
+        const tipW = tip.offsetWidth || 310;
+        const tipH = tip.offsetHeight || 190;
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 800;
+
+        let left = cx - tipW - 18;
+        if (left < 8) {
+            left = cx + 18;
+        }
+        left = Math.max(8, Math.min(left, vw - tipW - 8));
+
+        let top = cy - Math.round(tipH / 2);
+        top = Math.max(8, Math.min(top, vh - tipH - 8));
+
+        tip.style.left = `${left}px`;
+        tip.style.top = `${top}px`;
+    }
+
+    function showSimRowerScoreTooltip(e, idx) {
+        const r = simAvailableRosterCache[idx];
+        if (!r) {
+            hideSimRowerScoreTooltip();
+            return;
+        }
+        const tip = ensureSimRowerScoreTooltipEl();
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+        const posRaw = String(r.posicion || (isEu ? 'Arraunlaria' : 'Remero')).trim();
+        const posNorm = posRaw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const isPatron = posNorm === 'patron' || posNorm === 'patroia' || posNorm === 'p';
+
+        const rawPilar = getSimulatorNumericVal(r.pilar_a);
+        const pilarA = rawPilar !== null ? rawPilar : 0;
+
+        const eligiblePositions = SIM_BIO_POSITIONS.filter(p => !p.patronOnly || isPatron);
+        const maxBio = Math.max(...eligiblePositions.map(p => {
+            const v = getSimulatorNumericVal(r[p.key]);
+            return v !== null ? v : 0;
+        }));
+        const hasBest = maxBio > 0;
+
+        const tilesHtml = SIM_BIO_POSITIONS.map(p => {
+            const rawBio = getSimulatorNumericVal(r[p.key]);
+            const bio = rawBio !== null ? rawBio : 0;
+            const total = Math.round((pilarA + bio) * 10) / 10;
+            const isEligible = !p.patronOnly || isPatron;
+            const isBest = hasBest && isEligible && bio === maxBio;
+            const bioStr = bio >= 0 ? `+ ${formatSimulatorScoreNum(bio)}` : `- ${formatSimulatorScoreNum(Math.abs(bio))}`;
+            const cardStyle = isBest
+                ? 'bg-emerald-500/15 border-emerald-500/45 text-emerald-300'
+                : (!isEligible
+                    ? 'bg-black/40 border-[#1f1f24] text-gray-500 opacity-50'
+                    : 'bg-[#141418] border-[#26262c] text-gray-200');
+            const scoreColor = isBest ? 'text-emerald-400' : (!isEligible ? 'text-gray-500' : 'text-yellow-400');
+
+            return `
+                <div class="rounded-lg border px-2.5 py-1.5 ${cardStyle}">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-mono font-bold uppercase tracking-wide">${isBest ? '★ ' : ''}${esc(p.label)}</span>
+                        <span class="text-xs font-mono font-black ${scoreColor}">${formatSimulatorScoreNum(total)}</span>
+                    </div>
+                    <div class="text-[9px] font-mono text-gray-400 mt-0.5 text-right">${formatSimulatorScoreNum(pilarA)} ${bioStr}</div>
+                </div>
+            `;
+        }).join('');
+
+        tip.innerHTML = `
+            <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-yellow-500/20">
+                <div class="min-w-0">
+                    <div class="text-xs font-black text-white uppercase truncate">${esc(getRowerDisplayName(r.nombre))}</div>
+                    <div class="text-[10px] font-mono text-gray-400 truncate">${esc(posRaw)}</div>
+                </div>
+                <div class="px-2 py-0.5 rounded bg-yellow-500/10 border border-yellow-500/30 text-[10px] font-mono font-bold text-yellow-400 shrink-0">
+                    Pilar A: ${formatSimulatorScoreNum(pilarA)}
+                </div>
+            </div>
+            <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400 mb-1.5">
+                ${isEu ? 'Puntuazio osoa (Pilar A + BIO)' : 'Puntos totales por posición (Pilar A + BIO)'}
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+                ${tilesHtml}
+            </div>
+        `;
+        tip.classList.remove('hidden');
+        positionSimRowerScoreTooltip(e);
+    }
+
     function renderSimulatorAvailableRoster(list) {
         const container = document.getElementById('simulator-available-rowers');
         if (!container) return;
 
-        if (list.length === 0) {
+        if (!container.dataset.simTooltipScrollBound) {
+            container.dataset.simTooltipScrollBound = '1';
+            container.addEventListener('scroll', hideSimRowerScoreTooltip, { passive: true });
+        }
+        hideSimRowerScoreTooltip();
+
+        simAvailableRosterCache = Array.isArray(list) ? list : [];
+
+        if (simAvailableRosterCache.length === 0) {
             container.innerHTML = `<div class="text-center text-gray-600 py-6 text-xs italic font-mono uppercase">${typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Ez dago arraunlari eskuragarririk' : 'No hay remeros disponibles'}</div>`;
             return;
         }
 
-        container.innerHTML = list.map(r => {
+        container.innerHTML = simAvailableRosterCache.map((r, idx) => {
             const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
             const resumenHtml = resumenStr ? `<span class="text-[11px] text-yellow-500/80 block leading-normal mt-1 font-mono">${resumenStr}</span>` : '';
             const ageVal = getRowerAge(r);
@@ -13023,7 +13244,7 @@
             ` : '';
 
             return `
-                <div draggable="true" ondragstart="handleDragStart(event, '${getSimulatorRowerId(r)}', 'available')" class="bg-black/60 border ${isUnder45 ? 'border-amber-500/50 hover:border-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.15)]' : 'border-[#222] hover:border-yellow-500/50'} p-4 rounded-lg shadow-md flex items-center gap-4 cursor-grab active:cursor-grabbing transition-all select-none">
+                <div draggable="true" ondragstart="hideSimRowerScoreTooltip(); handleDragStart(event, '${getSimulatorRowerId(r)}', 'available')" onmouseenter="showSimRowerScoreTooltip(event, ${idx})" onmousemove="positionSimRowerScoreTooltip(event)" onmouseleave="hideSimRowerScoreTooltip()" class="bg-black/60 border ${isUnder45 ? 'border-amber-500/50 hover:border-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.15)]' : 'border-[#222] hover:border-yellow-500/50'} p-4 rounded-lg shadow-md flex items-center gap-4 cursor-grab active:cursor-grabbing transition-all select-none">
                     <img src="${r.foto_url}" class="h-16 w-16 rounded-full object-cover border-2 ${isUnder45 ? 'border-amber-500/60' : 'border-[#2c2c2c]'} shadow-md flex-shrink-0" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                     <div class="flex-grow min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">

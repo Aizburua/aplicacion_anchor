@@ -1,0 +1,900 @@
+{
+  "name": "Genera_Resumen_Temporada",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        -80
+      ],
+      "id": "f09d13ac-ca27-45df-9361-0d4691b743ea",
+      "name": "Inicio_Manual"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9d66f09e-ad01-46b0-b012-8846830f027e",
+              "name": "temporada",
+              "value": "2027",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -288,
+        80
+      ],
+      "id": "9d3afc9e-f964-4cf5-acca-cf2912a1de1a",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "content": "## OJO\n**Cambiar**Para resumir otra temporada hemos de cambiar el año unicamente.",
+        "height": 80,
+        "width": 608
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -672,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "1b6d857f-5997-47ba-b2c2-0e6d2d931c69",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblmuir3gXdfXuxaY",
+          "mode": "list",
+          "cachedResultName": "Historial_Pesos",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblmuir3gXdfXuxaY"
+        },
+        "filterByFormula": "==FIND(\"Temp. {{ $('Config').first().json.temporada }}\", ARRAYJOIN({Remero_Temporada})) > 0",
+        "options": {
+          "fields": [
+            "Remero_Temporada",
+            "Fecha",
+            "Peso",
+            "Notas"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -112,
+        -208
+      ],
+      "id": "a079af44-45d9-45e4-a281-ce7efa7a78e6",
+      "name": "Busca_Pesos",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl7JOPqGWrFCKzxI",
+          "mode": "list",
+          "cachedResultName": "Entrenamientos",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tbl7JOPqGWrFCKzxI"
+        },
+        "filterByFormula": "==ARRAYJOIN({Temporada}) = \"{{ $('Config').first().json.temporada }}\"",
+        "options": {
+          "fields": [
+            "Fecha",
+            "Tipo_Sesion"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        112
+      ],
+      "id": "cf759109-fcec-48c4-9590-939a224380bb",
+      "name": "Busca_Entrenamientos",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "==FIND(\"Temp. {{ $('Config').first().json.temporada }}\", {ID_Unico}) > 0",
+        "options": {
+          "fields": [
+            "ID_Unico",
+            "Ergo_Texto",
+            "Asist_Gimnasio",
+            "Asist_Agua",
+            "Asist_Ambas"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        -208
+      ],
+      "id": "63d546cf-4d4d-4d4f-b1a5-9abfceb0c6d7",
+      "name": "Busca_Fichas",
+      "executeOnce": true,
+      "alwaysOutputData": false,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ahoraISO = new Date().toISOString();\n\n// ---------- utilidades ----------\nconst aSegundos = (v) => {\n  if (v === null || v === undefined || v === '') return 0;\n  const s = String(v).trim().replace(',', '.');\n  if (s.includes(':')) return s.split(':').reduce((acc, parte) => acc * 60 + Number(parte), 0);\n  return Number(s) || 0;\n};\nconst num = (v) => Number(String(v).replace(',', '.')) || 0;\nconst r1 = (x) => Math.round(x * 10) / 10;\nconst r2 = (x) => Math.round(x * 100) / 100;\n\n// ---------- pesajes agrupados por ficha (se ignoran los pesos que no sean positivos) ----------\nconst pesosPorFicha = {};\nfor (const p of $('Busca_Pesos').all().filter(i => i.json.id)) {\n  const fichaId = p.json.fields?.Remero_Temporada?.[0];\n  if (!fichaId) continue;\n  const pesoValido = Number(p.json.fields?.Peso) || 0;\n  if (pesoValido <= 0) continue;\n  (pesosPorFicha[fichaId] ||= []).push({\n    fecha: p.json.fields?.Fecha || '',\n    peso: pesoValido,\n    notas: p.json.fields?.Notas || ''\n  });\n}\n\n// ---------- total de sesiones por tipo en la temporada ----------\nconst totalPorTipo = { Gimnasio: 0, Agua: 0, Ambas: 0 };\nfor (const e of $('Busca_Entrenamientos').all().filter(i => i.json.id)) {\n  const tipo = e.json.fields?.Tipo_Sesion;\n  if (totalPorTipo[tipo] !== undefined) totalPorTipo[tipo]++;\n}\n\n// ---------- resumen de cada ficha ----------\nreturn $input.all().filter(i => i.json.id).map(item => {\n  const f = item.json.fields || {};\n  const nombre = f.ID_Unico || item.json.id;\n\n  // Ergómetro: grupos por mes + tipo + banco + duración\n  const grupos = {};\n  (f.Ergo_Texto || '').split(';').filter(Boolean).forEach(linea => {\n    const p = linea.split('|');\n    if (p.length < 9) return;\n    const [fecha, tipo, banco, tiempo, metros, watts, paladas, ratio, peso] = p;\n    if (!['Entrenamiento', 'Test'].includes(tipo)) return;\n    const dur = Math.round(aSegundos(tiempo));\n    const mes = fecha.slice(0, 7);\n    const clave = `${mes}|${tipo}|${banco}|${dur}`;\n    const g = (grupos[clave] ||= {\n      mes, tipo_prueba: tipo, tipo_banco: banco, duracion_s: dur,\n      n: 0, tiempo: 0, metros: 0, w: 0, p: 0, r: 0, rn: 0,\n      pw: 0, pn: 0, peso_mejor: 0,\n      mejor_ratio: 0, mejor_watts: 0, mejor_metros: 0, mejor_efic: 0\n    });\n    g.n++;\n    g.tiempo += dur;\n    g.metros += num(metros);\n    g.w += num(watts);\n    g.p += num(paladas);\n    // El ratio solo cuenta en la media si la sesión tiene ratio calculado (peso > 0)\n    if (num(ratio) > 0) { g.r += num(ratio); g.rn++; }\n    // Peso usado: media del grupo (solo sesiones con peso > 0) y peso de la sesión con el mejor ratio\n    if (num(peso) > 0) { g.pw += num(peso); g.pn++; }\n    if (num(ratio) > g.mejor_ratio) g.peso_mejor = num(peso);\n    // Mejores marcas del grupo\n    g.mejor_ratio = Math.max(g.mejor_ratio, num(ratio));\n    g.mejor_watts = Math.max(g.mejor_watts, num(watts));\n    g.mejor_metros = Math.max(g.mejor_metros, num(metros));\n    // Mejor eficiencia (watts por palada) de una sesión del grupo\n    if (num(paladas) > 0) g.mejor_efic = Math.max(g.mejor_efic, num(watts) / num(paladas));\n  });\n  const ergoMensual = Object.values(grupos).map(g => ({\n    mes: g.mes,\n    tipo_prueba: g.tipo_prueba,\n    tipo_banco: g.tipo_banco,\n    duracion_s: g.duracion_s,\n    sesiones: g.n,\n    tiempo_s: g.tiempo,\n    metros: Math.round(g.metros),\n    watts_medios: r1(g.w / g.n),\n    paladas_medias: r1(g.p / g.n),\n    ratio_medio: g.rn > 0 ? r2(g.r / g.rn) : null,\n    peso_medio: g.pn > 0 ? r1(g.pw / g.pn) : null,\n    peso_mejor: g.peso_mejor > 0 ? g.peso_mejor : null,\n    mejor_ratio: g.mejor_ratio > 0 ? g.mejor_ratio : null,\n    mejor_watts: g.mejor_watts,\n    mejor_metros: Math.round(g.mejor_metros),\n    mejor_eficiencia: g.mejor_efic > 0 ? r2(g.mejor_efic) : null\n  })).sort((a, b) =>\n    a.mes.localeCompare(b.mes) ||\n    a.tipo_prueba.localeCompare(b.tipo_prueba) ||\n    a.tipo_banco.localeCompare(b.tipo_banco) ||\n    a.duracion_s - b.duracion_s\n  );\n  const ergoTexto = JSON.stringify(ergoMensual);\n  if (ergoTexto.length > 90000) {\n    throw new Error(`Res_Ergo_Mensual de ${nombre} ocupa ${ergoTexto.length} caracteres (límite del campo: 100000)`);\n  }\n\n  // Pesos: serie completa ordenada por fecha\n  const serie = (pesosPorFicha[item.json.id] || []).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));\n  const valores = serie.map(s => s.peso);\n\n  // Entrenamientos: asistidos (rollups, \"Otro horario\" cuenta como Si) y total por tipo\n  const entrenos = {\n    Gimnasio: { si: f.Asist_Gimnasio || 0, total: totalPorTipo.Gimnasio },\n    Agua: { si: f.Asist_Agua || 0, total: totalPorTipo.Agua },\n    Ambas: { si: f.Asist_Ambas || 0, total: totalPorTipo.Ambas }\n  };\n\n  // Solo se envían las columnas Res_ (más el id para localizar la ficha)\n  const salida = {\n    id: item.json.id,\n    Res_Fecha_Generacion: ahoraISO,\n    Res_Ergo_Mensual: ergoTexto,\n    Res_Peso_Serie: JSON.stringify(serie),\n    Res_Entrenos: JSON.stringify(entrenos)\n  };\n  if (valores.length > 0) {\n    salida.Res_Peso_Inicial = valores[0];\n    salida.Res_Peso_Final = valores[valores.length - 1];\n    salida.Res_Peso_Min = Math.min(...valores);\n    salida.Res_Peso_Max = Math.max(...valores);\n  }\n  return { json: salida };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        96
+      ],
+      "id": "3867567c-3c5d-4233-8c36-34f10931b36a",
+      "name": "Calcula_Resumen"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "ID_Plantilla",
+              "displayName": "ID_Plantilla",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "ID_Unico",
+              "displayName": "ID_Unico",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Remero",
+              "displayName": "Remero",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Sexo",
+              "displayName": "Sexo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Temporada",
+              "displayName": "Temporada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Posicion",
+              "displayName": "Posicion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Babor",
+                  "value": "Babor"
+                },
+                {
+                  "name": "Estribor",
+                  "value": "Estribor"
+                },
+                {
+                  "name": "Patron",
+                  "value": "Patron"
+                },
+                {
+                  "name": "Babor y Estribor",
+                  "value": "Babor y Estribor"
+                },
+                {
+                  "name": "Nuevo",
+                  "value": "Nuevo"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Estado_Ficha",
+              "displayName": "Estado_Ficha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Activo",
+                  "value": "Activo"
+                },
+                {
+                  "name": "Baja",
+                  "value": "Baja"
+                },
+                {
+                  "name": "Lesionado",
+                  "value": "Lesionado"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Estado_Temporada",
+              "displayName": "Estado_Temporada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Abierta",
+                  "value": "Abierta"
+                },
+                {
+                  "name": "Cerrado",
+                  "value": "Cerrado"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Remando_Total_Congelado",
+              "displayName": "Remando_Total_Congelado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Anios_Remando_Temporada",
+              "displayName": "Anios_Remando_Temporada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Regatas Remadas",
+              "displayName": "Regatas Remadas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha Ultimo Peso",
+              "displayName": "Fecha Ultimo Peso",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Alerta_Inactividad",
+              "displayName": "Alerta_Inactividad",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Nivel_Tecnico",
+              "displayName": "Nivel_Tecnico",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Calidad_Entrenamiento",
+              "displayName": "Calidad_Entrenamiento",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Puntos_Anios",
+              "displayName": "Puntos_Anios",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Puntos_Anios_Congelado",
+              "displayName": "Puntos_Anios_Congelado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Puntos_Nivel",
+              "displayName": "Puntos_Nivel",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Puntos_Entreno",
+              "displayName": "Puntos_Entreno",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Score_Pilar_A",
+              "displayName": "Score_Pilar_A",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Bio_Proa",
+              "displayName": "Bio_Proa",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Bio_B1_Marca",
+              "displayName": "Bio_B1_Marca",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Bio_B2_Contramarca",
+              "displayName": "Bio_B2_Contramarca",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Bio_B3B4B5_Motor",
+              "displayName": "Bio_B3B4B5_Motor",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Bio_B6_Cobres",
+              "displayName": "Bio_B6_Cobres",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Bio_Patron",
+              "displayName": "Bio_Patron",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha_Ultimo_Ergometro",
+              "displayName": "Fecha_Ultimo_Ergometro",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Dias_Sin_Ergometro",
+              "displayName": "Dias_Sin_Ergometro",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Asist_Gimnasio",
+              "displayName": "Asist_Gimnasio",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Asist_Agua",
+              "displayName": "Asist_Agua",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Asist_Ambas",
+              "displayName": "Asist_Ambas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Mis_Asist_Texto",
+              "displayName": "Mis_Asist_Texto",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Ergo_Texto",
+              "displayName": "Ergo_Texto",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Res_Fecha_Generacion",
+              "displayName": "Res_Fecha_Generacion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Res_Ergo_Mensual",
+              "displayName": "Res_Ergo_Mensual",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Res_Peso_Serie",
+              "displayName": "Res_Peso_Serie",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Res_Peso_Inicial",
+              "displayName": "Res_Peso_Inicial",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Res_Peso_Final",
+              "displayName": "Res_Peso_Final",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Res_Peso_Min",
+              "displayName": "Res_Peso_Min",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Res_Peso_Max",
+              "displayName": "Res_Peso_Max",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Res_Entrenos",
+              "displayName": "Res_Entrenos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Historial_Pesos",
+              "displayName": "Historial_Pesos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Participaciones_Regatas",
+              "displayName": "Participaciones_Regatas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Remando_Total_Lookup",
+              "displayName": "Remando_Total_Lookup",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Asistencia_Regatas",
+              "displayName": "Asistencia_Regatas",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resultados_Ergometro",
+              "displayName": "Resultados_Ergometro",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Asistencia_Entrenamientos",
+              "displayName": "Asistencia_Entrenamientos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        -192
+      ],
+      "id": "83d3b4bd-75a8-4428-9700-ac694cbfa93d",
+      "name": "Escribe_Resumen",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio_Manual": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Busca_Pesos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Pesos": {
+      "main": [
+        [
+          {
+            "node": "Busca_Entrenamientos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Entrenamientos": {
+      "main": [
+        [
+          {
+            "node": "Busca_Fichas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Fichas": {
+      "main": [
+        [
+          {
+            "node": "Calcula_Resumen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcula_Resumen": {
+      "main": [
+        [
+          {
+            "node": "Escribe_Resumen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f00ac03c-bb7e-414b-9c78-74aa5ec43ee1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "KZQmAkUdM0a0SBYb",
+  "tags": []
+}

@@ -11,8 +11,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -592,
-        -32
+        -1424,
+        48
       ],
       "id": "f96c5edc-ddbc-4a38-9562-58806c91e85b",
       "name": "Webhook",
@@ -35,7 +35,7 @@
           "cachedResultName": "Plantilla_Temporadas",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
         },
-        "filterByFormula": "={ID_Unico}=\"{{ $json.body.id_unico }}\"",
+        "filterByFormula": "={ID_Unico}=\"{{ $('Webhook').first().json.body.id_unico }}\"",
         "returnAll": false,
         "limit": 1,
         "options": {}
@@ -43,8 +43,8 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        -368,
-        -176
+        -848,
+        32
       ],
       "id": "b5f76bfa-1f40-4ba0-b5f2-e4af6ffd8307",
       "name": "Busca_Plantilla",
@@ -464,6 +464,128 @@
       "typeVersion": 1,
       "id": "a3783fce-8992-4e0b-bac7-3c9dc654c14d",
       "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Webhook').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        48
+      ],
+      "id": "eea42e78-8f7f-4d7e-8cf8-c117d3ca1dad",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: \"error\", code: \"NO_AUTORIZADO\" }) }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -880,
+        288
+      ],
+      "id": "91145e41-1aff-4fcd-bc9e-fd8430f2016b",
+      "name": "Respond_401"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a7920e58-5e1d-456a-8964-0bb7a4bf3b3b",
+              "leftValue": "={{ (() => {\n  const t = $('JWT_Verifica').first().json;\n  const p = t.payload ?? t;\n  return !!p.rid && p.rid === $json.fields?.Remero?.[0];\n})() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -528,
+        176
+      ],
+      "id": "d9c6ec42-f611-4cf6-89c9-ef382d6e8683",
+      "name": "IF_Es_Dueno"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_PERMITIDO\" }",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -320,
+        368
+      ],
+      "id": "1a41ac7b-f4c5-43f1-92b9-4d975c1b1672",
+      "name": "Respond_403"
     }
   ],
   "pinData": {},
@@ -472,7 +594,7 @@
       "main": [
         [
           {
-            "node": "Busca_Plantilla",
+            "node": "JWT_Verifica",
             "type": "main",
             "index": 0
           }
@@ -483,7 +605,7 @@
       "main": [
         [
           {
-            "node": "Busca_Regata_Calendario",
+            "node": "IF_Es_Dueno",
             "type": "main",
             "index": 0
           }
@@ -562,15 +684,54 @@
           }
         ]
       ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "Busca_Plantilla",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Es_Dueno": {
+      "main": [
+        [
+          {
+            "node": "Busca_Regata_Calendario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "a1474b5d-c6ef-4d14-a9fd-befa9aefb098",
+  "versionId": "4ef7c69f-b2c9-4aa0-a7b0-04ecccbe4a75",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

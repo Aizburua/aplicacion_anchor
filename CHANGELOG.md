@@ -5,6 +5,22 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.0] - 2026-12-03
+
+### Añadido en 2.8.0
+
+- **Puntuación de Bancadas (`Pilar A + BIO`) en el Simulador de Trainera (`dashboard-entrenador.html` y `dashboard-admin.html`)**:
+  - Cada tarjeta de remero asignado a un puesto de la trainera calcula y muestra la suma **`Pilar A + BIO`** específica de esa bancada (insignia `A+BIO`), con un tooltip nativo que desglosa el cálculo exacto (`Pilar A (X) + BIO (Y) = Z`) y redondeo limpio a 1 decimal (`getSimulatorSeatScoreDetails` / `formatSimulatorScoreNum`).
+  - Actualizado el algoritmo de **Auto-Alineación Top 14 (`autoAlignConfirmedCrew`)** para evaluar a cada candidato según `Pilar A + bioKey` específico del puesto (`bio_patron`, `bio_b1`, `bio_b2`, `bio_b3b4b5`, `bio_b6`, `bio_proa`), optimizando la asignación al rol y bancada reales.
+- **Leyenda Flotante de Puntuación por Posición en *Remeros Disponibles***:
+  - Al pasar el ratón sobre cualquier tarjeta de `#simulator-available-rowers` se despliega un tooltip flotante anclado al `document.body` (`#sim-rower-score-tooltip`, evitando recortes de `overflow-y-auto` y ajustándose automáticamente al viewport) con el nombre, posición, insignia `Pilar A` y una cuadrícula con los **puntos totales (`Pilar A + BIO`)** para las 6 posiciones de popa a proa (**`Patrón`**, **`B1`**, **`B2`**, **`B3-B4-B5`**, **`B6`** y **`Proa`**).
+  - Cada ficha muestra el desglose matemático (`pilarA + bio` o `pilarA - |bio|`) y resalta en verde esmeralda (`★`) la(s) posición(es) BIO más adecuada(s) aplicando las mismas reglas de elegibilidad que la tabla de métricas (`Patrón` solo elegible para patrones, empates resaltados, sin resaltado si no hay valores positivos).
+
+### Cambiado en 2.8.0
+
+- **Sincronización Universal de Versión `V2.8.0`**:
+  - Actualización transversal del indicador de versión a `V2.8.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+
 ## [2.7.0] - 2026-11-27
 
 ### Añadido en 2.7.0
@@ -12,6 +28,8 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 - **Columnas Automáticas de Rendimiento en Tabla de Métricas del Equipo (`dashboard-entrenador.html` y `dashboard-admin.html`)**:
   - **`ENTRENAMIENTO` con badge `AUTO` (solo lectura)**: Eliminada la edición manual inline (`✎`) de `Calidad_Entrenamiento` en la tabla de métricas clave, incorporando el distintivo `AUTO` para reflejar que la puntuación procede del cálculo automatizado por asistencia.
   - **Nueva columna `ERGÓMETRO` con badge `AUTO` (solo lectura)**: Añadida a la derecha de `NIVEL TÉCNICO ✎` (manteniendo la edición manual inline de Técnica en Agua). Muestra `nota_ergometro` como `X/10`, presenta `"Sin test"` en tono ámbar tenue cuando `nota_ergometro === 0`, e incluye el tooltip nativo `"Último test: X.XX W/kg"` cuando `ratio_ultimo_test > 0` en temporadas abiertas (`es_resumen === false`).
+  - **Resaltado de Posición Más Adecuada según BIO**: En `renderTrainerRankingTable()`, la(s) celda(s) BIO con mayor puntuación positiva (`> 0`) se destacan en verde esmeralda (`★`) junto con una línea compacta `★ Ideal: ...` / `★ Egokiena: ...` bajo `POSICIÓN` (`BIO PATRÓN` solo se evalúa si `POSICIÓN === "Patrón"`, se resaltan empates y no se resalta nada si todas son `<= 0`).
+  - **Reordenación de Columnas BIO (de popa a proa)**: Tanto la cabecera de la tabla de métricas como el orden de renderizado en `bioDefs` (`dashboard-entrenador.html` y `dashboard-admin.html`) pasan a mostrarse en orden **`BIO PATRÓN`**, **`BIO B1`**, **`BIO B2`**, **`BIO B3-B4-B5`**, **`BIO B6`** y **`BIO PROA`**.
 - **Desglose de Nivel Técnico en Pilar A (`dashboard-remero.html` — *Mis Datos*)**:
   - Para temporadas **`>= 2027`**, el apartado de Nivel Técnico dentro del desglose de **Pilar A** se bifurca en dos líneas independientes: `"Técnica en agua: X/10"` (`nivel_tecnico`) y `"Ergómetro: Y/10"` (`nota_ergometro`).
   - Si `nota_ergometro` es `0`, despliega junto a Ergómetro la indicación de ayuda `"Sin test — haz un test de ergómetro para sumar hasta 10 puntos"`.
@@ -28,6 +46,11 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
   - La función `showErgoTooltip()` evalúa `tooltip.offsetHeight` contra la altura visible del contenedor (`#ergo-chart-wrapper` / `#ergo-chart-container`) y voltea automáticamente el tooltip hacia arriba del punto cuando colisiona con el borde inferior, previniendo recortes visuales en marcas de valor bajo.
 - **Sincronización Universal de Versión `V2.7.0`**:
   - Actualización transversal del indicador de versión a `V2.7.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+
+### Corregido en 2.7.0
+
+- **Identificación Exacta del Remero Conectado (`isCurrentLoggedInRower` y `areNamesEqual`)**:
+  - Corregida la coincidencia por subcadenas/primer nombre en los 3 dashboards para evitar falsos positivos en nombres que comparten prefijo (ej. `MAITE` vs `MAITE_ZARRA` o `ALBERTO` vs `ALBERTO_A`), separando `plantillaId` de `remeroRecordId` y exigiendo igualdad exacta tras normalizar.
 
 ## [2.6.0] - 2026-11-20
 

@@ -1143,7 +1143,8 @@
             "Bio_B3B4B5_Motor": "={{ $json.bio_b3b4b5 }}",
             "Bio_B2_Contramarca": "={{ $json.bio_b2 }}",
             "Bio_B1_Marca": "={{ $json.bio_b1 }}",
-            "Bio_Proa": "={{ $json.bio_proa }}"
+            "Bio_Proa": "={{ $json.bio_proa }}",
+            "Nivel_Tecnico": "={{ $json.nivel_tecnico }}"
           },
           "matchingColumns": [
             "id"
@@ -1320,7 +1321,7 @@
               "display": true,
               "type": "number",
               "readOnly": false,
-              "removed": true
+              "removed": false
             },
             {
               "id": "Calidad_Entrenamiento",
@@ -2146,7 +2147,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "6ffa4e4c-71d4-40f4-a508-cf1ab712dcbb",
+  "versionId": "6b3f9437-c310-4ff9-ac90-7aea5b9bf42c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

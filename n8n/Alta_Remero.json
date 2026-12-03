@@ -11,8 +11,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -640,
-        0
+        -1504,
+        288
       ],
       "id": "5df0a2f8-4fdd-4c49-829a-fcd7bfa21a60",
       "name": "Webhook",
@@ -35,7 +35,7 @@
           "cachedResultName": "Temporadas",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblAKJwBbno0ikUh6"
         },
-        "filterByFormula": "={Nombre_Temporada}=\"{{ $json.body.temporada }}\"",
+        "filterByFormula": "={Nombre_Temporada}=\"{{ $('Webhook').first().json.body.temporada }}\"",
         "returnAll": false,
         "limit": 1,
         "options": {}
@@ -339,7 +339,6 @@
             "Temporada": "={{ [$('Busca_Temporada').first().json.id] }}",
             "Estado_Temporada": "Abierta",
             "Nivel_Tecnico": "={{ $('Webhook').first().json.body.nivel_tecnico }}",
-            "Calidad_Entrenamiento": "={{ $('Webhook').first().json.body.calidad_entrenamiento }}",
             "Posicion": "={{ $('Webhook').item.json.body.posicion }}",
             "Estado_Ficha": "Activo"
           },
@@ -529,7 +528,7 @@
               "display": true,
               "type": "number",
               "readOnly": false,
-              "removed": false
+              "removed": true
             },
             {
               "id": "Puntos_Anios",
@@ -753,6 +752,128 @@
       "typeVersion": 1,
       "id": "a2c1600d-50dd-45b8-a39b-3af6328da9c2",
       "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Webhook').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -1168,
+        288
+      ],
+      "id": "30d56dfb-3331-46d2-b559-0f7ce3f1b3e8",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "30529429-9f1d-4abf-9839-0404892567ba",
+              "leftValue": "={{ ['Admin'].includes($json.payload?.rol ?? $json.rol) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -912,
+        64
+      ],
+      "id": "fd5b80c0-6100-4b52-ad97-72ef111e016c",
+      "name": "IF_Rol_Permitido"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_AUTORIZADO\" }",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -864,
+        400
+      ],
+      "id": "f598d34b-a7f7-4cea-8c6f-ec29525c8887",
+      "name": "Respond_401"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_PERMITIDO\" }",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -624,
+        288
+      ],
+      "id": "6f0d35cf-2f16-4756-8d6f-9ef9cca2135e",
+      "name": "Respond_403"
     }
   ],
   "pinData": {},
@@ -761,7 +882,7 @@
       "main": [
         [
           {
-            "node": "Busca_Temporada",
+            "node": "JWT_Verifica",
             "type": "main",
             "index": 0
           }
@@ -818,15 +939,54 @@
           }
         ]
       ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "IF_Rol_Permitido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Rol_Permitido": {
+      "main": [
+        [
+          {
+            "node": "Busca_Temporada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "869d6a66-b112-443f-b717-6fde7766396a",
+  "versionId": "3430d0dd-9934-41a7-bfd5-20da3b950084",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

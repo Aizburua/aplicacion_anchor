@@ -1,0 +1,379 @@
+{
+  "name": "Candidatos_Aizburua_Mail",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analiza el siguiente contenido de un email y extrae la información requerida por el schema. Si una información no está disponible en el texto, usa un string vacío \"\" o el valor por defecto indicado en la descripción del schema.\n\nContenido del mail: {{ $json.snippet }}\nCorreo del remitente:{{ $json.From }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Eres un experto en extracción de datos. Tu única función es analizar un texto y responder en formato JSON, siguiendo estrictamente el schema proporcionado. \n\nNo añadas explicaciones, introducciones, ni texto conversacional. \n\nSi un correo electronico se menciona en el texto, extrae ese. De lo contrario, extrae el correo electronico del remitente ('From'). Si se mencionan varios correos, incluyelos en el resumen. \n\nTu respuesta DEBE ser únicamente el objeto JSON."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        -304
+      ],
+      "id": "7b7c229e-1603-4098-bd8e-e74f76de176f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        -32
+      ],
+      "id": "07e2d83e-ae11-4013-ab38-b9b8c901bc94",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lyi8CWvX4EIWEMzH",
+          "name": "Gemini_Ramon"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6602d766-7ec0-42f6-847d-c235b115d257",
+              "leftValue": "={{ $json.output.interesado }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        -304
+      ],
+      "id": "2f72cc8d-6086-431f-aea6-1a90b8491f13",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"interesado\": {\n      \"type\": \"boolean\",\n      \"description\": \"Indica 'true' si el email es de alguien interesado en unirse al club, de lo contrario 'false'.\"\n    },\n    \"nombre_completo\": {\n      \"type\": \"string\",\n      \"description\": \"El nombre completo del candidato. Si no se menciona, dejar vacío.\"\n    },\n    \"email\": {\n      \"type\": \"string\",\n      \"description\": \"La dirección de email de contacto del candidato. Si no se menciona, dejar vacío.\"\n    },\n    \"telefono\": {\n      \"type\": \"string\",\n      \"description\": \"El número de teléfono del candidato. Si no se menciona, dejar vacío.\"\n    },\n    \"edad\": {\n      \"type\": \"string\",\n      \"description\":\"La edad del candidato. Si no se menciona, dejar vacio.\"\n    },\n    \"experiencia\": {\n      \"type\": \"string\",\n      \"description\": \"Un resumen de la experiencia previa en remo del candidato. Si no se menciona, poner 'No especificada'.\"\n    },\n    \"resumen\": {\n      \"type\": \"string\",\n      \"description\": \"Un resumen muy breve del mensaje original del candidato.\"\n    }\n  },\n  \"required\": [\n    \"interesado\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        -16
+      ],
+      "id": "33020d14-5554-4a4d-986f-d242d9444e31",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appdkKTn1wmETqCOi",
+          "mode": "list",
+          "cachedResultName": "Candidatos_Aizburua",
+          "cachedResultUrl": "https://airtable.com/appdkKTn1wmETqCOi"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl5B9FHhEUmRsVmI",
+          "mode": "list",
+          "cachedResultName": "Datos",
+          "cachedResultUrl": "https://airtable.com/appdkKTn1wmETqCOi/tbl5B9FHhEUmRsVmI"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Comunicado": false,
+            "Nombre Completo": "={{ $json.output.nombre_completo }}",
+            "Email": "={{ $json.output.email }}",
+            "Telefono Contacto": "={{ $json.output.telefono }}",
+            "Experiencia": "={{ $json.output.experiencia }}",
+            "Estado": "Nuevo",
+            "Resumen mail": "={{ $json.output.resumen }}",
+            "Edad": "={{ $json.output.edad }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nombre Completo",
+              "displayName": "Nombre Completo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Telefono Contacto",
+              "displayName": "Telefono Contacto",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Edad",
+              "displayName": "Edad",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Experiencia",
+              "displayName": "Experiencia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resumen mail",
+              "displayName": "Resumen mail",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Nuevo",
+                  "value": "Nuevo"
+                },
+                {
+                  "name": "Contactado",
+                  "value": "Contactado"
+                },
+                {
+                  "name": "En Prueba",
+                  "value": "En Prueba"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Comunicado",
+              "displayName": "Comunicado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        -400
+      ],
+      "id": "99801b9d-dacb-4885-b073-6285a01fccd7",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "772400667",
+        "text": "=¡Nuevo candidato para el club!\n\nNombre: {{ $json.fields['Nombre Completo'] }}\nEmail: {{ $json.fields['Email'] }}\nTeléfono: {{ $json.fields['Telefono Contacto'] }}\nExperiencia: {{ $json.fields['Experiencia'] }}\nResumen: {{ $json.fields['Resumen mail'] }}\nEdad: {{ $json.fields['Edad'] }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        -400
+      ],
+      "id": "25978cfd-8d6e-44b5-b752-99c87e14fd5d",
+      "name": "Send a text message",
+      "webhookId": "fa5a9cf3-b2ca-4f32-8f1e-4c0879e133de",
+      "credentials": {
+        "telegramApi": {
+          "id": "96UKBdzYM8vVvOzA",
+          "name": "MCP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -240,
+        -304
+      ],
+      "id": "5c093911-7686-48a6-8c07-1af9bad2a9c5",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Y4TOncaaq46RMqYZ",
+          "name": "Gmail_Ramon"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "krqxD91hti3bYJNN"
+  },
+  "versionId": "f3231aea-2fbf-483e-8ae4-f72f45440182",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "aYZo1iu928Lui4we",
+  "tags": []
+}

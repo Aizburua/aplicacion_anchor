@@ -6,7 +6,7 @@
         "rule": {
           "interval": [
             {
-              "triggerAtHour": 9
+              "triggerAtHour": 7
             }
           ]
         }
@@ -37,7 +37,7 @@
           "cachedResultName": "Calendario_Regatas",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblgyeD9vB94vXL4w"
         },
-        "filterByFormula": "=AND(\n  IS_AFTER({Fecha}, TODAY()),\n  IS_BEFORE({Fecha}, DATEADD(TODAY(), 10, 'days'))\n)",
+        "filterByFormula": "=AND(\n  IS_AFTER({Fecha}, TODAY()),\n  IS_BEFORE({Fecha}, DATEADD(TODAY(), 15, 'days'))\n)",
         "options": {}
       },
       "type": "n8n-nodes-base.airtable",
@@ -214,8 +214,8 @@
     {
       "parameters": {
         "sendTo": "={{ $json.email }}",
-        "subject": "AIZBURUA — Erregata berretsi / Confirma tu asistencia",
-        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n</head>\n<body style=\"margin:0;padding:0;background-color:#131313;font-family:Arial,sans-serif;\">\n  <div style=\"max-width:500px;margin:0 auto;\">\n    <div style=\"background-color:#e6231e;padding:24px;text-align:center;\">\n      <h1 style=\"color:white;margin:0;font-size:28px;letter-spacing:2px;\">AIZBURUA</h1>\n      <p style=\"color:rgba(255,255,255,0.8);margin:4px 0 0;font-size:12px;letter-spacing:1px;\">ARRAUN BETERANOEN KLUBA</p>\n    </div>\n    <div style=\"background-color:#1c1b1b;padding:32px;\">\n      <p style=\"color:#FFD700;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:0 0 16px;\">Gogorarazlea / Recordatorio</p>\n      <h2 style=\"color:#e5e2e1;font-size:22px;margin:0 0 16px;\">\n        Kaixo, {{ $json.nombre }}!\n      </h2>\n      <p style=\"color:#e7bdb7;font-size:15px;line-height:1.6;margin:0 0 12px;\">\n        <strong style=\"color:#e6231e;\">{{ $json.nombreRegata }}</strong> erregatan parte hartuko duzula berretsi gabe duzu.\n      </p>\n      <p style=\"color:#ae8882;font-size:14px;line-height:1.6;margin:0 0 24px;\">\n        Todavía no has confirmado tu asistencia a la regata <strong style=\"color:#e6231e;\">{{ $json.nombreRegata }}</strong> del {{ $json.fechaRegata }}. Por favor confírmala lo antes posible.\n      </p>\n      <div style=\"text-align:center;margin:32px 0;\">\n        <a href=\"https://desarrollo-aizburua.vercel.app/login.html\"\n           style=\"background-color:#e6231e;color:white;padding:16px 32px;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;display:inline-block;\">\n          BERRETSI / CONFIRMAR\n        </a>\n      </div>\n        <p style=\"color: #8a7570; font-size: 12px; line-height: 1.6; margin: 24px 0 0; border-top: 1px solid #353534; padding-top: 16px;\">\n  Mezu hau automatikoki bidali da / Este mensaje ha sido enviado automáticamente.<br>\n  AIZBURUA Arraun Beteranoen Kluba\n      </p>\n    </div>\n  </div>\n</body>\n</html>",
+        "subject": "AIZBURUA — Erregata berretsi / Confirma tu asistencia a la regata",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n</head>\n<body style=\"margin:0;padding:0;background-color:#131313;font-family:Arial,sans-serif;\">\n  <div style=\"max-width:500px;margin:0 auto;\">\n    <div style=\"background-color:#e6231e;padding:24px;text-align:center;\">\n      <h1 style=\"color:white;margin:0;font-size:28px;letter-spacing:2px;\">AIZBURUA</h1>\n      <p style=\"color:rgba(255,255,255,0.8);margin:4px 0 0;font-size:12px;letter-spacing:1px;\">ARRAUN BETERANOEN KLUBA</p>\n    </div>\n    <div style=\"background-color:#1c1b1b;padding:32px;\">\n      <p style=\"color:#FFD700;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:0 0 16px;\">Gogorarazlea / Recordatorio</p>\n      <h2 style=\"color:#e5e2e1;font-size:22px;margin:0 0 16px;\">\n        Kaixo, {{ $json.nombre }}!\n      </h2>\n      <p style=\"color:#e7bdb7;font-size:15px;line-height:1.6;margin:0 0 12px;\">\n        <strong style=\"color:#e6231e;\">{{ $json.nombreRegata }}</strong> erregatan parte hartuko duzula berretsi gabe duzu.\n      </p>\n      <p style=\"color:#ae8882;font-size:14px;line-height:1.6;margin:0 0 24px;\">\n        Todavía no has confirmado tu asistencia a la regata <strong style=\"color:#e6231e;\">{{ $json.nombreRegata }}</strong> del {{ DateTime.fromISO($json.fechaRegata).setZone('Europe/Madrid').toFormat('dd/MM/yyyy HH:mm') }}. Por favor confírmala lo antes posible.\n      </p>\n      <div style=\"text-align:center;margin:32px 0;\">\n        <a href=\"https://desarrollo-aizburua.vercel.app/login.html\"\n           style=\"background-color:#e6231e;color:white;padding:16px 32px;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;display:inline-block;\">\n          BERRETSI / CONFIRMAR\n        </a>\n      </div>\n        <p style=\"color: #8a7570; font-size: 12px; line-height: 1.6; margin: 24px 0 0; border-top: 1px solid #353534; padding-top: 16px;\">\n  Mezu hau automatikoki bidali da / Este mensaje ha sido enviado automáticamente.<br>\n  AIZBURUA Arraun Beteranoen Kluba\n      </p>\n    </div>\n  </div>\n</body>\n</html>",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
@@ -236,7 +236,7 @@
     },
     {
       "parameters": {
-        "content": "## RECORDATORIO_ASISTENCIA\n**Siempre Activo** Es el flujo que se ejecuta diramiente y busca los remeros con mas de x dias de inactivadad en el peso y les manda un mail recordatorio de actualizar el peso.",
+        "content": "## RECORDATORIO_ASISTENCIA\n**Siempre Activo** Es el flujo que se ejecuta diramiente y busca los remeros que no han confirmado la asistencia a la regata.",
         "width": 960
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -389,7 +389,7 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
@@ -398,7 +398,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "0110a1ae-e6ae-4fe4-98d8-a4debafeffb0",
+  "versionId": "f8f4f07b-075b-4c2b-92b0-b01750fb813a",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

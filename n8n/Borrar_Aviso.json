@@ -11,8 +11,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -880,
-        -16
+        -1520,
+        288
       ],
       "id": "de7c730d-f300-4b5d-bc15-04c06da6547e",
       "name": "Webhook",
@@ -70,7 +70,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst avisoId = (body.aviso_id || '').toString().trim();\nconst solicitanteNombre = (body.solicitante_nombre || '').toString().trim();\nconst solicitanteRol = (body.solicitante_rol || '').toString().trim();\n\nconst valido = !!(avisoId && solicitanteNombre && solicitanteRol);\n\nreturn [{ json: { valido, avisoId, solicitanteNombre, solicitanteRol } }];"
+        "jsCode": "const body = $('Webhook').first().json.body || {};\nconst tok = $('JWT_Verifica').first().json;\nconst rolToken = (tok.payload?.rol ?? tok.rol ?? '').toString().trim();\n\nconst avisoId = (body.aviso_id || '').toString().trim();\nconst solicitanteNombre = (body.solicitante_nombre || '').toString().trim();\nconst solicitanteRol = rolToken;\n\nconst valido = !!(avisoId && solicitanteNombre && solicitanteRol);\n\nreturn [{ json: { valido, avisoId, solicitanteNombre, solicitanteRol } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -412,6 +412,128 @@
       ],
       "id": "409be535-fcde-4eae-afc9-943da51ec9d9",
       "name": "Respond_Sin_Permiso"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Webhook').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -1232,
+        288
+      ],
+      "id": "461febfd-e64f-479c-9c0a-3485004387e9",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "30529429-9f1d-4abf-9839-0404892567ba",
+              "leftValue": "={{ ['Admin','Entrenador'].includes($json.payload?.rol ?? $json.rol) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -976,
+        64
+      ],
+      "id": "836f027a-bf47-43d1-a63f-f63461977613",
+      "name": "IF_Rol_Permitido"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_AUTORIZADO\" }",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -928,
+        448
+      ],
+      "id": "750b1b55-d059-4172-a367-ae849ac6cebe",
+      "name": "Respond_401"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_PERMITIDO\" }",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -784,
+        288
+      ],
+      "id": "5ba68707-c94f-43dc-b4c0-d5d61bb1da82",
+      "name": "Respond_403"
     }
   ],
   "pinData": {},
@@ -420,7 +542,7 @@
       "main": [
         [
           {
-            "node": "Valida_Aviso_Id",
+            "node": "JWT_Verifica",
             "type": "main",
             "index": 0
           }
@@ -506,6 +628,42 @@
           }
         ]
       ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "IF_Rol_Permitido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Rol_Permitido": {
+      "main": [
+        [
+          {
+            "node": "Valida_Aviso_Id",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -517,7 +675,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "6d1bf747-7d81-4209-b953-9dee0068efb1",
+  "versionId": "96a6b389-de1c-4d53-b961-9267fc4f0d2f",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

@@ -1,0 +1,476 @@
+{
+  "name": "Consulta_Pesos_Remero",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consulta-pesos-remero",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1936,
+        256
+      ],
+      "id": "d48c5e38-88d5-4206-8955-b7ed8bfb0eae",
+      "name": "Webhook",
+      "webhookId": "494a2dbf-7698-497d-89ea-3addec4d53d6"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3cd7eeda-ae32-4cda-aaef-dbd8139d9ccd",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -608,
+        112
+      ],
+      "id": "4dceb133-79ae-4c5c-b349-247d864333aa",
+      "name": "IF_Plantilla_Existe"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "==RECORD_ID()=\"{{ $('Webhook').first().json.body.plantilla_id }}\"",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -912,
+        112
+      ],
+      "id": "0398e7f1-91db-4f2f-99f5-cf2624f7da2d",
+      "name": "Busca_Plantilla",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const plantilla = $('Busca_Plantilla').first().json;\nconst plantillaId = plantilla.id;\nconst f = plantilla.fields || {};\n\n// Sexo es un lookup: llega como lista ([\"Hombre\"]); se toma el primer valor\nconst sexoCampo = f.Sexo;\nconst sexo = Array.isArray(sexoCampo) ? (sexoCampo[0] || null) : (sexoCampo || null);\n\n// Temporada cerrada con resumen generado: se lee del resumen (las filas en bruto pueden haberse borrado)\nconst cerrada = f.Estado_Temporada === 'Cerrado' && !!f.Res_Fecha_Generacion;\n\nlet historialPesos;\nif (cerrada) {\n  try { historialPesos = JSON.parse(f.Res_Peso_Serie || '[]'); } catch (e) { historialPesos = []; }\n} else {\n  historialPesos = $input.all()\n    .filter(p => p.json.id && p.json.fields?.Remero_Temporada?.[0] === plantillaId)\n    .map(p => ({\n      fecha: p.json.fields?.Fecha || '',\n      peso: p.json.fields?.Peso || 0,\n      notas: p.json.fields?.Notas || ''\n    }))\n    .sort((a, b) => new Date(a.fecha) - new Date(b.fecha));\n}\n\nreturn [{ json: { status: 'ok', sexo, es_resumen: cerrada, historial_pesos: historialPesos } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        -64
+      ],
+      "id": "8dd437e1-caf2-4458-b749-aefefe184485",
+      "name": "Code_Construye_Respuesta"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        96,
+        -64
+      ],
+      "id": "32723b98-3db8-4ceb-a116-28feb6a320e7",
+      "name": "Respond_OK"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": " { \"status\": \"error\", \"code\": \"PLANTILLA_NO_ENCONTRADA\" }",
+        "options": {
+          "responseCode": 404,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -352,
+        272
+      ],
+      "id": "c3092821-ef27-4f0e-885e-dd179997efcf",
+      "name": "Respond_Error_Plantilla"
+    },
+    {
+      "parameters": {
+        "content": "## Consulta de Pesos\nSe ejecuta cuando el entrenado hace click en los pesos de un remero",
+        "height": 96,
+        "width": 336
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1040,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "09976851-7778-4e4d-a12f-bb9415afc1a8",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblmuir3gXdfXuxaY",
+          "mode": "list",
+          "cachedResultName": "Historial_Pesos",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblmuir3gXdfXuxaY"
+        },
+        "filterByFormula": "=SEARCH('{{ $json.fields.ID_Unico }}', ARRAYJOIN({Remero_Temporada})) > 0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -384,
+        -64
+      ],
+      "id": "882e3b5d-8061-4f87-949d-939be719819e",
+      "name": "Busca_Pesos",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Webhook').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -1664,
+        256
+      ],
+      "id": "4cbd2395-8beb-4cf5-937e-a7483f391393",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "30529429-9f1d-4abf-9839-0404892567ba",
+              "leftValue": "={{ ['Admin', 'Entrenador'].includes($json.payload?.rol ?? $json.rol) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -1392,
+        208
+      ],
+      "id": "f7088eeb-f9bb-49da-8abc-d35751de4d94",
+      "name": "IF_Rol_Permitido"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_AUTORIZADO\" }",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1376,
+        464
+      ],
+      "id": "b10d0ddc-73fe-4833-99c1-af48c7446ddc",
+      "name": "Respond_401"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_PERMITIDO\" }",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1088,
+        336
+      ],
+      "id": "8a4961ff-0c5b-4943-9c88-5bc10e7a8bb7",
+      "name": "Respond_403"
+    },
+    {
+      "parameters": {
+        "jsCode": "const plantillaId = $('Busca_Plantilla').first().json.id;\n\nconst historialPesos = $input.all()\n  .filter(p => p.json.id && p.json.fields?.Remero_Temporada?.[0] === plantillaId)\n  .map(p => ({\n    fecha: p.json.fields?.Fecha || '',\n    peso: p.json.fields?.Peso || 0,\n    notas: p.json.fields?.Notas || ''\n  }))\n  .sort((a, b) => new Date(a.fecha) - new Date(b.fecha));\n\nreturn [{ json: { status: 'ok', historial_pesos: historialPesos } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        -336
+      ],
+      "id": "9ed1dd0b-eb66-4972-a976-aa6d9ee96ac3",
+      "name": "Code_Construye_Respuesta1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "JWT_Verifica",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Plantilla_Existe": {
+      "main": [
+        [
+          {
+            "node": "Busca_Pesos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_Error_Plantilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Plantilla": {
+      "main": [
+        [
+          {
+            "node": "IF_Plantilla_Existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code_Construye_Respuesta": {
+      "main": [
+        [
+          {
+            "node": "Respond_OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca_Pesos": {
+      "main": [
+        [
+          {
+            "node": "Code_Construye_Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "IF_Rol_Permitido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Rol_Permitido": {
+      "main": [
+        [
+          {
+            "node": "Busca_Plantilla",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "42620473-194f-42c8-be15-a048379a9c9b",
+  "meta": {
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "9abXQUdPP3OsTIDY",
+  "tags": []
+}

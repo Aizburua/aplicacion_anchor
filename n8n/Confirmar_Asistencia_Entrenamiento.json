@@ -11,8 +11,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -656,
-        0
+        -1024,
+        128
       ],
       "id": "5d2cf6c0-3143-4067-8c77-4b6bb761e26c",
       "name": "Webhook",
@@ -20,12 +20,12 @@
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body || $input.first().json;\n\nconst idUnico = (body.id_unico || '').toString().trim();\nconst entrenamientoId = (body.entrenamiento_id || '').toString().trim();\nconst asistencia = (body.asistencia || '').toString().trim();\n\nconst valido = !!(idUnico && entrenamientoId && ['Si', 'No'].includes(asistencia));\n\nreturn [{ json: { valido, idUnico, entrenamientoId, asistencia } }];"
+        "jsCode": "const body = $('Webhook').first().json.body || $('Webhook').first().json;\n\nconst idUnico = (body.id_unico || '').toString().trim();\nconst entrenamientoId = (body.entrenamiento_id || '').toString().trim();\nconst asistencia = (body.asistencia || '').toString().trim();\n\nconst valido = !!(idUnico && entrenamientoId && ['Si', 'No', 'Otro horario'].includes(asistencia));\n\nreturn [{ json: { valido, idUnico, entrenamientoId, asistencia } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -448,
+        -512,
         0
       ],
       "id": "803d933b-d13f-47c0-abd5-5f1466214c92",
@@ -171,7 +171,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const idUnico = $('Valida_Confirmacion').first().json.idUnico;\nconst entrenamientoId = $('Valida_Confirmacion').first().json.entrenamientoId;\nconst asistenciaValor = $('Valida_Confirmacion').first().json.asistencia;\n\nconst plantillas = $('Busca_Plantilla_Por_IdUnico').all();\nconst plantilla = plantillas.find(p => p.json.fields?.ID_Unico === idUnico);\n\nif (!plantilla) {\n  return [{ json: { encontrado: false } }];\n}\n\nconst plantillaId = plantilla.json.id;\n\nconst asistencias = $('Busca_Asistencias_Entreno_Existentes').all();\nconst existente = asistencias.find(a =>\n  a.json.fields?.Remero_Temporada?.[0] === plantillaId &&\n  a.json.fields?.Entrenamiento?.[0] === entrenamientoId\n);\n\nreturn [{\n  json: {\n    encontrado: true,\n    existeAsistencia: !!existente,\n    asistenciaId: existente?.json.id || null,\n    plantillaId,\n    entrenamientoId,\n    asistenciaValor\n  }\n}];"
+        "jsCode": "const idUnico = $('Valida_Confirmacion').first().json.idUnico;\nconst entrenamientoId = $('Valida_Confirmacion').first().json.entrenamientoId;\nconst asistenciaValor = $('Valida_Confirmacion').first().json.asistencia;\n\nconst plantillas = $('Busca_Plantilla_Por_IdUnico').all();\nconst plantilla = plantillas.find(p => p.json.fields?.ID_Unico === idUnico);\n\nif (!plantilla) {\n  return [{ json: { encontrado: false } }];\n}\n\nconst plantillaId = plantilla.json.id;\n\nconst asistencias = $('Busca_Asistencias_Entreno_Existentes').all();\nconst existente = asistencias.find(a =>\n  a.json.fields?.Remero_Temporada?.[0] === plantillaId &&\n  a.json.fields?.Entrenamiento?.[0] === entrenamientoId\n);\n\nreturn [{\n  json: {\n    encontrado: true,\n    existeAsistencia: !!existente,\n    asistenciaId: existente?.json.id || null,\n    plantillaId,\n    remeroId: plantilla.json.fields?.Remero?.[0] || null,\n    entrenamientoId,\n    asistenciaValor\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -244,7 +244,7 @@
       "typeVersion": 1.5,
       "position": [
         880,
-        16
+        176
       ],
       "id": "86b144f2-3108-48a0-9322-998e91889a18",
       "name": "Respond_Error_No_Encontrado"
@@ -277,8 +277,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        880,
-        -272
+        1232,
+        -304
       ],
       "id": "5e9d6871-6963-4ae6-a046-3b731ac86e5a",
       "name": "IF_Existe_Asistencia"
@@ -397,8 +397,8 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        1088,
-        -368
+        1504,
+        -400
       ],
       "id": "295062c5-3a5e-443e-8a6e-e70e0ed43548",
       "name": "Actualiza_Asistencia",
@@ -512,8 +512,8 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        1088,
-        -176
+        1504,
+        -208
       ],
       "id": "ed3cddaa-d0d7-4990-a286-c5558a8e2259",
       "name": "Crea_Asistencia",
@@ -551,8 +551,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1376,
-        -256
+        1792,
+        -288
       ],
       "id": "e483fde3-ec09-4d18-89a6-1430789fed51",
       "name": "Respond_OK"
@@ -571,6 +571,128 @@
       "typeVersion": 1,
       "id": "f6ea0c24-9f9e-4e31-aa53-f3e2a4687a31",
       "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Webhook').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        128
+      ],
+      "id": "70fb3638-170a-4188-ae2e-0756930da1c4",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: \"error\", code: \"NO_AUTORIZADO\" }) }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -432,
+        400
+      ],
+      "id": "8d7993cd-2f53-42f4-aa89-b51c5d5d80f8",
+      "name": "Respond_401"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a7920e58-5e1d-456a-8964-0bb7a4bf3b3b",
+              "leftValue": "={{ (() => {\n  const t = $('JWT_Verifica').first().json;\n  const p = t.payload ?? t;\n  return !!p.rid && p.rid === $json.remeroId;\n})() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        -192
+      ],
+      "id": "3705e2a5-c90f-4499-a0d0-dd8fc1599e2f",
+      "name": "IF_Es_Dueno"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_PERMITIDO\" }",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1136,
+        -48
+      ],
+      "id": "5e1a786a-6582-4d41-9816-ca1e62c6af84",
+      "name": "Respond_403"
     }
   ],
   "pinData": {},
@@ -579,7 +701,7 @@
       "main": [
         [
           {
-            "node": "Valida_Confirmacion",
+            "node": "JWT_Verifica",
             "type": "main",
             "index": 0
           }
@@ -652,7 +774,7 @@
       "main": [
         [
           {
-            "node": "IF_Existe_Asistencia",
+            "node": "IF_Es_Dueno",
             "type": "main",
             "index": 0
           }
@@ -705,6 +827,42 @@
           }
         ]
       ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "Valida_Confirmacion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Es_Dueno": {
+      "main": [
+        [
+          {
+            "node": "IF_Existe_Asistencia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -716,7 +874,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "d568723b-e6de-4ec0-beef-eb9da7722826",
+  "versionId": "c520f5a5-6212-4d64-9340-47ce29dd971f",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

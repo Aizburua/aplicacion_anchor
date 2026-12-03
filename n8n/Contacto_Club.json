@@ -84,8 +84,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        0,
-        112
+        112,
+        208
       ],
       "id": "455092e6-cd99-4b33-bc84-01966aee8de3",
       "name": "Respond_Error"
@@ -93,14 +93,14 @@
     {
       "parameters": {
         "sendTo": "ramonberzosa73@gmail.com",
-        "subject": "AIZBURUA — Kontaktu mezua / Nuevo mensaje de contacto",
+        "subject": "=AIZBURUA — Kontaktu mezua / Nuevo mensaje de contacto:  {{ $json.nombre }}",
         "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n</head>\n<body style=\"margin:0;padding:0;background-color:#131313;font-family:Arial,sans-serif;\">\n  <div style=\"max-width:500px;margin:0 auto;\">\n    <div style=\"background-color:#e6231e;padding:24px;text-align:center;\">\n      <h1 style=\"color:white;margin:0;font-size:28px;letter-spacing:2px;\">AIZBURUA</h1>\n      <p style=\"color:rgba(255,255,255,0.8);margin:4px 0 0;font-size:12px;letter-spacing:1px;\">ARRAUN BETERANOEN KLUBA</p>\n    </div>\n    <div style=\"background-color:#1c1b1b;padding:32px;\">\n      <p style=\"color:#FFD700;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:0 0 16px;\"> Mensaje de contacto / Kontaktu mezua</p>\n      <h2 style=\"color:#e5e2e1;font-size:22px;margin:0 0 16px;\"> Mensaje de \n        {{ $json.nombre }} / {{ $json.nombre }}-(r) mezua\n      </h2>\n      <p style=\"color:#e7bdb7;font-size:15px;line-height:1.6;margin:0 0 4px;\">\n        <strong style=\"color:#FFD700;\">Email:</strong> {{ $json.email }}\n      </p>\n      <p style=\"color:#e7bdb7;font-size:15px;line-height:1.6;margin:0 0 24px;\">\n        <strong style=\"color:#FFD700;\">Asunto / Gaia:</strong> {{ $json.asunto }}\n      </p>\n      <div style=\"background-color:#131313;padding:16px;border-left:3px solid #FFD700;margin:0 0 24px;\">\n        <p style=\"color:#e5e2e1;font-size:14px;line-height:1.6;margin:0;white-space:pre-wrap;\">{{ $json.mensaje }}</p>\n      </div>\n      <p style=\"color:#8a8a8a;font-size:12px;line-height:1.6;margin:24px 0 0;border-top:1px solid #353534;padding-top:16px;\">\n       Enviado desde el formulario de contacto de la web /  Web-eko kontaktu formulariotik bidalia.<br>\n        AIZBURUA Arraun Beteranoen Kluba\n      </p>\n    </div>\n  </div>\n</body>\n</html>",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        0,
+        160,
         -128
       ],
       "id": "ecd589e2-14e5-487e-b625-7d4700b54d3f",
@@ -132,7 +132,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        208,
+        544,
         -128
       ],
       "id": "4ec12c8c-8730-4ebc-8658-fe5568ec90a9",
@@ -212,9 +212,12 @@
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "0e0060d8-1c33-410e-88dc-2af69a6dadd2",
+  "versionId": "a6ea8c4b-97e0-49cf-86ad-00f5b17db6ea",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

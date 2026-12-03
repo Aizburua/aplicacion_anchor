@@ -11,8 +11,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -656,
-        -32
+        -1968,
+        144
       ],
       "id": "370fbdf4-b41e-47ab-b708-6f868b35bb57",
       "name": "Registro_Peso_Web",
@@ -43,11 +43,12 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        -240,
-        -32
+        -192,
+        -48
       ],
       "id": "a20a6e91-4583-47a1-b0e3-9cdce3b6fffe",
       "name": "Busca_Plantilla",
+      "alwaysOutputData": true,
       "credentials": {
         "airtableTokenApi": {
           "id": "d9KfAlvFBgrq4Dd7",
@@ -83,8 +84,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        -16,
-        -32
+        80,
+        -48
       ],
       "id": "4d9e4e3b-d0d6-478d-9805-4f6144718917",
       "name": "IF_Plantilla Existe"
@@ -100,8 +101,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        320,
-        176
+        336,
+        160
       ],
       "id": "6b178310-3f5e-4253-90c8-d9b85486c7a0",
       "name": "Error_Plantilla"
@@ -127,9 +128,9 @@
           "mappingMode": "defineBelow",
           "value": {
             "Remero_Temporada": "={{ [$('Busca_Plantilla').first().json.id] }}",
-            "Peso": "={{ $('Registro_Peso_Web').item.json.body.peso }}",
-            "Notas": "={{ $('Registro_Peso_Web').item.json.body.notas }}",
-            "Fecha": "={{ $now.toISO() }}"
+            "Peso": "={{ $('Registro_Peso_Web').first().json.body.peso }}",
+            "Notas": "={{ $('Registro_Peso_Web').first().json.body.notas }}",
+            "Fecha": "={{ DateTime.fromISO($('Registro_Peso_Web').first().json.body.fecha.replace(' ', 'T')).toISO() }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -232,8 +233,8 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        304,
-        -208
+        368,
+        -192
       ],
       "id": "70ca3970-0a2e-41ef-9eb2-e8d8203d6279",
       "name": "Create_Peso",
@@ -255,8 +256,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        640,
-        -208
+        672,
+        -192
       ],
       "id": "f02b9812-60e4-4b7a-8efa-ac28aafebad8",
       "name": "Respond to Webhook"
@@ -277,14 +278,14 @@
           "cachedResultName": "Remeros",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tbloWzze757093JEY"
         },
-        "id": "={{ $json.body.remero_record_id }}",
+        "id": "={{ $('Registro_Peso_Web').first().json.body.remero_record_id }}",
         "options": {}
       },
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        -448,
-        -32
+        -464,
+        -48
       ],
       "id": "d4c82f00-b7e9-4a08-be81-2e54d833d679",
       "name": "Busca_Nombre_Remero",
@@ -302,12 +303,214 @@
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        -832,
-        -272
+        -1248,
+        -400
       ],
       "typeVersion": 1,
       "id": "e8ba945a-0995-423f-9074-eeaa47c09358",
       "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Registro_Peso_Web').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -1680,
+        144
+      ],
+      "id": "2367fd34-6f5c-4b89-b400-c97bbd287b9c",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: \"error\", code: \"NO_AUTORIZADO\" }) }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1392,
+        288
+      ],
+      "id": "36600d08-eed6-4d26-8c53-fc22969d270b",
+      "name": "Respond_401"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a7920e58-5e1d-456a-8964-0bb7a4bf3b3b",
+              "leftValue": "={{ (() => {\n  const t = $('JWT_Verifica').first().json;\n  const p = t.payload ?? t;\n  return !!p.rid && p.rid === $('Registro_Peso_Web').first().json.body.remero_record_id;\n})() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1376,
+        0
+      ],
+      "id": "dd9df2ce-7136-4c39-8ce6-be01e0201533",
+      "name": "IF_Es_Dueno"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_PERMITIDO\" }",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1136,
+        144
+      ],
+      "id": "1d93e845-a13d-4049-8a5d-fe3d45734a31",
+      "name": "Respond_403"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5589f936-5073-4966-b260-e8dcbd41ce99",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -800,
+        -16
+      ],
+      "id": "e3a473b2-c692-43d6-ab4c-51c50b6c13fd",
+      "name": "IF_Datos_Validos"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"DATOS_INVALIDOS\" }",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -592,
+        160
+      ],
+      "id": "c185a50e-50f9-448c-aa19-914b873355e7",
+      "name": "Respond_Error"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Registro_Peso_Web').first().json.body || {};\n\nconst peso = Number(body.peso);\nconst fechaRaw = (body.fecha || '').toString().trim();\nconst fecha = DateTime.fromISO(fechaRaw.replace(' ', 'T'));\n\nconst valido = Number.isFinite(peso) && peso > 0 && peso < 250 && fecha.isValid;\n\nreturn [{ json: { valido } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1040,
+        -16
+      ],
+      "id": "9b2271f6-abbe-42b3-91d5-1bbe6412ac99",
+      "name": "Valida_Peso"
     }
   ],
   "pinData": {},
@@ -316,7 +519,7 @@
       "main": [
         [
           {
-            "node": "Busca_Nombre_Remero",
+            "node": "JWT_Verifica",
             "type": "main",
             "index": 0
           }
@@ -373,6 +576,71 @@
           }
         ]
       ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "IF_Es_Dueno",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Es_Dueno": {
+      "main": [
+        [
+          {
+            "node": "Valida_Peso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Datos_Validos": {
+      "main": [
+        [
+          {
+            "node": "Busca_Nombre_Remero",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valida_Peso": {
+      "main": [
+        [
+          {
+            "node": "IF_Datos_Validos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -384,7 +652,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "b549f9ee-0ece-482c-b4eb-fe122943aaad",
+  "versionId": "2ad24866-8d1b-4e85-bc82-cd792b4d36d0",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

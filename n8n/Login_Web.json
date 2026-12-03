@@ -125,8 +125,7 @@
           "value": {
             "Activo": "={{ ($json.intentos_fallidos + 1) >= 4 ? 'No' : 'Si' }}",
             "id": "={{ $json.usuario_id }}",
-            "Intentos_Fallidos": "={{ $json.intentos_fallidos }}",
-            "Total_Accesos": 0
+            "Intentos_Fallidos": "={{ $json.intentos_fallidos }}"
           },
           "matchingColumns": [
             "id"
@@ -263,7 +262,7 @@
               "display": true,
               "type": "number",
               "readOnly": false,
-              "removed": false
+              "removed": true
             },
             {
               "id": "Historial_Accesos",
@@ -590,7 +589,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={\n  \"status\": \"ok\",\n  \"code\": \"LOGIN_OK\",\n  \"message\": \"Login correcto\",\n  \"rol\": \"{{ $('Verifica_password').first().json.rol }}\",\n  \"email\": \"{{ $('Verifica_password').first().json.email }}\",\n  \"remero_record_id\": \"{{ $('Verifica_password').first().json.remero_record_id }}\",\n  \"usuario_id\": \"{{ $('Verifica_password').first().json.usuario_id }}\"\n}",
+        "responseBody": "={\n  \"status\": \"ok\",\n  \"code\": \"LOGIN_OK\",\n  \"message\": \"Login correcto\",\n  \"rol\": \"{{ $('Verifica_password').first().json.rol }}\",\n  \"email\": \"{{ $('Verifica_password').first().json.email }}\",\n  \"remero_record_id\": \"{{ $('Verifica_password').first().json.remero_record_id }}\",\n  \"usuario_id\": \"{{ $('Verifica_password').first().json.usuario_id }}\",\n  \"token\": \"{{ $('JWT_Firma').first().json.token }}\"\n}",
         "options": {
           "responseCode": 200,
           "responseHeaders": {
@@ -614,7 +613,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        976,
+        1184,
         -32
       ],
       "id": "6b48d472-fd28-4dd8-ab42-6abe77c7ee73",
@@ -708,7 +707,7 @@
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        912,
+        1120,
         -144
       ],
       "typeVersion": 1,
@@ -778,6 +777,27 @@
       "typeVersion": 1,
       "id": "424f4c29-3e41-48a9-84fd-fe8b2752733e",
       "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "useJson": true,
+        "claimsJson": "={{ {\n  sub: $('Verifica_password').first().json.usuario_id,\n  rol: $('Verifica_password').first().json.rol,\n  rid: $('Verifica_password').first().json.remero_record_id || '',\n  exp: Math.floor(Date.now() / 1000) + 604800\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        992,
+        -32
+      ],
+      "id": "9eb4c0e2-ea79-4cc5-b4e5-ca61d09893f1",
+      "name": "JWT_Firma",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -866,7 +886,7 @@
       "main": [
         [
           {
-            "node": "Respond to Webhook",
+            "node": "JWT_Firma",
             "type": "main",
             "index": 0
           }
@@ -919,14 +939,29 @@
           }
         ]
       ]
+    },
+    "JWT_Firma": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
-  "versionId": "f4881200-74a8-45c7-996b-ab4848038ac3",
+  "versionId": "25e79f18-ccec-4661-a1f1-adb6764a6ff5",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

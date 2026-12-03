@@ -6,7 +6,7 @@
         "rule": {
           "interval": [
             {
-              "triggerAtHour": 9
+              "triggerAtHour": 4
             }
           ]
         }
@@ -37,7 +37,7 @@
           "cachedResultName": "Plantilla_Temporadas",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
         },
-        "filterByFormula": "{Alerta_Inactividad} >= 1",
+        "filterByFormula": "{Alerta_Inactividad} >= 13",
         "options": {}
       },
       "type": "n8n-nodes-base.airtable",
@@ -48,6 +48,7 @@
       ],
       "id": "0b51b7a4-efea-41bb-bcd7-4deffab30727",
       "name": "Busca_Remeros_Inactivos",
+      "alwaysOutputData": true,
       "credentials": {
         "airtableTokenApi": {
           "id": "d9KfAlvFBgrq4Dd7",
@@ -149,7 +150,7 @@
     },
     {
       "parameters": {
-        "content": "## RECORDATORIO_PESO\n**Siempre Activo** Es el flujo que se ejecuta diramiente y busca los remeros con mas de x dias de inactivadad en el peso y les manda un mail recordatorio de actualizar el peso.",
+        "content": "## RECORDATORIO_PESO\n**Siempre Activo** Es el flujo que se ejecuta diramiente y busca los remeros con mas de 13 dias de inactivadad en el peso y les manda un mail recordatorio de actualizar el peso.",
         "width": 960
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -320,7 +321,7 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
@@ -329,7 +330,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "d2ddbb07-56b8-4fc7-a3ba-40dadca4893e",
+  "versionId": "3dbceb28-740d-4d0c-958b-fa31d2f21793",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

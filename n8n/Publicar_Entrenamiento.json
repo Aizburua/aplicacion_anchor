@@ -20,7 +20,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body || $input.first().json;\n\nconst rawFecha = (body.fecha || '').toString().trim();\nconst fechaNormalizada = rawFecha.replace(' ', 'T');\nconst dt = fechaNormalizada\n  ? DateTime.fromISO(fechaNormalizada, { zone: 'Europe/Madrid' })\n  : null;\nconst fecha = (dt && dt.isValid) ? dt.toUTC().toISO() : '';\n\nconst tipoSesion = (body.tipo_sesion || '').toString().trim();\nconst notas = (body.notas || '').toString().trim();\nconst autorNombre = (body.autor_nombre || '').toString().trim();\nconst autorRol = (body.autor_rol || 'Entrenador').toString().trim();\nconst intensidad = (body.intensidad || '').toString().trim();\n\nconst tiposValidos = ['Gimnasio', 'Agua', 'Ambas'];\nconst intensidadesValidas = ['Normal', 'Intenso'];\n\nconst valido = !!(\n  fecha &&\n  tiposValidos.includes(tipoSesion) &&\n  autorNombre &&\n  intensidadesValidas.includes(intensidad)\n);\n\nreturn [{\n  json: { valido, fecha, tipoSesion, notas, autorNombre, autorRol, intensidad }\n}];"
+        "jsCode": "const body = $('Webhook').first().json.body || $('Webhook').first().json;\n\nconst rawFecha = (body.fecha || '').toString().trim();\nconst fechaNormalizada = rawFecha.replace(' ', 'T');\nconst dt = fechaNormalizada\n  ? DateTime.fromISO(fechaNormalizada, { zone: 'Europe/Madrid' })\n  : null;\nconst fecha = (dt && dt.isValid) ? dt.toUTC().toISO() : '';\n\nconst tipoSesion = (body.tipo_sesion || '').toString().trim();\nconst notas = (body.notas || '').toString().trim();\nconst autorNombre = (body.autor_nombre || '').toString().trim();\nconst autorRol = (body.autor_rol || 'Entrenador').toString().trim();\nconst intensidad = (body.intensidad || '').toString().trim();\n\nconst tiposValidos = ['Gimnasio', 'Agua', 'Ambas'];\nconst intensidadesValidas = ['Normal', 'Intenso'];\n\nconst valido = !!(\n  fecha &&\n  tiposValidos.includes(tipoSesion) &&\n  autorNombre &&\n  intensidadesValidas.includes(intensidad)\n);\n\nreturn [{\n  json: { valido, fecha, tipoSesion, notas, autorNombre, autorRol, intensidad }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -443,7 +443,7 @@
       "parameters": {
         "sendTo": "={{ $json.email }}",
         "subject": "AIZBURUA — Nuevo entrenamiento publicado / Entrenamendu berria argitaratu da",
-        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n</head>\n<body style=\"margin:0;padding:0;background-color:#131313;font-family:Arial,sans-serif;\">\n  <div style=\"max-width:500px;margin:0 auto;\">\n    <div style=\"background-color:#e6231e;padding:24px;text-align:center;\">\n      <h1 style=\"color:white;margin:0;font-size:28px;letter-spacing:2px;\">AIZBURUA</h1>\n      <p style=\"color:rgba(255,255,255,0.8);margin:4px 0 0;font-size:12px;letter-spacing:1px;\">ARRAUN BETERANOEN KLUBA</p>\n    </div>\n    <div style=\"background-color:#1c1b1b;padding:32px;\">\n      <p style=\"color:#FFD700;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:0 0 16px;\">Entrenamendu berria / Nuevo entrenamiento</p>\n      <h2 style=\"color:#e5e2e1;font-size:22px;margin:0 0 16px;\">\n        Kaixo, {{ $json.nombre }}!\n      </h2>\n      <p style=\"color:#e7bdb7;font-size:15px;line-height:1.6;margin:0 0 12px;\">\n        <strong style=\"color:#e6231e;\">{{ $('Valida_Entrenamiento').first().json.tipoSesion }}</strong> entrenamendu berri bat argitaratu da. Mesedez berretsi zure asistentzia.\n      </p>\n      <p style=\"color:#ae8882;font-size:14px;line-height:1.6;margin:0 0 24px;\">\n        Se ha publicado un nuevo entrenamiento de <strong style=\"color:#e6231e;\">{{ $('Valida_Entrenamiento').first().json.tipoSesion }}</strong> el {{ $('Valida_Entrenamiento').first().json.fecha }}. Por favor, confirma tu asistencia.\n      </p>\n      <div style=\"text-align:center;margin:32px 0;\">\n        <a href=\"https://desarrollo-aizburua.vercel.app/login.html\"\n           style=\"background-color:#e6231e;color:white;padding:16px 32px;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;display:inline-block;\">\n          BERRETSI / CONFIRMAR\n        </a>\n      </div>\n      <p style=\"color:#8a7570;font-size:12px;line-height:1.6;margin:24px 0 0;border-top:1px solid #353534;padding-top:16px;\">\n        Mezu hau automatikoki bidali da / Este mensaje ha sido enviado automáticamente.<br>\n        AIZBURUA Arraun Beteranoen Kluba\n      </p>\n    </div>\n  </div>\n</body>\n</html>",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n</head>\n<body style=\"margin:0;padding:0;background-color:#131313;font-family:Arial,sans-serif;\">\n  <div style=\"max-width:500px;margin:0 auto;\">\n    <div style=\"background-color:#e6231e;padding:24px;text-align:center;\">\n      <h1 style=\"color:white;margin:0;font-size:28px;letter-spacing:2px;\">AIZBURUA</h1>\n      <p style=\"color:rgba(255,255,255,0.8);margin:4px 0 0;font-size:12px;letter-spacing:1px;\">ARRAUN BETERANOEN KLUBA</p>\n    </div>\n    <div style=\"background-color:#1c1b1b;padding:32px;\">\n      <p style=\"color:#FFD700;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:0 0 16px;\">Entrenamendu berria / Nuevo entrenamiento</p>\n      <h2 style=\"color:#e5e2e1;font-size:22px;margin:0 0 16px;\">\n        Kaixo, {{ $json.nombre }}!\n      </h2>\n      <p style=\"color:#e7bdb7;font-size:15px;line-height:1.6;margin:0 0 12px;\">\n        <strong style=\"color:#e6231e;\">{{ $('Valida_Entrenamiento').first().json.tipoSesion }}</strong> entrenamendu berri bat argitaratu da. Mesedez berretsi zure asistentzia.\n      </p>\n      <p style=\"color:#ae8882;font-size:14px;line-height:1.6;margin:0 0 24px;\">\n        Se ha publicado un nuevo entrenamiento de <strong style=\"color:#e6231e;\">{{ $('Valida_Entrenamiento').first().json.tipoSesion }}</strong> el {{ DateTime.fromISO($('Valida_Entrenamiento').first().json.fecha).setZone('Europe/Madrid').toFormat('dd/MM/yyyy HH:mm') }}. Por favor, confirma tu asistencia.\n      </p>\n      <div style=\"text-align:center;margin:32px 0;\">\n        <a href=\"https://desarrollo-aizburua.vercel.app/login.html\"\n           style=\"background-color:#e6231e;color:white;padding:16px 32px;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;display:inline-block;\">\n          BERRETSI / CONFIRMAR\n        </a>\n      </div>\n      <p style=\"color:#8a7570;font-size:12px;line-height:1.6;margin:24px 0 0;border-top:1px solid #353534;padding-top:16px;\">\n        Mezu hau automatikoki bidali da / Este mensaje ha sido enviado automáticamente.<br>\n        AIZBURUA Arraun Beteranoen Kluba\n      </p>\n    </div>\n  </div>\n</body>\n</html>",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
@@ -603,13 +603,7 @@
     },
     "Code_Filtra_Con_Email": {
       "main": [
-        [
-          {
-            "node": "Loop Over Items",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        []
       ]
     },
     "Envia_Aviso_Entrenamiento": {
@@ -644,7 +638,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "8bb1642c-24be-439a-a314-39e809ded716",
+  "versionId": "1efe6810-8f45-4081-962f-0f6d52466f9e",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

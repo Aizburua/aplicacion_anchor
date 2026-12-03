@@ -11,8 +11,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -592,
-        -32
+        -1328,
+        224
       ],
       "id": "21a5339e-89a0-4526-9992-8fcc28fffaee",
       "name": "Webhook",
@@ -35,7 +35,7 @@
           "cachedResultName": "Plantilla_Temporadas",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
         },
-        "filterByFormula": "={ID_Unico}=\"{{ $json.body.id_unico }}\"",
+        "filterByFormula": "={ID_Unico}=\"{{ $('Webhook').first().json.body.id_unico }}\"",
         "returnAll": false,
         "limit": 1,
         "options": {}
@@ -74,6 +74,15 @@
                 "type": "string",
                 "operation": "notEmpty",
                 "singleValue": true
+              }
+            },
+            {
+              "id": "d5d2b1eb-6dbe-4a29-a1c2-09338b0a83ad",
+              "leftValue": "={{ $('Webhook').first().json.body.campo }}",
+              "rightValue": "nivel_tecnico",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
               }
             }
           ],
@@ -128,8 +137,7 @@
           "mappingMode": "defineBelow",
           "value": {
             "id": "={{ $('Busca_Plantilla').first().json.id }}",
-            "Nivel_Tecnico": "={{ $('Webhook').first().json.body.campo === 'nivel_tecnico' ? $('Webhook').first().json.body.valor : undefined }}",
-            "Calidad_Entrenamiento": "={{ $('Webhook').first().json.body.campo === 'calidad_entrenamiento' ? $('Webhook').first().json.body.valor : undefined }}"
+            "Nivel_Tecnico": "={{ $('Webhook').first().json.body.campo === 'nivel_tecnico' ? $('Webhook').first().json.body.valor : undefined }}"
           },
           "matchingColumns": [
             "id"
@@ -317,7 +325,7 @@
               "display": true,
               "type": "number",
               "readOnly": false,
-              "removed": false
+              "removed": true
             },
             {
               "id": "Puntos_Anios",
@@ -540,6 +548,128 @@
       "typeVersion": 1,
       "id": "5a115903-b8ef-4427-bd1f-543f1ee936fa",
       "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Webhook').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -1088,
+        224
+      ],
+      "id": "10498995-ad57-4a97-bf0a-71aeec240e21",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "30529429-9f1d-4abf-9839-0404892567ba",
+              "leftValue": "={{ ['Admin','Entrenador'].includes($json.payload?.rol ?? $json.rol) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -816,
+        48
+      ],
+      "id": "2e5e4a46-d64c-4670-a1f4-aaa6b493b93d",
+      "name": "IF_Rol_Permitido"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_AUTORIZADO\" }",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -880,
+        384
+      ],
+      "id": "f41aef92-2ad7-4089-b285-a06cb99e11b7",
+      "name": "Respond_401"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_PERMITIDO\" }",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -608,
+        224
+      ],
+      "id": "0ff7aa12-f881-4773-af35-ac605fedfef7",
+      "name": "Respond_403"
     }
   ],
   "pinData": {},
@@ -548,7 +678,7 @@
       "main": [
         [
           {
-            "node": "Busca_Plantilla",
+            "node": "JWT_Verifica",
             "type": "main",
             "index": 0
           }
@@ -594,15 +724,54 @@
           }
         ]
       ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "IF_Rol_Permitido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Rol_Permitido": {
+      "main": [
+        [
+          {
+            "node": "Busca_Plantilla",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "d6dc81ea-8797-47d1-9aee-6578b40c09f8",
+  "versionId": "6be1c7dd-3f7c-488a-8ae4-4490fe8c1b3d",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

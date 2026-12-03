@@ -1,0 +1,324 @@
+{
+  "name": "Ranking_Ergometro",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ranking-ergometro",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -528,
+        -48
+      ],
+      "id": "5244a22f-8f2c-4177-9829-e9b7998bd6fc",
+      "name": "Webhook",
+      "webhookId": "494a2dbf-7698-497d-89ea-3addec4d53d6"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a7920e58-5e1d-456a-8964-0bb7a4bf3b3b",
+              "leftValue": "={{ /^\\d{4}$/.test(String($json.body.temporada)) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -304,
+        -48
+      ],
+      "id": "bb6b4009-d5c9-4ebb-a07c-e9de7bc16dec",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvxfclnfFhW5MI4",
+          "mode": "list",
+          "cachedResultName": "Plantilla_Temporadas",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblvxfclnfFhW5MI4"
+        },
+        "filterByFormula": "==FIND(\"Temp. {{ $('Webhook').first().json.body.temporada }}\", {ID_Unico}) > 0",
+        "options": {
+          "fields": [
+            "Ergo_Texto",
+            "ID_Unico",
+            "Sexo",
+            "Estado_Temporada",
+            "Res_Fecha_Generacion",
+            "Res_Ergo_Mensual"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        -384
+      ],
+      "id": "634db850-9b6e-4966-9002-57148a8f9e55",
+      "name": "Busqueda",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "d9KfAlvFBgrq4Dd7",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        608,
+        -384
+      ],
+      "id": "adf8396a-7f9a-4931-a23f-937cacadd433",
+      "name": "Respond_OK"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: \"error\", mensaje: \"temporada no valida\" }) }}",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        80
+      ],
+      "id": "c66b0bb9-079d-4d4d-8bd5-4a02997d0fa8",
+      "name": "Respond_Error"
+    },
+    {
+      "parameters": {
+        "jsCode": "const temporada = String($('Webhook').first().json.body.temporada);\n\n// true: cada grupo mensual aporta sus mejores marcas (mejor_metros, mejor_watts, mejor_ratio)\n// false: cada grupo mensual aporta la media del grupo\nconst USAR_MEJOR = true;\n\n// Segundos a partir de \"mm:ss\", \"hh:mm:ss\" o un número en segundos\nconst aSegundos = (v) => {\n  if (v === null || v === undefined || v === '') return 0;\n  const s = String(v).trim().replace(',', '.');\n  if (s.includes(':')) return s.split(':').reduce((acc, parte) => acc * 60 + Number(parte), 0);\n  return Number(s) || 0;\n};\n\n// \"20:00\", \"06:14.2\" o \"1:00:00\" según corresponda\nconst formatoTiempo = (seg) => {\n  const total = Math.round(seg * 10) / 10;\n  const h = Math.floor(total / 3600);\n  const m = Math.floor((total % 3600) / 60);\n  const s = total - h * 3600 - m * 60;\n  const sTxt = Number.isInteger(s) ? String(s).padStart(2, '0') : s.toFixed(1).padStart(4, '0');\n  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${sTxt}` : `${String(m).padStart(2, '0')}:${sTxt}`;\n};\n\nconst num = (v) => Number(String(v).replace(',', '.')) || 0;\nconst nombreDeId = (idUnico) => String(idUnico || '').replace(/\\s*-\\s*Temp\\.\\s*\\d{4}\\s*$/, '');\n\n// Lee un JSON guardado como texto; si está vacío o roto devuelve el valor por defecto\nconst leeJson = (texto, defecto) => {\n  try {\n    const v = JSON.parse(texto || JSON.stringify(defecto));\n    return v ?? defecto;\n  } catch (e) {\n    return defecto;\n  }\n};\n\nconst TIPOS_VALIDOS = ['Entrenamiento', 'Test'];\n\nconst sesiones = [];\nconst fichasCerradas = [];\n\nfor (const item of $input.all().filter(i => i.json.id)) {\n  const f = item.json.fields || {};\n  const nombre = nombreDeId(f.ID_Unico);\n  // Sexo es un lookup: llega como lista ([\"Hombre\"]); se toma el primer valor\n  const sexoCampo = f.Sexo;\n  const sexo = Array.isArray(sexoCampo) ? (sexoCampo[0] || '') : (sexoCampo || '');\n\n  // Temporada cerrada de esta ficha: solo si está Cerrado y tiene resumen generado\n  const cerrada = f.Estado_Temporada === 'Cerrado' && !!f.Res_Fecha_Generacion;\n  fichasCerradas.push(cerrada);\n\n  if (cerrada) {\n    // Cada grupo mensual de Res_Ergo_Mensual se convierte en un punto con la forma de una sesión\n    const grupos = leeJson(f.Res_Ergo_Mensual, []);\n    (Array.isArray(grupos) ? grupos : []).forEach(g => {\n      if (!TIPOS_VALIDOS.includes(g.tipo_prueba)) return;\n      const mes = String(g.mes || '');\n      const n = g.sesiones || 0;\n      sesiones.push({\n        plantilla_id: item.json.id,\n        remero_nombre: nombre,\n        sexo,\n        es_resumen: true,\n        sesiones: n,\n        mes,\n        fecha: /^\\d{4}-\\d{2}$/.test(mes) ? `${mes}-01` : mes,\n        tipo_prueba: g.tipo_prueba,\n        tipo_banco: g.tipo_banco || 'Fijo',\n        tiempo_total: formatoTiempo(g.duracion_s || 0),\n        metros_totales: USAR_MEJOR ? (g.mejor_metros ?? 0) : (n > 0 ? Math.round((g.metros || 0) / n) : 0),\n        watts_medios: USAR_MEJOR ? (g.mejor_watts ?? 0) : (g.watts_medios || 0),\n        paladas_medias: g.paladas_medias || 0,\n        eficiencia_wpal: USAR_MEJOR ? (g.mejor_eficiencia ?? null) : null,\n        peso: USAR_MEJOR ? (g.peso_mejor ?? 0) : (g.peso_medio ?? 0),\n        ratio_potencia_peso: USAR_MEJOR ? (g.mejor_ratio ?? null) : (g.ratio_medio ?? null)\n      });\n    });\n  } else {\n    // Temporada abierta (o cerrada sin resumen): sesiones en bruto desde Ergo_Texto, como hasta ahora\n    (f.Ergo_Texto || '')\n      .split(';')\n      .filter(Boolean)\n      .forEach(linea => {\n        const p = linea.split('|');\n        if (p.length < 9) return;\n        const [fecha, tipo, banco, tiempo, metros, watts, paladas, ratio, peso] = p;\n        if (!TIPOS_VALIDOS.includes(tipo)) return;\n        sesiones.push({\n          plantilla_id: item.json.id,\n          remero_nombre: nombre,\n          sexo,\n          es_resumen: false,\n          fecha,\n          tipo_prueba: tipo,\n          tipo_banco: banco,\n          tiempo_total: formatoTiempo(aSegundos(tiempo)),\n          metros_totales: num(metros),\n          watts_medios: num(watts),\n          paladas_medias: num(paladas),\n          peso: num(peso),\n          ratio_potencia_peso: num(ratio)\n        });\n      });\n  }\n}\n\n// Más recientes primero\nsesiones.sort((a, b) => b.fecha.localeCompare(a.fecha) || a.remero_nombre.localeCompare(b.remero_nombre));\n\n// es_resumen en la raíz: solo si todas las fichas de la temporada están cerradas con resumen\nconst temporadaCerrada = fichasCerradas.length > 0 && fichasCerradas.every(Boolean);\n\nreturn [{ json: { status: 'ok', temporada, es_resumen: temporadaCerrada, total_sesiones: sesiones.length, sesiones } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        -384
+      ],
+      "id": "166a09b8-0562-47f0-9ab0-22f6d65c5d35",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Webhook').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -208
+      ],
+      "id": "9040be55-9a2a-41cc-8ad2-f8f5fa7b6c6f",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: \"error\", code: \"NO_AUTORIZADO\" }) }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        192,
+        -160
+      ],
+      "id": "28886bb2-7f92-44e7-8d43-96b08ecb0e82",
+      "name": "Respond_401"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "JWT_Verifica",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busqueda": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Respond_OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "Busqueda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "krqxD91hti3bYJNN",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "0e884b2f-70ad-40b0-86d1-9f8c5ae62b06",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
+  },
+  "nodeGroups": [],
+  "id": "XwR8l6iBHJyTpgL3",
+  "tags": []
+}

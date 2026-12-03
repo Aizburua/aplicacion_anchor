@@ -11,8 +11,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -624,
-        -64
+        -1344,
+        208
       ],
       "id": "0dfe0fb5-cc39-4309-a798-101949e0a2ef",
       "name": "Webhook",
@@ -20,7 +20,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body || $input.first().json;\n\nconst id_calendario = (body.id_calendario || '').toString().trim();\nconst nombre_corto = (body.nombre_corto || '').toString().trim();\nconst rawFecha = (body.fecha || '').toString().trim();\nconst fecha = rawFecha.replace(' ', 'T');\nconst lugar = (body.lugar || '').toString().trim();\n\nconst valido = id_calendario !== '' && nombre_corto !== '' && fecha !== '' && lugar !== '';\n\nreturn [{ json: { valido, id_calendario, nombre_corto, fecha, lugar } }];"
+        "jsCode": "const body = $('Webhook').first().json.body || {};\n\nconst id_calendario = (body.id_calendario || '').toString().trim();\nconst nombre_corto = (body.nombre_corto || '').toString().trim();\nconst rawFecha = (body.fecha || '').toString().trim();\nconst fecha = rawFecha.replace(' ', 'T');\nconst lugar = (body.lugar || '').toString().trim();\n\nconst valido = id_calendario !== '' && nombre_corto !== '' && fecha !== '' && lugar !== '';\n\nreturn [{ json: { valido, id_calendario, nombre_corto, fecha, lugar } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -474,6 +474,128 @@
       ],
       "id": "e8458f3b-ea12-44be-b4d0-3719d71b0345",
       "name": "Respond_OK"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Webhook').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        208
+      ],
+      "id": "aafbb79b-8281-4502-a2d0-e062b0600884",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "30529429-9f1d-4abf-9839-0404892567ba",
+              "leftValue": "={{ ['Admin','Entrenador'].includes($json.payload?.rol ?? $json.rol) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -784,
+        32
+      ],
+      "id": "00379405-25ab-496a-a61b-03558f98523d",
+      "name": "IF_Rol_Permitido"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_AUTORIZADO\" }",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -848,
+        368
+      ],
+      "id": "552f0b08-d008-40a9-8fd0-6e647295fe86",
+      "name": "Respond_401"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_PERMITIDO\" }",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -576,
+        208
+      ],
+      "id": "8db1ff44-ee24-4fe3-8f75-492badda1204",
+      "name": "Respond_403"
     }
   ],
   "pinData": {},
@@ -482,7 +604,7 @@
       "main": [
         [
           {
-            "node": "Valida_Editar_Calendario",
+            "node": "JWT_Verifica",
             "type": "main",
             "index": 0
           }
@@ -608,6 +730,42 @@
           }
         ]
       ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "IF_Rol_Permitido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Rol_Permitido": {
+      "main": [
+        [
+          {
+            "node": "Valida_Editar_Calendario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -619,7 +777,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "f7acdd6a-e8ae-4986-ade3-4ffbe4c35daf",
+  "versionId": "cf71c247-1022-4551-a313-b9434f9c8907",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

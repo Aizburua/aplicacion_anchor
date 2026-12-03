@@ -11,8 +11,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -560,
-        -48
+        -1312,
+        128
       ],
       "id": "887dc084-2f2d-46e1-ac06-02eeff34aa47",
       "name": "Webhook",
@@ -20,7 +20,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst entrenamientoId = (body.entrenamiento_id || body.id_entrenamiento || '').toString().trim();\n\nconst rawFecha = (body.fecha || '').toString().trim();\nconst fechaNormalizada = rawFecha.replace(' ', 'T');\nconst dt = fechaNormalizada\n  ? DateTime.fromISO(fechaNormalizada, { zone: 'Europe/Madrid' })\n  : null;\nconst fecha = (dt && dt.isValid) ? dt.toUTC().toISO() : '';\n\nconst tipoSesion = (body.tipo_sesion || '').toString().trim();\nconst notas = (body.notas || '').toString().trim();\nconst intensidad = (body.intensidad || '').toString().trim();\n\nconst tiposValidos = ['Gimnasio', 'Agua', 'Ambas'];\nconst intensidadesValidas = ['Normal', 'Intenso'];\n\nconst valido = !!(\n  entrenamientoId &&\n  fecha &&\n  tiposValidos.includes(tipoSesion) &&\n  intensidadesValidas.includes(intensidad)\n);\n\nreturn [{\n  json: { valido, entrenamientoId, fecha, tipoSesion, notas, intensidad }\n}];"
+        "jsCode": "const body = $('Webhook').first().json.body || {};\nconst entrenamientoId = (body.entrenamiento_id || body.id_entrenamiento || '').toString().trim();\n\nconst rawFecha = (body.fecha || '').toString().trim();\nconst fechaNormalizada = rawFecha.replace(' ', 'T');\nconst dt = fechaNormalizada\n  ? DateTime.fromISO(fechaNormalizada, { zone: 'Europe/Madrid' })\n  : null;\nconst fecha = (dt && dt.isValid) ? dt.toUTC().toISO() : '';\n\nconst tipoSesion = (body.tipo_sesion || '').toString().trim();\nconst notas = (body.notas || '').toString().trim();\nconst intensidad = (body.intensidad || '').toString().trim();\n\nconst tiposValidos = ['Gimnasio', 'Agua', 'Ambas'];\nconst intensidadesValidas = ['Normal', 'Intenso'];\n\nconst valido = !!(\n  entrenamientoId &&\n  fecha &&\n  tiposValidos.includes(tipoSesion) &&\n  intensidadesValidas.includes(intensidad)\n);\n\nreturn [{\n  json: { valido, entrenamientoId, fecha, tipoSesion, notas, intensidad }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -328,6 +328,128 @@
       "typeVersion": 1,
       "id": "f09dea4b-6a68-4164-9ba6-1e4adb3d0002",
       "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "verify",
+        "token": "={{ ($('Webhook').first().json.headers.authorization || '').replace(/^Bearer\\s+/i, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jwt",
+      "typeVersion": 1,
+      "position": [
+        -1040,
+        112
+      ],
+      "id": "9d5da17b-b87c-414d-9c27-f1521393dc6e",
+      "name": "JWT_Verifica",
+      "credentials": {
+        "jwtAuth": {
+          "id": "UciSafQZVibi2D6I",
+          "name": "JWT_Aizburua"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "30529429-9f1d-4abf-9839-0404892567ba",
+              "leftValue": "={{ ['Admin','Entrenador'].includes($json.payload?.rol ?? $json.rol) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -768,
+        -32
+      ],
+      "id": "86ac6f5c-39c0-4adb-932a-9b05fd188bab",
+      "name": "IF_Rol_Permitido"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_AUTORIZADO\" }",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -832,
+        272
+      ],
+      "id": "9d6119ee-5ee8-4054-9758-a80e8d981cf1",
+      "name": "Respond_401"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"error\", \"code\": \"NO_PERMITIDO\" }",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -528,
+        160
+      ],
+      "id": "13bedcba-d5dd-4196-866f-41d1d216312d",
+      "name": "Respond_403"
     }
   ],
   "pinData": {},
@@ -336,7 +458,7 @@
       "main": [
         [
           {
-            "node": "Valida_Edicion",
+            "node": "JWT_Verifica",
             "type": "main",
             "index": 0
           }
@@ -382,6 +504,42 @@
           }
         ]
       ]
+    },
+    "JWT_Verifica": {
+      "main": [
+        [
+          {
+            "node": "IF_Rol_Permitido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Rol_Permitido": {
+      "main": [
+        [
+          {
+            "node": "Valida_Edicion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond_403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -393,7 +551,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "90223f18-5b26-40a0-8295-b87525a6465b",
+  "versionId": "e453dce3-fc8e-452b-8721-8fe1242cc941",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
