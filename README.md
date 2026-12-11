@@ -192,7 +192,7 @@ Base de Airtable: **Rendimiento Remeros** | ID: `appjGIh7zfanBTTSs`
 | :--- | :--- | :--- |
 | `Username` | Single line text (PK) | Email del usuario — identificador de login. |
 | `Password_Hash` | Single line text | Contraseña hasheada en cliente con algoritmo seguro Base64 (`password + email`). |
-| `Rol` | Single select | `Remero` / `Entrenador` / `Admin`. |
+| `Rol` | Single select | `Remero` / `Entrenador` / `Supervisor` / `Admin`. |
 | `Activo` | Single select | `Si` / `No` (Pasa a `No` si se bloquea por >=3 intentos fallidos). |
 | `Bloqueado_Por_Admin` | Single select | `Si` / `No` (Bloqueo administrativo manual independiente). |
 | `Remero` | Link to Remeros | Linked record al remero correspondiente. |
@@ -947,7 +947,7 @@ El Simulador de Tripulaciones en `dashboard-entrenador.html` y `dashboard-admin.
 * **Autenticación por Token (`Authorization: Bearer <token>`) mediante `assets/auth-webhook.js`**:
   - **Almacenamiento**: Tras una respuesta `LOGIN_OK` del webhook `/webhook/login`, `index.html` y `login.html` guardan `data.token` en `sessionStorage` (`token`), compartiendo exactamente el mismo ciclo de vida que `rol`, `email`, `remero_record_id`, `usuario_id`, `nombre` y `foto_url`.
   - **Inyección Centralizada y Alcance Estricto**: El helper compartido `buildWebhookAuthHeaders()` y el wrapper de `window.fetch` adjuntan automáticamente la cabecera `Authorization: Bearer <token>` únicamente a las peticiones cuyo origen sea `https://appia.mi-lab.es` y cuya ruta comience por `/webhook/`, **excluyendo siempre** `/webhook/login` y cualquier otra URL externa o ajena a los webhooks de n8n. No se alteran URLs, cuerpos de petición ni el manejo habitual de respuestas/errores.
-  - **Control de Sesión Caducada (`401` / `403`)**: Si cualquier webhook protegido responde con estado HTTP `401` o `403`, el cliente limpia por completo `sessionStorage` (incluido `token`), redirige a `login.html` y muestra el mensaje `"Tu sesión ha caducado. Vuelve a entrar."` en `#error-message`.
+  - **Control de Sesión Caducada (`401` / `403`)**: Si cualquier webhook protegido responde con estado HTTP `401` o `403`, el cliente limpia por completo `sessionStorage` (incluido `token`), redirige a `login.html` y muestra el mensaje `"Tu sesión ha caducado. Vuelve a entrar."` en `#error-message` (en modo `Supervisor`, los `403` dejan continuar la respuesta para que la pantalla muestre el error genérico sin cerrar la sesión).
   - **Cierre de Sesión y Suplantación Admin**: La función `logout()` en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html` invoca `clearAuthSession()` para eliminar explícitamente `token` y vaciar `sessionStorage`. Durante la suplantación de administrador (`admin_impersonator_backup`), `token` se preserva y restaura de forma segura.
   - **Validación de Sesiones Heredadas al Arranque**: Al cargar `DOMContentLoaded` (`handleLegacySessionOnStartup()`), si la aplicación detecta una sesión previa almacenada sin `token` (creada antes de esta actualización), la trata como caducada, limpia `sessionStorage`, redirige a `login.html` y muestra `"Tu sesión ha caducado. Vuelve a entrar."`.
 
@@ -1043,6 +1043,9 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
     - Conservadas todas las capacidades de consulta del equipo en modo lectura: vista `EQUIPO`, ficha de ergómetro (`consulta-ergometro-remero`), gráfica de pesos (`consulta-pesos-remero`), ranking de ergómetro, avisos activos, calendario de regatas, entrenamientos y selector de temporada.
     - Ocultación completa de todos los controles de creación, edición o borrado (avisos, calendario, entrenamientos y borrado por lotes, cambio de contraseña y barra de guardado de métricas), mostrando `nivel_tecnico` como texto plano sin `✎` y expandiendo las listas a ancho completo (`lg:col-span-12`).
     - Protección defensiva (`if (isSupervisorRole()) return;`) en todos los handlers JS de escritura y manejo no destructivo de respuestas HTTP `403` en `assets/auth-webhook.js` para mostrar mensajes de error genéricos sin cerrar la sesión.
+  - **Compactación de Pie de Página (`ANCHOR™`) y Ajuste de Pantalla Completa**:
+    - Reducida la altura vertical del pie de página unificado (`py-3`, logotipo `h-10`, tipografía y márgenes compactos en `ANCHOR™`, `PLATAFORMA DE GESTIÓN DEPORTIVA` y `Tecnología desarrollada por ANCHOR · V2.9.0`) en las 10 vistas HTML.
+    - Ajustados el relleno de `<main>` (`pt-24 pb-6`) y los márgenes/espaciados internos de las tarjetas en `index.html`, `login.html`, `registro.html` y `solicitar-reset.html` para encajar la vista completa en una sola pantalla de escritorio sin desplazamiento vertical.
   - **Sincronización Universal de Versión `V2.9.0`**:
     - Actualizado el indicador de versión a `V2.9.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
 

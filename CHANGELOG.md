@@ -23,6 +23,9 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 ### Cambiado en 2.9.0
 
+- **Compactación de Pie de Página (`ANCHOR™`) y Ajuste de Pantalla Completa**:
+  - Reducida la altura vertical del pie de página unificado (`py-3`, logotipo `h-10`, tipografía y márgenes compactos en `ANCHOR™`, `PLATAFORMA DE GESTIÓN DEPORTIVA` y `Tecnología desarrollada por ANCHOR · V2.9.0`) en las 10 vistas HTML.
+  - Ajustados el relleno de `<main>` (`pt-24 pb-6`) y los márgenes/espaciados internos de las tarjetas en `index.html`, `login.html`, `registro.html` y `solicitar-reset.html` para encajar la vista completa en una sola pantalla de escritorio sin desplazamiento vertical.
 - **Sincronización Universal de Versión `V2.9.0`**:
   - Actualizado el indicador de versión a `V2.9.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
   - Actualización de la documentación técnica en Word a [`Aizburua_Documentacion_Tecnica_v1_8.docx`](file:///c:/Proyectos/Desarrollo_Aizburua/Aizburua_Documentacion_Tecnica_v1_8.docx).
