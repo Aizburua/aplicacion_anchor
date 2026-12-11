@@ -5,6 +5,41 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.0] - 2026-12-11
+
+### Añadido en 2.9.0
+
+- **Nuevo Rol `Supervisor` (Solo Lectura en Dirección Técnica)**:
+  - **Enrutamiento y Guardas de Acceso por Rol (`login.html`, `dashboard-entrenador.html`, `dashboard-admin.html`, `dashboard-remero.html`)**:
+    - Normalización y soporte del rol `"Supervisor"` (con `S` mayúscula) en `login.html`, redirigiendo hacia `dashboard-entrenador.html` y permitiendo el acceso aunque `remero_record_id` venga vacío.
+    - Guardas de acceso en `dashboard-admin.html` y `dashboard-remero.html` que redirigen de inmediato a `dashboard-entrenador.html` cuando `rol === "Supervisor"` sin ejecutar el resto de la página.
+    - `dashboard-entrenador.html` admite `Admin`, `Entrenador` y `Supervisor`, conservando intacto el comportamiento previo para el resto de roles.
+  - **Modo Solo Lectura y Aislamiento de Datos Propios (`dashboard-entrenador.html`)**:
+    - Añadido indicador bilingüe discreto en la cabecera (`#supervisor-readonly-badge`: `Supervisor - solo lectura` / `Ikuskatzailea - irakurtzeko soilik`) y ajuste de la tarjeta de bienvenida (`SUPERVISOR`).
+    - Eliminación y bloqueo completo de la pestaña y widgets de datos propios (`#nav-btn-mis-datos`, `#btn-view-my-rower-profile-wrap`, `#tab-content-mis-datos`, `#btn-pending-tasks-bell`, `#pending-tasks-modal`, `#dropdown-change-password-btn`), sin realizar ninguna llamada a `/webhook/dashboard-remero`.
+    - Conservadas todas las capacidades de consulta del equipo en modo lectura: vista `EQUIPO`, ficha de ergómetro (`consulta-ergometro-remero`), gráfica de pesos (`consulta-pesos-remero`), ranking de ergómetro, avisos activos, calendario de regatas, entrenamientos y selector de temporada.
+    - Ocultación completa de todos los controles de creación, edición o borrado (avisos, calendario, entrenamientos y borrado por lotes, cambio de contraseña y barra de guardado de métricas), mostrando `nivel_tecnico` como texto plano sin `✎` y expandiendo las listas a ancho completo (`lg:col-span-12`).
+    - Protección defensiva (`if (isSupervisorRole()) return;`) en todos los handlers JS de escritura y manejo no destructivo de respuestas HTTP `403` en `assets/auth-webhook.js` para mostrar mensajes de error genéricos sin expulsar la sesión.
+
+### Cambiado en 2.9.0
+
+- **Sincronización Universal de Versión `V2.9.0`**:
+  - Actualizado el indicador de versión a `V2.9.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+  - Actualización de la documentación técnica en Word a [`Aizburua_Documentacion_Tecnica_v1_8.docx`](file:///c:/Proyectos/Desarrollo_Aizburua/Aizburua_Documentacion_Tecnica_v1_8.docx).
+
+## [2.8.1] - 2026-12-11
+
+### Añadido en 2.8.1
+
+- **Identidad de Plataforma `ANCHOR™` en Pie de Página Universal**:
+  - Incorporado el bloque tipográfico de marca **`ANCHOR™`** (`ANCHOR` en amarillo corporativo + superíndice `™` en rojo carmesí `#e6231e`), acompañado del subtítulo `PLATAFORMA DE GESTIÓN DEPORTIVA` y la firma `Tecnología desarrollada por ANCHOR` junto al indicador de versión en tipografía tabular dentro del pie de página de las 10 vistas HTML.
+  - Integrada traducción dinámica bilingüe `ES` / `EU` (`KIROL KUDEAKETA PLATAFORMA` / `ANCHORek garatutako teknologia`) mediante `data-text-es` y `data-text-eu`, manteniendo `ANCHOR™` invariable y conservando intactas las cabeceras superiores de navegación.
+
+### Cambiado en 2.8.1
+
+- **Sincronización Universal de Versión `V2.8.1`**:
+  - Actualizado el indicador de versión a `V2.8.1` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML.
+
 ## [2.8.0] - 2026-12-03
 
 ### Añadido en 2.8.0
@@ -20,6 +55,8 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 
 - **Sincronización Universal de Versión `V2.8.0`**:
   - Actualización transversal del indicador de versión a `V2.8.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+- **Punto de Restauración y Limpieza**:
+  - Eliminado el respaldo más antiguo (`backups/punto_restauracion_2026-11-13_09-05_v2.5.0.tar.gz`) y generado el nuevo punto de restauración completo de la versión `V2.8.0`: `backups/punto_restauracion_2026-12-03_11-20_v2.8.0.tar.gz`.
 
 ## [2.7.0] - 2026-11-27
 

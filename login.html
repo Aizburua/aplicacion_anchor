@@ -221,11 +221,16 @@
             <span class="font-body-md text-gray-400" data-text-es="Club de Remo de Veteranos de AIZBURUA. Todos los derechos reservados." data-text-eu="AIZBURUA Arraun Beteranoen Kluba. Eskubide guztiak erreserbatuta.">Club de Remo de Veteranos de AIZBURUA. Todos los derechos reservados.</span>
         </div>
         
-        <div class="my-4 md:my-0 flex items-center justify-center">
-            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
-                <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V2.8.0
-            </span>
+        <div class="my-5 md:my-0 flex flex-col items-center justify-center text-center shrink-0 md:px-4 select-none" aria-label="ANCHOR - Plataforma de Gestión Deportiva">
+            <div class="inline-flex items-start leading-none">
+                <span class="text-yellow-400 font-bold text-lg sm:text-xl tracking-[0.06em] uppercase leading-none">ANCHOR</span><sup class="text-[#e6231e] text-[10px] font-extrabold ml-0.5 leading-none top-0">™</sup>
+            </div>
+            <span class="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-300 leading-tight" data-text-es="PLATAFORMA DE GESTIÓN DEPORTIVA" data-text-eu="KIROL KUDEAKETA PLATAFORMA">PLATAFORMA DE GESTIÓN DEPORTIVA</span>
+            <div class="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs text-gray-400">
+                <span data-text-es="Tecnología desarrollada por ANCHOR" data-text-eu="ANCHORek garatutako teknologia">Tecnología desarrollada por ANCHOR</span>
+                <span aria-hidden="true" class="text-gray-600">·</span>
+                <span class="font-mono tabular-nums text-[11px] font-semibold text-red-400 tracking-wider">V2.9.0</span>
+            </div>
         </div>
         
         <div class="flex flex-wrap justify-center gap-6 text-gray-400">
@@ -356,6 +361,7 @@
                     const lowerRol = finalRol.toLowerCase();
                     if (lowerRol === 'remero') finalRol = 'Remero';
                     else if (lowerRol === 'entrenador') finalRol = 'Entrenador';
+                    else if (lowerRol === 'supervisor') finalRol = 'Supervisor';
                     else if (lowerRol === 'admin' || lowerRol === 'administrador') finalRol = 'Admin';
 
                     sessionStorage.setItem('rol', finalRol);
@@ -383,7 +389,7 @@
                     // redirect based on rol
                     if (finalRol === 'Remero') {
                         window.location.href = 'dashboard-remero.html';
-                    } else if (finalRol === 'Entrenador') {
+                    } else if (finalRol === 'Entrenador' || finalRol === 'Supervisor') {
                         window.location.href = 'dashboard-entrenador.html';
                     } else if (finalRol === 'Admin') {
                         window.location.href = 'dashboard-admin.html';

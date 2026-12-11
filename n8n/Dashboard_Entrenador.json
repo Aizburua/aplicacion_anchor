@@ -230,6 +230,7 @@
           "cachedResultName": "Participaciones_Regatas",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblVqmbwszJ23EDoO"
         },
+        "filterByFormula": "=FIND(\"Temp. {{ $('Code_Determina_Temporada').first().json.temporada }}\", ARRAYJOIN({Remero_Temporada}))",
         "options": {}
       },
       "type": "n8n-nodes-base.airtable",
@@ -437,6 +438,7 @@
           "cachedResultName": "Asistencia_Regatas",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblxdebBHmkqyYME3"
         },
+        "filterByFormula": "=FIND(\"Temp. {{ $('Code_Determina_Temporada').first().json.temporada }}\", ARRAYJOIN({Remero_Temporada}))",
         "options": {}
       },
       "type": "n8n-nodes-base.airtable",
@@ -532,6 +534,7 @@
           "cachedResultName": "Entrenamientos",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tbl7JOPqGWrFCKzxI"
         },
+        "filterByFormula": "=ARRAYJOIN({Temporada})=\"{{ $('Code_Determina_Temporada').first().json.temporada }}\"",
         "options": {}
       },
       "type": "n8n-nodes-base.airtable",
@@ -585,7 +588,7 @@
           "conditions": [
             {
               "id": "30529429-9f1d-4abf-9839-0404892567ba",
-              "leftValue": "={{ ['Admin', 'Entrenador'].includes($json.payload?.rol ?? $json.rol) }}",
+              "leftValue": "={{ ['Admin', 'Entrenador', 'Supervisor'].includes($json.payload?.rol ?? $json.rol) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -876,7 +879,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "ff42b437-8040-4c71-8d71-e2466f1cb14b",
+  "versionId": "12f60982-79be-463c-be9f-af8846f7927f",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

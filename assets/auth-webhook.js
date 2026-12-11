@@ -176,7 +176,18 @@
             }
 
             return nativeFetch(targetInput, nextInit).then(function (response) {
-                if (response && (response.status === 401 || response.status === 403)) {
+                if (response && response.status === 401) {
+                    triggerSessionExpiredRedirect();
+                    return new Promise(function () {});
+                }
+                if (response && response.status === 403) {
+                    let currentRol = '';
+                    try {
+                        currentRol = (sessionStorage.getItem('rol') || '').trim();
+                    } catch (e) {}
+                    if (currentRol === 'Supervisor') {
+                        return response;
+                    }
                     triggerSessionExpiredRedirect();
                     return new Promise(function () {});
                 }

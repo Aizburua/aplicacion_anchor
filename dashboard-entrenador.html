@@ -259,6 +259,8 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-4">
+            <span id="supervisor-readonly-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 font-mono text-[10px] sm:text-xs font-bold uppercase tracking-wider whitespace-nowrap" data-text-es="Supervisor - solo lectura" data-text-eu="Ikuskatzailea - irakurtzeko soilik">Supervisor - solo lectura</span>
+
             <!-- Botón Campana Tareas Pendientes -->
             <button id="btn-pending-tasks-bell" onclick="openPendingTasksModal(true)" class="relative p-2 text-gray-400 hover:text-yellow-400 transition-colors flex items-center justify-center cursor-pointer rounded-full hover:bg-white/5" data-title-es="Tareas pendientes" data-title-eu="Zereginak" title="Tareas pendientes">
                 <span class="material-symbols-outlined text-2xl">notifications</span>
@@ -296,7 +298,7 @@
                             <span>Volver a Admin</span>
                         </button>
                         <!-- Cambio Contraseña -->
-                        <button onclick="openPasswordChangeModal()" class="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-[#252424] hover:text-white transition-colors flex items-center gap-2 text-left" type="button">
+                        <button id="dropdown-change-password-btn" onclick="openPasswordChangeModal()" class="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-[#252424] hover:text-white transition-colors flex items-center gap-2 text-left" type="button">
                             <span class="material-symbols-outlined text-base text-red-500">lock</span>
                             <span data-text-es="Cambiar Contraseña" data-text-eu="Pasahitza Aldatu">Cambiar Contraseña</span>
                         </button>
@@ -1784,19 +1786,19 @@
 
         <!-- Technical Dashboard Welcome Card -->
         <div class="glass-card rounded p-6 md:p-8 border-l-4 border-yellow-500 relative overflow-hidden shadow-xl bg-black/60">
-            <div class="absolute right-0 top-0 opacity-10 font-bold text-9xl tracking-tighter select-none pointer-events-none translate-x-12 translate-y-4 text-white font-body-md uppercase" style="font-family: 'Anton', Impact, sans-serif; font-style: italic;">
+            <div id="trainer-welcome-watermark" class="absolute right-0 top-0 opacity-10 font-bold text-9xl tracking-tighter select-none pointer-events-none translate-x-12 translate-y-4 text-white font-body-md uppercase" style="font-family: 'Anton', Impact, sans-serif; font-style: italic;">
                 ENTRENADOR
             </div>
             <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center w-full gap-6">
                 <div class="space-y-3 max-w-2xl">
                     <p class="text-yellow-500 font-label-caps text-label-caps tracking-widest uppercase italic mb-1" data-text-es="CONSOLA DE CONTROL TÉCNICO" data-text-eu="KONTROLA TEKNIKOKO KONTSOLA">CONSOLA DE CONTROL TÉCNICO</p>
                     <h1 class="font-headline-lg text-3xl md:text-4xl text-white uppercase tracking-tight">
-                        <span data-text-es="Bienvenido," data-text-eu="Ongi etorri,">Bienvenido,</span> <span id="trainer-welcome-name" class="text-yellow-500">Entrenador</span> (Entrenador)
+                        <span data-text-es="Bienvenido," data-text-eu="Ongi etorri,">Bienvenido,</span> <span id="trainer-welcome-name" class="text-yellow-500">Entrenador</span> <span id="trainer-welcome-role-suffix">(Entrenador)</span>
                     </h1>
                     <p class="text-gray-400 text-sm md:text-base leading-relaxed" data-text-es="Sincroniza tripulaciones, crea bancadas visuales de regata de trainera, supervisa convocatorias y envía notificaciones instantáneas a tus remer@s." data-text-eu="Sinkronizatu ontziak, sortu estropadetako tripulazio birtualak, ikuskatu deialdiak eta bidali berehalako oharrak zure arraunlariei.">
                         Sincroniza tripulaciones, crea bancadas visuales de regata de trainera, supervisa convocatorias y envía notificaciones instantáneas a tus remer@s.
                     </p>
-                    <div class="pt-2">
+                    <div id="btn-view-my-rower-profile-wrap" class="pt-2">
                         <button onclick="switchTab('mis-datos')" class="inline-flex items-center gap-2 bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold uppercase text-xs tracking-wider px-4 py-2.5 transition-colors shadow-md hover:shadow-yellow-500/10">
                             <span class="material-symbols-outlined text-sm">person</span>
                             <span data-text-es="VER MI PERFIL DE REMER@" data-text-eu="NIRE ARRAUNLARI PROFILA IKUSI">VER MI PERFIL DE REMER@</span>
@@ -1871,7 +1873,7 @@
                             <th class="py-4 px-3 sm:px-4" data-text-es="NOMBRE" data-text-eu="IZENA">NOMBRE</th>
                             <th class="py-4 px-3 sm:px-4" data-text-es="POSICIÓN" data-text-eu="POSIZIOA">POSICIÓN</th>
                             <th class="py-4 px-3 sm:px-4 text-center" data-text-es="REGATAS" data-text-eu="ESTROPADAK">REGATAS</th>
-                            <th class="py-4 px-3 sm:px-4 text-center bg-yellow-500/10 text-yellow-400 border border-yellow-500/20" data-text-es="NIVEL TÉCNICO ✎" data-text-eu="MAILA TEKNIKOA ✎">NIVEL TÉCNICO ✎</th>
+                            <th id="th-nivel-tecnico" class="py-4 px-3 sm:px-4 text-center bg-yellow-500/10 text-yellow-400 border border-yellow-500/20" data-text-es="NIVEL TÉCNICO ✎" data-text-eu="MAILA TEKNIKOA ✎">NIVEL TÉCNICO ✎</th>
                             <th class="py-4 px-3 sm:px-4 text-center">
                                 <span class="inline-flex items-center justify-center gap-1.5">
                                     <span data-text-es="ERGÓMETRO" data-text-eu="ERGOMETROA">ERGÓMETRO</span>
@@ -2223,7 +2225,7 @@
             
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <!-- Publicar Regata Form -->
-                <div class="lg:col-span-5 bg-black/40 border border-[#222] p-6 rounded-xl">
+                <div id="calendar-race-publish-col" class="lg:col-span-5 bg-black/40 border border-[#222] p-6 rounded-xl">
                     <p class="text-gray-400 text-xs sm:text-sm mb-6" data-text-es="Programa una nueva fecha de regata en el calendario. Se mostrará en las convocatorias y asistencias del equipo." data-text-eu="Programatu estropada data berri bat egutegian. Taldearen deialdietan eta asistentzietan agertuko da.">
                         Programa una nueva fecha de regata en el calendario. Se mostrará en las convocatorias y asistencias del equipo.
                     </p>
@@ -2256,7 +2258,7 @@
                 </div>
                 
                 <!-- Próximas Regatas List -->
-                <div class="lg:col-span-7 flex flex-col justify-between">
+                <div id="calendar-races-list-col" class="lg:col-span-7 flex flex-col justify-between">
                     <div class="bg-black/30 border border-[#222]/60 rounded-xl p-5 h-full flex flex-col">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-4 pb-2 border-b border-[#222]" data-text-es="PRÓXIMAS REGATAS" data-text-eu="HURRENGO ESTROPADAK">PRÓXIMAS REGATAS</h4>
                         
@@ -2277,7 +2279,7 @@
             
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <!-- Publicar Entrenamiento Form -->
-                <div class="lg:col-span-5 bg-black/40 border border-[#222] p-6 rounded-xl">
+                <div id="training-publish-col" class="lg:col-span-5 bg-black/40 border border-[#222] p-6 rounded-xl">
                     <p class="text-gray-400 text-xs sm:text-sm mb-6" data-text-es="Programa una nueva sesión de entrenamiento para el equipo. Se mostrará en las convocatorias próximas." data-text-eu="Programatu taldearen entrenamendu saio berri bat. Hurrengo deialdietan agertuko da.">
                         Programa una nueva sesión de entrenamiento para el equipo. Se mostrará en las convocatorias próximas.
                     </p>
@@ -2323,7 +2325,7 @@
                 </div>
                 
                 <!-- Próximos Entrenamientos List -->
-                <div class="lg:col-span-7 flex flex-col justify-between">
+                <div id="training-list-col" class="lg:col-span-7 flex flex-col justify-between">
                     <div class="bg-black/30 border border-[#222]/60 rounded-xl p-5 h-full flex flex-col">
                         <div class="flex items-center justify-between flex-wrap gap-2 mb-4 pb-2 border-b border-[#222]">
                             <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400" data-text-es="PRÓXIMOS ENTRENAMIENTOS" data-text-eu="HURRENGO ENTRENAMENDUAK">PRÓXIMOS ENTRENAMIENTOS</h4>
@@ -2513,7 +2515,7 @@
             
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <!-- Emitir Comunicado Form -->
-                <div class="lg:col-span-5 bg-black/40 border border-[#222] p-6 rounded-xl">
+                <div id="announcement-publish-col" class="lg:col-span-5 bg-black/40 border border-[#222] p-6 rounded-xl">
                     <p class="text-gray-400 text-xs sm:text-sm mb-6" data-text-es="Escribe un comunicado técnico. Al presionar el botón se propagará al panel de todos los remadores." data-text-eu="Idatzi ohar tekniko bat. Botoia sakatzean arraunlari guztien panelera zabalduko da.">
                         Escribe un comunicado técnico. Al presionar el botón se propagará al panel de todos los remadores.
                     </p>
@@ -2541,7 +2543,7 @@
                 </div>
                 
                 <!-- Gestión de Avisos List -->
-                <div class="lg:col-span-7 flex flex-col justify-between">
+                <div id="announcement-list-col" class="lg:col-span-7 flex flex-col justify-between">
                     <div class="bg-black/30 border border-[#222]/60 rounded-xl p-5 h-full flex flex-col">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-4 pb-2 border-b border-[#222]" data-text-es="HISTORIAL DE AVISOS PUBLICADOS" data-text-eu="ARGITARATUTAKO OHARREN HISTORIALA">HISTORIAL DE AVISOS PUBLICADOS</h4>
                         
@@ -2976,11 +2978,16 @@
             <span class="font-body-md text-gray-400" data-text-es="Club de Remo de Veteranos de AIZBURUA. Todos los derechos reservados." data-text-eu="AIZBURUA Arraun Beteranoen Kluba. Eskubide guztiak erreserbatuta.">Club de Remo de Veteranos de AIZBURUA. Todos los derechos reservados.</span>
         </div>
         
-        <div class="my-4 md:my-0 flex items-center justify-center">
-            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold rounded-full bg-red-950/40 text-red-400 border border-red-900/30 font-mono tracking-wider">
-                <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-                V2.8.0
-            </span>
+        <div class="my-5 md:my-0 flex flex-col items-center justify-center text-center shrink-0 md:px-4 select-none" aria-label="ANCHOR - Plataforma de Gestión Deportiva">
+            <div class="inline-flex items-start leading-none">
+                <span class="text-yellow-400 font-bold text-lg sm:text-xl tracking-[0.06em] uppercase leading-none">ANCHOR</span><sup class="text-[#e6231e] text-[10px] font-extrabold ml-0.5 leading-none top-0">™</sup>
+            </div>
+            <span class="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-300 leading-tight" data-text-es="PLATAFORMA DE GESTIÓN DEPORTIVA" data-text-eu="KIROL KUDEAKETA PLATAFORMA">PLATAFORMA DE GESTIÓN DEPORTIVA</span>
+            <div class="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs text-gray-400">
+                <span data-text-es="Tecnología desarrollada por ANCHOR" data-text-eu="ANCHORek garatutako teknologia">Tecnología desarrollada por ANCHOR</span>
+                <span aria-hidden="true" class="text-gray-600">·</span>
+                <span class="font-mono tabular-nums text-[11px] font-semibold text-red-400 tracking-wider">V2.9.0</span>
+            </div>
         </div>
         
         <div class="flex flex-wrap justify-center gap-6 text-gray-400">
@@ -2994,6 +3001,76 @@
 <script>
     let currentLang = 'es';
     let currentActiveTab = 'equipo';
+
+    function isSupervisorRole() {
+        try {
+            return (sessionStorage.getItem('rol') || '').trim() === 'Supervisor';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function applySupervisorReadOnlyMode() {
+        if (!isSupervisorRole()) return;
+
+        const badge = document.getElementById('supervisor-readonly-badge');
+        if (badge) badge.classList.remove('hidden');
+
+        // Hide all own-rower / mis-datos UI and pending tasks alerts
+        const hideIds = [
+            'nav-btn-mis-datos',
+            'btn-view-my-rower-profile-wrap',
+            'btn-pending-tasks-bell',
+            'pending-tasks-modal',
+            'dropdown-change-password-btn',
+            'password-change-modal',
+            'metrics-actions-bar',
+            'unsaved-changes-modal',
+            'calendar-race-publish-col',
+            'calendar-race-edit-modal',
+            'training-publish-col',
+            'trainer-training-batch-bar',
+            'announcement-publish-col',
+            'modal-ergometro'
+        ];
+        hideIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        });
+
+        // Clear and hide own-rower tab container so no own-data widgets or greeting exist in DOM
+        const misDatosEl = document.getElementById('tab-content-mis-datos');
+        if (misDatosEl) {
+            misDatosEl.classList.add('hidden');
+            misDatosEl.innerHTML = '';
+        }
+
+        // Hide any duplicate edit modals (e.g. #training-edit-modal)
+        document.querySelectorAll('#training-edit-modal').forEach(el => el.classList.add('hidden'));
+
+        // Expand read-only lists to full width where publish columns were hidden
+        ['calendar-races-list-col', 'training-list-col', 'announcement-list-col'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.remove('lg:col-span-7');
+                el.classList.add('lg:col-span-12');
+            }
+        });
+
+        // Remove pencil indicator from Technical Level column header
+        const techTh = document.getElementById('th-nivel-tecnico');
+        if (techTh) {
+            techTh.setAttribute('data-text-es', 'NIVEL TÉCNICO');
+            techTh.setAttribute('data-text-eu', 'MAILA TEKNIKOA');
+            techTh.textContent = 'NIVEL TÉCNICO';
+        }
+
+        // Update welcome card role label for Supervisor
+        const watermark = document.getElementById('trainer-welcome-watermark');
+        if (watermark) watermark.textContent = 'SUPERVISOR';
+        const roleSuffix = document.getElementById('trainer-welcome-role-suffix');
+        if (roleSuffix) roleSuffix.textContent = '(Supervisor)';
+    }
     
     // Shared state retrieved dynamically
     let remeroDataCache = null;
@@ -3291,12 +3368,12 @@
         });
 
         // Re-render components with language specific texts
-        if (remeroDataCache) renderRowerDashboard(remeroDataCache);
+        if (!isSupervisorRole() && remeroDataCache) renderRowerDashboard(remeroDataCache);
         if (trainerDataCache) renderTrainerDashboard(trainerDataCache);
         
         // Render dynamic announcements from cached trainer data if available
         if (trainerDataCache && trainerDataCache.avisos) {
-            renderNotices(trainerDataCache.avisos);
+            if (!isSupervisorRole()) renderNotices(trainerDataCache.avisos);
             renderTrainerAnnouncements(trainerDataCache.avisos);
         }
 
@@ -3616,6 +3693,8 @@
                 || currentUserRole === 'admin' 
                 || currentUserRole === 'entrenador';
             
+            const canDelete = !isSupervisorRole() && isMyAviso;
+
             return `
                 <div class="bg-[#111] border border-[#222] p-5 rounded-xl flex items-start justify-between gap-4 transition-all hover:border-[#333]">
                     <div class="min-w-0 flex-1">
@@ -3626,7 +3705,7 @@
                         <p class="text-gray-300 text-xs sm:text-sm leading-relaxed mb-3 whitespace-pre-wrap">${content}</p>
                         <span class="text-xs text-gray-400 font-mono block">${formattedDate}${author ? ' — ' + author : ''}</span>
                     </div>
-                    ${isMyAviso ? `
+                    ${canDelete ? `
                     <button type="button" data-aviso-id="${avisoId}" onclick="deleteAnnouncement(this.getAttribute('data-aviso-id'))" class="flex-shrink-0 text-red-500 hover:text-white bg-red-500/10 hover:bg-red-600 border border-red-500/20 hover:border-transparent p-2.5 rounded-lg transition-all flex items-center justify-center mt-1" title="${currentLang === 'eu' ? 'Ezabatu' : 'Eliminar'}">
                         <span class="material-symbols-outlined text-base">delete</span>
                     </button>
@@ -3749,22 +3828,22 @@
             .sort((a, b) => new Date(a.fecha || 0) - new Date(b.fecha || 0));
 
         const batchBar = document.getElementById('trainer-training-batch-bar');
-        if (futureSessions.length === 0) {
-            if (batchBar) {
+        if (batchBar) {
+            if (!isSupervisorRole() && futureSessions.length > 0) {
+                batchBar.classList.remove('hidden');
+                batchBar.classList.add('flex');
+            } else {
                 batchBar.classList.add('hidden');
                 batchBar.classList.remove('flex');
             }
+        }
+        if (futureSessions.length === 0) {
             listContainer.innerHTML = `
                 <div class="text-center text-gray-500 italic py-8 text-xs sm:text-sm font-mono uppercase" data-text-es="No hay próximos entrenamientos programados." data-text-eu="Ez dago hurrengo entrenamendurik programatuta.">
                     ${currentLang === 'eu' ? 'Ez dago hurrengo entrenamendurik programatuta.' : 'No hay próximos entrenamientos programados.'}
                 </div>
             `;
             return;
-        }
-
-        if (batchBar) {
-            batchBar.classList.remove('hidden');
-            batchBar.classList.add('flex');
         }
 
         const fullTeam = (typeof trainerDataCache !== 'undefined' && trainerDataCache && Array.isArray(trainerDataCache.equipo)) 
@@ -3890,13 +3969,17 @@
                 `;
             }
 
+            const supervisorReadOnly = isSupervisorRole();
+
             return `
                 <div id="training-card-${safeId}" class="training-session-card bg-black/50 border border-[#222] p-4 rounded-xl hover:border-yellow-500/30 transition-all flex flex-col justify-between gap-3">
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-start gap-3 min-w-0">
+                            ${!supervisorReadOnly ? `
                             <div class="pt-0.5 shrink-0">
                                 <input type="checkbox" value="${id}" data-card-id="training-card-${safeId}" onchange="onTrainingCheckboxChange(this)" class="training-select-checkbox w-4 h-4 rounded border-[#333] bg-[#111] text-yellow-500 focus:ring-yellow-500 focus:ring-offset-black cursor-pointer" title="${isEu ? 'Hautatu entrenamendua' : 'Seleccionar entrenamiento'}">
                             </div>
+                            ` : ''}
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap mb-1">
                                     <span class="text-sm sm:text-base font-extrabold text-white uppercase tracking-wide font-mono">${fechaStr}</span>
@@ -3906,6 +3989,7 @@
                                 ${notas ? `<p class="text-gray-300 text-xs sm:text-sm mt-1 whitespace-pre-wrap">${notas}</p>` : ''}
                             </div>
                         </div>
+                        ${!supervisorReadOnly ? `
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button onclick="openTrainingEditModal('${id}')" class="text-yellow-500 hover:text-white bg-yellow-500/10 hover:bg-yellow-500/30 border border-yellow-500/20 p-2 rounded-lg transition-all flex items-center justify-center" title="${editBtnTitle}">
                                 <span class="material-symbols-outlined text-base">edit</span>
@@ -3914,6 +3998,7 @@
                                 <span class="material-symbols-outlined text-base">delete</span>
                             </button>
                         </div>
+                        ` : ''}
                     </div>
 
                     ${sessionAttendanceHtml}
@@ -3925,7 +4010,8 @@
     }
 
     function publishTrainingSession(event) {
-        event.preventDefault();
+        if (event && event.preventDefault) event.preventDefault();
+        if (isSupervisorRole()) return;
         const dateInput = document.getElementById('training-date');
         const typeInput = document.getElementById('training-type');
         const intensityInput = document.getElementById('training-intensity');
@@ -4011,6 +4097,7 @@
     }
 
     function openTrainingEditModal(id) {
+        if (isSupervisorRole()) return;
         if (!trainerDataCache || !trainerDataCache.entrenamientos) return;
         const session = trainerDataCache.entrenamientos.find(s => (s.id_entrenamiento || s.id) == id);
         if (!session) return;
@@ -4075,7 +4162,8 @@
     }
 
     function submitTrainingEdit(event) {
-        event.preventDefault();
+        if (event && event.preventDefault) event.preventDefault();
+        if (isSupervisorRole()) return;
         const id = document.getElementById('edit-training-id').value;
         const dateInput = document.getElementById('edit-training-date');
         const typeInput = document.getElementById('edit-training-type');
@@ -4155,6 +4243,7 @@
     }
 
     function deleteTrainingSession(id) {
+        if (isSupervisorRole()) return;
         if (!id) return;
         if (!confirm(currentLang === 'eu' ? 'Ziur zaude entrenamendu hau ezabatu nahi duzula?' : '¿Estás seguro de que deseas eliminar este entrenamiento?')) {
             return;
@@ -4196,6 +4285,7 @@
     }
 
     function onTrainingCheckboxChange(el) {
+        if (isSupervisorRole()) return;
         if (el) {
             const cardId = el.getAttribute('data-card-id');
             const card = cardId ? document.getElementById(cardId) : null;
@@ -4211,6 +4301,7 @@
     }
 
     function toggleSelectAllTrainings(checked) {
+        if (isSupervisorRole()) return;
         const checkboxes = document.querySelectorAll('.training-select-checkbox');
         checkboxes.forEach(cb => {
             cb.checked = checked;
@@ -4228,6 +4319,14 @@
     }
 
     function updateTrainingBatchUI() {
+        const batchBar = document.getElementById('trainer-training-batch-bar');
+        if (isSupervisorRole()) {
+            if (batchBar) {
+                batchBar.classList.add('hidden');
+                batchBar.classList.remove('flex');
+            }
+            return;
+        }
         const checkboxes = Array.from(document.querySelectorAll('.training-select-checkbox'));
         const checked = checkboxes.filter(cb => cb.checked);
         const total = checkboxes.length;
@@ -4255,6 +4354,7 @@
     }
 
     async function batchDeleteSelectedTrainings() {
+        if (isSupervisorRole()) return;
         const checkboxes = Array.from(document.querySelectorAll('.training-select-checkbox:checked'));
         const ids = checkboxes.map(cb => cb.value).filter(Boolean);
         if (ids.length === 0) return;
@@ -4374,6 +4474,8 @@
             const fechaStr = formatCalendarRaceDate(race.fecha);
             const lugar = race.lugar || race.ubicacion || race.location || (isEu ? 'Lekua zehaztu gabe' : 'Lugar no especificado');
 
+            const supervisorReadOnly = isSupervisorRole();
+
             return `
                 <div class="bg-black/50 border border-[#222] p-4 rounded-xl hover:border-yellow-500/30 transition-all flex items-start justify-between gap-4">
                     <div class="min-w-0 flex-1">
@@ -4386,6 +4488,7 @@
                             <span class="truncate">${lugar}</span>
                         </div>
                     </div>
+                    ${!supervisorReadOnly ? `
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button onclick="openCalendarRaceEditModal('${safeId}')" class="text-yellow-500 hover:text-white bg-yellow-500/10 hover:bg-yellow-500/30 border border-yellow-500/20 p-2 rounded-lg transition-all flex items-center justify-center cursor-pointer" title="${editBtnTitle}">
                             <span class="material-symbols-outlined text-base">edit</span>
@@ -4394,13 +4497,15 @@
                             <span class="material-symbols-outlined text-base">delete</span>
                         </button>
                     </div>
+                    ` : ''}
                 </div>
             `;
         }).join('');
     }
 
     function publishCalendarRace(event) {
-        event.preventDefault();
+        if (event && event.preventDefault) event.preventDefault();
+        if (isSupervisorRole()) return;
         const nameInput = document.getElementById('race-calendar-shortname');
         const dateInput = document.getElementById('race-calendar-date');
         const locInput = document.getElementById('race-calendar-location');
@@ -4466,6 +4571,7 @@
     }
 
     function openCalendarRaceEditModal(id) {
+        if (isSupervisorRole()) return;
         if (!trainerDataCache || !trainerDataCache.calendario) return;
         const race = trainerDataCache.calendario.find(r => (r.id_calendario || r.id) == id);
         if (!race) return;
@@ -4521,7 +4627,8 @@
     }
 
     function submitCalendarRaceEdit(event) {
-        event.preventDefault();
+        if (event && event.preventDefault) event.preventDefault();
+        if (isSupervisorRole()) return;
         const id = document.getElementById('edit-calendar-race-id').value;
         const nameInput = document.getElementById('edit-calendar-race-shortname');
         const dateInput = document.getElementById('edit-calendar-race-date');
@@ -4584,6 +4691,7 @@
     }
 
     function deleteCalendarRace(id) {
+        if (isSupervisorRole()) return;
         if (!id) return;
         const confirmMsg = currentLang === 'eu' 
             ? 'Ziur zaude estropada hau egutegitik ezabatu nahi duzula? Kontuan izan estropada honi lotutako asistentzia-baieztapen guztiak ere ezabatuko direla.' 
@@ -4628,7 +4736,8 @@
     }
 
     function publishAnnouncement(event) {
-        event.preventDefault();
+        if (event && event.preventDefault) event.preventDefault();
+        if (isSupervisorRole()) return;
         const titleInput = document.getElementById('announcement-title-es');
         const contentInput = document.getElementById('announcement-content-es');
         const urgentInput = document.getElementById('announcement-urgent');
@@ -4689,6 +4798,7 @@
     }
 
     function deleteAnnouncement(id) {
+        if (isSupervisorRole()) return;
         if (!id || id === 'undefined' || id === 'null') {
             console.error('ID de comunicado no válido:', id);
             alert(currentLang === 'eu' ? 'Errorea: Ezin da oharraren identifikazioa aurkitu.' : 'Error: No se encontró el identificador del comunicado.');
@@ -4789,8 +4899,10 @@
         const id = sessionStorage.getItem('remero_record_id') || sessionStorage.getItem('usuario_id');
         const rol = sessionStorage.getItem('rol');
         const token = typeof window.getAuthToken === 'function' ? window.getAuthToken() : sessionStorage.getItem('token');
-        const cleanRol = rol ? rol.trim().toLowerCase() : '';
-        if (!id || !token || (cleanRol !== 'entrenador' && cleanRol !== 'admin' && cleanRol !== 'administrador')) {
+        const rolRaw = rol ? rol.trim() : '';
+        const cleanRol = rolRaw.toLowerCase();
+        const isSupervisor = rolRaw === 'Supervisor';
+        if ((!id && !isSupervisor) || !token || (cleanRol !== 'entrenador' && cleanRol !== 'admin' && cleanRol !== 'administrador' && !isSupervisor)) {
             window.location.href = 'login.html';
             return;
         }
@@ -4809,10 +4921,15 @@
             }
         }
 
+        // Apply read-only Supervisor UI mode
+        if (isSupervisor) {
+            applySupervisorReadOnlyMode();
+        }
+
         // Setup base emails/avatars
-        const email = sessionStorage.getItem('email') || 'entrenador@aizburua.eus';
+        const email = sessionStorage.getItem('email') || (isSupervisor ? 'supervisor@aizburua.eus' : 'entrenador@aizburua.eus');
         document.getElementById('user-display-email').textContent = email;
-        const customName = sessionStorage.getItem('nombre') || sessionStorage.getItem('remero_nombre') || 'Entrenador';
+        const customName = sessionStorage.getItem('nombre') || sessionStorage.getItem('remero_nombre') || (isSupervisor ? 'Supervisor' : 'Entrenador');
         document.getElementById('trainer-welcome-name').textContent = customName;
         const photo = sessionStorage.getItem('foto_url');
         if (photo) {
@@ -4842,7 +4959,7 @@
         }
 
         // Fetch rower profile silently in the background on load to ensure trainer's data (name & photo) is updated
-        if (id) {
+        if (id && !isSupervisor) {
             fetch('https://appia.mi-lab.es/webhook/dashboard-remero', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -4922,9 +5039,14 @@
 
     // Admin Impersonation Support Functions
     function setupAdminImpersonationBanner() {
-        const isImpersonating = sessionStorage.getItem('is_impersonating') === 'true';
         const banner = document.getElementById('admin-impersonation-banner');
         const dropdownBtn = document.getElementById('dropdown-exit-impersonation-btn');
+        if (isSupervisorRole()) {
+            if (banner) banner.classList.add('hidden');
+            if (dropdownBtn) dropdownBtn.classList.add('hidden');
+            return;
+        }
+        const isImpersonating = sessionStorage.getItem('is_impersonating') === 'true';
         if (!isImpersonating) {
             if (banner) banner.classList.add('hidden');
             if (dropdownBtn) dropdownBtn.classList.add('hidden');
@@ -5009,6 +5131,7 @@
     }
 
     function openPasswordChangeModal() {
+        if (isSupervisorRole()) return;
         const menu = document.getElementById('user-dropdown-menu');
         if (menu) menu.classList.add('hidden');
 
@@ -5064,7 +5187,8 @@
     }
 
     async function handlePasswordChangeSubmit(event) {
-        event.preventDefault();
+        if (event && event.preventDefault) event.preventDefault();
+        if (isSupervisorRole()) return;
         
         const currentPassword = document.getElementById('current-password').value;
         const newPassword = document.getElementById('new-password').value;
@@ -5158,6 +5282,7 @@
 
     // Render dynamic sub-navigation menu below the header
     function renderSubMenu(tabId) {
+        if (isSupervisorRole() && tabId === 'mis-datos') tabId = 'equipo';
         const switcher = document.getElementById('role-tab-switcher');
         if (!switcher) return;
         
@@ -5280,6 +5405,9 @@
 
     // Tab Switcher logic
     function switchTab(tabId) {
+        if (isSupervisorRole() && tabId === 'mis-datos') {
+            tabId = 'equipo';
+        }
         if (tabId !== currentActiveTab && typeof hasPendingMetricChanges === 'function' && hasPendingMetricChanges()) {
             openUnsavedChangesModal(() => doSwitchTab(tabId));
             return;
@@ -5288,6 +5416,10 @@
     }
 
     function doSwitchTab(tabId) {
+        const supervisorReadOnly = isSupervisorRole();
+        if (supervisorReadOnly && tabId === 'mis-datos') {
+            tabId = 'equipo';
+        }
         currentActiveTab = tabId;
         const divDatos = document.getElementById('tab-content-mis-datos');
         const divEquipo = document.getElementById('tab-content-equipo');
@@ -5295,7 +5427,7 @@
         const loadingSpinner = document.getElementById('loading-spinner');
         const errorCard = document.getElementById('error-card');
 
-        if (tabId === 'mis-datos') {
+        if (tabId === 'mis-datos' && !supervisorReadOnly) {
             if (container) {
                 container.innerHTML = `
                     <button id="nav-btn-equipo" onclick="switchTab('equipo')" class="text-white hover:text-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="DIRECCIÓN TÉCNICA" data-text-eu="ZUZENDARITZA TEKNIKOA">DIRECCIÓN TÉCNICA</button>
@@ -5318,7 +5450,11 @@
             }
         } else {
             if (container) {
-                container.innerHTML = `
+                container.innerHTML = supervisorReadOnly
+                    ? `
+                    <button id="nav-btn-equipo" onclick="switchTab('equipo')" class="text-yellow-400 border-b-2 border-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="DIRECCIÓN TÉCNICA" data-text-eu="ZUZENDARITZA TEKNIKOA">DIRECCIÓN TÉCNICA</button>
+                    `
+                    : `
                     <button id="nav-btn-equipo" onclick="switchTab('equipo')" class="text-yellow-400 border-b-2 border-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="DIRECCIÓN TÉCNICA" data-text-eu="ZUZENDARITZA TEKNIKOA">DIRECCIÓN TÉCNICA</button>
                     <button id="nav-btn-mis-datos" onclick="switchTab('mis-datos')" class="text-white hover:text-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="MI PERFIL (REMERO)" data-text-eu="NIRE PROFILA (ARRAUNLARIA)">MI PERFIL (REMERO)</button>
                 `;
@@ -5345,7 +5481,7 @@
 
     // Re-call functions for error reload
     function retryLoad() {
-        if (currentActiveTab === 'mis-datos') {
+        if (currentActiveTab === 'mis-datos' && !isSupervisorRole()) {
             loadRowerDashboardData(selectedRowerSeason);
         } else {
             loadTrainerDashboardData(selectedTrainerSeason);
@@ -5354,6 +5490,7 @@
 
     // ----------------- TAB 1 (MIS DATOS / ROWER API) -----------------
     function loadRowerDashboardData(season = null) {
+        if (isSupervisorRole()) return;
         const id = sessionStorage.getItem('remero_record_id') || sessionStorage.getItem('usuario_id') || '';
         const userEmail = sessionStorage.getItem('email') || '';
         const cacheKey = 'cached_dashboard_remero_' + (id || userEmail || 'user') + '_' + (season || 'current');
@@ -5430,6 +5567,7 @@
     }
 
     function changeRowerSeason(s) {
+        if (isSupervisorRole()) return;
         selectedRowerSeason = s;
         loadRowerDashboardData(s);
         if (typeof fetchRemeroTeamErgometerRankings === 'function') {
@@ -5438,6 +5576,7 @@
     }
 
     function renderRowerDashboard(data) {
+        if (isSupervisorRole()) return;
         const remero = data.remero || {};
         const temp = data.temporada_registro || data.temporada || {};
         
@@ -5685,6 +5824,7 @@
     }
 
     function setRsvp(id, status) {
+        if (isSupervisorRole()) return;
         const idRower = sessionStorage.getItem('remero_record_id');
         fetch('https://appia.mi-lab.es/webhook/asistencia', {
             method: 'POST',
@@ -5695,8 +5835,13 @@
                 rsvp: status
             })
         })
-        .then(() => {
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
             loadRowerDashboardData(selectedRowerSeason);
+        })
+        .catch(err => {
+            console.error('Error updating RSVP:', err);
+            alert(typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Errorea asistentzia baieztatzean' : 'Error al confirmar asistencia');
         });
     }
 
@@ -5985,6 +6130,7 @@
 
     // Confirm Calendar Attendance function
     function confirmCalendarAsistencia(id_calendario, asistencia, clickedBtn) {
+        if (isSupervisorRole()) return;
         window.inFlightAttendance = window.inFlightAttendance || {};
         const flightKey = 'calendar-' + String(id_calendario);
         if (window.inFlightAttendance[flightKey] || window.isSubmittingAttendance) {
@@ -6200,6 +6346,7 @@
     }
 
     function confirmTrainingAsistencia(entrenamientoId, asistencia, clickedBtn) {
+        if (isSupervisorRole()) return;
         window.inFlightAttendance = window.inFlightAttendance || {};
         const flightKey = 'training-' + String(entrenamientoId);
         if (window.inFlightAttendance[flightKey] || window.isSubmittingAttendance) {
@@ -6774,7 +6921,8 @@
     }
 
     function submitWeightForm(e) {
-        e.preventDefault();
+        if (e && e.preventDefault) e.preventDefault();
+        if (isSupervisorRole()) return;
         const input = document.getElementById('weight-input');
         const notes = document.getElementById('weight-notes');
         const dateInput = document.getElementById('weight-date');
@@ -6834,7 +6982,8 @@
     }
 
     function saveWorkoutLog(e) {
-        e.preventDefault();
+        if (e && e.preventDefault) e.preventDefault();
+        if (isSupervisorRole()) return;
         const workoutForm = document.getElementById('workout-form');
         if (!workoutForm) return;
         const dist = document.getElementById('distance').value;
@@ -6872,9 +7021,14 @@
                 remero_record_id: sessionStorage.getItem('remero_record_id')
             })
         })
-        .then(() => {
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
             workoutForm.reset();
             loadWorkoutLogs();
+        })
+        .catch(err => {
+            console.error('Error saving workout log:', err);
+            alert(typeof currentLang !== 'undefined' && currentLang === 'eu' ? 'Errorea entrenamendua gordetzean.' : 'Error al guardar el entrenamiento.');
         });
     }
 
@@ -7310,6 +7464,7 @@
 
     // Open Ergometer Modal
     function openErgometroModal() {
+        if (isSupervisorRole()) return;
         const modal = document.getElementById('modal-ergometro');
         if (!modal) return;
 
@@ -7531,6 +7686,7 @@
 
     function submitErgometroForm(e) {
         if (e) e.preventDefault();
+        if (isSupervisorRole()) return;
 
         const errBox = document.getElementById('erg-error-msg');
         const submitBtn = document.getElementById('erg-submit-btn');
@@ -11430,7 +11586,9 @@
         renderTrainerEntrenamientos(data.entrenamientos || [], isResumenRoot);
         renderTrainerSimulator(data.equipo || []);
         renderTrainerAnnouncements(data.avisos || []);
-        renderNotices(data.avisos || []);
+        if (!isSupervisorRole()) {
+            renderNotices(data.avisos || []);
+        }
         const activeTrainerErgoSeason = String(
             selectedTrainerSeason ||
             (typeof data.temporada === 'string' && data.temporada) ||
@@ -11475,6 +11633,7 @@
     let pendingNavigationAction = null;
 
     function hasPendingMetricChanges() {
+        if (isSupervisorRole()) return false;
         return Object.keys(pendingMetricChanges).length > 0;
     }
 
@@ -11595,7 +11754,7 @@
             ? originalCrewMetrics[rowerId][campo]
             : 0;
 
-        if (campo === 'calidad_entrenamiento') {
+        if (campo === 'calidad_entrenamiento' || isSupervisorRole()) {
             return `
                 <span class="font-mono text-yellow-500 block px-3 py-1.5 rounded bg-yellow-500/5 border border-yellow-500/15">${origVal}</span>
             `;
@@ -11626,6 +11785,7 @@
     }
 
     function openMetricInlineInput(rowerId, campo) {
+        if (isSupervisorRole()) return;
         if (campo !== 'nivel_tecnico') return;
         const cellId = `tech-level-cell-${rowerId}`;
         const cell = document.getElementById(cellId);
@@ -11682,6 +11842,7 @@
 
     // Inline edit technical level
     function editTechnicalLevel(rowerId) {
+        if (isSupervisorRole()) return;
         openMetricInlineInput(rowerId, 'nivel_tecnico');
     }
 
@@ -11691,6 +11852,7 @@
     }
 
     function cancelPendingMetricChanges() {
+        if (isSupervisorRole()) return;
         const activeInputs = document.querySelectorAll('#trainer-ranking-table-body input');
         activeInputs.forEach(inp => inp.blur());
 
@@ -11706,6 +11868,7 @@
     }
 
     async function savePendingMetricChanges() {
+        if (isSupervisorRole()) return false;
         const activeInputs = document.querySelectorAll('#trainer-ranking-table-body input');
         activeInputs.forEach(inp => inp.blur());
 
@@ -13349,6 +13512,7 @@
 
     // Push lineup mapping to webhook
     function saveLineUpToWebhook() {
+        if (isSupervisorRole()) return;
         const payload = {};
         const crewData = (typeof trainerDataCache !== 'undefined' && trainerDataCache && Array.isArray(trainerDataCache.equipo))
             ? trainerDataCache.equipo
@@ -13371,6 +13535,10 @@
                 trainer_email: sessionStorage.getItem('email') || 'entrenador@aizburua.eus',
                 lineup: payload
             })
+        })
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
         })
         .then(() => {
             const toast = document.createElement('div');
@@ -13898,6 +14066,7 @@
     // TAREAS PENDIENTES & ALERTA DE INICIO (REMEROS / MIS DATOS)
     // ==========================================
     function checkPendingTasks(autoOpen = true, customData = null) {
+        if (isSupervisorRole()) return;
         const data = customData || (typeof remeroDataCache !== 'undefined' && remeroDataCache ? remeroDataCache : (window.dashboardData || null));
         if (!data) return;
 
@@ -14097,6 +14266,7 @@
     }
 
     function openPendingTasksModal(isManualClick = false) {
+        if (isSupervisorRole()) return;
         const modal = document.getElementById('pending-tasks-modal');
         if (!modal) return;
         
@@ -14144,6 +14314,7 @@
     window.closePendingTasksModal = closePendingTasksModal;
 
     function goToSectionAndClose(sectionId) {
+        if (isSupervisorRole()) return;
         closePendingTasksModal();
         if (typeof currentActiveTab !== 'undefined' && currentActiveTab !== 'mis-datos') {
             if (typeof switchTab === 'function') {

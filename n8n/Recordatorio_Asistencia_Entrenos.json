@@ -241,6 +241,7 @@
           "cachedResultName": "Asistencia_Entrenamientos",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblY4eXaFljLsEd9C"
         },
+        "filterByFormula": "=OR({{ $('Busca_Entrenamientos_Proximos').all().map(e => 'ARRAYJOIN({Entreno_Rec_ID})=\"' + e.json.id + '\"').join(',') }})",
         "options": {}
       },
       "type": "n8n-nodes-base.airtable",
@@ -397,7 +398,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "357a4f31-e2d2-4d00-8a06-3a0fe8fbf1c1",
+  "versionId": "7f3dfc86-c93c-43c7-b7bd-dc09a50ffe27",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

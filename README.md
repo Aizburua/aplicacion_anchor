@@ -27,17 +27,17 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 
 ### 1.2 Archivos de la Aplicación (HTML)
 
-* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el indicador de versión `V2.8.0`.
+* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el distintivo de plataforma **ANCHOR™** (`PLATAFORMA DE GESTIÓN DEPORTIVA` / `Tecnología desarrollada por ANCHOR`) y el indicador de versión `V2.9.0` (compartido en las 10 vistas HTML).
 * **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación, el ascenso y permanencia en la **Liga A (2025-2026)**, hasta la temporada **2027** de renovación de plantilla y ambición competitiva.
 * **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
-* **`login.html`**: Portal de acceso unificado. Permite iniciar sesión mediante roles de simulación predefinidos (Remero, Entrenador, Administrador) o credenciales de usuario con protección contra ataques de fuerza bruta.
+* **`login.html`**: Portal de acceso unificado. Autentica usuarios (`Remero`, `Entrenador`, `Supervisor`, `Admin`) mediante credenciales con protección contra fuerza bruta y redirige según el rol (`Supervisor` y `Entrenador` -> `dashboard-entrenador.html`, `Remero` -> `dashboard-remero.html`, `Admin` -> `dashboard-admin.html`).
 * **`registro.html`**: Formulario de registro de nuevos remeros y aspirantes al club con validación contra la base de datos de remeros autorizados.
 * **`solicitar-reset.html`**: Formulario de solicitud para la recuperación y restablecimiento seguro de contraseñas.
 * **`terminos.html`**: Página legal que detalla los Términos de Servicio y la Política de Privacidad del club.
-* **`dashboard-remero.html`**: Panel privado del deportista. Muestra métricas individuales de rendimiento (asistencia a entrenamientos, test de 2000m, vatios, histórico de peso, bio-radar, calendario de regatas, el **Módulo Integral de Ergómetro** para registro de sesiones, y el **Ranking de Rendimiento en Ergómetro del Equipo** con podio Top 3, métrica **Eficiencia (`W/pal`)**, leyenda contextual + guía desplegable bilingüe, criterios de desempate por watts/metros y filtros).
-* **`dashboard-entrenador.html`**: Panel de control del cuerpo técnico. Permite el análisis avanzado de la plantilla (con columnas automáticas `ERGÓMETRO [AUTO]` y `ENTRENAMIENTO [AUTO]` y resaltado de la posición BIO más adecuada), selección y optimización de tripulaciones (Simulador de 14 bancadas con puntuación combinada `Pilar A + BIO`, leyenda flotante por posición al pasar el ratón, trimado y hándicap), convocatorias, gestión de sesiones, la **Ficha del Remero completa** (con filtro de duración en ergómetro) y el **Ranking de Rendimiento en Ergómetro** (en pestañas *Mis Datos* y *Equipo*) con podio de honor, métrica **Eficiencia (`W/pal`)**, guía interactiva de métricas, modos de agrupación (*Mejor marca x remero* vs *Todas las sesiones*) y conmutador de métricas.
-* **`dashboard-admin.html`**: Panel de control de administración global. Permite gestionar roles, bloquear/desbloquear accesos, dar de alta deportistas, publicar comunicados, administrar el calendario de regatas, analizar la plantilla (con columnas automáticas `ERGÓMETRO [AUTO]` y `ENTRENAMIENTO [AUTO]`, resaltado de posición BIO más adecuada y Simulador de 14 bancadas con puntuación `Pilar A + BIO` + leyenda flotante por posición), la **Ficha del Remero completa** y la **Consola de Rendimiento en Ergómetro** (en pestañas *Mis Datos* y *Equipo*) con métrica **Eficiencia (`W/pal`)**, leyenda contextual + guía desplegable, actualización forzada en tiempo real y filtros multidimensionales.
-* **`assets/auth-webhook.js`**: Módulo compartido cargado en `<head>` que centraliza el envío de la cabecera `Authorization: Bearer <token>` hacia los webhooks de n8n (`https://appia.mi-lab.es/webhook/*`, excluyendo `/webhook/login`), gestiona la caducidad de sesión ante respuestas HTTP `401`/`403`, limpia el token al cerrar sesión y detecta sesiones heredadas sin token al iniciar la aplicación.
+* **`dashboard-remero.html`**: Panel privado del deportista (redirige a `dashboard-entrenador.html` si el rol activo es `Supervisor`). Muestra métricas individuales de rendimiento (asistencia a entrenamientos, test de 2000m, vatios, histórico de peso, bio-radar, calendario de regatas, el **Módulo Integral de Ergómetro** para registro de sesiones, y el **Ranking de Rendimiento en Ergómetro del Equipo** con podio Top 3, métrica **Eficiencia (`W/pal`)**, leyenda contextual + guía desplegable bilingüe, criterios de desempate por watts/metros y filtros).
+* **`dashboard-entrenador.html`**: Panel de control del cuerpo técnico (admite `Entrenador`, `Admin` y el modo de solo lectura para `Supervisor`). Permite el análisis avanzado de la plantilla (con columnas automáticas `ERGÓMETRO [AUTO]` y `ENTRENAMIENTO [AUTO]` y resaltado de la posición BIO más adecuada), selección y optimización de tripulaciones (Simulador de 14 bancadas con puntuación combinada `Pilar A + BIO`, leyenda flotante por posición al pasar el ratón, trimado y hándicap), convocatorias, gestión de sesiones, la **Ficha del Remero completa** (con filtro de duración en ergómetro) y el **Ranking de Rendimiento en Ergómetro** (en pestañas *Mis Datos* y *Equipo*, ocultando *Mis Datos* y todos los controles de escritura cuando el rol es `Supervisor`).
+* **`dashboard-admin.html`**: Panel de control de administración global (redirige a `dashboard-entrenador.html` si el rol activo es `Supervisor`). Permite gestionar roles, bloquear/desbloquear accesos, dar de alta deportistas, publicar comunicados, administrar el calendario de regatas, analizar la plantilla (con columnas automáticas `ERGÓMETRO [AUTO]` y `ENTRENAMIENTO [AUTO]`, resaltado de posición BIO más adecuada y Simulador de 14 bancadas con puntuación `Pilar A + BIO` + leyenda flotante por posición), la **Ficha del Remero completa** y la **Consola de Rendimiento en Ergómetro** (en pestañas *Mis Datos* y *Equipo*) con métrica **Eficiencia (`W/pal`)**, leyenda contextual + guía desplegable, actualización forzada en tiempo real y filtros multidimensionales.
+* **`assets/auth-webhook.js`**: Módulo compartido cargado en `<head>` que centraliza el envío de la cabecera `Authorization: Bearer <token>` hacia los webhooks de n8n (`https://appia.mi-lab.es/webhook/*`, excluyendo `/webhook/login`), gestiona la caducidad de sesión ante respuestas HTTP `401`/`403` (dejando pasar `403` en modo `Supervisor` para mostrar el error genérico sin expulsar la sesión), limpia el token al cerrar sesión y detecta sesiones heredadas sin token al iniciar la aplicación.
 
 ---
 
@@ -316,8 +316,8 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 * **Endpoint**: `POST https://appia.mi-lab.es/webhook/login`
 * **Activación**: Automático — Invocado al enviar el formulario de inicio de sesión desde `login.html` o `index.html`.
 * **Body recibido**: `{ email, password }` *(password ya hasheado desde el navegador)*
-* **Respuesta 200**: `{ status: "ok", code: "LOGIN_OK", rol: "Remero"|"Entrenador"|"Admin", email, remero_record_id, usuario_id, nombre, foto_url, token }` *(el campo `token` se almacena en `sessionStorage` junto al resto de datos de la sesión)*
-* **Redirección**: Remero -> `dashboard-remero.html` | Entrenador -> `dashboard-entrenador.html` | Admin -> `dashboard-admin.html`
+* **Respuesta 200**: `{ status: "ok", code: "LOGIN_OK", rol: "Remero"|"Entrenador"|"Supervisor"|"Admin", email, remero_record_id, usuario_id, nombre, foto_url, token }` *(el campo `token` se almacena en `sessionStorage` junto al resto de datos de la sesión; `remero_record_id` puede venir vacío para `Supervisor`)*
+* **Redirección**: Remero -> `dashboard-remero.html` | Entrenador / Supervisor -> `dashboard-entrenador.html` | Admin -> `dashboard-admin.html`
 
 | Nodo | Tipo | Acción |
 | :--- | :--- | :--- |
@@ -1032,6 +1032,27 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 
 ## 📈 8. Últimas Mejoras y Actualizaciones Visuales
 
+* **Versión V2.9.0 - Nuevo Rol `Supervisor` (Solo Lectura en Dirección Técnica)**:
+  - **Enrutamiento y Guardas de Acceso por Rol (`login.html`, `dashboard-entrenador.html`, `dashboard-admin.html`, `dashboard-remero.html`)**:
+    - Normalización y soporte del rol `"Supervisor"` (con `S` mayúscula) en `login.html`, redirigiendo hacia `dashboard-entrenador.html` y permitiendo el acceso aunque `remero_record_id` esté vacío.
+    - Guardas de acceso en `dashboard-admin.html` y `dashboard-remero.html` que redirigen de inmediato a `dashboard-entrenador.html` cuando `rol === "Supervisor"` sin ejecutar el resto de la página.
+    - `dashboard-entrenador.html` admite `Admin`, `Entrenador` y `Supervisor`, manteniendo intacto el comportamiento previo para el resto de roles.
+  - **Modo Solo Lectura y Aislamiento de Datos Propios (`dashboard-entrenador.html`)**:
+    - Añadido indicador bilingüe discreto en la cabecera (`#supervisor-readonly-badge`: `Supervisor - solo lectura` / `Ikuskatzailea - irakurtzeko soilik`) y ajuste de la tarjeta de bienvenida (`SUPERVISOR`).
+    - Eliminación y bloqueo completo de la pestaña y widgets de datos propios (`#nav-btn-mis-datos`, `#btn-view-my-rower-profile-wrap`, `#tab-content-mis-datos`, `#btn-pending-tasks-bell`, `#pending-tasks-modal`, `#dropdown-change-password-btn`), sin realizar ninguna llamada a `/webhook/dashboard-remero`.
+    - Conservadas todas las capacidades de consulta del equipo en modo lectura: vista `EQUIPO`, ficha de ergómetro (`consulta-ergometro-remero`), gráfica de pesos (`consulta-pesos-remero`), ranking de ergómetro, avisos activos, calendario de regatas, entrenamientos y selector de temporada.
+    - Ocultación completa de todos los controles de creación, edición o borrado (avisos, calendario, entrenamientos y borrado por lotes, cambio de contraseña y barra de guardado de métricas), mostrando `nivel_tecnico` como texto plano sin `✎` y expandiendo las listas a ancho completo (`lg:col-span-12`).
+    - Protección defensiva (`if (isSupervisorRole()) return;`) en todos los handlers JS de escritura y manejo no destructivo de respuestas HTTP `403` en `assets/auth-webhook.js` para mostrar mensajes de error genéricos sin cerrar la sesión.
+  - **Sincronización Universal de Versión `V2.9.0`**:
+    - Actualizado el indicador de versión a `V2.9.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+
+* **Versión V2.8.1 - Identidad de Plataforma `ANCHOR™` en Pie de Página Universal**:
+  - **Marca Registrada y Estética del Bloque `ANCHOR™`**:
+    - Incorporado el bloque tipográfico de marca **`ANCHOR™`** (`ANCHOR` en amarillo corporativo + superíndice `™` en rojo carmesí `#e6231e`), acompañado del subtítulo `PLATAFORMA DE GESTIÓN DEPORTIVA` y la firma `Tecnología desarrollada por ANCHOR` junto al indicador `V2.8.1` en tipografía tabular dentro del pie de página de las 10 vistas HTML.
+    - Integrada traducción dinámica bilingüe `ES` / `EU` (`KIROL KUDEAKETA PLATAFORMA` / `ANCHORek garatutako teknologia`) mediante `data-text-es` y `data-text-eu`, manteniendo `ANCHOR™` invariable y conservando intactas las cabeceras superiores de navegación.
+  - **Sincronización Universal de Versión `V2.8.1`**:
+    - Actualizado el indicador de versión a `V2.8.1` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+
 * **Versión V2.8.0 - Simulador de Trainera con Puntuación Combinada `Pilar A + BIO` por Bancada y Leyenda Flotante por Posición**:
   - **Puntuación de Bancadas (`Pilar A + BIO`) en el Simulador (`dashboard-entrenador.html` y `dashboard-admin.html`)**:
     - Cada tarjeta de remero asignado a un puesto de la trainera calcula y muestra la suma **`Pilar A + BIO`** correspondiente a esa bancada (insignia `A+BIO`), manteniendo un tooltip nativo con el desglose exacto (`Pilar A (X) + BIO (Y) = Z`) y redondeo limpio a 1 decimal (`getSimulatorSeatScoreDetails` / `formatSimulatorScoreNum`).
@@ -1041,6 +1062,8 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
     - Cada ficha muestra el desglose matemático (`pilarA + bio` o `pilarA - |bio|`) y resalta en verde esmeralda (`★`) la(s) posición(es) BIO más adecuada(s) aplicando las mismas reglas que la tabla de métricas (`Patrón` solo elegible para patrones, empates resaltados, sin resaltado si no hay valores positivos).
   - **Sincronización Universal de Versión `V2.8.0`**:
     - Actualizado el indicador de versión a `V2.8.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+  - **Punto de Restauración y Limpieza**:
+    - Eliminado el respaldo más antiguo (`backups/punto_restauracion_2026-11-13_09-05_v2.5.0.tar.gz`) y generado el nuevo punto de restauración completo de la versión `V2.8.0`: `backups/punto_restauracion_2026-12-03_11-20_v2.8.0.tar.gz`.
 
 * **Versión V2.7.0 - Columnas Automáticas (`ENTRENAMIENTO` / `ERGÓMETRO [AUTO]`), Resaltado de Posición BIO Ideal, Desglose Pilar A (`>= 2027`), Identificación Exacta en Rankings, Filtro por Duración en Ergómetro y Baremos Veteranos (> 45 años)**:
   - **Columnas Automáticas de Solo Lectura en Tabla de Métricas del Equipo (`dashboard-entrenador.html` y `dashboard-admin.html`)**:

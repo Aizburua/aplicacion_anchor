@@ -217,7 +217,7 @@
           "cachedResultName": "Asistencia_Regatas",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblxdebBHmkqyYME3"
         },
-        "filterByFormula": "=",
+        "filterByFormula": "=ARRAYJOIN({Regata_Calendario})=\"{{ $('Busca_Calendario_Por_ID').first().json.fields.Nombre_Corto }}\"",
         "options": {}
       },
       "type": "n8n-nodes-base.airtable",
@@ -690,7 +690,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "61dd39a5-3421-4e35-a2fb-ef98c1e2a463",
+  "versionId": "de66ae11-1589-4de8-8ffc-37a7de1f6a98",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

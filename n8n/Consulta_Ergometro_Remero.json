@@ -254,7 +254,7 @@
           "conditions": [
             {
               "id": "30529429-9f1d-4abf-9839-0404892567ba",
-              "leftValue": "={{ ['Admin', 'Entrenador'].includes($json.payload?.rol ?? $json.rol) }}",
+              "leftValue": "={{ ['Admin', 'Entrenador', 'Supervisor'].includes($json.payload?.rol ?? $json.rol) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -466,7 +466,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "c32d3c87-eab3-4011-855f-aae43e5333f4",
+  "versionId": "c169fe67-e6b3-4675-b8d1-60cd90f7f743",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"

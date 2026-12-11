@@ -144,6 +144,7 @@
           "cachedResultName": "Asistencia_Regatas",
           "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tblxdebBHmkqyYME3"
         },
+        "filterByFormula": "=OR({{ $('Busca_Regatas_Proximas').all().map(r => 'ARRAYJOIN({Regata_Calendario})=\"' + r.json.fields.Nombre_Corto + '\"').join(',') }})",
         "options": {}
       },
       "type": "n8n-nodes-base.airtable",
@@ -398,7 +399,7 @@
     "errorWorkflow": "krqxD91hti3bYJNN",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "f8f4f07b-075b-4c2b-92b0-b01750fb813a",
+  "versionId": "e7acf2e8-c620-449d-b3cd-89a58e99d49d",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "6d2ff1971b7ad8dc6dd83864c2b4f72fd18bf9f9fbdca3155ef4baa546891e9b"
