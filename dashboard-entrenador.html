@@ -4970,6 +4970,9 @@
                 if (data && data.remero) {
                     remeroDataCache = data;
                     window.dashboardData = data;
+                    if (!selectedRowerSeason && typeof resolveRowerSeasonValue === 'function') {
+                        selectedRowerSeason = resolveRowerSeasonValue(data);
+                    }
                     try {
                         const userEmail = sessionStorage.getItem('email') || '';
                         localStorage.setItem('cached_dashboard_remero_' + (id || userEmail || 'user') + '_current', JSON.stringify(data));
@@ -5488,17 +5491,27 @@
         }
     }
 
+    function resolveRowerSeasonValue(data) {
+        if (!data) return null;
+        const temp = data.temporada_registro || data.temporada || null;
+        if (temp && typeof temp === 'object' && temp.anio) return String(temp.anio).trim();
+        if (typeof data.temporada === 'string' && data.temporada.trim()) return data.temporada.trim();
+        if (data.temporada && typeof data.temporada === 'object' && data.temporada.anio) return String(data.temporada.anio).trim();
+        return null;
+    }
+
     // ----------------- TAB 1 (MIS DATOS / ROWER API) -----------------
-    function loadRowerDashboardData(season = null) {
+    function loadRowerDashboardData(season = null, forceRefresh = false) {
         if (isSupervisorRole()) return;
         const id = sessionStorage.getItem('remero_record_id') || sessionStorage.getItem('usuario_id') || '';
         const userEmail = sessionStorage.getItem('email') || '';
         const cacheKey = 'cached_dashboard_remero_' + (id || userEmail || 'user') + '_' + (season || 'current');
         let hasCache = false;
 
-        // If remeroDataCache is already loaded for this season (or default season), use it directly
-        if (remeroDataCache && (!season || (remeroDataCache.temporada && String(remeroDataCache.temporada.anio) === String(season)))) {
-            selectedRowerSeason = remeroDataCache.temporada ? remeroDataCache.temporada.anio : null;
+        // If remeroDataCache is already loaded for this season (or default season), use it directly unless forceRefresh is requested
+        const cachedSeason = resolveRowerSeasonValue(remeroDataCache);
+        if (!forceRefresh && remeroDataCache && (!season || (cachedSeason && String(cachedSeason) === String(season)))) {
+            selectedRowerSeason = cachedSeason;
             renderRowerDashboard(remeroDataCache);
             document.getElementById('loading-spinner').classList.add('hidden');
             document.getElementById('tab-content-mis-datos').classList.remove('hidden');
@@ -5514,12 +5527,12 @@
                     hasCache = true;
                     remeroDataCache = cachedData;
                     window.dashboardData = cachedData;
-                    selectedRowerSeason = cachedData.temporada ? cachedData.temporada.anio : null;
+                    selectedRowerSeason = resolveRowerSeasonValue(cachedData);
                     renderRowerDashboard(cachedData);
                     document.getElementById('loading-spinner').classList.add('hidden');
                     document.getElementById('tab-content-mis-datos').classList.remove('hidden');
                     document.getElementById('error-card').classList.add('hidden');
-                    if (!season) return;
+                    if (!season && !forceRefresh) return;
                 }
             }
         } catch (e) {}
@@ -5549,7 +5562,7 @@
 
             remeroDataCache = data;
             window.dashboardData = data;
-            selectedRowerSeason = data.temporada ? data.temporada.anio : null;
+            selectedRowerSeason = resolveRowerSeasonValue(data);
             renderRowerDashboard(data);
             
             document.getElementById('loading-spinner').classList.add('hidden');
@@ -6933,8 +6946,23 @@
         const rawDate = dateInput ? dateInput.value : '';
         const fecha = formatFechaToSpainISO(rawDate);
         const rowerRecordId = sessionStorage.getItem('remero_record_id');
+        const seasonSelector = document.getElementById('season-selector');
+        const season = (seasonSelector && seasonSelector.value)
+            || selectedRowerSeason
+            || resolveRowerSeasonValue(typeof remeroDataCache !== 'undefined' && remeroDataCache ? remeroDataCache : window.dashboardData)
+            || null;
 
-        if (isNaN(weight) || !rowerRecordId) return;
+        if (isNaN(weight)) return;
+        if (!rowerRecordId) {
+            if (successMsg) {
+                successMsg.classList.remove('text-green-500', 'hidden');
+                successMsg.classList.add('text-red-500');
+                successMsg.textContent = currentLang === 'eu'
+                    ? 'Ez daukazu arraunlari fitxarik lotuta pisua erregistratzeko.'
+                    : 'No tienes una ficha de remero vinculada para registrar el peso.';
+            }
+            return;
+        }
 
         const origBtnText = submitBtn.innerHTML;
         submitBtn.disabled = true;
@@ -6947,13 +6975,18 @@
                 remero_record_id: rowerRecordId,
                 peso: weight,
                 notas: notes.value || '',
-                temporada: selectedRowerSeason,
+                temporada: season,
                 fecha: fecha
             })
         })
-        .then(res => {
+        .then(async res => {
             if (!res.ok) {
-                throw new Error('Error status: ' + res.status);
+                let errData = {};
+                try { errData = await res.json(); } catch (jsonErr) {}
+                const err = new Error(errData.message || ('Error status: ' + res.status));
+                err.status = res.status;
+                err.code = errData.code || '';
+                throw err;
             }
             return res.json();
         })
@@ -6967,13 +7000,19 @@
                 dateInput.value = new Date().toISOString().split('T')[0];
             }
             setTimeout(() => successMsg.classList.add('hidden'), 4000);
-            loadRowerDashboardData(selectedRowerSeason);
+            loadRowerDashboardData(season, true);
         })
         .catch(err => {
             console.error('Weight submission error:', err);
             successMsg.classList.remove('text-green-500', 'hidden');
             successMsg.classList.add('text-red-500');
-            successMsg.textContent = currentLang === 'eu' ? 'Errorea pisua bidaltzean: ' + err.message : 'Error al registrar el peso: ' + err.message;
+            if (err && (err.status === 404 || err.code === 'PLANTILLA_NO_ENCONTRADA')) {
+                successMsg.textContent = currentLang === 'eu'
+                    ? 'Ez da aurkitu arraunlari fitxarik hautatutako denboraldirako.'
+                    : 'No se encontró ficha de remero para la temporada seleccionada.';
+            } else {
+                successMsg.textContent = currentLang === 'eu' ? 'Errorea pisua bidaltzean: ' + err.message : 'Error al registrar el peso: ' + err.message;
+            }
         })
         .finally(() => {
             submitBtn.disabled = false;
@@ -7842,7 +7881,7 @@
             }
 
             if (typeof loadRowerDashboardData === 'function') {
-                loadRowerDashboardData(selectedRowerSeason);
+                loadRowerDashboardData(season || selectedRowerSeason, true);
             }
         })
         .catch(err => {

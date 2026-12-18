@@ -6228,9 +6228,22 @@
         const rowerRecordId = sessionStorage.getItem('remero_record_id');
         
         const seasonSelector = document.getElementById('season-selector');
-        const season = seasonSelector ? seasonSelector.value : null;
+        const season = (seasonSelector && seasonSelector.value)
+            || (window.dashboardData && window.dashboardData.temporada_registro && window.dashboardData.temporada_registro.anio)
+            || (window.dashboardData && window.dashboardData.temporada && (window.dashboardData.temporada.anio || (typeof window.dashboardData.temporada === 'string' ? window.dashboardData.temporada : null)))
+            || null;
 
-        if (isNaN(weight) || !rowerRecordId) return;
+        if (isNaN(weight)) return;
+        if (!rowerRecordId) {
+            if (successMsg) {
+                successMsg.classList.remove('text-green-500', 'hidden');
+                successMsg.classList.add('text-red-500');
+                successMsg.textContent = currentLang === 'eu'
+                    ? 'Ez daukazu arraunlari fitxarik lotuta pisua erregistratzeko.'
+                    : 'No tienes una ficha de remero vinculada para registrar el peso.';
+            }
+            return;
+        }
 
         // Button sending state indicator
         const origBtnText = submitBtn.innerHTML;
@@ -6248,16 +6261,22 @@
                 fecha: fecha
             })
         })
-        .then(res => {
+        .then(async res => {
             if (!res.ok) {
-                throw new Error('Error status: ' + res.status);
+                let errData = {};
+                try { errData = await res.json(); } catch (jsonErr) {}
+                const err = new Error(errData.message || ('Error status: ' + res.status));
+                err.status = res.status;
+                err.code = errData.code || '';
+                throw err;
             }
             return res.json();
         })
         .then(result => {
             // Success visual feedback
+            successMsg.classList.remove('text-red-500', 'hidden');
+            successMsg.classList.add('text-green-500');
             successMsg.textContent = currentLang === 'eu' ? 'PISUA ERREGISTRATU DA!' : '¡PESO REGISTRADO CON ÉXITO!';
-            successMsg.classList.remove('hidden');
             
             // Clear inputs
             weightInput.value = '';
@@ -6275,7 +6294,15 @@
         })
         .catch(err => {
             console.error('Weight submission error:', err);
-            alert(currentLang === 'eu' ? 'Errorea pisua bidaltzean: ' + err.message : 'Error al registrar el peso: ' + err.message);
+            successMsg.classList.remove('text-green-500', 'hidden');
+            successMsg.classList.add('text-red-500');
+            if (err && (err.status === 404 || err.code === 'PLANTILLA_NO_ENCONTRADA')) {
+                successMsg.textContent = currentLang === 'eu'
+                    ? 'Ez da aurkitu arraunlari fitxarik hautatutako denboraldirako.'
+                    : 'No se encontró ficha de remero para la temporada seleccionada.';
+            } else {
+                successMsg.textContent = currentLang === 'eu' ? 'Errorea pisua bidaltzean: ' + err.message : 'Error al registrar el peso: ' + err.message;
+            }
         })
         .finally(() => {
             submitBtn.disabled = false;
