@@ -1964,7 +1964,7 @@
             <div class="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] text-gray-400 leading-tight">
                 <span data-text-es="Tecnología desarrollada por ANCHOR" data-text-eu="ANCHORek garatutako teknologia">Tecnología desarrollada por ANCHOR</span>
                 <span aria-hidden="true" class="text-gray-600">·</span>
-                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.9.0</span>
+                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.9.1</span>
             </div>
         </div>
         
@@ -2008,8 +2008,8 @@
             }
             return relativePath;
         }
-        if (url.startsWith('/')) return 'https://appia.mi-lab.es' + url;
-        return 'https://appia.mi-lab.es/' + url;
+        if (url.startsWith('/')) return (window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + url;
+        return (window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/' + url;
     }
 
     function resolveRaceUrls(raceItem, currentYear = "2026") {
@@ -3014,7 +3014,7 @@
             bodyData.temporada = season;
         }
 
-        fetch('https://appia.mi-lab.es/webhook/dashboard-remero', {
+        fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/dashboard-remero', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(bodyData)
@@ -3075,7 +3075,7 @@
             bodyData.temporada = season;
         }
 
-        fetch('https://appia.mi-lab.es/webhook/dashboard-remero', {
+        fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/dashboard-remero', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(bodyData)
@@ -3721,7 +3721,7 @@
                 // Render with user's own races first to be responsive, then enrich when background fetch completes
                 renderRacesTable(userRaces);
 
-                fetch('https://appia.mi-lab.es/webhook/dashboard-remero', {
+                fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/dashboard-remero', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ remero_record_id: targetId, temporada: currentSeason })
@@ -5145,7 +5145,7 @@
         if (submitBtn) submitBtn.disabled = true;
         if (submitBtnText) submitBtnText.textContent = currentLang === 'eu' ? 'Gordetzen...' : 'Guardando...';
 
-        fetch('https://appia.mi-lab.es/webhook/registrar-ergometro', {
+        fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/registrar-ergometro', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(bodyPayload)
@@ -5358,7 +5358,7 @@
         if (emptyEl) emptyEl.classList.add('hidden');
 
         try {
-            const res = await fetch('https://appia.mi-lab.es/webhook/ranking-ergometro', {
+            const res = await fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/ranking-ergometro', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ temporada: seasonToUse })
@@ -6237,7 +6237,7 @@
         submitBtn.disabled = true;
         submitBtn.textContent = currentLang === 'eu' ? 'BIDALTZEN...' : 'ENVIANDO...';
 
-        fetch('https://appia.mi-lab.es/webhook/registrar-peso', {
+        fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/registrar-peso', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -6499,7 +6499,7 @@
         submitBtn.textContent = currentLang === 'eu' ? 'ALDATZEN...' : 'CAMBIANDO...';
 
         try {
-            const response = await fetch('https://appia.mi-lab.es/webhook/cambio-password', {
+            const response = await fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/cambio-password', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -6580,7 +6580,7 @@
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-        fetch('https://appia.mi-lab.es/webhook/confirmar-asistencia', {
+        fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/confirmar-asistencia', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             signal: controller.signal,
@@ -6807,7 +6807,7 @@
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-        fetch('https://appia.mi-lab.es/webhook/confirmar-asistencia-entrenamiento', {
+        fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/confirmar-asistencia-entrenamiento', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             signal: controller.signal,
@@ -6907,7 +6907,7 @@
         statusContainer.innerHTML = `<span class="${statusClass} border text-[9px] uppercase font-bold px-1.5 py-0.5 rounded tracking-widest inline-block" data-text-es="${labelEs}" data-text-eu="${labelEu}">${currentLang === 'eu' ? labelEu : labelEs}</span>`;
 
         // Make webhook POST notification call for tracking in N8N
-        fetch('https://appia.mi-lab.es/webhook/asistencia', {
+        fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/asistencia', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -6975,7 +6975,7 @@
         localStorage.setItem(`rower-logs-${email}`, JSON.stringify(existingLogs));
 
         // Sync workout webhook in parallel
-        fetch('https://appia.mi-lab.es/webhook/entrenamiento', {
+        fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/entrenamiento', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

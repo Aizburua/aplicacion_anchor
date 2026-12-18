@@ -1,5 +1,5 @@
 (function () {
-    const N8N_WEBHOOK_ORIGIN = 'https://appia.mi-lab.es';
+    const N8N_WEBHOOK_ORIGIN = 'https://aizburua.duckdns.org';
     const N8N_WEBHOOK_PATH_PREFIX = '/webhook/';
     const N8N_LOGIN_PATH = '/webhook/login';
     const TOKEN_KEY = 'token';
@@ -128,6 +128,7 @@
         return true;
     }
 
+    window.N8N_WEBHOOK_ORIGIN = N8N_WEBHOOK_ORIGIN;
     window.N8N_WEBHOOK_BASE_URL = N8N_WEBHOOK_ORIGIN + N8N_WEBHOOK_PATH_PREFIX;
     window.SESSION_EXPIRED_MESSAGE = EXPIRED_MESSAGE;
     window.getAuthToken = getAuthToken;

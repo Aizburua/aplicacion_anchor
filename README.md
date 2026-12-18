@@ -11,12 +11,12 @@ La plataforma está diseñada con una estética premium, moderna y de alto rendi
 El sistema de gestión del Club Aizburua está compuesto por tres capas interconectadas:
 
 1. **DATOS**: **Airtable** (Base: *Rendimiento Remeros*, ID: `appjGIh7zfanBTTSs`) — Almacena toda la información del club (plantilla, historiales, regatas, entrenamientos, usuarios, pesajes y avisos).
-2. **BACKEND & ORQUESTACIÓN**: **n8n** (Instancia self-hosted: `https://appia.mi-lab.es`) — Orquesta la lógica de negocio, cálculos de seguridad, envío de correos y persistencia mediante flujos de trabajo (workflows).
+2. **BACKEND & ORQUESTACIÓN**: **n8n** (Instancia self-hosted: `https://aizburua.duckdns.org`) — Orquesta la lógica de negocio, cálculos de seguridad, envío de correos y persistencia mediante flujos de trabajo (workflows).
 3. **FRONTEND**: **Web HTML5 / CSS3 / Vanilla JS** — Interfaz de usuario de alta velocidad sin dependencias pesadas, alojada y desplegada en **Vercel**.
 
 ### 1.1 Stack Tecnológico y Servicios
 
-* **n8n Self-Hosted**: `https://appia.mi-lab.es` (Versión 2.19.4).
+* **n8n Self-Hosted**: `https://aizburua.duckdns.org` (Versión 2.19.4).
 * **Airtable API**: Base *Rendimiento Remeros* (`appjGIh7zfanBTTSs`), Credencial: `Ramon_Aizburua` (Token ID: `d9KfAlvFBgrq4Dd7`).
 * **Google Drive**: Almacenamiento de ficheros JSON de entrada (`plantilla_remeros.json`, `historico-regatas.json`, `scorings_base_remeros.json`), Credencial: `Ramon_Drive`.
 * **Gmail**: Envío de emails automáticos y recuperación de accesos, Credencial: `Gmail_Ramon`.
@@ -27,7 +27,7 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 
 ### 1.2 Archivos de la Aplicación (HTML)
 
-* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el distintivo de plataforma **ANCHOR™** (`PLATAFORMA DE GESTIÓN DEPORTIVA` / `Tecnología desarrollada por ANCHOR`) y el indicador de versión `V2.9.0` (compartido en las 10 vistas HTML).
+* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el distintivo de plataforma **ANCHOR™** (`PLATAFORMA DE GESTIÓN DEPORTIVA` / `Tecnología desarrollada por ANCHOR`) y el indicador de versión `V2.9.1` (compartido en las 10 vistas HTML).
 * **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación, el ascenso y permanencia en la **Liga A (2025-2026)**, hasta la temporada **2027** de renovación de plantilla y ambición competitiva.
 * **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 * **`login.html`**: Portal de acceso unificado. Autentica usuarios (`Remero`, `Entrenador`, `Supervisor`, `Admin`) mediante credenciales con protección contra fuerza bruta y redirige según el rol (`Supervisor` y `Entrenador` -> `dashboard-entrenador.html`, `Remero` -> `dashboard-remero.html`, `Admin` -> `dashboard-admin.html`).
@@ -37,7 +37,7 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 * **`dashboard-remero.html`**: Panel privado del deportista (redirige a `dashboard-entrenador.html` si el rol activo es `Supervisor`). Muestra métricas individuales de rendimiento (asistencia a entrenamientos, test de 2000m, vatios, histórico de peso, bio-radar, calendario de regatas, el **Módulo Integral de Ergómetro** para registro de sesiones, y el **Ranking de Rendimiento en Ergómetro del Equipo** con podio Top 3, métrica **Eficiencia (`W/pal`)**, leyenda contextual + guía desplegable bilingüe, criterios de desempate por watts/metros y filtros).
 * **`dashboard-entrenador.html`**: Panel de control del cuerpo técnico (admite `Entrenador`, `Admin` y el modo de solo lectura para `Supervisor`). Permite el análisis avanzado de la plantilla (con columnas automáticas `ERGÓMETRO [AUTO]` y `ENTRENAMIENTO [AUTO]` y resaltado de la posición BIO más adecuada), selección y optimización de tripulaciones (Simulador de 14 bancadas con puntuación combinada `Pilar A + BIO`, leyenda flotante por posición al pasar el ratón, trimado y hándicap), convocatorias, gestión de sesiones, la **Ficha del Remero completa** (con filtro de duración en ergómetro) y el **Ranking de Rendimiento en Ergómetro** (en pestañas *Mis Datos* y *Equipo*, ocultando *Mis Datos* y todos los controles de escritura cuando el rol es `Supervisor`).
 * **`dashboard-admin.html`**: Panel de control de administración global (redirige a `dashboard-entrenador.html` si el rol activo es `Supervisor`). Permite gestionar roles, bloquear/desbloquear accesos, dar de alta deportistas, publicar comunicados, administrar el calendario de regatas, analizar la plantilla (con columnas automáticas `ERGÓMETRO [AUTO]` y `ENTRENAMIENTO [AUTO]`, resaltado de posición BIO más adecuada y Simulador de 14 bancadas con puntuación `Pilar A + BIO` + leyenda flotante por posición), la **Ficha del Remero completa** y la **Consola de Rendimiento en Ergómetro** (en pestañas *Mis Datos* y *Equipo*) con métrica **Eficiencia (`W/pal`)**, leyenda contextual + guía desplegable, actualización forzada en tiempo real y filtros multidimensionales.
-* **`assets/auth-webhook.js`**: Módulo compartido cargado en `<head>` que centraliza el envío de la cabecera `Authorization: Bearer <token>` hacia los webhooks de n8n (`https://appia.mi-lab.es/webhook/*`, excluyendo `/webhook/login`), gestiona la caducidad de sesión ante respuestas HTTP `401`/`403` (dejando pasar `403` en modo `Supervisor` para mostrar el error genérico sin expulsar la sesión), limpia el token al cerrar sesión y detecta sesiones heredadas sin token al iniciar la aplicación.
+* **`assets/auth-webhook.js`**: Módulo compartido cargado en `<head>` que centraliza el envío de la cabecera `Authorization: Bearer <token>` hacia los webhooks de n8n (`https://aizburua.duckdns.org/webhook/*`, excluyendo `/webhook/login`), gestiona la caducidad de sesión ante respuestas HTTP `401`/`403` (dejando pasar `403` en modo `Supervisor` para mostrar el error genérico sin expulsar la sesión), limpia el token al cerrar sesión y detecta sesiones heredadas sin token al iniciar la aplicación.
 
 ---
 
@@ -285,14 +285,14 @@ Base de Airtable: **Rendimiento Remeros** | ID: `appjGIh7zfanBTTSs`
 
 ## 🔌 3. Integraciones con n8n (Automatización Completa)
 
-Toda la lógica dinámica de la plataforma (autenticación, registro, recuperación de contraseñas, envío de formularios, publicación de avisos/sesiones/regatas y sincronización de datos) está integrada de manera nativa con flujos de trabajo de **n8n** alojados en `https://appia.mi-lab.es/webhook/...`.
+Toda la lógica dinámica de la plataforma (autenticación, registro, recuperación de contraseñas, envío de formularios, publicación de avisos/sesiones/regatas y sincronización de datos) está integrada de manera nativa con flujos de trabajo de **n8n** alojados en `https://aizburua.duckdns.org/webhook/...`.
 
 ---
 
 ### 3.1 Gestión de Contacto
 
 #### 3.1.1 Contacto_Club
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/contacto-club`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/contacto-club`
 * **Origen**: `contacto.html`
 * **Funcionamiento**:
   * **Validación**: JavaScript valida en cliente que *Nombre*, *Email* y *Mensaje* no estén vacíos y tengan un formato de correo correcto.
@@ -313,7 +313,7 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 ### 3.2 Autenticación, Registro y Seguridad (Flujos de Autenticación)
 
 #### 3.2.1 Login_Web
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/login`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/login`
 * **Activación**: Automático — Invocado al enviar el formulario de inicio de sesión desde `login.html` o `index.html`.
 * **Body recibido**: `{ email, password }` *(password ya hasheado desde el navegador)*
 * **Respuesta 200**: `{ status: "ok", code: "LOGIN_OK", rol: "Remero"|"Entrenador"|"Supervisor"|"Admin", email, remero_record_id, usuario_id, nombre, foto_url, token }` *(el campo `token` se almacena en `sessionStorage` junto al resto de datos de la sesión; `remero_record_id` puede venir vacío para `Supervisor`)*
@@ -334,7 +334,7 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 | `Respond_OK` | Respond to Webhook | 200 con `rol`, `email`, `remero_record_id`, `usuario_id`, `nombre`, `foto_url` y `token`. |
 
 #### 3.2.2 RegistroWeb
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/registro`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/registro`
 * **Activación**: Automático — Formulario de registro en `registro.html`.
 * **Body recibido**: `{ email, password }` *(hasheado en cliente)*
 * **Respuestas**: `200 OK` | `404 email no en Remeros` | `409 ya tiene cuenta`
@@ -348,7 +348,7 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 | `Respond OK` | Respond to Webhook | 200 `{ status: "ok", code: "REGISTRO_OK" }` |
 
 #### 3.2.3 Solicitar_Reset
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/solicitar-reset`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/solicitar-reset`
 * **Activación**: Automático — Formulario en `solicitar-reset.html`.
 * **Body recibido**: `{ email }`
 * **Respuestas**: `200 email enviado` | `404 email no encontrado`
@@ -359,11 +359,11 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 | `Busca_Usuario` | Airtable Search | Busca email en tabla `Usuarios`. Si no existe -> 404 |
 | `Genera_Token` | Code JS | Genera token aleatorio seguro de 32 chars. Calcula expiración: `ahora + 1h` en `Europe/Madrid`. |
 | `Guarda_Token` | Airtable Update | Actualiza `Reset_Token` y `Token_Expiracion` en `Usuarios`. |
-| `Envia_Email` | Gmail | Envía correo HTML oficial con enlace -> `https://appia.mi-lab.es/webhook/confirmar-reset?token=XXXXX` |
+| `Envia_Email` | Gmail | Envía correo HTML oficial con enlace -> `https://aizburua.duckdns.org/webhook/confirmar-reset?token=XXXXX` |
 | `Respond_OK` | Respond to Webhook | 200 email enviado correctamente |
 
 #### 3.2.4 Confirmar_Reset
-* **Endpoint**: `GET https://appia.mi-lab.es/webhook/confirmar-reset?token=XXXXX`
+* **Endpoint**: `GET https://aizburua.duckdns.org/webhook/confirmar-reset?token=XXXXX`
 * **Activación**: Automática — Al pulsar el enlace recibido en el correo de recuperación.
 * **Respuesta**: Formulario HTML interactivo con diseño Aizburua bilingüe EU/ES.
 
@@ -379,7 +379,7 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 | `No Valido / Link Expiro` | Respond to Webhook | 400 con mensaje de error |
 
 #### 3.2.5 Confirmar_Reset_Password
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/confirmar-reset-password`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/confirmar-reset-password`
 * **Activación**: Automática — Envío de la nueva contraseña desde el formulario de reset.
 * **Body recibido**: `{ email, password_nuevo, token }`
 * **Comportamiento**: Actualiza contraseña, limpia token, resetea intentos fallidos a 0, activa la cuenta (`Activo="Si"`) y redirige a `login.html`.
@@ -393,7 +393,7 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 | `Respond_OK` | Respond to Webhook | 200 contraseña actualizada |
 
 #### 3.2.6 Cambio_Password
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/cambio-password`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/cambio-password`
 * **Activación**: Automático — Invocado desde el modal flotante de "Cambiar Contraseña" en la barra superior de los dashboards.
 * **Body recibido**: `{ email, password_actual, password_nuevo }`
 
@@ -459,7 +459,7 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 ### 3.4 Panel de Control del Remero
 
 #### 3.4.1 Dashboard_Remero
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/dashboard-remero`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/dashboard-remero`
 * **Activación**: Automática — Carga inicial del panel de remero (y consultas individuales desde el panel de entrenador/admin).
 * **Body recibido**: `{ remero_record_id, temporada (opcional) }`
 
@@ -484,7 +484,7 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 | `Respond_OK` | Respond to Webhook | 200 con JSON completo del dashboard |
 
 #### 3.4.2 Registrar_Peso
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/registrar-peso`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/registrar-peso`
 * **Activación**: Automático — Al registrar un nuevo pesaje desde `#weight-form` (`submitWeightForm()`) en `dashboard-remero.html`, `dashboard-entrenador.html` o `dashboard-admin.html` (pestaña *Mis Datos*).
 * **Body recibido**: `{ remero_record_id, peso, notas, temporada, fecha }`
   * `fecha` se envía unificada en los tres dashboards mediante `formatFechaToSpainISO(dateVal)` en formato ISO completo con hora local y zona horaria de España (`YYYY-MM-DDTHH:mm:ss.sss+01:00` / `+02:00`).
@@ -499,7 +499,7 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 | `Respond_OK` | Respond to Webhook | 200 `{ status: "ok", code: "PESO_REGISTRADO" }` |
 
 #### 3.4.3 Confirmar_Asistencia
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/confirmar-asistencia`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/confirmar-asistencia`
 * **Activación**: Automático — Al confirmar asistencia a una regata del calendario ("✅ SÍ ASISTIRÉ" / "❌ NO ASISTIRÉ").
 * **Body recibido**: `{ remero_record_id, id_unico, id_calendario, asistencia ("Si"/"No") }`
 
@@ -516,7 +516,7 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 | `Respond_OK` | Respond to Webhook | 200 `{ status: "ok", code: "ASISTENCIA_CONFIRMADA" }` |
 
 #### 3.4.4 Confirmar_Asistencia_Entrenamiento
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/confirmar-asistencia-entrenamiento`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/confirmar-asistencia-entrenamiento`
 * **Activación**: Automático — Respuesta de asistencia a una sesión de entrenamiento planificada.
 * **Body recibido**: `{ remero_record_id, id_unico, entrenamiento_id, asistencia ("Si"/"No"/"Otro horario") }`
 
@@ -535,9 +535,9 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 | `Respond_OK` | Respond to Webhook | 200, `ASISTENCIA_CONFIRMADA`, CORS |
 
 #### 3.4.5 Registrar_Ergometro
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/registrar-ergometro`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/registrar-ergometro`
 * **Activación**: Automático — Al guardar una nueva sesión de remoergómetro desde el modal en `dashboard-remero.html`, `dashboard-entrenador.html` o `dashboard-admin.html`.
-* **Carga de Histórico**: El listado histórico de sesiones se obtiene en la llamada de carga inicial del dashboard (`POST https://appia.mi-lab.es/webhook/dashboard-remero`), en el array `historial_ergometro` (fechas UTC convertidas a `Europe/Madrid`, tiempos en segundos convertidos a formato `mm:ss` o `h:mm:ss`, desglose opcional de `intervalos`, paladas en `ppm` y cálculo de `ratio_potencia_peso` W/kg).
+* **Carga de Histórico**: El listado histórico de sesiones se obtiene en la llamada de carga inicial del dashboard (`POST https://aizburua.duckdns.org/webhook/dashboard-remero`), en el array `historial_ergometro` (fechas UTC convertidas a `Europe/Madrid`, tiempos en segundos convertidos a formato `mm:ss` o `h:mm:ss`, desglose opcional de `intervalos`, paladas en `ppm` y cálculo de `ratio_potencia_peso` W/kg).
 * **Body recibido (Modo "Con parciales")**:
   ```json
   {
@@ -578,7 +578,7 @@ Toda la lógica dinámica de la plataforma (autenticación, registro, recuperaci
 Permiten la gestión colectiva del club, diseño táctico de alineaciones de las traineras (Simulador de Bancadas), publicación de comunicados, entrenamientos y regatas de calendario.
 
 #### 3.5.1 Dashboard_Entrenador
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/dashboard-entrenador`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/dashboard-entrenador`
 * **Activación**: Automática — Al cargar pestaña EQUIPO en `dashboard-entrenador.html` o `dashboard-admin.html`.
 * **Body recibido**: `{ temporada (opcional) }`
 
@@ -602,7 +602,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Respond_OK` | Respond to Webhook | 200 con JSON completo del panel técnico |
 
 #### 3.5.2 Actualizar_Nivel_Tecnico (también Calidad_Entrenamiento)
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/actualizar-nivel-tecnico`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/actualizar-nivel-tecnico`
 * **Activación**: Automático — Al modificar el slider/input de nivel técnico o calidad de entrenamiento de un remero desde la tabla de plantilla.
 * **Body recibido**: `{ id_unico, campo ("nivel_tecnico" o "calidad_entrenamiento"), valor }`
 * **Nota**: Un solo webhook gestiona ambos campos de forma dinámica mediante el parámetro `campo`.
@@ -616,7 +616,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Respond_OK` | Respond to Webhook | 200 `{ status: "ok", code: "NIVEL_ACTUALIZADO" }` |
 
 #### 3.5.3 Desbloquear_Usuario
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/desbloquear-usuario`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/desbloquear-usuario`
 * **Activación**: Automático — Al pulsar "Desbloquear" en la tabla de usuarios del panel de administración (`dashboard-admin.html`).
 * **Body recibido**: `{ usuario_id }`
 
@@ -629,7 +629,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Respond_OK` | Respond to Webhook | 200 `{ status: "ok", code: "USUARIO_DESBLOQUEADO" }` |
 
 #### 3.5.4 Bloquear_Usuario
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/bloquear-usuario`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/bloquear-usuario`
 * **Activación**: Manual — Al pulsar "Bloquear" en la tabla de usuarios de `dashboard-admin.html`.
 * **Body recibido**: `{ usuario_id }`
 
@@ -644,7 +644,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 #### 3.5.5 Alta_Remeros_Formulario
 * **Tipo**: Formulario web de n8n con diseño corporativo Aizburua.
 * **Activación**: Automático / Manual vía enlace público.
-* **URL formulario**: `https://appia.mi-lab.es/form/77de42e6-9ddb-4eeb-b02a-be1f49a122c9`
+* **URL formulario**: `https://aizburua.duckdns.org/form/77de42e6-9ddb-4eeb-b02a-be1f49a122c9`
 * **Uso**: Alta de nuevos remeros y actualización parcial de datos personales.
 
 | Nodo | Tipo | Acción |
@@ -657,7 +657,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Form` | Form | Muestra pantalla de agradecimiento y confirmación (*"¡Eskerrik asko!"*) |
 
 #### 3.5.6 Alta_Remero
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/alta-remero`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/alta-remero`
 * **Activación**: Automático — Formulario modal de alta de remero en `dashboard-admin.html`.
 * **Body recibido**: `{ nombre, email, altura, anios_previos, nivel_tecnico, calidad_entrenamiento, temporada }`
 
@@ -671,7 +671,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Respond_OK` | Respond to Webhook | 200 `{ status: "ok", code: "REMERO_DADO_DE_ALTA" }` |
 
 #### 3.5.7 Publicar_Aviso
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/publicar-aviso`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/publicar-aviso`
 * **Activación**: Automático — Al pulsar "PUBLICAR AVISO" en `dashboard-entrenador.html` o `dashboard-admin.html`.
 * **Body recibido**: `{ titulo, mensaje, urgente, autor_nombre, autor_rol }`
 
@@ -685,7 +685,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Respond_OK` | Respond to Webhook | 200, `{ status: "ok", code: "AVISO_PUBLICADO", aviso_id: {{ $json.id }} }`, CORS |
 
 #### 3.5.8 Borrar_Aviso
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/borrar-aviso`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/borrar-aviso`
 * **Activación**: Automático — Al pulsar la papelera de un comunicado en los dashboards.
 * **Body recibido**: `{ aviso_id, solicitante_nombre, solicitante_rol }`
 * **Comportamiento**: Realiza *soft delete* (`Activo="No"`) validando permisos de autoría (Entrenador solo borra sus propios avisos; Administrador tiene permisos globales).
@@ -703,7 +703,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Respond_OK` | Respond to Webhook | 200, `{ status: "ok", code: "AVISO_DESACTIVADO" }`, CORS |
 
 #### 3.5.9 Publicar_Entrenamiento
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/publicar-entrenamiento`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/publicar-entrenamiento`
 * **Activación**: Automático — Al programar una sesión en el panel de entrenamientos.
 * **Body recibido**: `{ fecha, tipo_sesion, intensidad, notas, autor_nombre, autor_rol }`
 
@@ -718,7 +718,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Respond_OK` | Respond to Webhook | 200, `ENTRENAMIENTO_PUBLICADO` + `entrenamiento_id`, CORS |
 
 #### 3.5.10 Editar_Entrenamiento
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/editar-entrenamiento`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/editar-entrenamiento`
 * **Activación**: Automático — Modificación de fecha, tipo, intensidad o notas de una sesión existente. Sin restricción de autor (Entrenador o Admin).
 * **Body recibido**: `{ entrenamiento_id, fecha, tipo_sesion, intensidad, notas }`
 
@@ -732,7 +732,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Respond_OK` | Respond to Webhook | 200, `ENTRENAMIENTO_ACTUALIZADO`, CORS |
 
 #### 3.5.11 Borrar_Entrenamiento
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/borrar-entrenamiento`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/borrar-entrenamiento`
 * **Activación**: Automático — Borrado real con cascada sobre sus asistencias asociadas en `Asistencia_Entrenamientos`.
 * **Body recibido**: `{ entrenamiento_id }`
 
@@ -750,7 +750,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Respond_OK` | Respond to Webhook | 200, `ENTRENAMIENTO_BORRADO`, CORS |
 
 #### 3.5.12 Publicar_Calendario_Regata
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/publicar-calendario-regata`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/publicar-calendario-regata`
 * **Activación**: Automático — Publica una nueva regata en el calendario. Calcula automáticamente la Temporada correspondiente según el rango de fechas `[Fecha_Inicio, Fecha_Fin]` de las temporadas en Airtable.
 * **Body recibido**: `{ nombre_corto, fecha, lugar }`
 
@@ -768,7 +768,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Respond_OK` | Respond to Webhook | 200, `CALENDARIO_PUBLICADO`, CORS |
 
 #### 3.5.13 Editar_Calendario_Regata
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/editar-calendario-regata`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/editar-calendario-regata`
 * **Activación**: Automático — Edita una regata existente identificada por `id_calendario` (campo Formula `ID_Calendario`). Recalcula siempre la Temporada vinculada según la nueva fecha para mantener coherencia temporal global.
 * **Body recibido**: `{ id_calendario, nombre_corto, fecha, lugar }`
 
@@ -790,7 +790,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Respond_OK` | Respond to Webhook | 200, `CALENDARIO_ACTUALIZADO`, CORS |
 
 #### 3.5.14 Borrar_Calendario_Regata
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/borrar-calendario-regata`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/borrar-calendario-regata`
 * **Activación**: Automático — Borrado real de una regata del calendario con borrado en cascada de sus confirmaciones asociadas en `Asistencia_Regatas`.
 * **Body recibido**: `{ id_calendario }`
 
@@ -812,7 +812,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
 | `Respond_OK` | Respond to Webhook | 200, `CALENDARIO_BORRADO`, CORS |
 
 #### 3.5.15 Consulta_Pesos_Remero
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/consulta-pesos-remero`
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/consulta-pesos-remero`
 * **Activación**: Automático — Al pulsar el botón/icono de gráfica de peso de un remero en `dashboard-entrenador.html` (y pestaña de equipo de `dashboard-admin.html`).
 * **Body recibido**: `{ "plantilla_id": "<plantilla_id>" }` (identificador del remero en `Plantilla_Temporadas`).
 * **Comportamiento y optimización en cliente**:
@@ -834,7 +834,7 @@ Permiten la gestión colectiva del club, diseño táctico de alineaciones de las
   * **404 Not Found**: `{ "status": "error", "code": "PLANTILLA_NO_ENCONTRADA" }` -> Muestra el estado de error estándar (`PLANTILLA_NO_ENCONTRADA`) en la interfaz modal.
 
 #### 3.5.16 Ranking_Ergometro (Ranking de Rendimiento)
-* **Endpoint**: `POST https://appia.mi-lab.es/webhook/ranking-ergometro` (workflow `Ranking_Ergometro` en n8n).
+* **Endpoint**: `POST https://aizburua.duckdns.org/webhook/ranking-ergometro` (workflow `Ranking_Ergometro` en n8n).
 * **Activación**: Automático — Al inicializar el módulo de ranking de rendimiento en `dashboard-admin.html`, `dashboard-entrenador.html` y `dashboard-remero.html`, o de forma manual al pulsar el botón `[ACTUALIZAR]`.
 * **Body recibido**: `{ "temporada": "2027" }` (o la temporada activa seleccionada; no envía datos personales ni credenciales).
 * **Resolución dinámica de la temporada**:
@@ -946,7 +946,7 @@ El Simulador de Tripulaciones en `dashboard-entrenador.html` y `dashboard-admin.
 * La API key de Airtable nunca se expone en el frontend; todas las operaciones de escritura y consultas complejas se realizan a través de los webhooks de n8n con cabeceras CORS controladas.
 * **Autenticación por Token (`Authorization: Bearer <token>`) mediante `assets/auth-webhook.js`**:
   - **Almacenamiento**: Tras una respuesta `LOGIN_OK` del webhook `/webhook/login`, `index.html` y `login.html` guardan `data.token` en `sessionStorage` (`token`), compartiendo exactamente el mismo ciclo de vida que `rol`, `email`, `remero_record_id`, `usuario_id`, `nombre` y `foto_url`.
-  - **Inyección Centralizada y Alcance Estricto**: El helper compartido `buildWebhookAuthHeaders()` y el wrapper de `window.fetch` adjuntan automáticamente la cabecera `Authorization: Bearer <token>` únicamente a las peticiones cuyo origen sea `https://appia.mi-lab.es` y cuya ruta comience por `/webhook/`, **excluyendo siempre** `/webhook/login` y cualquier otra URL externa o ajena a los webhooks de n8n. No se alteran URLs, cuerpos de petición ni el manejo habitual de respuestas/errores.
+  - **Inyección Centralizada y Alcance Estricto**: El helper compartido `buildWebhookAuthHeaders()` y el wrapper de `window.fetch` adjuntan automáticamente la cabecera `Authorization: Bearer <token>` únicamente a las peticiones cuyo origen sea `https://aizburua.duckdns.org` y cuya ruta comience por `/webhook/`, **excluyendo siempre** `/webhook/login` y cualquier otra URL externa o ajena a los webhooks de n8n. No se alteran URLs, cuerpos de petición ni el manejo habitual de respuestas/errores.
   - **Control de Sesión Caducada (`401` / `403`)**: Si cualquier webhook protegido responde con estado HTTP `401` o `403`, el cliente limpia por completo `sessionStorage` (incluido `token`), redirige a `login.html` y muestra el mensaje `"Tu sesión ha caducado. Vuelve a entrar."` en `#error-message` (en modo `Supervisor`, los `403` dejan continuar la respuesta para que la pantalla muestre el error genérico sin cerrar la sesión).
   - **Cierre de Sesión y Suplantación Admin**: La función `logout()` en `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html` invoca `clearAuthSession()` para eliminar explícitamente `token` y vaciar `sessionStorage`. Durante la suplantación de administrador (`admin_impersonator_backup`), `token` se preserva y restaura de forma segura.
   - **Validación de Sesiones Heredadas al Arranque**: Al cargar `DOMContentLoaded` (`handleLegacySessionOnStartup()`), si la aplicación detecta una sesión previa almacenada sin `token` (creada antes de esta actualización), la trata como caducada, limpia `sessionStorage`, redirige a `login.html` y muestra `"Tu sesión ha caducado. Vuelve a entrar."`.
@@ -1015,7 +1015,7 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 
 | Servicio | Identificador / Credencial | Notas |
 | :--- | :--- | :--- |
-| **n8n Instance** | `https://appia.mi-lab.es` | Self-hosted, v2.19.4 |
+| **n8n Instance** | `https://aizburua.duckdns.org` | Self-hosted, v2.19.4 |
 | **Airtable Base** | `appjGIh7zfanBTTSs` | Base: *Rendimiento Remeros* |
 | **Airtable Token** | `d9KfAlvFBgrq4Dd7` | Credencial: `Ramon_Aizburua` |
 | **Google Drive** | `oIR7VB0YBqttwh4n` | Credencial: `Ramon_Drive` |
@@ -1031,6 +1031,13 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 ---
 
 ## 📈 8. Últimas Mejoras y Actualizaciones Visuales
+
+* **Versión V2.9.1 - Migración y Centralización de Dominio n8n (`https://aizburua.duckdns.org`)**:
+  - **Migración y Centralización de Dominio n8n (`https://aizburua.duckdns.org`)**:
+    - Actualizado el origen compartido `N8N_WEBHOOK_ORIGIN` en `assets/auth-webhook.js` a `https://aizburua.duckdns.org` (expuesto vía `window.N8N_WEBHOOK_ORIGIN` y `window.N8N_WEBHOOK_BASE_URL`).
+    - Centralizadas todas las llamadas `fetch` y resolutores de rutas relativas de las 8 vistas HTML conectadas (`index.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `contacto.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`) para consumir `window.N8N_WEBHOOK_ORIGIN` con respaldo directo a `https://aizburua.duckdns.org`.
+  - **Sincronización Universal de Versión `V2.9.1`**:
+    - Actualizado el indicador de versión a `V2.9.1` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
 
 * **Versión V2.9.0 - Nuevo Rol `Supervisor` (Solo Lectura en Dirección Técnica)**:
   - **Enrutamiento y Guardas de Acceso por Rol (`login.html`, `dashboard-entrenador.html`, `dashboard-admin.html`, `dashboard-remero.html`)**:
@@ -1048,6 +1055,8 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
     - Ajustados el relleno de `<main>` (`pt-24 pb-6`) y los márgenes/espaciados internos de las tarjetas en `index.html`, `login.html`, `registro.html` y `solicitar-reset.html` para encajar la vista completa en una sola pantalla de escritorio sin desplazamiento vertical.
   - **Sincronización Universal de Versión `V2.9.0`**:
     - Actualizado el indicador de versión a `V2.9.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+  - **Punto de Restauración y Limpieza**:
+    - Eliminado el respaldo más antiguo (`backups/punto_restauracion_2026-11-20_08-52_v2.5.0.tar.gz`) y generado el nuevo punto de restauración completo de la versión `V2.9.0`: `backups/punto_restauracion_2026-12-17_12-59_v2.9.0.tar.gz`.
 
 * **Versión V2.8.1 - Identidad de Plataforma `ANCHOR™` en Pie de Página Universal**:
   - **Marca Registrada y Estética del Bloque `ANCHOR™`**:
@@ -1113,8 +1122,8 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 
 * **Versión V2.5.0 - Autenticación Bearer en Webhooks de n8n, Sistema de Apodos de Remeros en Mayúsculas (Opción A - Capa Visual Frontend), Ranking Global de Rendimiento en Ergómetro y Optimización de Sincronización de Temporada 2027**:
   - **Autenticación Bearer en Webhooks de n8n y Control de Expiración de Sesión (`assets/auth-webhook.js`)**:
-    - **Almacenamiento de `token` en Login**: En `index.html` y `login.html`, al recibir `LOGIN_OK` desde `https://appia.mi-lab.es/webhook/login`, se guarda `data.token` en `sessionStorage` junto con `rol`, `remero_record_id`, `email`, `usuario_id`, `nombre` y `foto_url`.
-    - **Cabecera `Authorization: Bearer <token>` Centralizada**: El script compartido `assets/auth-webhook.js` (cargado en `<head>` en `index.html`, `login.html`, `dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`, `contacto.html`, `registro.html` y `solicitar-reset.html`) intercepta las llamadas a `https://appia.mi-lab.es/webhook/*` (excepto `/webhook/login`) mediante `buildWebhookAuthHeaders()` para añadir `Authorization: Bearer <token>` sin enviar nunca el token a URLs fuera de la base de webhooks ni alterar payloads o lógica de negocio.
+    - **Almacenamiento de `token` en Login**: En `index.html` y `login.html`, al recibir `LOGIN_OK` desde `https://aizburua.duckdns.org/webhook/login`, se guarda `data.token` en `sessionStorage` junto con `rol`, `remero_record_id`, `email`, `usuario_id`, `nombre` y `foto_url`.
+    - **Cabecera `Authorization: Bearer <token>` Centralizada**: El script compartido `assets/auth-webhook.js` (cargado en `<head>` en `index.html`, `login.html`, `dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`, `contacto.html`, `registro.html` y `solicitar-reset.html`) intercepta las llamadas a `https://aizburua.duckdns.org/webhook/*` (excepto `/webhook/login`) mediante `buildWebhookAuthHeaders()` para añadir `Authorization: Bearer <token>` sin enviar nunca el token a URLs fuera de la base de webhooks ni alterar payloads o lógica de negocio.
     - **Expiración ante HTTP `401` / `403`**: Cualquier respuesta `401` o `403` de un webhook protegido limpia `sessionStorage` (incluido el `token`), redirige a `login.html` y muestra el aviso `"Tu sesión ha caducado. Vuelve a entrar."`.
     - **Cierre de Sesión y Compatibilidad con Sesiones Previas**: `logout()` elimina el `token` mediante `clearAuthSession()`, `admin_impersonator_backup` conserva el `token` al volver de la vista espejo, y `handleLegacySessionOnStartup()` detecta al iniciar cualquier sesión guardada sin `token` (anterior a este cambio), limpiándola y mostrando la pantalla de login con el aviso de sesión caducada.
   - **Estandarización de Fecha/Hora en Registro de Peso (`registrar-peso`)**:
@@ -1175,13 +1184,13 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
   - **Prevención de Errores de Ámbito (`ReferenceError`) y Botón de Actualización**:
     - Exposición explícita de las funciones de actualización en el objeto global `window`: `window.refreshTeamErgometerRankings` en `dashboard-admin.html` y `dashboard-entrenador.html`, y `window.refreshRemeroTeamErgometerRankings` en `dashboard-remero.html`. Corrige la excepción `ReferenceError: refreshTeamErgometerRankings is not defined` al pulsar el botón `[ACTUALIZAR]`.
   - **Resolución y Carga Coordinada de Temporada (Temporada 2027)**:
-    - Documentación de la secuencia de invocación de webhooks: el módulo de ranking envía únicamente `{ temporada: "2027" }` al endpoint `https://appia.mi-lab.es/webhook/ranking-ergometro`, resolviendo la temporada activa desde `#trainer-season-selector`, `selectedTrainerSeason`, `trainerDataCache.temporada` o el fallback por defecto `"2027"`.
+    - Documentación de la secuencia de invocación de webhooks: el módulo de ranking envía únicamente `{ temporada: "2027" }` al endpoint `https://aizburua.duckdns.org/webhook/ranking-ergometro`, resolviendo la temporada activa desde `#trainer-season-selector`, `selectedTrainerSeason`, `trainerDataCache.temporada` o el fallback por defecto `"2027"`.
     - Almacena las sesiones en memoria (`teamErgoSessionsRaw` / `remeroTeamErgoSessionsRaw`) y precarga `rowerErgometerCache` por `plantilla_id` para evitar peticiones redundantes al abrir fichas individuales.
 
 * **Versión V2.4.0 - Suite de Análisis de Ergómetros para Entrenador y Administrador (KPIs, Gráfica SVG Multibanco, Heatmap de Constancia de 12 Semanas y Desglose de Parciales con Barras de Potencia) y Reconceptualización a "Estado Físico y Rendimiento"**:
   - **Módulo de Ergómetros en Dirección Técnica (`dashboard-entrenador.html` y `dashboard-admin.html`)**:
     - **Indicador Dinámico en la Tabla de Remeros**: Visualización de la última sesión registrada (`hace N días` o `Sin ergómetro`) con estilo semántico por antigüedad (verde $\le 7$ días, ámbar $> 7$ días, gris tenue si es nulo) y conversión precisa a la zona horaria `Europe/Madrid`.
-    - **Botón `[ERGÓMETROS]` con Consulta y Caché en Sesión**: Integrado junto a la gráfica de peso. Realiza la consulta segura POST a `https://appia.mi-lab.es/webhook/consulta-ergometro-remero` (`{ plantilla_id }`), gestiona estados de carga, vacío y error (`PLANTILLA_NO_ENCONTRADA`), y almacena los resultados en memoria en `rowerErgometerCache` para evitar llamadas de red redundantes.
+    - **Botón `[ERGÓMETROS]` con Consulta y Caché en Sesión**: Integrado junto a la gráfica de peso. Realiza la consulta segura POST a `https://aizburua.duckdns.org/webhook/consulta-ergometro-remero` (`{ plantilla_id }`), gestiona estados de carga, vacío y error (`PLANTILLA_NO_ENCONTRADA`), y almacena los resultados en memoria en `rowerErgometerCache` para evitar llamadas de red redundantes.
     - **Filtros Reactivos en Memoria**:
       - **Tipo**: *Entrenamiento + Test* (por defecto), *Entrenamiento*, *Test* y *Todos*.
       - **Banco**: *Todos* (por defecto), *Fijo* y *Movil*.
@@ -1208,7 +1217,7 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
     - Actualización del acceso en la barra de navegación superior de *Vigilancia Pesos* a **`ESTADO FÍSICO`** (`EGOERA FISIKOA`).
     - Actualización del título de cabecera del bloque a **`SEGUIMIENTO DE ESTADO FÍSICO Y RENDIMIENTO`** (`EGOERA FISIKOAREN ETA ERRENDIMENDUAREN JARRAIPENA`), reflejando la consolidación en un único panel de control de peso, ergómetros, asistencias y alertas.
   - **Optimización de Consulta de Histórico de Peso en Panel de Entrenador**:
-    - **Endpoint Dedicado y Ligero (`consulta-pesos-remero`)**: Sustitución de la llamada anterior a `dashboard-remero` por el webhook dedicado `POST https://appia.mi-lab.es/webhook/consulta-pesos-remero` enviando `{ "plantilla_id": "<plantilla_id>" }`, optimizando el consumo de red y acelerando la respuesta al recuperar exclusivamente el historial de pesajes ordenado cronológicamente de forma ascendente.
+    - **Endpoint Dedicado y Ligero (`consulta-pesos-remero`)**: Sustitución de la llamada anterior a `dashboard-remero` por el webhook dedicado `POST https://aizburua.duckdns.org/webhook/consulta-pesos-remero` enviando `{ "plantilla_id": "<plantilla_id>" }`, optimizando el consumo de red y acelerando la respuesta al recuperar exclusivamente el historial de pesajes ordenado cronológicamente de forma ascendente.
     - **Caché de Sesión en Memoria (`rowerWeightHistoryCache`)**: Almacenamiento local por remero durante la sesión del navegador para evitar llamadas de red redundantes al reabrir la gráfica.
     - **Aprovechamiento de Metadatos de Plantilla**: Los datos personales y deportivos del remero (nombre, fotografía, altura, posición) se obtienen directamente de la lista del equipo ya cargada en memoria, manteniendo íntegros la gráfica SVG, los estados de carga, estado vacío y gestión de errores (`PLANTILLA_NO_ENCONTRADA`).
   - **Protección y Feedback Inmediato en Confirmación de Asistencia (Anti-Rebote / In-Flight Guard)**:
@@ -1219,7 +1228,7 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
       - **Éxito (HTTP 200)**: Se consolida el estado final confirmado correspondiente (ej. badge "SÍ", "NO" o "OTRO HORARIO") exactamente como en el flujo original.
       - **Error o Timeout**: Se re-habilitan inmediatamente los botones de la tarjeta, restaurando sus etiquetas interactivas y mostrando el mensaje de error para permitir al usuario reintentar el envío.
   - **Corrección en Borrado de Avisos Oficiales (`dashboard-admin.html` y `dashboard-entrenador.html`)**:
-    - Se corrigió el manejador de clic del icono de papelera para asegurar la captura del `aviso_id` y el envío de las credenciales de solicitante (`solicitante_nombre` y `solicitante_rol`) al webhook `POST https://appia.mi-lab.es/webhook/borrar-aviso`, permitiendo a los administradores borrar comunicados globales y a los entrenadores sus avisos propios sin requerir intervención manual en Airtable.
+    - Se corrigió el manejador de clic del icono de papelera para asegurar la captura del `aviso_id` y el envío de las credenciales de solicitante (`solicitante_nombre` y `solicitante_rol`) al webhook `POST https://aizburua.duckdns.org/webhook/borrar-aviso`, permitiendo a los administradores borrar comunicados globales y a los entrenadores sus avisos propios sin requerir intervención manual en Airtable.
   - **Limpieza de Opciones en Módulo de Ergómetro**:
     - Retirada integral de la opción "Descalentamiento" de todos los formularios de registro y filtros de los tres dashboards, acotando los tipos de sesión estrictamente a "Entrenamiento" y "Test".
   - **Sincronización Universal de Versión V2.4.0**:
@@ -1363,7 +1372,7 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
     - En la sección **"PRÓXIMOS ENTRENAMIENTOS"** de `dashboard-entrenador.html` y `dashboard-admin.html`, se incorporó una casilla de selección individual (`checkbox`) en cada tarjeta de sesión.
     - Se añadió una barra superior de control con casilla de **"Seleccionar todos" / "Dena hautatu"** y un botón de acción rápida **"🗑️ Eliminar (N)" / "🗑️ Ezabatu (N)"**, que se visualiza dinámicamente al seleccionar una o más sesiones.
     - Las tarjetas seleccionadas adquieren un resaltado visual con borde ámbar suave (`border-yellow-500/60 bg-yellow-500/5`).
-    - Al pulsar el botón de borrado masivo, se solicita confirmación bilingüe preventiva y se lanzan en paralelo las peticiones HTTP al webhook actual `https://appia.mi-lab.es/webhook/borrar-entrenamiento` utilizando `Promise.all()`, manteniendo la compatibilidad total con la lógica existente de cascada en n8n/Airtable sin requerir modificación alguna en el backend.
+    - Al pulsar el botón de borrado masivo, se solicita confirmación bilingüe preventiva y se lanzan en paralelo las peticiones HTTP al webhook actual `https://aizburua.duckdns.org/webhook/borrar-entrenamiento` utilizando `Promise.all()`, manteniendo la compatibilidad total con la lógica existente de cascada en n8n/Airtable sin requerir modificación alguna en el backend.
     - Feedback con indicador de progreso ("Eliminando..." / "Ezabatzen...") y notificación emergente (*toast*) de éxito al finalizar la operación.
   - **Ajuste del Umbral de Inactividad de Peso a 13 Días**:
     - Se recalibró el umbral de activación de la alerta por inactividad de peso (`alerta_inactividad > 13`) en las tarjetas de KPI, en la tabla de *Vigilancia de Peso*, en la tabla de *Métricas Clave y Ranking* y en el panel de auditoría de usuarios de administración.
@@ -1373,7 +1382,7 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 * **Versión V1.8.2 - Sincronización de Temporada Activa en Gráfica de Evolución de Peso y Validación Sintáctica**:
   - **Sincronización por Temporada en Historial de Peso Individual**:
     - En la tabla de *Vigilancia de Peso y Alertas de Inactividad* (`#block-vigilancia-pesos`) de `dashboard-entrenador.html` y `dashboard-admin.html`, el botón de **"GRÁFICA"** de evolución individual ahora recupera de forma explícita la temporada seleccionada en el selector superior del panel (`selectedTrainerSeason` o `#trainer-season-selector`).
-    - Al abrir la ventana modal, se envía el parámetro `{ remero_record_id, temporada: activeSeason }` al webhook `https://appia.mi-lab.es/webhook/dashboard-remero`, asegurando que al consultar años anteriores (ej. temporada 2026) se muestre la serie de pesajes histórica exacta de dicho año en lugar de retornar la última temporada por defecto.
+    - Al abrir la ventana modal, se envía el parámetro `{ remero_record_id, temporada: activeSeason }` al webhook `https://aizburua.duckdns.org/webhook/dashboard-remero`, asegurando que al consultar años anteriores (ej. temporada 2026) se muestre la serie de pesajes histórica exacta de dicho año en lugar de retornar la última temporada por defecto.
   - **Insignia Visual de Temporada en Modal de Gráfica**:
     - Se incorporó en la cabecera del diálogo modal (`#modal-rower-season-badge`) una insignia en tono ámbar/dorado con la temporada activa (`Temp. 2026` / `Denb. 2026`), ofreciendo confirmación visual inmediata del periodo consultado.
   - **Validación Sintáctica Integral y Carga Fluida**:

@@ -5,6 +5,16 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.1] - 2026-12-18
+
+### Cambiado en 2.9.1
+
+- **Migración y Centralización de Dominio n8n (`https://aizburua.duckdns.org`)**:
+  - Actualizado el origen compartido `N8N_WEBHOOK_ORIGIN` en [`assets/auth-webhook.js`](file:///c:/Proyectos/Desarrollo_Aizburua/assets/auth-webhook.js) a `https://aizburua.duckdns.org` (expuesto vía `window.N8N_WEBHOOK_ORIGIN` y `window.N8N_WEBHOOK_BASE_URL`).
+  - Centralizadas todas las llamadas `fetch` y resolutores de rutas relativas de las 8 vistas HTML conectadas (`index.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `contacto.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`) para consumir `window.N8N_WEBHOOK_ORIGIN` con respaldo directo a `https://aizburua.duckdns.org`.
+- **Sincronización Universal de Versión `V2.9.1`**:
+  - Actualizado el indicador de versión a `V2.9.1` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+
 ## [2.9.0] - 2026-12-11
 
 ### Añadido en 2.9.0
@@ -29,6 +39,8 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
 - **Sincronización Universal de Versión `V2.9.0`**:
   - Actualizado el indicador de versión a `V2.9.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
   - Actualización de la documentación técnica en Word a [`Aizburua_Documentacion_Tecnica_v1_8.docx`](file:///c:/Proyectos/Desarrollo_Aizburua/Aizburua_Documentacion_Tecnica_v1_8.docx).
+- **Punto de Restauración y Limpieza**:
+  - Eliminado el respaldo más antiguo (`backups/punto_restauracion_2026-11-20_08-52_v2.5.0.tar.gz`) y generado el nuevo punto de restauración completo de la versión `V2.9.0`: `backups/punto_restauracion_2026-12-17_12-59_v2.9.0.tar.gz`.
 
 ## [2.8.1] - 2026-12-11
 

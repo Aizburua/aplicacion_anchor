@@ -260,7 +260,7 @@
             <div class="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] text-gray-400 leading-tight">
                 <span data-text-es="Tecnología desarrollada por ANCHOR" data-text-eu="ANCHORek garatutako teknologia">Tecnología desarrollada por ANCHOR</span>
                 <span aria-hidden="true" class="text-gray-600">·</span>
-                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.9.0</span>
+                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.9.1</span>
             </div>
         </div>
         
@@ -369,7 +369,7 @@
             // Hash password: btoa(unescape(encodeURIComponent(password + email)))
             const hashedPassword = btoa(unescape(encodeURIComponent(password + email)));
 
-            const response = await fetch('https://appia.mi-lab.es/webhook/registro', {
+            const response = await fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/registro', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
