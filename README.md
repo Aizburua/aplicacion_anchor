@@ -27,7 +27,7 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 
 ### 1.2 Archivos de la Aplicación (HTML)
 
-* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el distintivo de plataforma **ANCHOR™** (`PLATAFORMA DE GESTIÓN DEPORTIVA` / `Tecnología desarrollada por ANCHOR`) y el indicador de versión `V2.10.0` (compartido en las 10 vistas HTML).
+* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el distintivo de plataforma **ANCHOR™** (`PLATAFORMA DE GESTIÓN DEPORTIVA` / `Tecnología desarrollada por ANCHOR`) y el indicador de versión `V2.10.1` (compartido en las 10 vistas HTML).
 * **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación, el ascenso y permanencia en la **Liga A (2025-2026)**, hasta la temporada **2027** de renovación de plantilla y ambición competitiva.
 * **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 * **`login.html`**: Portal de acceso unificado. Autentica usuarios con los **6 roles exactos** (`Remero`, `Entrenador`, `Entrenador y Remero`, `Supervisor`, `Supervisor y Remero`, `Admin`) mediante credenciales con protección contra fuerza bruta y redirige según el rol (`Remero` -> `dashboard-remero.html`, `Entrenador` / `Entrenador y Remero` / `Supervisor` / `Supervisor y Remero` -> `dashboard-entrenador.html`, `Admin` -> `dashboard-admin.html`).
@@ -1031,6 +1031,15 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 ---
 
 ## 📈 8. Últimas Mejoras y Actualizaciones Visuales
+
+* **Versión V2.10.1 - Visibilidad de Fotos en Tablas y Cambio de Contraseña en `Supervisor y Remero`**:
+  - **Protección de Avatares y Compactación de Tablas (`dashboard-entrenador.html`, `dashboard-admin.html`)**:
+    - Fijado ancho mínimo en la primera columna (`w-16 min-w-[64px] whitespace-nowrap`) y dimensiones protegidas en las fotos de remeros (`min-w-[40px] min-h-[40px] max-w-none shrink-0`) en las tablas de **Métricas**, **Estado Físico** y **Asistencia** para evitar que los avatares colapsen en resoluciones medias de escritorio.
+    - Compactado el espaciado horizontal y tipografía de la tabla de 14 columnas de **Métricas** (`px-1.5 xl:px-2`, `text-[11px] xl:text-xs`) y de la barra superior de subsecciones en `dashboard-entrenador.html` para evitar recortes y barras de desplazamiento innecesarias.
+  - **Cambio de Contraseña en `Supervisor y Remero` (`dashboard-entrenador.html`)**:
+    - Ajustada la ocultación de `#dropdown-change-password-btn` / `#password-change-modal` y las guardas de `openPasswordChangeModal()` y `handlePasswordChangeSubmit()` para restringir el cambio de contraseña **únicamente** al rol `Supervisor` puro, manteniéndolo visible y operativo para `Supervisor y Remero`, `Entrenador`, `Entrenador y Remero` y `Admin`.
+  - **Sincronización Universal de Versión `V2.10.1`**:
+    - Actualizado el indicador de versión a `V2.10.1` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
 
 * **Versión V2.10.0 - Arquitectura de 6 Roles y Separación de Permisos Técnicos / Remer@**:
   - **Modelo de 6 Roles Exactos (`login.html`, `dashboard-entrenador.html`, `dashboard-remero.html`, `dashboard-admin.html`, `assets/auth-webhook.js`)**:

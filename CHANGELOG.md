@@ -5,6 +5,18 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.1] - 2026-12-22
+
+### Cambiado en 2.10.1
+
+- **Protección de Avatares y Compactación de Tablas (`dashboard-entrenador.html`, `dashboard-admin.html`)**:
+  - Fijado ancho mínimo en la primera columna (`w-16 min-w-[64px] whitespace-nowrap`) y dimensiones protegidas en las fotos de remeros (`min-w-[40px] min-h-[40px] max-w-none shrink-0`) en las tablas de **Métricas**, **Estado Físico** y **Asistencia** para evitar que los avatares colapsen en resoluciones medias de escritorio.
+  - Compactado el espaciado horizontal y tipografía de la tabla de 14 columnas de **Métricas** (`px-1.5 xl:px-2`, `text-[11px] xl:text-xs`) y de la barra superior de subsecciones en `dashboard-entrenador.html` para evitar recortes y barras de desplazamiento innecesarias.
+- **Cambio de Contraseña en `Supervisor y Remero` (`dashboard-entrenador.html`)**:
+  - Ajustada la ocultación de `#dropdown-change-password-btn` / `#password-change-modal` y las guardas de `openPasswordChangeModal()` y `handlePasswordChangeSubmit()` para restringir el cambio de contraseña **únicamente** al rol `Supervisor` puro, manteniéndolo visible y operativo para `Supervisor y Remero`, `Entrenador`, `Entrenador y Remero` y `Admin`.
+- **Sincronización Universal de Versión `V2.10.1`**:
+  - Actualizado el indicador de versión a `V2.10.1` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+
 ## [2.10.0] - 2026-12-22
 
 ### Añadido en 2.10.0
