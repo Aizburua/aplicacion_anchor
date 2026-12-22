@@ -1964,7 +1964,7 @@
             <div class="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] text-gray-400 leading-tight">
                 <span data-text-es="Tecnología desarrollada por ANCHOR" data-text-eu="ANCHORek garatutako teknologia">Tecnología desarrollada por ANCHOR</span>
                 <span aria-hidden="true" class="text-gray-600">·</span>
-                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.9.1</span>
+                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.10.0</span>
             </div>
         </div>
         
@@ -2867,8 +2867,13 @@
     // Initialize Language & Rower Data
     window.addEventListener('DOMContentLoaded', () => {
         const earlyRol = (sessionStorage.getItem('rol') || '').trim();
-        if (earlyRol === 'Supervisor') {
+        if (earlyRol === 'Entrenador' || earlyRol === 'Supervisor') {
             window.location.href = 'dashboard-entrenador.html';
+            return;
+        }
+        const allowedRowerRoles = ['Remero', 'Entrenador y Remero', 'Supervisor y Remero', 'Admin', 'Administrador'];
+        if (earlyRol && !allowedRowerRoles.includes(earlyRol)) {
+            window.location.href = 'login.html';
             return;
         }
 
@@ -2888,8 +2893,13 @@
         const token = typeof window.getAuthToken === 'function' ? window.getAuthToken() : sessionStorage.getItem('token');
         const cleanUserRol = userRol ? userRol.trim().toLowerCase() : '';
 
-        // Show admin button if role is Admin or Entrenador
-        if (cleanUserRol === 'admin' || cleanUserRol === 'administrador' || cleanUserRol === 'entrenador') {
+        // Show coach panel button/switcher if role is Admin, Entrenador y Remero, or Supervisor y Remero
+        if (
+            cleanUserRol === 'admin' ||
+            cleanUserRol === 'administrador' ||
+            cleanUserRol === 'entrenador y remero' ||
+            cleanUserRol === 'supervisor y remero'
+        ) {
             const adminLink = document.getElementById('admin-nav-link');
             if (adminLink) {
                 adminLink.classList.remove('hidden');

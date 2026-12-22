@@ -186,7 +186,7 @@
                     try {
                         currentRol = (sessionStorage.getItem('rol') || '').trim();
                     } catch (e) {}
-                    if (currentRol === 'Supervisor') {
+                    if (currentRol === 'Supervisor' || currentRol === 'Supervisor y Remero') {
                         return response;
                     }
                     triggerSessionExpiredRedirect();

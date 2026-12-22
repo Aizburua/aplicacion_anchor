@@ -229,7 +229,7 @@
             <div class="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] text-gray-400 leading-tight">
                 <span data-text-es="Tecnología desarrollada por ANCHOR" data-text-eu="ANCHORek garatutako teknologia">Tecnología desarrollada por ANCHOR</span>
                 <span aria-hidden="true" class="text-gray-600">·</span>
-                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.9.1</span>
+                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.10.0</span>
             </div>
         </div>
         
@@ -357,11 +357,13 @@
             switch (data.code) {
                 case 'LOGIN_OK':
                     // Normalize and save values to sessionStorage
-                    let finalRol = data.rol || '';
+                    let finalRol = (data.rol || '').trim();
                     const lowerRol = finalRol.toLowerCase();
                     if (lowerRol === 'remero') finalRol = 'Remero';
                     else if (lowerRol === 'entrenador') finalRol = 'Entrenador';
+                    else if (lowerRol === 'entrenador y remero') finalRol = 'Entrenador y Remero';
                     else if (lowerRol === 'supervisor') finalRol = 'Supervisor';
+                    else if (lowerRol === 'supervisor y remero') finalRol = 'Supervisor y Remero';
                     else if (lowerRol === 'admin' || lowerRol === 'administrador') finalRol = 'Admin';
 
                     sessionStorage.setItem('rol', finalRol);
@@ -389,7 +391,12 @@
                     // redirect based on rol
                     if (finalRol === 'Remero') {
                         window.location.href = 'dashboard-remero.html';
-                    } else if (finalRol === 'Entrenador' || finalRol === 'Supervisor') {
+                    } else if (
+                        finalRol === 'Entrenador' ||
+                        finalRol === 'Entrenador y Remero' ||
+                        finalRol === 'Supervisor' ||
+                        finalRol === 'Supervisor y Remero'
+                    ) {
                         window.location.href = 'dashboard-entrenador.html';
                     } else if (finalRol === 'Admin') {
                         window.location.href = 'dashboard-admin.html';

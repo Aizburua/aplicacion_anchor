@@ -2986,7 +2986,7 @@
             <div class="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] text-gray-400 leading-tight">
                 <span data-text-es="Tecnología desarrollada por ANCHOR" data-text-eu="ANCHORek garatutako teknologia">Tecnología desarrollada por ANCHOR</span>
                 <span aria-hidden="true" class="text-gray-600">·</span>
-                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.9.1</span>
+                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.10.0</span>
             </div>
         </div>
         
@@ -3002,26 +3002,126 @@
     let currentLang = 'es';
     let currentActiveTab = 'equipo';
 
-    function isSupervisorRole() {
+    function getRoleFlags() {
+        let rawRol = '';
         try {
-            return (sessionStorage.getItem('rol') || '').trim() === 'Supervisor';
+            rawRol = (sessionStorage.getItem('rol') || '').trim();
+        } catch (e) {}
+
+        const isAdmin = rawRol === 'Admin' || rawRol === 'Administrador';
+        const isEntrenador = rawRol === 'Entrenador';
+        const isEntrenadorYRemero = rawRol === 'Entrenador y Remero';
+        const isSupervisor = rawRol === 'Supervisor';
+        const isSupervisorYRemero = rawRol === 'Supervisor y Remero';
+
+        const isAllowedCoachPanel = isAdmin || isEntrenador || isEntrenadorYRemero || isSupervisor || isSupervisorYRemero;
+        const isSupervisorReadOnly = isSupervisor || isSupervisorYRemero;
+        const canWriteCoach = isAdmin || isEntrenador || isEntrenadorYRemero;
+        const isCombinedRower = isEntrenadorYRemero || isSupervisorYRemero;
+        // Rower block visible for combined roles (and Admin unchanged). Never for pure Entrenador or pure Supervisor.
+        const hasRowerBlock = isCombinedRower || isAdmin;
+        const webhookRoleLabel = isAdmin ? 'Admin' : 'Entrenador';
+
+        return {
+            rawRol,
+            isAdmin,
+            isEntrenador,
+            isEntrenadorYRemero,
+            isSupervisor,
+            isSupervisorYRemero,
+            isAllowedCoachPanel,
+            isSupervisorReadOnly,
+            canWriteCoach,
+            isCombinedRower,
+            hasRowerBlock,
+            webhookRoleLabel
+        };
+    }
+
+    function isSupervisorRole() {
+        return getRoleFlags().isSupervisorReadOnly;
+    }
+
+    function hasOwnRowerBlock() {
+        return getRoleFlags().hasRowerBlock;
+    }
+
+    function getWebhookRoleLabel() {
+        return getRoleFlags().webhookRoleLabel;
+    }
+
+    function getOwnRowerRecordId() {
+        try {
+            return (sessionStorage.getItem('remero_record_id') || '').trim();
         } catch (e) {
-            return false;
+            return '';
+        }
+    }
+
+    function showMissingRowerProfileMessage() {
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const errorCard = document.getElementById('error-card');
+        const divDatos = document.getElementById('tab-content-mis-datos');
+        if (loadingSpinner) loadingSpinner.classList.add('hidden');
+        if (errorCard) errorCard.classList.add('hidden');
+        if (divDatos) {
+            const title = currentLang === 'eu'
+                ? 'Ez dago arraunlari fitxarik lotuta'
+                : 'Sin ficha de remer@ vinculada';
+            const msg = currentLang === 'eu'
+                ? 'Zure kontuak ez du arraunlari fitxarik lotuta saio honetan. Jarri harremanetan administratzailearekin zure datu pertsonalak ikusteko.'
+                : 'Tu cuenta no tiene una ficha de remer@ vinculada en esta sesión. Contacta con el administrador para consultar tus datos personales.';
+            divDatos.innerHTML = `
+                <div class="glass-card rounded p-8 border-l-4 border-yellow-500 max-w-xl mx-auto my-12">
+                    <h3 class="text-yellow-400 font-bold text-lg mb-2 uppercase tracking-wide">${title}</h3>
+                    <p class="text-gray-300 text-sm">${msg}</p>
+                </div>
+            `;
+            divDatos.classList.remove('hidden');
         }
     }
 
     function applySupervisorReadOnlyMode() {
-        if (!isSupervisorRole()) return;
+        const flags = getRoleFlags();
+
+        // Update welcome card role label for all coach-panel roles
+        const watermark = document.getElementById('trainer-welcome-watermark');
+        const roleSuffix = document.getElementById('trainer-welcome-role-suffix');
+        if (flags.isSupervisorReadOnly) {
+            if (watermark) watermark.textContent = 'SUPERVISOR';
+            if (roleSuffix) roleSuffix.textContent = `(${flags.rawRol})`;
+        } else if (flags.rawRol) {
+            if (watermark) watermark.textContent = 'ENTRENADOR';
+            if (roleSuffix) roleSuffix.textContent = `(${flags.rawRol})`;
+        }
+
+        // Hide all own-rower / mis-datos UI for pure Entrenador and pure Supervisor
+        if (!flags.hasRowerBlock) {
+            [
+                'nav-btn-mis-datos',
+                'btn-view-my-rower-profile-wrap',
+                'btn-pending-tasks-bell',
+                'pending-tasks-modal',
+                'modal-ergometro'
+            ].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+
+            const misDatosEl = document.getElementById('tab-content-mis-datos');
+            if (misDatosEl) {
+                misDatosEl.classList.add('hidden');
+                misDatosEl.innerHTML = '';
+            }
+        }
+
+        if (!flags.isSupervisorReadOnly) return;
 
         const badge = document.getElementById('supervisor-readonly-badge');
         if (badge) badge.classList.remove('hidden');
 
-        // Hide all own-rower / mis-datos UI and pending tasks alerts
-        const hideIds = [
-            'nav-btn-mis-datos',
-            'btn-view-my-rower-profile-wrap',
-            'btn-pending-tasks-bell',
-            'pending-tasks-modal',
+        // Hide all coach write controls for both Supervisor roles
+        const hideCoachWriteIds = [
             'dropdown-change-password-btn',
             'password-change-modal',
             'metrics-actions-bar',
@@ -3030,20 +3130,12 @@
             'calendar-race-edit-modal',
             'training-publish-col',
             'trainer-training-batch-bar',
-            'announcement-publish-col',
-            'modal-ergometro'
+            'announcement-publish-col'
         ];
-        hideIds.forEach(id => {
+        hideCoachWriteIds.forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
         });
-
-        // Clear and hide own-rower tab container so no own-data widgets or greeting exist in DOM
-        const misDatosEl = document.getElementById('tab-content-mis-datos');
-        if (misDatosEl) {
-            misDatosEl.classList.add('hidden');
-            misDatosEl.innerHTML = '';
-        }
 
         // Hide any duplicate edit modals (e.g. #training-edit-modal)
         document.querySelectorAll('#training-edit-modal').forEach(el => el.classList.add('hidden'));
@@ -3064,12 +3156,6 @@
             techTh.setAttribute('data-text-eu', 'MAILA TEKNIKOA');
             techTh.textContent = 'NIVEL TÉCNICO';
         }
-
-        // Update welcome card role label for Supervisor
-        const watermark = document.getElementById('trainer-welcome-watermark');
-        if (watermark) watermark.textContent = 'SUPERVISOR';
-        const roleSuffix = document.getElementById('trainer-welcome-role-suffix');
-        if (roleSuffix) roleSuffix.textContent = '(Supervisor)';
     }
     
     // Shared state retrieved dynamically
@@ -3368,12 +3454,12 @@
         });
 
         // Re-render components with language specific texts
-        if (!isSupervisorRole() && remeroDataCache) renderRowerDashboard(remeroDataCache);
+        if (hasOwnRowerBlock() && remeroDataCache) renderRowerDashboard(remeroDataCache);
         if (trainerDataCache) renderTrainerDashboard(trainerDataCache);
         
         // Render dynamic announcements from cached trainer data if available
         if (trainerDataCache && trainerDataCache.avisos) {
-            if (!isSupervisorRole()) renderNotices(trainerDataCache.avisos);
+            if (hasOwnRowerBlock()) renderNotices(trainerDataCache.avisos);
             renderTrainerAnnouncements(trainerDataCache.avisos);
         }
 
@@ -3676,7 +3762,7 @@
         }
 
         const currentUserName = (sessionStorage.getItem('nombre') || sessionStorage.getItem('remero_nombre') || '').trim();
-        const currentUserRole = (sessionStorage.getItem('rol') || sessionStorage.getItem('user_role') || '').trim().toLowerCase();
+        const roleFlags = getRoleFlags();
 
         listContainer.innerHTML = avisosList.map(notice => {
             const title = notice.titulo || notice.titleEs || notice.title || '';
@@ -3690,10 +3776,11 @@
                 || !currentUserName 
                 || author.trim().toLowerCase().includes(currentUserName.toLowerCase()) 
                 || currentUserName.toLowerCase().includes(author.trim().toLowerCase()) 
-                || currentUserRole === 'admin' 
-                || currentUserRole === 'entrenador';
+                || roleFlags.isAdmin 
+                || roleFlags.isEntrenador
+                || roleFlags.isEntrenadorYRemero;
             
-            const canDelete = !isSupervisorRole() && isMyAviso;
+            const canDelete = roleFlags.canWriteCoach && isMyAviso;
 
             return `
                 <div class="bg-[#111] border border-[#222] p-5 rounded-xl flex items-start justify-between gap-4 transition-all hover:border-[#333]">
@@ -4057,7 +4144,7 @@
                 intensidad: intensidad,
                 notas: notas,
                 autor_nombre: trainerName,
-                autor_rol: 'Entrenador'
+                autor_rol: getWebhookRoleLabel()
             })
         })
         .then(res => {
@@ -4212,7 +4299,7 @@
                 intensidad: intensidad,
                 notas: notas,
                 solicitante_nombre: trainerName,
-                solicitante_rol: 'Entrenador'
+                solicitante_rol: getWebhookRoleLabel()
             })
         })
         .then(res => {
@@ -4258,7 +4345,7 @@
                 id_entrenamiento: id,
                 entrenamiento_id: id,
                 solicitante_nombre: trainerName,
-                solicitante_rol: 'Entrenador'
+                solicitante_rol: getWebhookRoleLabel()
             })
         })
         .then(res => {
@@ -4392,7 +4479,7 @@
                         id_entrenamiento: id,
                         entrenamiento_id: id,
                         solicitante_nombre: trainerName,
-                        solicitante_rol: 'Entrenador'
+                        solicitante_rol: getWebhookRoleLabel()
                     })
                 }).then(res => {
                     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -4535,7 +4622,7 @@
                 fecha: fecha,
                 lugar: lugar,
                 autor_nombre: trainerName,
-                autor_rol: 'Entrenador'
+                autor_rol: getWebhookRoleLabel()
             })
         })
         .then(res => {
@@ -4660,7 +4747,7 @@
                 fecha: fecha,
                 lugar: lugar,
                 solicitante_nombre: trainerName,
-                solicitante_rol: 'Entrenador'
+                solicitante_rol: getWebhookRoleLabel()
             })
         })
         .then(res => {
@@ -4709,7 +4796,7 @@
             body: JSON.stringify({
                 id_calendario: id,
                 solicitante_nombre: trainerName,
-                solicitante_rol: 'Entrenador'
+                solicitante_rol: getWebhookRoleLabel()
             })
         })
         .then(res => {
@@ -4761,7 +4848,7 @@
                 mensaje: mensaje,
                 urgente: urgente,
                 autor_nombre: trainerName,
-                autor_rol: 'Entrenador'
+                autor_rol: getWebhookRoleLabel()
             })
         })
         .then(res => {
@@ -4822,7 +4909,7 @@
                 aviso_id: id,
                 id: id,
                 solicitante_nombre: solicitanteNombre,
-                solicitante_rol: 'Entrenador',
+                solicitante_rol: getWebhookRoleLabel(),
                 eliminado_por: solicitanteNombre
             })
         })
@@ -4897,18 +4984,15 @@
 
         // Auth check
         const id = sessionStorage.getItem('remero_record_id') || sessionStorage.getItem('usuario_id');
-        const rol = sessionStorage.getItem('rol');
         const token = typeof window.getAuthToken === 'function' ? window.getAuthToken() : sessionStorage.getItem('token');
-        const rolRaw = rol ? rol.trim() : '';
-        const cleanRol = rolRaw.toLowerCase();
-        const isSupervisor = rolRaw === 'Supervisor';
-        if ((!id && !isSupervisor) || !token || (cleanRol !== 'entrenador' && cleanRol !== 'admin' && cleanRol !== 'administrador' && !isSupervisor)) {
+        const flags = getRoleFlags();
+        if ((!id && !flags.isSupervisorReadOnly) || !token || !flags.isAllowedCoachPanel) {
             window.location.href = 'login.html';
             return;
         }
 
         // Add administration link for admins
-        if (cleanRol === 'admin' || cleanRol === 'administrador') {
+        if (flags.isAdmin) {
             const container = document.getElementById('trainer-nav-links-container');
             if (container) {
                 const adminBtn = document.createElement('a');
@@ -4921,15 +5005,13 @@
             }
         }
 
-        // Apply read-only Supervisor UI mode
-        if (isSupervisor) {
-            applySupervisorReadOnlyMode();
-        }
+        // Apply role-based UI mode (coach read-only for Supervisors, hide own-rower block for pure Entrenador/Supervisor)
+        applySupervisorReadOnlyMode();
 
         // Setup base emails/avatars
-        const email = sessionStorage.getItem('email') || (isSupervisor ? 'supervisor@aizburua.eus' : 'entrenador@aizburua.eus');
+        const email = sessionStorage.getItem('email') || (flags.isSupervisorReadOnly ? 'supervisor@aizburua.eus' : 'entrenador@aizburua.eus');
         document.getElementById('user-display-email').textContent = email;
-        const customName = sessionStorage.getItem('nombre') || sessionStorage.getItem('remero_nombre') || (isSupervisor ? 'Supervisor' : 'Entrenador');
+        const customName = sessionStorage.getItem('nombre') || sessionStorage.getItem('remero_nombre') || (flags.isSupervisorReadOnly ? 'Supervisor' : 'Entrenador');
         document.getElementById('trainer-welcome-name').textContent = customName;
         const photo = sessionStorage.getItem('foto_url');
         if (photo) {
@@ -4958,12 +5040,14 @@
             }
         }
 
-        // Fetch rower profile silently in the background on load to ensure trainer's data (name & photo) is updated
-        if (id && !isSupervisor) {
+        // Fetch rower profile silently in the background only for roles with own rower block
+        const ownRowerRecordId = getOwnRowerRecordId();
+        const bgFetchId = flags.isCombinedRower ? ownRowerRecordId : id;
+        if (flags.hasRowerBlock && bgFetchId) {
             fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/dashboard-remero', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ remero_record_id: id })
+                body: JSON.stringify({ remero_record_id: bgFetchId })
             })
             .then(res => res.json())
             .then(data => {
@@ -5285,7 +5369,7 @@
 
     // Render dynamic sub-navigation menu below the header
     function renderSubMenu(tabId) {
-        if (isSupervisorRole() && tabId === 'mis-datos') tabId = 'equipo';
+        if (!hasOwnRowerBlock() && tabId === 'mis-datos') tabId = 'equipo';
         const switcher = document.getElementById('role-tab-switcher');
         if (!switcher) return;
         
@@ -5408,7 +5492,7 @@
 
     // Tab Switcher logic
     function switchTab(tabId) {
-        if (isSupervisorRole() && tabId === 'mis-datos') {
+        if (!hasOwnRowerBlock() && tabId === 'mis-datos') {
             tabId = 'equipo';
         }
         if (tabId !== currentActiveTab && typeof hasPendingMetricChanges === 'function' && hasPendingMetricChanges()) {
@@ -5419,8 +5503,8 @@
     }
 
     function doSwitchTab(tabId) {
-        const supervisorReadOnly = isSupervisorRole();
-        if (supervisorReadOnly && tabId === 'mis-datos') {
+        const canAccessRowerTab = hasOwnRowerBlock();
+        if (!canAccessRowerTab && tabId === 'mis-datos') {
             tabId = 'equipo';
         }
         currentActiveTab = tabId;
@@ -5430,7 +5514,7 @@
         const loadingSpinner = document.getElementById('loading-spinner');
         const errorCard = document.getElementById('error-card');
 
-        if (tabId === 'mis-datos' && !supervisorReadOnly) {
+        if (tabId === 'mis-datos' && canAccessRowerTab) {
             if (container) {
                 container.innerHTML = `
                     <button id="nav-btn-equipo" onclick="switchTab('equipo')" class="text-white hover:text-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="DIRECCIÓN TÉCNICA" data-text-eu="ZUZENDARITZA TEKNIKOA">DIRECCIÓN TÉCNICA</button>
@@ -5453,13 +5537,13 @@
             }
         } else {
             if (container) {
-                container.innerHTML = supervisorReadOnly
+                container.innerHTML = canAccessRowerTab
                     ? `
                     <button id="nav-btn-equipo" onclick="switchTab('equipo')" class="text-yellow-400 border-b-2 border-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="DIRECCIÓN TÉCNICA" data-text-eu="ZUZENDARITZA TEKNIKOA">DIRECCIÓN TÉCNICA</button>
-                    `
+                    <button id="nav-btn-mis-datos" onclick="switchTab('mis-datos')" class="text-white hover:text-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="MI PERFIL (REMERO)" data-text-eu="NIRE PROFILA (ARRAUNLARIA)">MI PERFIL (REMERO)</button>
+                `
                     : `
                     <button id="nav-btn-equipo" onclick="switchTab('equipo')" class="text-yellow-400 border-b-2 border-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="DIRECCIÓN TÉCNICA" data-text-eu="ZUZENDARITZA TEKNIKOA">DIRECCIÓN TÉCNICA</button>
-                    <button id="nav-btn-mis-datos" onclick="switchTab('mis-datos')" class="text-white hover:text-yellow-400 font-bold px-1 sm:px-2 py-1 uppercase text-[11px] sm:text-sm tracking-wider transition-all duration-200 focus:outline-none shadow-nav-text" data-text-es="MI PERFIL (REMERO)" data-text-eu="NIRE PROFILA (ARRAUNLARIA)">MI PERFIL (REMERO)</button>
                 `;
                 container.querySelectorAll('[data-text-es]').forEach(el => {
                     const val = el.getAttribute(`data-text-${currentLang}`);
@@ -5484,7 +5568,7 @@
 
     // Re-call functions for error reload
     function retryLoad() {
-        if (currentActiveTab === 'mis-datos' && !isSupervisorRole()) {
+        if (currentActiveTab === 'mis-datos' && hasOwnRowerBlock()) {
             loadRowerDashboardData(selectedRowerSeason);
         } else {
             loadTrainerDashboardData(selectedTrainerSeason);
@@ -5502,8 +5586,16 @@
 
     // ----------------- TAB 1 (MIS DATOS / ROWER API) -----------------
     function loadRowerDashboardData(season = null, forceRefresh = false) {
-        if (isSupervisorRole()) return;
-        const id = sessionStorage.getItem('remero_record_id') || sessionStorage.getItem('usuario_id') || '';
+        const flags = getRoleFlags();
+        if (!flags.hasRowerBlock) return;
+        const ownRowerRecordId = getOwnRowerRecordId();
+        if (flags.isCombinedRower && !ownRowerRecordId) {
+            showMissingRowerProfileMessage();
+            return;
+        }
+        const id = flags.isCombinedRower
+            ? ownRowerRecordId
+            : (ownRowerRecordId || sessionStorage.getItem('usuario_id') || '');
         const userEmail = sessionStorage.getItem('email') || '';
         const cacheKey = 'cached_dashboard_remero_' + (id || userEmail || 'user') + '_' + (season || 'current');
         let hasCache = false;
@@ -5580,7 +5672,7 @@
     }
 
     function changeRowerSeason(s) {
-        if (isSupervisorRole()) return;
+        if (!hasOwnRowerBlock()) return;
         selectedRowerSeason = s;
         loadRowerDashboardData(s);
         if (typeof fetchRemeroTeamErgometerRankings === 'function') {
@@ -5589,7 +5681,7 @@
     }
 
     function renderRowerDashboard(data) {
-        if (isSupervisorRole()) return;
+        if (!hasOwnRowerBlock()) return;
         const remero = data.remero || {};
         const temp = data.temporada_registro || data.temporada || {};
         
@@ -5837,7 +5929,7 @@
     }
 
     function setRsvp(id, status) {
-        if (isSupervisorRole()) return;
+        if (!hasOwnRowerBlock()) return;
         const idRower = sessionStorage.getItem('remero_record_id');
         fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/asistencia', {
             method: 'POST',
@@ -6143,7 +6235,7 @@
 
     // Confirm Calendar Attendance function
     function confirmCalendarAsistencia(id_calendario, asistencia, clickedBtn) {
-        if (isSupervisorRole()) return;
+        if (!hasOwnRowerBlock()) return;
         window.inFlightAttendance = window.inFlightAttendance || {};
         const flightKey = 'calendar-' + String(id_calendario);
         if (window.inFlightAttendance[flightKey] || window.isSubmittingAttendance) {
@@ -6359,7 +6451,7 @@
     }
 
     function confirmTrainingAsistencia(entrenamientoId, asistencia, clickedBtn) {
-        if (isSupervisorRole()) return;
+        if (!hasOwnRowerBlock()) return;
         window.inFlightAttendance = window.inFlightAttendance || {};
         const flightKey = 'training-' + String(entrenamientoId);
         if (window.inFlightAttendance[flightKey] || window.isSubmittingAttendance) {
@@ -6935,7 +7027,7 @@
 
     function submitWeightForm(e) {
         if (e && e.preventDefault) e.preventDefault();
-        if (isSupervisorRole()) return;
+        if (!hasOwnRowerBlock()) return;
         const input = document.getElementById('weight-input');
         const notes = document.getElementById('weight-notes');
         const dateInput = document.getElementById('weight-date');
@@ -7022,7 +7114,7 @@
 
     function saveWorkoutLog(e) {
         if (e && e.preventDefault) e.preventDefault();
-        if (isSupervisorRole()) return;
+        if (!hasOwnRowerBlock()) return;
         const workoutForm = document.getElementById('workout-form');
         if (!workoutForm) return;
         const dist = document.getElementById('distance').value;
@@ -7503,7 +7595,7 @@
 
     // Open Ergometer Modal
     function openErgometroModal() {
-        if (isSupervisorRole()) return;
+        if (!hasOwnRowerBlock()) return;
         const modal = document.getElementById('modal-ergometro');
         if (!modal) return;
 
@@ -7725,7 +7817,7 @@
 
     function submitErgometroForm(e) {
         if (e) e.preventDefault();
-        if (isSupervisorRole()) return;
+        if (!hasOwnRowerBlock()) return;
 
         const errBox = document.getElementById('erg-error-msg');
         const submitBtn = document.getElementById('erg-submit-btn');
@@ -11625,7 +11717,7 @@
         renderTrainerEntrenamientos(data.entrenamientos || [], isResumenRoot);
         renderTrainerSimulator(data.equipo || []);
         renderTrainerAnnouncements(data.avisos || []);
-        if (!isSupervisorRole()) {
+        if (hasOwnRowerBlock()) {
             renderNotices(data.avisos || []);
         }
         const activeTrainerErgoSeason = String(
@@ -14105,7 +14197,7 @@
     // TAREAS PENDIENTES & ALERTA DE INICIO (REMEROS / MIS DATOS)
     // ==========================================
     function checkPendingTasks(autoOpen = true, customData = null) {
-        if (isSupervisorRole()) return;
+        if (!hasOwnRowerBlock()) return;
         const data = customData || (typeof remeroDataCache !== 'undefined' && remeroDataCache ? remeroDataCache : (window.dashboardData || null));
         if (!data) return;
 
@@ -14305,7 +14397,7 @@
     }
 
     function openPendingTasksModal(isManualClick = false) {
-        if (isSupervisorRole()) return;
+        if (!hasOwnRowerBlock()) return;
         const modal = document.getElementById('pending-tasks-modal');
         if (!modal) return;
         
@@ -14353,7 +14445,7 @@
     window.closePendingTasksModal = closePendingTasksModal;
 
     function goToSectionAndClose(sectionId) {
-        if (isSupervisorRole()) return;
+        if (!hasOwnRowerBlock()) return;
         closePendingTasksModal();
         if (typeof currentActiveTab !== 'undefined' && currentActiveTab !== 'mis-datos') {
             if (typeof switchTab === 'function') {

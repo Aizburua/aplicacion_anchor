@@ -5,6 +5,29 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.0] - 2026-12-22
+
+### Añadido en 2.10.0
+
+- **Arquitectura de 6 Roles Exactos y Separación de Permisos Técnicos / Remer@ (`login.html`, `dashboard-entrenador.html`, `dashboard-remero.html`, `dashboard-admin.html`, `assets/auth-webhook.js`)**:
+  - Soporte completo para `"Remero"`, `"Entrenador"`, `"Entrenador y Remero"`, `"Supervisor"`, `"Supervisor y Remero"` y `"Admin"`.
+  - **`login.html`**: Normalización exacta de los 6 roles y redirección de `Entrenador`, `Entrenador y Remero`, `Supervisor` y `Supervisor y Remero` hacia `dashboard-entrenador.html`.
+  - **`dashboard-remero.html`**: Redirección automática a `dashboard-entrenador.html` para `Entrenador` y `Supervisor` (sin bloque propio de remer@), redirección a `login.html` para roles no reconocidos y acceso al selector de *Dirección Técnica* para `Admin`, `Entrenador y Remero` y `Supervisor y Remero`.
+  - **`dashboard-admin.html`**: Guarda ampliada para redirigir tanto a `Supervisor` como a `Supervisor y Remero` hacia `dashboard-entrenador.html` (sin cambios para `Admin`).
+  - **`assets/auth-webhook.js`**: Tratamiento no destructivo de respuestas HTTP `403` ampliado a `Supervisor` y `Supervisor y Remero`; confirmada la inyección automática de `Authorization: Bearer <token>` en todos los webhooks protegidos (`/webhook/*` salvo `/webhook/login`).
+- **Flags Centralizados y Separación de Bloque Técnico / Bloque Remer@ (`dashboard-entrenador.html`)**:
+  - Añadidos `getRoleFlags()`, `isSupervisorRole()`, `hasOwnRowerBlock()`, `getWebhookRoleLabel()`, `getOwnRowerRecordId()` y `showMissingRowerProfileMessage()`.
+  - **`Entrenador`** pasa a mostrar únicamente el panel técnico con permisos de escritura completos, ocultando *Mis Datos* y sin invocar nunca `/webhook/dashboard-remero`.
+  - **`Entrenador y Remero`** hereda el comportamiento previo completo (panel técnico con escritura + bloque propio de remer@).
+  - **`Supervisor y Remero`** combina el panel técnico en solo lectura (con insignia `Supervisor - solo lectura`, controles de escritura ocultos y `nivel_tecnico` en texto plano) con el bloque propio *Mis Datos* plenamente operativo (asistencia, peso, entrenamientos y ergómetro).
+  - Protección para roles combinados sin `remero_record_id`: no se invoca `/webhook/dashboard-remero` y se muestra un aviso bilingüe ES/EU en pantalla.
+  - Los webhooks de escritura técnica (`publicar`/`editar`/`borrar` de avisos, entrenamientos y calendario) envían siempre `autor_rol` / `solicitante_rol` como `"Admin"` o `"Entrenador"` (nunca el texto combinado).
+
+### Cambiado en 2.10.0
+
+- **Sincronización Universal de Versión `V2.10.0`**:
+  - Actualizado el indicador de versión a `V2.10.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+
 ## [2.9.1] - 2026-12-18
 
 ### Cambiado en 2.9.1
@@ -14,6 +37,13 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.
   - Centralizadas todas las llamadas `fetch` y resolutores de rutas relativas de las 8 vistas HTML conectadas (`index.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `contacto.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`) para consumir `window.N8N_WEBHOOK_ORIGIN` con respaldo directo a `https://aizburua.duckdns.org`.
 - **Sincronización Universal de Versión `V2.9.1`**:
   - Actualizado el indicador de versión a `V2.9.1` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+- **Punto de Restauración y Limpieza**:
+  - Eliminado el respaldo más antiguo (`backups/punto_restauracion_2026-12-03_11-20_v2.8.0.tar.gz`) y generado el punto de restauración `backups/punto_restauracion_2026-12-18_09-15_v2.9.1.tar.gz`.
+
+### Corregido en 2.9.1
+
+- **Corrección de Registro de Peso (`dashboard-admin.html`, `dashboard-entrenador.html`, `dashboard-remero.html`)**:
+  - Resuelta la temporada activa de forma robusta (`#season-selector` -> `selectedRowerSeason` -> `resolveRowerSeasonValue`), forzada la recarga sin caché tras guardar peso o ergómetro y mejorado el aviso inline en pantalla ante errores `404` / `PLANTILLA_NO_ENCONTRADA` (sustituyendo `alert()` en `dashboard-remero.html`).
 
 ## [2.9.0] - 2026-12-11
 
