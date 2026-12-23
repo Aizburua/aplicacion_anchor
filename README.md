@@ -27,7 +27,7 @@ El sistema de gestión del Club Aizburua está compuesto por tres capas intercon
 
 ### 1.2 Archivos de la Aplicación (HTML)
 
-* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el distintivo de plataforma **ANCHOR™** (`PLATAFORMA DE GESTIÓN DEPORTIVA` / `Tecnología desarrollada por ANCHOR`) y el indicador de versión `V2.10.1` (compartido en las 10 vistas HTML).
+* **`index.html`**: Página principal y Landing Page del Club. Incluye la presentación del equipo, patrocinadores, últimas noticias, accesos rápidos a los portales y el pie de página unificado con el distintivo de plataforma **ANCHOR™** (`PLATAFORMA DE GESTIÓN DEPORTIVA` / `Tecnología desarrollada por ANCHOR`) y el indicador de versión `V2.11.0` (compartido en las 10 vistas HTML).
 * **`historia.html`**: Línea de tiempo interactiva y narrativa histórica del club, desde su fundación, el ascenso y permanencia en la **Liga A (2025-2026)**, hasta la temporada **2027** de renovación de plantilla y ambición competitiva.
 * **`contacto.html`**: Formulario de contacto oficial e integrado con el sistema de automatización externa. Permite el envío de mensajes con validación interactiva multilenguaje (Español/Euskera) y feedback visual integrado.
 * **`login.html`**: Portal de acceso unificado. Autentica usuarios con los **6 roles exactos** (`Remero`, `Entrenador`, `Entrenador y Remero`, `Supervisor`, `Supervisor y Remero`, `Admin`) mediante credenciales con protección contra fuerza bruta y redirige según el rol (`Remero` -> `dashboard-remero.html`, `Entrenador` / `Entrenador y Remero` / `Supervisor` / `Supervisor y Remero` -> `dashboard-entrenador.html`, `Admin` -> `dashboard-admin.html`).
@@ -1031,6 +1031,19 @@ Cuando finalice el ciclo deportivo actual y dé comienzo la nueva campaña, la b
 ---
 
 ## 📈 8. Últimas Mejoras y Actualizaciones Visuales
+
+* **Versión V2.11.0 - Selector Visual de Banco y Desglose Gráfico de Intervalos (`p/m`) en Ergómetro**:
+  - **Selector Visual Obligatorio de Tipo de Banco (`dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`)**:
+    - Sustituido el desplegable `<select>` con `Fijo` preseleccionado por dos tarjetas gráficas amplias (`role="radiogroup"`) con ilustraciones SVG a medida, bilingües ES/EU y navegación por teclado (flechas izquierda/derecha): **Banco Móvil** a la izquierda en verde esmeralda (asiento deslizante con flechas) y **Banco Fijo** a la derecha en ámbar (asiento anclado).
+    - El modal se abre y se reinicia siempre sin ninguna opción preseleccionada, eliminando el fallback automático a `'Fijo'` y bloqueando el envío con aviso inline bilingüe y resaltado visual si falta elegir el banco.
+    - Conservado el `<input type="hidden" id="erg-form-banco">` y los valores exactos `'Fijo'` / `'Movil'` sin cambios en URLs ni payloads de n8n.
+  - **Paladas (`p/m`) en Desglose por Intervalos y Tooltip de Evolución (`dashboard-entrenador.html`, `dashboard-admin.html`)**:
+    - Añadido el dato de paladas por intervalo (`inv.paladas`, fallback a `inv.paladas_medias`) entre los watts y el ratio `W/kg` en cada fila de **Desglose por intervalos** (con `tabular-nums`), y añadido `paladas_medias` al tooltip interactivo de la gráfica de evolución temporal.
+    - Estandarizada la unidad de cadencia de `s/m` a **`p/m`** (paladas/minuto) en resúmenes de sesión, filas de intervalos y tooltips.
+  - **Unificación Visual de Intervalos en *Mis Sesiones Ergo* (`dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`)**:
+    - Reemplazada la tabla simple desplegable por el mismo formato visual con barras horizontales proporcionales a `maxWatts`, tiempo, metros, watts, paladas (`p/m`) y ratio `W/kg` en verde esmeralda, cubriendo todos los roles (`Remero`, `Entrenador y Remero`, `Supervisor y Remero` y `Admin`) y manteniendo tipo, banco y peso aplicado en la cabecera.
+  - **Sincronización Universal de Versión `V2.11.0`**:
+    - Actualizado el indicador de versión a `V2.11.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
 
 * **Versión V2.10.1 - Visibilidad de Fotos en Tablas y Cambio de Contraseña en `Supervisor y Remero`**:
   - **Protección de Avatares y Compactación de Tablas (`dashboard-entrenador.html`, `dashboard-admin.html`)**:

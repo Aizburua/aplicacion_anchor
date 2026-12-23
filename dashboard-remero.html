@@ -1806,8 +1806,8 @@
 
         <!-- Formulario -->
         <form id="ergometro-form" onsubmit="submitErgometroForm(event)" class="space-y-6">
-            <!-- Selectores: Tipo y Banco (arriba del selector de fecha) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Selector de Tipo -->
+            <div class="space-y-5">
                 <div>
                     <label for="erg-form-tipo" class="block text-xs sm:text-sm text-gray-300 uppercase font-bold mb-2 font-mono flex items-center gap-1.5">
                         <span class="material-symbols-outlined text-sm text-red-500">fitness_center</span>
@@ -1818,15 +1818,82 @@
                         <option value="Test" data-text-es="Test" data-text-eu="Testa">Test</option>
                     </select>
                 </div>
+
+                <!-- Selector Visual Obligatorio de Tipo de Banco (Fijo / Móvil) -->
                 <div>
-                    <label for="erg-form-banco" class="block text-xs sm:text-sm text-gray-300 uppercase font-bold mb-2 font-mono flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-sm text-yellow-500">chair_alt</span>
-                        <span data-text-es="Banco" data-text-eu="Bankua">Banco</span>
-                    </label>
-                    <select id="erg-form-banco" class="w-full bg-[#141416] border border-[#2c2c2c] rounded-lg px-4 py-3 text-white font-mono focus:outline-none focus:border-red-600 text-sm cursor-pointer">
-                        <option value="Fijo" selected data-text-es="Fijo" data-text-eu="Finkoa">Fijo</option>
-                        <option value="Movil" data-text-es="Movil" data-text-eu="Mugikorra">Movil</option>
-                    </select>
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
+                        <label id="erg-banco-label" class="text-xs sm:text-sm text-gray-200 uppercase font-bold font-mono flex items-center gap-1.5">
+                            <span data-text-es="Tipo de Banco" data-text-eu="Banku mota">Tipo de Banco</span>
+                            <span class="text-red-400" aria-hidden="true">*</span>
+                        </label>
+                        <span id="erg-banco-helper" class="text-[11px] font-mono text-gray-400 tracking-wide transition-colors" aria-live="polite" data-text-es="Obligatorio · Elige una opción" data-text-eu="Beharrezkoa · Aukeratu bat">
+                            Obligatorio · Elige una opción
+                        </span>
+                    </div>
+
+                    <input type="hidden" id="erg-form-banco" value="">
+
+                    <div id="erg-banco-group" role="radiogroup" aria-labelledby="erg-banco-label" onkeydown="handleErgometroBancoKeydown(event)" class="grid grid-cols-2 gap-3 rounded-xl transition-all duration-150">
+                        <!-- Tarjeta: Banco Móvil (Verde Esmeralda) -->
+                        <button type="button" id="erg-banco-card-movil" role="radio" aria-checked="false" onclick="setErgometroTipoBanco('Movil')" class="group relative flex flex-col items-center justify-center text-center min-h-[112px] px-3 py-4 rounded-xl border border-[#2e2e36] bg-[#121215] hover:border-emerald-500/60 hover:bg-emerald-500/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 transition-all duration-150 cursor-pointer active:scale-[0.98]">
+                            <span id="erg-banco-check-movil" class="hidden absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-emerald-400 text-black flex items-center justify-center shadow-sm" aria-hidden="true">
+                                <span class="material-symbols-outlined text-[14px] font-bold">check</span>
+                            </span>
+                            <div id="erg-banco-icon-movil" class="mb-2.5 text-gray-400 group-hover:text-emerald-400 transition-colors">
+                                <!-- Ilustración SVG: Asiento deslizante con ruedas y flechas de recorrido -->
+                                <svg viewBox="0 0 64 40" class="w-16 h-10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <!-- Carril deslizante largo -->
+                                    <line x1="6" y1="30" x2="58" y2="30" />
+                                    <line x1="10" y1="34" x2="54" y2="34" stroke-opacity="0.45" stroke-width="1.6" />
+                                    <!-- Asiento deslizante -->
+                                    <rect x="21" y="12" width="22" height="6" rx="2.5" fill="currentColor" fill-opacity="0.22" />
+                                    <!-- Soporte hacia las ruedas -->
+                                    <line x1="26" y1="18" x2="26" y2="23" />
+                                    <line x1="38" y1="18" x2="38" y2="23" />
+                                    <!-- Ruedas / carro -->
+                                    <circle cx="26" cy="26.5" r="3" fill="currentColor" fill-opacity="0.25" />
+                                    <circle cx="38" cy="26.5" r="3" fill="currentColor" fill-opacity="0.25" />
+                                    <!-- Flecha izquierda de desplazamiento -->
+                                    <line x1="17" y1="15" x2="7" y2="15" />
+                                    <polyline points="11,11 7,15 11,19" />
+                                    <!-- Flecha derecha de desplazamiento -->
+                                    <line x1="47" y1="15" x2="57" y2="15" />
+                                    <polyline points="53,11 57,15 53,19" />
+                                </svg>
+                            </div>
+                            <span id="erg-banco-title-movil" class="text-sm sm:text-base font-extrabold tracking-wide text-gray-100 whitespace-nowrap transition-colors" data-text-es="Banco Móvil" data-text-eu="Banku Mugikorra">Banco Móvil</span>
+                            <span class="text-[11px] text-gray-400 mt-0.5 leading-tight" data-text-es="Asiento deslizante" data-text-eu="Eserleku mugikorra">Asiento deslizante</span>
+                        </button>
+
+                        <!-- Tarjeta: Banco Fijo (Ámbar) -->
+                        <button type="button" id="erg-banco-card-fijo" role="radio" aria-checked="false" onclick="setErgometroTipoBanco('Fijo')" class="group relative flex flex-col items-center justify-center text-center min-h-[112px] px-3 py-4 rounded-xl border border-[#2e2e36] bg-[#121215] hover:border-amber-500/60 hover:bg-amber-500/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 transition-all duration-150 cursor-pointer active:scale-[0.98]">
+                            <span id="erg-banco-check-fijo" class="hidden absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-amber-400 text-black flex items-center justify-center shadow-sm" aria-hidden="true">
+                                <span class="material-symbols-outlined text-[14px] font-bold">check</span>
+                            </span>
+                            <div id="erg-banco-icon-fijo" class="mb-2.5 text-gray-400 group-hover:text-amber-400 transition-colors">
+                                <!-- Ilustración SVG: Asiento fijo anclado a la bancada -->
+                                <svg viewBox="0 0 64 40" class="w-16 h-10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <!-- Bancada fija horizontal -->
+                                    <line x1="6" y1="29" x2="58" y2="29" />
+                                    <!-- Patas ancladas -->
+                                    <line x1="16" y1="29" x2="14" y2="36" />
+                                    <line x1="48" y1="29" x2="50" y2="36" />
+                                    <line x1="10" y1="36" x2="20" y2="36" />
+                                    <line x1="44" y1="36" x2="54" y2="36" />
+                                    <!-- Asiento fijo -->
+                                    <rect x="20" y="13" width="24" height="6" rx="2.5" fill="currentColor" fill-opacity="0.22" />
+                                    <!-- Soportes fijos / bloqueo vertical -->
+                                    <line x1="25" y1="19" x2="25" y2="29" />
+                                    <line x1="39" y1="19" x2="39" y2="29" />
+                                    <!-- Punto de anclaje central (candado) -->
+                                    <rect x="28.5" y="22.5" width="7" height="5.5" rx="1.2" fill="currentColor" />
+                                    <path d="M30 22.5V21a2 2 0 0 1 4 0v1.5" stroke-width="1.8" />
+                                </svg>
+                            </div>
+                            <span id="erg-banco-title-fijo" class="text-sm sm:text-base font-extrabold tracking-wide text-gray-100 whitespace-nowrap transition-colors" data-text-es="Banco Fijo" data-text-eu="Banku Finkoa">Banco Fijo</span>
+                            <span class="text-[11px] text-gray-400 mt-0.5 leading-tight" data-text-es="Asiento fijo · Traineras" data-text-eu="Eserleku finkoa · Traineruak">Asiento fijo · Traineras</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -1964,7 +2031,7 @@
             <div class="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] text-gray-400 leading-tight">
                 <span data-text-es="Tecnología desarrollada por ANCHOR" data-text-eu="ANCHORek garatutako teknologia">Tecnología desarrollada por ANCHOR</span>
                 <span aria-hidden="true" class="text-gray-600">·</span>
-                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.10.1</span>
+                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.11.0</span>
             </div>
         </div>
         
@@ -2709,6 +2776,9 @@
         if (typeof remeroTeamErgoSessionsRaw !== 'undefined' && remeroTeamErgoSessionsRaw) {
             populateRemeroErgoMonthsFilter(remeroTeamErgoSessionsRaw);
             updateRemeroErgoRankingsUI();
+        }
+        if (typeof updateErgometroBancoUI === 'function') {
+            updateErgometroBancoUI();
         }
     }
 
@@ -4386,7 +4456,8 @@
        ========================================================================= */
     let currentErgometroMode = 'intervals'; // 'intervals' | 'totals'
     let selectedErgometroTipoPrueba = 'Entrenamiento'; // 'Entrenamiento' | 'Test'
-    let selectedErgometroTipoBanco = 'Fijo'; // 'Fijo' | 'Movil'
+    let selectedErgometroTipoBanco = ''; // '' | 'Fijo' | 'Movil' (sin selección previa obligatoria)
+    let ergometroBancoValidationError = false;
     let currentErgometroTipoFilter = 'todos'; // 'todos' | 'Entrenamiento' | 'Test'
     let currentErgometroBancoFilter = 'todos'; // 'todos' | 'Fijo' | 'Movil'
     window.ergometroRawHistory = [];
@@ -4508,11 +4579,126 @@
     }
     window.setErgometroTipoPrueba = setErgometroTipoPrueba;
 
-    // Selector for Form tipo_banco (Fijo / Movil)
+    // Visual UI sync for Tipo de Banco selector cards ('' | 'Fijo' | 'Movil')
+    function updateErgometroBancoUI() {
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        const val = selectedErgometroTipoBanco || '';
+        const group = document.getElementById('erg-banco-group');
+        const helper = document.getElementById('erg-banco-helper');
+        const cardFijo = document.getElementById('erg-banco-card-fijo');
+        const cardMovil = document.getElementById('erg-banco-card-movil');
+        const iconFijo = document.getElementById('erg-banco-icon-fijo');
+        const iconMovil = document.getElementById('erg-banco-icon-movil');
+        const titleFijo = document.getElementById('erg-banco-title-fijo');
+        const titleMovil = document.getElementById('erg-banco-title-movil');
+        const checkFijo = document.getElementById('erg-banco-check-fijo');
+        const checkMovil = document.getElementById('erg-banco-check-movil');
+
+        if (!cardFijo || !cardMovil) return;
+
+        const baseCard = 'group relative flex flex-col items-center justify-center text-center min-h-[112px] px-3 py-4 rounded-xl border focus:outline-none transition-all duration-150 cursor-pointer active:scale-[0.98]';
+
+        if (val === 'Fijo') {
+            cardFijo.className = `${baseCard} border-amber-400 bg-amber-500/15 ring-1 ring-amber-400/50 shadow-[0_0_24px_rgba(245,158,11,0.18)] focus-visible:ring-2 focus-visible:ring-amber-400`;
+            cardFijo.setAttribute('aria-checked', 'true');
+            if (iconFijo) iconFijo.className = 'mb-2.5 text-amber-400 transition-colors';
+            if (titleFijo) titleFijo.className = 'text-sm sm:text-base font-extrabold tracking-wide text-amber-300 whitespace-nowrap transition-colors';
+            if (checkFijo) checkFijo.classList.remove('hidden');
+
+            cardMovil.className = `${baseCard} border-[#2a2a32] bg-[#101013] opacity-55 hover:opacity-95 hover:border-emerald-500/60 hover:bg-emerald-500/5 focus-visible:ring-2 focus-visible:ring-emerald-400`;
+            cardMovil.setAttribute('aria-checked', 'false');
+            if (iconMovil) iconMovil.className = 'mb-2.5 text-gray-500 group-hover:text-emerald-400 transition-colors';
+            if (titleMovil) titleMovil.className = 'text-sm sm:text-base font-extrabold tracking-wide text-gray-300 whitespace-nowrap transition-colors';
+            if (checkMovil) checkMovil.classList.add('hidden');
+
+            if (helper) {
+                helper.textContent = isEu ? 'Aukeratuta: Banku Finkoa' : 'Seleccionado: Banco Fijo';
+                helper.className = 'text-[11px] font-mono font-bold text-amber-400 tracking-wide transition-colors';
+            }
+        } else if (val === 'Movil') {
+            cardMovil.className = `${baseCard} border-emerald-400 bg-emerald-500/15 ring-1 ring-emerald-400/50 shadow-[0_0_24px_rgba(16,185,129,0.18)] focus-visible:ring-2 focus-visible:ring-emerald-400`;
+            cardMovil.setAttribute('aria-checked', 'true');
+            if (iconMovil) iconMovil.className = 'mb-2.5 text-emerald-400 transition-colors';
+            if (titleMovil) titleMovil.className = 'text-sm sm:text-base font-extrabold tracking-wide text-emerald-300 whitespace-nowrap transition-colors';
+            if (checkMovil) checkMovil.classList.remove('hidden');
+
+            cardFijo.className = `${baseCard} border-[#2a2a32] bg-[#101013] opacity-55 hover:opacity-95 hover:border-amber-500/60 hover:bg-amber-500/5 focus-visible:ring-2 focus-visible:ring-amber-400`;
+            cardFijo.setAttribute('aria-checked', 'false');
+            if (iconFijo) iconFijo.className = 'mb-2.5 text-gray-500 group-hover:text-amber-400 transition-colors';
+            if (titleFijo) titleFijo.className = 'text-sm sm:text-base font-extrabold tracking-wide text-gray-300 whitespace-nowrap transition-colors';
+            if (checkFijo) checkFijo.classList.add('hidden');
+
+            if (helper) {
+                helper.textContent = isEu ? 'Aukeratuta: Banku Mugikorra' : 'Seleccionado: Banco Móvil';
+                helper.className = 'text-[11px] font-mono font-bold text-emerald-400 tracking-wide transition-colors';
+            }
+        } else {
+            cardFijo.className = `${baseCard} border-[#2e2e36] bg-[#121215] hover:border-amber-500/60 hover:bg-amber-500/5 focus-visible:ring-2 focus-visible:ring-amber-400`;
+            cardFijo.setAttribute('aria-checked', 'false');
+            if (iconFijo) iconFijo.className = 'mb-2.5 text-gray-400 group-hover:text-amber-400 transition-colors';
+            if (titleFijo) titleFijo.className = 'text-sm sm:text-base font-extrabold tracking-wide text-gray-100 whitespace-nowrap transition-colors';
+            if (checkFijo) checkFijo.classList.add('hidden');
+
+            cardMovil.className = `${baseCard} border-[#2e2e36] bg-[#121215] hover:border-emerald-500/60 hover:bg-emerald-500/5 focus-visible:ring-2 focus-visible:ring-emerald-400`;
+            cardMovil.setAttribute('aria-checked', 'false');
+            if (iconMovil) iconMovil.className = 'mb-2.5 text-gray-400 group-hover:text-emerald-400 transition-colors';
+            if (titleMovil) titleMovil.className = 'text-sm sm:text-base font-extrabold tracking-wide text-gray-100 whitespace-nowrap transition-colors';
+            if (checkMovil) checkMovil.classList.add('hidden');
+
+            if (helper) {
+                if (ergometroBancoValidationError) {
+                    helper.textContent = isEu ? 'Finkoa edo Mugikorra aukeratu behar duzu' : 'Debes elegir Fijo o Móvil';
+                    helper.className = 'text-[11px] font-mono font-bold text-red-400 tracking-wide transition-colors';
+                } else {
+                    helper.textContent = isEu ? 'Beharrezkoa · Aukeratu bat' : 'Obligatorio · Elige una opción';
+                    helper.className = 'text-[11px] font-mono text-gray-400 tracking-wide transition-colors';
+                }
+            }
+        }
+
+        if (group) {
+            if (ergometroBancoValidationError && !val) {
+                group.className = 'grid grid-cols-2 gap-3 rounded-xl ring-2 ring-red-500/80 bg-red-950/20 p-1.5 -m-1.5 transition-all duration-150';
+            } else {
+                group.className = 'grid grid-cols-2 gap-3 rounded-xl transition-all duration-150';
+            }
+        }
+    }
+    window.updateErgometroBancoUI = updateErgometroBancoUI;
+
+    // Keyboard navigation (Left/Right arrows) for the Tipo de Banco radiogroup (Móvil left, Fijo right)
+    function handleErgometroBancoKeydown(event) {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            setErgometroTipoBanco('Movil');
+            const m = document.getElementById('erg-banco-card-movil');
+            if (m) m.focus();
+        } else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+            event.preventDefault();
+            setErgometroTipoBanco('Fijo');
+            const f = document.getElementById('erg-banco-card-fijo');
+            if (f) f.focus();
+        }
+    }
+    window.handleErgometroBancoKeydown = handleErgometroBancoKeydown;
+
+    // Selector for Form tipo_banco ('' | 'Fijo' | 'Movil')
     function setErgometroTipoBanco(banco) {
-        selectedErgometroTipoBanco = banco;
+        const normalized = (banco === 'Fijo' || banco === 'Movil') ? banco : '';
+        selectedErgometroTipoBanco = normalized;
+        ergometroBancoValidationError = false;
         const bancoEl = document.getElementById('erg-form-banco');
-        if (bancoEl) bancoEl.value = banco;
+        if (bancoEl) bancoEl.value = normalized;
+
+        if (normalized) {
+            const errBox = document.getElementById('erg-error-msg');
+            const errText = document.getElementById('erg-error-text');
+            if (errBox && errText && (errText.textContent.includes('tipo de banco') || errText.textContent.includes('banku mota'))) {
+                errBox.classList.add('hidden');
+            }
+        }
+
+        updateErgometroBancoUI();
     }
     window.setErgometroTipoBanco = setErgometroTipoBanco;
 
@@ -4711,65 +4897,52 @@
             `;
 
             if (hasIntervals) {
+                const maxWatts = Math.max(...session.intervalos.map(i => Number(i.watts) || 0), 100);
                 html += `
-                    <div class="bg-[#141418] border border-[#2a2a30] rounded-xl p-3 sm:p-4 overflow-x-auto shadow-inner">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-[#222226]">
+                    <div class="bg-[#111111]/90 border border-[#222222] rounded-lg p-3 sm:p-4 space-y-2">
+                        <div class="text-[11px] font-mono font-bold text-gray-400 uppercase tracking-wider mb-1 pb-2 border-b border-[#222222] flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-xs font-mono font-bold uppercase text-red-400 flex items-center gap-1.5">
-                                    <span class="material-symbols-outlined text-base">splitscreen</span>
-                                    <span data-text-es="Desglose por intervalos" data-text-eu="Tartekako xehetasunak">${currentLang === 'eu' ? 'Tartekako xehetasunak' : 'Desglose por intervalos'}</span>
-                                    <span class="text-gray-400 text-[11px] font-normal">(${session.intervalos.length} ${currentLang === 'eu' ? 'tarte' : 'intervalos'})</span>
-                                </span>
+                                <span data-text-es="DESGLOSE POR INTERVALOS" data-text-eu="TARTEKAKO BANAKETA">${currentLang === 'eu' ? 'TARTEKAKO BANAKETA' : 'DESGLOSE POR INTERVALOS'}</span>
                                 ${tipoBadge}
                                 ${bancoBadge}
                             </div>
-                            ${session.peso_usado ? `
-                                <span class="text-[11px] font-mono text-gray-400">
-                                    <span data-text-es="Peso aplicado" data-text-eu="Erabilitako pisua">${currentLang === 'eu' ? 'Erabilitako pisua' : 'Peso aplicado'}</span>: 
-                                    <strong class="text-white">${session.peso_usado} kg</strong>
-                                </span>
-                            ` : ''}
+                            <div class="flex items-center gap-3 font-normal normal-case">
+                                ${session.peso_usado ? `
+                                    <span class="text-[11px] font-mono text-gray-400">
+                                        <span data-text-es="Peso aplicado" data-text-eu="Erabilitako pisua">${currentLang === 'eu' ? 'Erabilitako pisua' : 'Peso aplicado'}</span>:
+                                        <strong class="text-white">${session.peso_usado} kg</strong>
+                                    </span>
+                                ` : ''}
+                                <span class="text-[10px] text-gray-500">(${session.intervalos.length} ${currentLang === 'eu' ? 'tarte' : 'parciales'})</span>
+                            </div>
                         </div>
-                        <table class="w-full text-xs font-mono text-left border-collapse">
-                            <thead>
-                                <tr class="text-gray-400 border-b border-[#2c2c2c] uppercase text-[11px]">
-                                    <th class="py-2.5 px-3" data-text-es="INTERVALO #" data-text-eu="TARTEA #">${currentLang === 'eu' ? 'TARTEA #' : 'INTERVALO #'}</th>
-                                    <th class="py-2.5 px-3 text-center" data-text-es="TIEMPO" data-text-eu="DENBORA">${currentLang === 'eu' ? 'DENBORA' : 'TIEMPO'}</th>
-                                    <th class="py-2.5 px-3 text-center" data-text-es="METROS" data-text-eu="METROAK">${currentLang === 'eu' ? 'METROAK' : 'METROS'}</th>
-                                    <th class="py-2.5 px-3 text-center" data-text-es="WATTS" data-text-eu="WATT-AK">${currentLang === 'eu' ? 'WATT-AK' : 'WATTS'}</th>
-                                    <th class="py-2.5 px-3 text-center" data-text-es="PALADAS" data-text-eu="PALADAK">${currentLang === 'eu' ? 'PALADAK' : 'PALADAS'}</th>
-                                    <th class="py-2.5 px-3 text-right" data-text-es="RATIO W/KG" data-text-eu="W/KG RATIOA">${currentLang === 'eu' ? 'W/KG RATIOA' : 'RATIO W/KG'}</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-[#202024] text-gray-200">
-                `;
-
-                session.intervalos.forEach((intItem, iNum) => {
-                    const intRatio = (intItem.ratio_potencia_peso !== null && intItem.ratio_potencia_peso !== undefined && !isNaN(intItem.ratio_potencia_peso)) ? Number(intItem.ratio_potencia_peso) : null;
-                    const intTime = formatSecondsToTime(intItem.tiempo);
-                    const intMeters = intItem.metros ? Number(intItem.metros).toLocaleString('es-ES') + ' m' : '—';
-                    const intWatts = intItem.watts ? intItem.watts + ' W' : '—';
-                    const intStrokes = intItem.paladas ? intItem.paladas + ' ppm' : '—';
-                    const intRatioStr = intRatio !== null ? intRatio.toFixed(2) : '—';
-
-                    html += `
-                        <tr class="hover:bg-white/5 transition-colors">
-                            <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">
-                                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-red-950/40 text-red-400 text-[10px] mr-1.5 font-bold">#${intItem.numero || (iNum + 1)}</span>
-                                <span data-text-es="Intervalo" data-text-eu="Tartea">${currentLang === 'eu' ? 'Tartea' : 'Intervalo'}</span> ${intItem.numero || (iNum + 1)}
-                            </td>
-                            <td class="py-2.5 px-3 text-center text-yellow-400 font-bold whitespace-nowrap">${intTime}</td>
-                            <td class="py-2.5 px-3 text-center whitespace-nowrap">${intMeters}</td>
-                            <td class="py-2.5 px-3 text-center whitespace-nowrap">${intWatts}</td>
-                            <td class="py-2.5 px-3 text-center whitespace-nowrap">${intStrokes}</td>
-                            <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap ${intRatio !== null ? 'text-red-400' : 'text-gray-500'}">${intRatioStr}</td>
-                        </tr>
-                    `;
-                });
-
-                html += `
-                            </tbody>
-                        </table>
+                        ${session.intervalos.map((intItem, iNum) => {
+                            const invW = intItem.watts != null ? Number(intItem.watts) : 0;
+                            const pct = Math.min(100, Math.max(12, Math.round((invW / maxWatts) * 100)));
+                            const invTime = formatSecondsToTime(intItem.tiempo);
+                            const invM = intItem.metros != null && !isNaN(intItem.metros) ? `${Number(intItem.metros).toLocaleString('es-ES')}m` : '—';
+                            const rawInvPal = intItem.paladas != null && intItem.paladas !== '' ? intItem.paladas : intItem.paladas_medias;
+                            const invPal = rawInvPal != null && rawInvPal !== '' && !isNaN(Number(rawInvPal)) && Number(rawInvPal) > 0 ? `${Number(rawInvPal)} p/m` : '—';
+                            const invRatio = intItem.ratio_potencia_peso != null && intItem.ratio_potencia_peso !== '' && !isNaN(intItem.ratio_potencia_peso) ? `${parseFloat(intItem.ratio_potencia_peso).toFixed(2)} W/kg` : '—';
+                            return `
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 text-xs font-mono bg-black/40 p-2 rounded border border-[#222222]/40">
+                                    <div class="w-16 shrink-0 font-bold text-yellow-500 text-[11px]">Int ${intItem.numero || iNum + 1}</div>
+                                    <div class="flex-1 bg-[#1a1a1a] rounded h-5 overflow-hidden relative border border-[#333333]/50">
+                                        <div class="h-full bg-gradient-to-r from-yellow-700/60 to-yellow-500 rounded transition-all duration-300" style="width: ${pct}%"></div>
+                                        <div class="absolute inset-0 flex items-center px-2 text-[10px] font-bold text-white shadow-sm">
+                                            ${invW > 0 ? `${invW} W` : ''}
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3 shrink-0 text-gray-300 text-[11px] justify-between sm:justify-start tabular-nums">
+                                        <span class="text-white font-bold">${invTime}</span>
+                                        <span>${invM}</span>
+                                        <span class="text-yellow-400 font-bold">${invW} W</span>
+                                        <span class="text-sky-300">${invPal}</span>
+                                        <span class="text-emerald-400 font-mono">${invRatio}</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
                     </div>
                 `;
             } else {
@@ -4842,8 +5015,12 @@
         const tipoEl = document.getElementById('erg-form-tipo');
         if (tipoEl && !tipoEl.value) tipoEl.value = 'Entrenamiento';
 
+        // Reset bench selection on every modal open to force a conscious choice
+        selectedErgometroTipoBanco = '';
+        ergometroBancoValidationError = false;
         const bancoEl = document.getElementById('erg-form-banco');
-        if (bancoEl && !bancoEl.value) bancoEl.value = 'Fijo';
+        if (bancoEl) bancoEl.value = '';
+        updateErgometroBancoUI();
 
         modal.classList.remove('hidden');
         void modal.offsetWidth; // Force reflow
@@ -5016,10 +5193,12 @@
         if (tipoEl) tipoEl.value = 'Entrenamiento';
 
         const bancoEl = document.getElementById('erg-form-banco');
-        if (bancoEl) bancoEl.value = 'Fijo';
+        if (bancoEl) bancoEl.value = '';
 
         selectedErgometroTipoPrueba = 'Entrenamiento';
-        selectedErgometroTipoBanco = 'Fijo';
+        selectedErgometroTipoBanco = '';
+        ergometroBancoValidationError = false;
+        updateErgometroBancoUI();
 
         const dateInput = document.getElementById('erg-datetime');
         if (dateInput) {
@@ -5071,7 +5250,19 @@
         const selectedTipo = (tipoEl && tipoEl.value) ? tipoEl.value : selectedErgometroTipoPrueba || 'Entrenamiento';
 
         const bancoEl = document.getElementById('erg-form-banco');
-        const selectedBanco = (bancoEl && bancoEl.value) ? bancoEl.value : selectedErgometroTipoBanco || 'Fijo';
+        const selectedBanco = (bancoEl && bancoEl.value) ? bancoEl.value : selectedErgometroTipoBanco;
+        if (selectedBanco !== 'Fijo' && selectedBanco !== 'Movil') {
+            ergometroBancoValidationError = true;
+            updateErgometroBancoUI();
+            const group = document.getElementById('erg-banco-group');
+            if (group && typeof group.scrollIntoView === 'function') {
+                group.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            showErgometroInlineError(currentLang === 'eu' ? 'Mesedez, aukeratu banku mota (Finkoa edo Mugikorra)' : 'Por favor, selecciona el tipo de banco (Fijo o Móvil)');
+            return;
+        }
+        ergometroBancoValidationError = false;
+        updateErgometroBancoUI();
 
         let bodyPayload = {};
 

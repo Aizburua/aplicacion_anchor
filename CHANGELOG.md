@@ -5,6 +5,25 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.11.0] - 2026-12-23
+
+### Añadido en 2.11.0
+
+- **Selector Visual Obligatorio de Tipo de Banco (`dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`)**:
+  - Sustituido el desplegable `<select>` con `Fijo` preseleccionado por dos tarjetas gráficas amplias (`role="radiogroup"`) con ilustraciones SVG a medida, bilingües ES/EU y navegación por teclado (flechas izquierda/derecha): **Banco Móvil** a la izquierda en verde esmeralda (asiento deslizante con flechas) y **Banco Fijo** a la derecha en ámbar (asiento anclado).
+  - El modal se abre y se reinicia siempre sin ninguna opción preseleccionada, eliminando el fallback automático a `'Fijo'` y bloqueando el envío con aviso inline bilingüe y resaltado visual si falta elegir el banco.
+  - Conservado el `<input type="hidden" id="erg-form-banco">` y los valores exactos `'Fijo'` / `'Movil'` sin cambios en URLs ni payloads de n8n.
+- **Paladas (`p/m`) en Desglose por Intervalos y Tooltip de Evolución (`dashboard-entrenador.html`, `dashboard-admin.html`)**:
+  - Añadido el dato de paladas por intervalo (`inv.paladas`, fallback a `inv.paladas_medias`) entre los watts y el ratio `W/kg` en cada fila de **Desglose por intervalos** (con `tabular-nums`), y añadido `paladas_medias` al tooltip interactivo de la gráfica de evolución temporal.
+  - Estandarizada la unidad de cadencia de `s/m` a **`p/m`** (paladas/minuto) en resúmenes de sesión, filas de intervalos y tooltips.
+
+### Cambiado en 2.11.0
+
+- **Unificación Visual de Intervalos en *Mis Sesiones Ergo* (`dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`)**:
+  - Reemplazada la tabla simple desplegable por el mismo formato visual con barras horizontales proporcionales a `maxWatts`, tiempo, metros, watts, paladas (`p/m`) y ratio `W/kg` en verde esmeralda, cubriendo todos los roles (`Remero`, `Entrenador y Remero`, `Supervisor y Remero` y `Admin`) y manteniendo tipo, banco y peso aplicado en la cabecera.
+- **Sincronización Universal de Versión `V2.11.0`**:
+  - Actualizado el indicador de versión a `V2.11.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+
 ## [2.10.1] - 2026-12-22
 
 ### Cambiado en 2.10.1

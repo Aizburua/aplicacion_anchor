@@ -1,0 +1,161 @@
+{
+  "name": "Regatas_Web",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "regatas-web",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -416,
+        -32
+      ],
+      "id": "fb27090d-e7e7-4185-be0b-bdb67d45373a",
+      "name": "Webhook",
+      "webhookId": "e852582d-7e1d-45c6-899e-54310b5415db"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjGIh7zfanBTTSs",
+          "mode": "list",
+          "cachedResultName": "Rendimiento Remeros",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl0H4Wh8RzTUgJRK",
+          "mode": "list",
+          "cachedResultName": "Calendario_Web",
+          "cachedResultUrl": "https://airtable.com/appjGIh7zfanBTTSs/tbl0H4Wh8RzTUgJRK"
+        },
+        "filterByFormula": "={Publicar}=1",
+        "options": {},
+        "sort": {
+          "property": [
+            {
+              "field": "Fecha_Hora",
+              "direction": "desc"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        -192,
+        -32
+      ],
+      "id": "a68ee1be-c85a-4b74-9b95-896746a55b8f",
+      "name": "busca regatas",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "7zxYWeJlzboqEGpm",
+          "name": "Ramon_Aizburua"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst fmt = new Intl.DateTimeFormat('en-US', {\n  timeZone: 'Europe/Madrid',\n  year: 'numeric', month: '2-digit', day: '2-digit',\n  hour: '2-digit', minute: '2-digit', hourCycle: 'h23'\n});\n\nfunction formatFecha(iso) {\n  if (!iso) return '';\n  const d = new Date(iso);\n  if (isNaN(d.getTime())) return '';\n  const p = {};\n  fmt.formatToParts(d).forEach(x => { p[x.type] = x.value; });\n  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;\n}\n\nconst regatas = items\n  .filter(i => i.json && i.json.fields && i.json.fields.Nombre)\n  .map(i => {\n    const f = i.json.fields;\n    return {\n      fecha_hora: formatFecha(f.Fecha_Hora),\n      nombre: f.Nombre || '',\n      lugar: f.Lugar || '',\n      competicion: f.Competicion || '',\n      estado: f.Estado || '',\n      posicion: f.Posicion || ''\n    };\n  });\n\nreturn [{ json: { regatas } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32,
+        -32
+      ],
+      "id": "5f339212-7c99-404f-a38c-0d47a8d5268d",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.regatas) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "public, max-age=300"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        256,
+        -32
+      ],
+      "id": "95f5da34-1ea6-4690-bdeb-298edcadd4a1",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "busca regatas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "busca regatas": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "GQbGxWh5uG3THK66",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false,
+    "redactCallerExecutions": true
+  },
+  "versionId": "a8e8acad-5316-405f-a5a4-c60cbc781cdd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "46ceb9edfa9e94079c5057d184703e4c2a3ba26d50efe7965e9a3c0759ef2771"
+  },
+  "nodeGroups": [],
+  "id": "3Z1M5sXMMowE222n",
+  "tags": []
+}
