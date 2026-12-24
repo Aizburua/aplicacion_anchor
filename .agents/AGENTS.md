@@ -25,7 +25,7 @@ Si el usuario autoriza explícitamente la subida a Git (ej. "actualiza el git", 
 
 1. **Verificación de Versión:** Comprobar si se ha realizado un incremento de versión (`bump_version.ps1`) y se han consolidado cambios en esta sesión.
 2. **Ejecutar Push:** Realizar la subida (`git push`).
-3. **Creación de Release Automática:** Si hubo un incremento de versión, debes crear inmediatamente y de forma obligatoria la Release en GitHub usando `gh release create vX.Y.Z` con el título y las notas correspondientes al `CHANGELOG.md` de dicha versión, sin requerir otra orden separada para la Release (ya que forma parte del visto bueno consolidado). Si el comando `gh` falla con error de credenciales (`HTTP 401`), debes recuperar el token de forma autónoma utilizando `"url=https://github.com/claclin/aizburua.git" | git credential fill`, extraer la propiedad `password` y utilizarla como `$env:GH_TOKEN` para ejecutar el comando.
+3. **Creación de Release Automática:** Si hubo un incremento de versión, debes crear inmediatamente y de forma obligatoria la Release en GitHub usando `gh release create vX.Y.Z` con el título y las notas correspondientes al `CHANGELOG.md` de dicha versión, sin requerir otra orden separada para la Release (ya que forma parte del visto bueno consolidado). Si el comando `gh` falla con error de credenciales (`HTTP 401`), debes recuperar el token de forma autónoma utilizando `"url=https://github.com/Aizburua/aplicacion_anchor.git" | git credential fill`, extraer la propiedad `password` y utilizarla como `$env:GH_TOKEN` para ejecutar el comando.
 
 ### CREACIÓN DE RELEASE EN GITHUB
 
