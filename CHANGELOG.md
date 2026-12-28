@@ -5,6 +5,48 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.0] - 2026-12-28
+
+### Añadido en 2.13.0
+
+- **Nuevo Rol `Admin_Demo` (Modo Demo con Enmascarado PII y Escrituras Simuladas)**:
+  - **Capa Central de Modo Demo (`assets/auth-webhook.js`)**:
+    - Añadidos `isDemo()` (`rol === "Admin_Demo"`), `DEMO_ROLE`, `DEMO_USER_DISPLAY_NAME` (`"Demo Admin"`), `DEMO_USER_EMAIL` (`"demo.admin@example.com"`), `DEMO_LOGO_URL` y `DEMO_MASK_PATHS` (sin alterar nombres de eventos en `regatas`, `calendario`, `entrenamientos` ni `avisos`).
+    - **`demoMask(json)`**: enmascara automáticamente las respuestas `200 OK` de los **5 endpoints READ** (`dashboard-entrenador`, `dashboard-remero`, `ranking-ergometro`, `consulta-pesos-remero`, `consulta-ergometro-remero`) usando un catálogo de **45 nombres × 45 apellidos** (2.025 combinaciones, hash FNV-1a estable), correos `<nombre>.<apellido>@example.com` y sustitución de `foto_url` / `avatar_url` por `DEMO_LOGO_URL`.
+    - **Simulación de Escrituras (20 endpoints WRITE)**: interceptados en `window.fetch` sin petición de red, resolviendo tras ~`400 ms` con `{ status: "ok", ok: true, code: "OK", demo: true, message: "OK (modo demo)" }`.
+    - **Insignia Fija**: `renderDemoModeBanner()` muestra un badge discreto en la esquina inferior izquierda (`"DEMO MODE - fictitious data"`) únicamente cuando `isDemo()` es verdadero.
+  - **Enrutamiento y Permisos (`login.html`, `index.html`, `dashboard-admin.html`, `dashboard-entrenador.html`, `dashboard-remero.html`)**:
+    - Normalización de `admin_demo` -> `Admin_Demo`, asignación de identidad demo en `sessionStorage`, omisión de escritura en `localStorage` (`last_access_*`) y redirección a `dashboard-admin.html`.
+    - Misma visibilidad y navegación que `Admin` en los tres dashboards sin alterar el resto de roles ni el modo solo lectura de `Supervisor`.
+
+### Cambiado en 2.13.0
+
+- **Protección de Fallbacks, Caché Local y Actualizaciones en Memoria (`dashboard-admin.html`, `dashboard-entrenador.html`, `dashboard-remero.html`)**:
+  - `formatFotoUrl()` devuelve siempre `DEMO_LOGO_URL` en modo demo y se reemplazó el `src="/remeros/CLAUDIO.jpg"` inicial estático en `dashboard-remero.html` por el logo del club.
+  - `getRowerDisplayName()` omite apodos reales (`ROWER_NICKNAMES`) en modo demo; enmascarado de `defaultErgometerSampleSessions`, del fallback de Mundaka (`'IÑAKI'`) y de las lecturas de `cached_dashboard_*` sin sobrescribir cachés reales.
+  - Actualizaciones en memoria tras escrituras simuladas en comunicados, entrenamientos, calendario, métricas técnicas, peso, ergómetro y `alta-remero`, manteniendo el feedback visual habitual en el resto de acciones.
+  - Identidad visible en cabeceras/menús escrita con `textContent` como `"Demo Admin"` / `"demo.admin@example.com"`.
+- **Sincronización Universal de Versión `V2.13.0`**:
+  - Actualizado el indicador de versión a `V2.13.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+
+## [2.12.0] - 2026-12-28
+
+### Añadido en 2.12.0
+
+- **Gestión de `estado_ficha` (`Lesionado` / `Baja`) (`dashboard-entrenador.html`, `dashboard-admin.html`)**:
+  - Incorporados los helpers `normalizeEstadoFicha`, `isEstadoFichaInactive`, `createEstadoFichaBadgeEl` y `applyEstadoFichaBadges`, tratando cualquier valor vacío o ausente de `equipo[].estado_ficha` como `"Activo"`.
+  - En **Entrenamientos** (`renderTrainerEntrenamientos`), los remeros `"Lesionado"` o `"Baja"` se excluyen de pendientes y del contador `? Sin responder`; si responden, su respuesta se sigue mostrando con normalidad.
+  - En **Asistencia a Regatas** (`renderTrainerAttendanceTable`) y **Métricas / Equipo** (`renderTrainerRankingTable`), permanecen visibles con fila atenuada (`opacity-60`) y etiqueta discreta (`Lesionado` en ámbar / `Baja` en rojo); en regatas sin respuesta se muestra guion neutro `-` manteniendo el denominador `totalRowers`.
+- **Integración en Simulador de Bancadas (`dashboard-entrenador.html`, `dashboard-admin.html`)**:
+  - Los remeros `"Lesionado"` o `"Baja"` siguen visibles y atenuados (`opacity-60`) con su etiqueta en la lista de disponibles y en las tarjetas de bancada, pero quedan excluidos de `autoAlignConfirmedCrew()` (**Top 14**).
+
+### Cambiado en 2.12.0
+
+- **Ordenación Alfabética por Nombre Visible (`dashboard-entrenador.html`, `dashboard-admin.html`)**:
+  - Estandarizada la ordenación alfabética usando `getRowerDisplayName()` en lugar de `nombre` crudo en las tablas de Métricas, Estado Físico, Asistencia, listas de Entrenamientos y Simulador de Bancadas.
+- **Sincronización Universal de Versión `V2.12.0`**:
+  - Actualizado el indicador de versión a `V2.12.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML.
+
 ## [2.11.0] - 2026-12-23
 
 ### Añadido en 2.11.0

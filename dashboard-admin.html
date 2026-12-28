@@ -3248,7 +3248,7 @@
             <div class="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] text-gray-400 leading-tight">
                 <span data-text-es="Tecnología desarrollada por ANCHOR" data-text-eu="ANCHORek garatutako teknologia">Tecnología desarrollada por ANCHOR</span>
                 <span aria-hidden="true" class="text-gray-600">·</span>
-                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.11.0</span>
+                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.13.0</span>
             </div>
         </div>
         
@@ -3308,6 +3308,7 @@
 
     function getRowerDisplayName(rawName) {
         if (!rawName || typeof rawName !== 'string') return rawName || '';
+        if (typeof window.isDemo === 'function' && window.isDemo()) return rawName.trim();
         const trimmed = rawName.trim();
         const upper = trimmed.toUpperCase();
         if (ROWER_NICKNAMES[upper]) return ROWER_NICKNAMES[upper];
@@ -3381,7 +3382,9 @@
     }
 
     function formatFotoUrl(url) {
-        if (!url) return 'https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0';
+        const clubLogo = (typeof window.DEMO_LOGO_URL === 'string' && window.DEMO_LOGO_URL) || 'https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0';
+        if (typeof window.isDemo === 'function' && window.isDemo()) return clubLogo;
+        if (!url) return clubLogo;
         if (url.startsWith('http://') || url.startsWith('https://')) return url;
         if (url.startsWith('/remeros/') || url.startsWith('remeros/')) {
             let relativePath = url.startsWith('/') ? url : '/' + url;
@@ -3985,7 +3988,24 @@
                 setTimeout(() => toast.remove(), 300);
             }, 3000);
 
-            if (typeof loadTrainerDashboardData === 'function') {
+            if (typeof window.isDemo === 'function' && window.isDemo() && trainerDataCache) {
+                if (!Array.isArray(trainerDataCache.avisos)) trainerDataCache.avisos = [];
+                trainerDataCache.avisos.unshift({
+                    id_aviso: 'demo_aviso_' + Date.now(),
+                    titulo: titleEs,
+                    mensaje: contentEs,
+                    urgente: isUrgent,
+                    autor_nombre: window.DEMO_USER_DISPLAY_NAME || 'Demo Admin',
+                    fecha: new Date().toISOString()
+                });
+                globalAvisosData = trainerDataCache.avisos;
+                if (typeof loadAndRenderTrainerAnnouncements === 'function') {
+                    try { loadAndRenderTrainerAnnouncements(); } catch (e) {}
+                }
+                if (typeof loadAndRenderNotices === 'function') {
+                    try { loadAndRenderNotices(); } catch (e) {}
+                }
+            } else if (typeof loadTrainerDashboardData === 'function') {
                 loadTrainerDashboardData(selectedTrainerSeason);
             }
         })
@@ -4048,11 +4068,13 @@
                 });
             }
             const cacheKey = 'cached_dashboard_trainer_' + (selectedTrainerSeason || 'current');
-            try {
-                if (typeof trainerDataCache !== 'undefined' && trainerDataCache) {
-                    localStorage.setItem(cacheKey, JSON.stringify(trainerDataCache));
-                }
-            } catch (e) {}
+            if (!(typeof window.isDemo === 'function' && window.isDemo())) {
+                try {
+                    if (typeof trainerDataCache !== 'undefined' && trainerDataCache) {
+                        localStorage.setItem(cacheKey, JSON.stringify(trainerDataCache));
+                    }
+                } catch (e) {}
+            }
 
             if (typeof loadAndRenderTrainerAnnouncements === 'function') {
                 try { loadAndRenderTrainerAnnouncements(); } catch (e) {}
@@ -4062,7 +4084,7 @@
             }
 
             // Sync with server
-            if (typeof loadTrainerDashboardData === 'function') {
+            if (!(typeof window.isDemo === 'function' && window.isDemo()) && typeof loadTrainerDashboardData === 'function') {
                 loadTrainerDashboardData(selectedTrainerSeason);
             }
 
@@ -4118,6 +4140,36 @@
     }
 
     window.trainingRowerListsMap = {};
+
+    function normalizeEstadoFicha(member) {
+        const raw = member && member.estado_ficha != null ? String(member.estado_ficha).trim() : '';
+        if (raw === 'Lesionado' || raw === 'Baja') return raw;
+        return 'Activo';
+    }
+
+    function isEstadoFichaInactive(member) {
+        const estado = normalizeEstadoFicha(member);
+        return estado === 'Lesionado' || estado === 'Baja';
+    }
+
+    function createEstadoFichaBadgeEl(estado) {
+        if (estado !== 'Lesionado' && estado !== 'Baja') return null;
+        const badge = document.createElement('span');
+        badge.className = estado === 'Lesionado'
+            ? 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 ml-1.5 align-middle shrink-0'
+            : 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-500/15 text-red-400 border border-red-500/30 ml-1.5 align-middle shrink-0';
+        badge.textContent = estado;
+        return badge;
+    }
+
+    function applyEstadoFichaBadges(container) {
+        if (!container) return;
+        container.querySelectorAll('[data-estado-ficha-slot]').forEach(slot => {
+            const estado = slot.getAttribute('data-estado-ficha-slot');
+            const badge = createEstadoFichaBadgeEl(estado);
+            if (badge) slot.appendChild(badge);
+        });
+    }
 
     function toggleTrainingRowerList(safeId, type, btnEl) {
         let container = null;
@@ -4307,16 +4359,17 @@
 
                 const pendienteList = [];
                 fullTeam.forEach(member => {
+                    if (isEstadoFichaInactive(member)) return;
                     const mName = (member.nombre || member.remero || '').trim();
                     if (mName && !answeredSet.has(mName.toLowerCase())) {
                         pendienteList.push(mName);
                     }
                 });
 
-                siList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-                otroHorarioList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-                noList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-                pendienteList.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+                siList.sort((a, b) => (getRowerDisplayName(a) || '').localeCompare(getRowerDisplayName(b) || '', 'es', { sensitivity: 'base' }));
+                otroHorarioList.sort((a, b) => (getRowerDisplayName(a) || '').localeCompare(getRowerDisplayName(b) || '', 'es', { sensitivity: 'base' }));
+                noList.sort((a, b) => (getRowerDisplayName(a) || '').localeCompare(getRowerDisplayName(b) || '', 'es', { sensitivity: 'base' }));
+                pendienteList.sort((a, b) => (getRowerDisplayName(a) || '').localeCompare(getRowerDisplayName(b) || '', 'es', { sensitivity: 'base' }));
 
                 const countSi = siList.length;
                 const countOtro = otroHorarioList.length;
@@ -4462,7 +4515,19 @@
                 window.trainingDatePickerFp.clear();
             }
 
-            if (typeof loadTrainerDashboardData === 'function') {
+            if (typeof window.isDemo === 'function' && window.isDemo() && trainerDataCache) {
+                if (!Array.isArray(trainerDataCache.entrenamientos)) trainerDataCache.entrenamientos = [];
+                trainerDataCache.entrenamientos.unshift({
+                    id_entrenamiento: 'demo_' + Date.now(),
+                    fecha: fecha,
+                    tipo_sesion: tipo,
+                    intensidad: intensidad,
+                    notas: notas,
+                    autor_nombre: window.DEMO_USER_DISPLAY_NAME || 'Demo Admin',
+                    asistencias: []
+                });
+                renderTrainerDashboard(trainerDataCache);
+            } else if (typeof loadTrainerDashboardData === 'function') {
                 loadTrainerDashboardData(selectedTrainerSeason);
             }
 
@@ -4620,7 +4685,16 @@
         })
         .then(() => {
             closeAdminTrainingEditModal();
-            if (typeof loadTrainerDashboardData === 'function') {
+            if (typeof window.isDemo === 'function' && window.isDemo() && trainerDataCache && Array.isArray(trainerDataCache.entrenamientos)) {
+                const target = trainerDataCache.entrenamientos.find(s => String(s.id_entrenamiento || s.id) === String(id));
+                if (target) {
+                    target.fecha = fecha;
+                    target.tipo_sesion = tipo;
+                    target.intensidad = intensidad;
+                    target.notas = notas;
+                }
+                renderTrainerDashboard(trainerDataCache);
+            } else if (typeof loadTrainerDashboardData === 'function') {
                 loadTrainerDashboardData(selectedTrainerSeason);
             }
 
@@ -4669,7 +4743,10 @@
             return res.text();
         })
         .then(() => {
-            if (typeof loadTrainerDashboardData === 'function') {
+            if (typeof window.isDemo === 'function' && window.isDemo() && trainerDataCache && Array.isArray(trainerDataCache.entrenamientos)) {
+                trainerDataCache.entrenamientos = trainerDataCache.entrenamientos.filter(s => String(s.id_entrenamiento || s.id) !== String(id));
+                renderTrainerDashboard(trainerDataCache);
+            } else if (typeof loadTrainerDashboardData === 'function') {
                 loadTrainerDashboardData(selectedTrainerSeason);
             }
 
@@ -4796,7 +4873,11 @@
 
             await Promise.all(requests);
 
-            if (typeof loadTrainerDashboardData === 'function') {
+            if (typeof window.isDemo === 'function' && window.isDemo() && trainerDataCache && Array.isArray(trainerDataCache.entrenamientos)) {
+                const idSet = new Set(ids.map(String));
+                trainerDataCache.entrenamientos = trainerDataCache.entrenamientos.filter(s => !idSet.has(String(s.id_entrenamiento || s.id)));
+                renderTrainerDashboard(trainerDataCache);
+            } else if (typeof loadTrainerDashboardData === 'function') {
                 loadTrainerDashboardData(selectedTrainerSeason);
             }
 
@@ -4816,7 +4897,7 @@
             alert(isEu 
                 ? 'Errorea entrenamenduak ezabatzean.' 
                 : 'Error al eliminar los entrenamientos seleccionados.');
-            if (typeof loadTrainerDashboardData === 'function') {
+            if (!(typeof window.isDemo === 'function' && window.isDemo()) && typeof loadTrainerDashboardData === 'function') {
                 loadTrainerDashboardData(selectedTrainerSeason);
             }
         } finally {
@@ -4940,7 +5021,18 @@
                 window.raceCalendarDatePickerFp.clear();
             }
 
-            if (typeof loadTrainerDashboardData === 'function') {
+            if (typeof window.isDemo === 'function' && window.isDemo() && trainerDataCache) {
+                if (!Array.isArray(trainerDataCache.calendario)) trainerDataCache.calendario = [];
+                trainerDataCache.calendario.push({
+                    id_calendario: 'demo_cal_' + Date.now(),
+                    nombre_corto: nombreCorto,
+                    fecha: fecha,
+                    lugar: lugar,
+                    es_futura: true,
+                    autor_nombre: window.DEMO_USER_DISPLAY_NAME || 'Demo Admin'
+                });
+                renderTrainerDashboard(trainerDataCache);
+            } else if (typeof loadTrainerDashboardData === 'function') {
                 loadTrainerDashboardData(selectedTrainerSeason);
             }
 
@@ -5076,7 +5168,15 @@
         })
         .then(() => {
             closeAdminCalendarRaceEditModal();
-            if (typeof loadTrainerDashboardData === 'function') {
+            if (typeof window.isDemo === 'function' && window.isDemo() && trainerDataCache && Array.isArray(trainerDataCache.calendario)) {
+                const targetRace = trainerDataCache.calendario.find(r => String(r.id_calendario || r.id) === String(id));
+                if (targetRace) {
+                    targetRace.nombre_corto = nombreCorto;
+                    targetRace.fecha = fecha;
+                    targetRace.lugar = lugar;
+                }
+                renderTrainerDashboard(trainerDataCache);
+            } else if (typeof loadTrainerDashboardData === 'function') {
                 loadTrainerDashboardData(selectedTrainerSeason);
             }
 
@@ -5128,7 +5228,10 @@
             return res.text();
         })
         .then(() => {
-            if (typeof loadTrainerDashboardData === 'function') {
+            if (typeof window.isDemo === 'function' && window.isDemo() && trainerDataCache && Array.isArray(trainerDataCache.calendario)) {
+                trainerDataCache.calendario = trainerDataCache.calendario.filter(r => String(r.id_calendario || r.id) !== String(id));
+                renderTrainerDashboard(trainerDataCache);
+            } else if (typeof loadTrainerDashboardData === 'function') {
                 loadTrainerDashboardData(selectedTrainerSeason);
             }
 
@@ -5416,18 +5519,19 @@
         // Auth check
         const id = sessionStorage.getItem('remero_record_id') || sessionStorage.getItem('usuario_id');
         const token = typeof window.getAuthToken === 'function' ? window.getAuthToken() : sessionStorage.getItem('token');
+        const isDemoModeAdmin = typeof window.isDemo === 'function' && window.isDemo();
         const cleanRol = rol ? rol.trim().toLowerCase() : '';
-        if (!id || !token || (cleanRol !== 'admin' && cleanRol !== 'administrador')) {
+        if (!id || !token || (cleanRol !== 'admin' && cleanRol !== 'administrador' && !isDemoModeAdmin)) {
             window.location.href = 'login.html';
             return;
         }
 
         // Setup base emails/avatars
-        const email = sessionStorage.getItem('email') || 'admin@aizburua.eus';
+        const email = isDemoModeAdmin ? (window.DEMO_USER_EMAIL || 'demo.admin@example.com') : (sessionStorage.getItem('email') || 'admin@aizburua.eus');
         document.getElementById('user-display-email').textContent = email;
-        const customName = sessionStorage.getItem('nombre') || 'Administrador';
+        const customName = isDemoModeAdmin ? (window.DEMO_USER_DISPLAY_NAME || 'Demo Admin') : (sessionStorage.getItem('nombre') || 'Administrador');
         document.getElementById('trainer-welcome-name').textContent = customName;
-        const photo = sessionStorage.getItem('foto_url');
+        const photo = isDemoModeAdmin ? (window.DEMO_LOGO_URL || '') : sessionStorage.getItem('foto_url');
         if (photo) {
             const formattedPhoto = formatFotoUrl(photo);
             const container = document.getElementById('profile-picture-inner-container');
@@ -5469,19 +5573,23 @@
                     if (!selectedRowerSeason && typeof resolveRowerSeasonValue === 'function') {
                         selectedRowerSeason = resolveRowerSeasonValue(data);
                     }
-                    try {
-                        const userEmail = sessionStorage.getItem('email') || '';
-                        localStorage.setItem('cached_dashboard_remero_' + (id || userEmail || 'user') + '_current', JSON.stringify(data));
-                    } catch (e) {}
+                    if (!(typeof window.isDemo === 'function' && window.isDemo())) {
+                        try {
+                            const userEmail = sessionStorage.getItem('email') || '';
+                            localStorage.setItem('cached_dashboard_remero_' + (id || userEmail || 'user') + '_current', JSON.stringify(data));
+                        } catch (e) {}
 
-                    if (data.remero.nombre && !sessionStorage.getItem('nombre')) {
-                        sessionStorage.setItem('nombre', data.remero.nombre);
-                        const welcomeEl = document.getElementById('trainer-welcome-name');
-                        if (welcomeEl) welcomeEl.textContent = data.remero.nombre;
+                        if (data.remero.nombre && !sessionStorage.getItem('nombre')) {
+                            sessionStorage.setItem('nombre', data.remero.nombre);
+                            const welcomeEl = document.getElementById('trainer-welcome-name');
+                            if (welcomeEl) welcomeEl.textContent = data.remero.nombre;
+                        }
                     }
                     if (data.remero.foto_url) {
-                        const latestPhoto = data.remero.foto_url;
-                        sessionStorage.setItem('foto_url', latestPhoto);
+                        const latestPhoto = (typeof window.isDemo === 'function' && window.isDemo()) ? (window.DEMO_LOGO_URL || '') : data.remero.foto_url;
+                        if (!(typeof window.isDemo === 'function' && window.isDemo())) {
+                            sessionStorage.setItem('foto_url', latestPhoto);
+                        }
                         const formattedPhoto = formatFotoUrl(latestPhoto);
                         const container = document.getElementById('profile-picture-inner-container');
                         if (container) {
@@ -6861,7 +6969,13 @@
                 }, 5000);
             }
 
-            if (typeof loadRowerDashboardData === 'function') {
+            if (typeof window.isDemo === 'function' && window.isDemo()) {
+                if (remeroDataCache) {
+                    if (!Array.isArray(remeroDataCache.historial_ergometro)) remeroDataCache.historial_ergometro = [];
+                    remeroDataCache.historial_ergometro.unshift(Object.assign({}, bodyPayload, { remero_nombre: (remeroDataCache.remero && remeroDataCache.remero.nombre) || (window.DEMO_USER_DISPLAY_NAME || 'Demo Admin') }));
+                    renderRowerDashboard(remeroDataCache);
+                }
+            } else if (typeof loadRowerDashboardData === 'function') {
                 loadRowerDashboardData(season || selectedRowerSeason, true);
             }
         })
@@ -6905,7 +7019,10 @@
         try {
             const cachedRaw = localStorage.getItem(cacheKey);
             if (cachedRaw) {
-                const cachedData = JSON.parse(cachedRaw);
+                const rawCachedData = JSON.parse(cachedRaw);
+                const cachedData = (typeof window.isDemo === 'function' && window.isDemo() && typeof window.demoMask === 'function')
+                    ? window.demoMask(rawCachedData)
+                    : rawCachedData;
                 if (cachedData && (cachedData.remero || cachedData.temporada)) {
                     hasCache = true;
                     remeroDataCache = cachedData;
@@ -6939,9 +7056,11 @@
             return res.json();
         })
         .then(data => {
-            try {
-                localStorage.setItem(cacheKey, JSON.stringify(data));
-            } catch (e) {}
+            if (!(typeof window.isDemo === 'function' && window.isDemo())) {
+                try {
+                    localStorage.setItem(cacheKey, JSON.stringify(data));
+                } catch (e) {}
+            }
 
             remeroDataCache = data;
             window.dashboardData = data;
@@ -6977,7 +7096,9 @@
         updateSmartNutritionBanner(data);
 
         // Basic Profile updates
-        document.getElementById('welcome-name').textContent = getRowerDisplayName(remero.nombre) || 'Remero';
+        document.getElementById('welcome-name').textContent = (typeof window.isDemo === 'function' && window.isDemo() && sessionStorage.getItem('is_impersonating') !== 'true')
+            ? (window.DEMO_USER_DISPLAY_NAME || 'Demo Admin')
+            : (getRowerDisplayName(remero.nombre) || 'Remero');
         const watermark = document.getElementById('welcome-watermark');
         const posText = temp.posicion || remero.posicion || 'Remero';
         if (watermark) {
@@ -7247,9 +7368,10 @@
             const activeYear = (window.dashboardData && window.dashboardData.temporada && (window.dashboardData.temporada.anio || window.dashboardData.temporada)) || '2026';
             const equipoList = (window.dashboardData && window.dashboardData.equipo) || [];
             const inakiRower = equipoList.find(r => r.nombre && r.nombre.toUpperCase().includes('IÑAKI'));
-            const defaultPhoto = `/remeros/${activeYear}/IÑAKI.jpg`;
-            const inakiName = inakiRower ? inakiRower.nombre : 'IÑAKI';
-            const inakiPhoto = inakiRower ? inakiRower.foto_url : defaultPhoto;
+            const isDemoModeRace = typeof window.isDemo === 'function' && window.isDemo();
+            const defaultPhoto = isDemoModeRace ? (window.DEMO_LOGO_URL || '') : `/remeros/${activeYear}/IÑAKI.jpg`;
+            const inakiName = inakiRower ? inakiRower.nombre : (isDemoModeRace && typeof window.demoGetFakeName === 'function' ? window.demoGetFakeName('IÑAKI') : 'IÑAKI');
+            const inakiPhoto = isDemoModeRace ? (window.DEMO_LOGO_URL || '') : (inakiRower ? inakiRower.foto_url : defaultPhoto);
 
             if (Array.isArray(masterRacesList)) {
                 masterRacesList.forEach(r => {
@@ -8195,13 +8317,20 @@
             successMsg.classList.remove('text-red-500', 'hidden');
             successMsg.classList.add('text-green-500');
             successMsg.textContent = currentLang === 'eu' ? 'PISUA ERREGISTRATU DA!' : '¡PESO REGISTRADO CON ÉXITO!';
+            const savedNotes = notes ? (notes.value || '') : '';
             input.value = '';
             notes.value = '';
             if (dateInput) {
                 dateInput.value = new Date().toISOString().split('T')[0];
             }
             setTimeout(() => successMsg.classList.add('hidden'), 4000);
-            loadRowerDashboardData(season, true);
+            if (typeof window.isDemo === 'function' && window.isDemo() && remeroDataCache) {
+                if (!Array.isArray(remeroDataCache.historial_pesos)) remeroDataCache.historial_pesos = [];
+                remeroDataCache.historial_pesos.push({ fecha: fecha, peso: weight, notas: savedNotes });
+                renderRowerDashboard(remeroDataCache);
+            } else {
+                loadRowerDashboardData(season, true);
+            }
         })
         .catch(err => {
             console.error('Weight submission error:', err);
@@ -10430,7 +10559,9 @@
         } catch (err) {
             if (reqId !== teamErgoFetchSeq) return;
             console.warn('Webhook ranking-ergometro offline/fallback:', err);
-            teamErgoSessionsRaw = defaultErgometerSampleSessions;
+            teamErgoSessionsRaw = (typeof window.isDemo === 'function' && window.isDemo() && typeof window.demoMask === 'function')
+                ? (window.demoMask({ sesiones: defaultErgometerSampleSessions }).sesiones || [])
+                : defaultErgometerSampleSessions;
             teamErgoIsResumenRoot = false;
             teamErgoLastFetchedSeason = seasonToUse;
             populateErgoMonthsFilter(teamErgoSessionsRaw);
@@ -11034,7 +11165,9 @@
         } catch (err) {
             if (reqId !== remeroErgoFetchSeq) return;
             console.warn('Webhook ranking-ergometro offline/fallback (remero):', err);
-            remeroTeamErgoSessionsRaw = defaultErgometerSampleSessions;
+            remeroTeamErgoSessionsRaw = (typeof window.isDemo === 'function' && window.isDemo() && typeof window.demoMask === 'function')
+                ? (window.demoMask({ sesiones: defaultErgometerSampleSessions }).sesiones || [])
+                : defaultErgometerSampleSessions;
             remeroTeamErgoIsResumenRoot = false;
             remeroLastFetchedSeason = seasonToUse;
             populateRemeroErgoMonthsFilter(remeroTeamErgoSessionsRaw);
@@ -11802,7 +11935,10 @@
         try {
             const cachedRaw = localStorage.getItem(cacheKey);
             if (cachedRaw) {
-                const cachedData = JSON.parse(cachedRaw);
+                const rawCachedData = JSON.parse(cachedRaw);
+                const cachedData = (typeof window.isDemo === 'function' && window.isDemo() && typeof window.demoMask === 'function')
+                    ? window.demoMask(rawCachedData)
+                    : rawCachedData;
                 if (cachedData && cachedData.equipo) {
                     hasCache = true;
                     trainerDataCache = cachedData;
@@ -11853,9 +11989,11 @@
             return res.json();
         })
         .then(data => {
-            try {
-                localStorage.setItem(cacheKey, JSON.stringify(data));
-            } catch (e) {}
+            if (!(typeof window.isDemo === 'function' && window.isDemo())) {
+                try {
+                    localStorage.setItem(cacheKey, JSON.stringify(data));
+                } catch (e) {}
+            }
 
             trainerDataCache = data;
             selectedTrainerSeason = data.temporada;
@@ -12332,8 +12470,12 @@
                 'success'
             );
 
-            // Reload data to recalculate Pilar A and table ranking
-            loadTrainerDashboardData(selectedTrainerSeason);
+            if (typeof window.isDemo === 'function' && window.isDemo() && trainerDataCache) {
+                renderTrainerDashboard(trainerDataCache);
+            } else {
+                // Reload data to recalculate Pilar A and table ranking
+                loadTrainerDashboardData(selectedTrainerSeason);
+            }
             return true;
         } catch (err) {
             console.error('Error saving metrics:', err);
@@ -12374,9 +12516,9 @@
         });
 
         const sorted = [...currentCrewData].sort((a, b) => {
-            const nameA = (a.nombre || "").trim();
-            const nameB = (b.nombre || "").trim();
-            return nameA.localeCompare(nameB, undefined, { sensitivity: 'base' });
+            const nameA = (getRowerDisplayName(a.nombre || "") || "").trim();
+            const nameB = (getRowerDisplayName(b.nombre || "") || "").trim();
+            return nameA.localeCompare(nameB, 'es', { sensitivity: 'base' });
         });
 
         tbody.innerHTML = sorted.map(r => {
@@ -12384,11 +12526,17 @@
             let rowClass = 'hover:bg-white/5';
             const indicatorBar = '<div class="absolute left-0 top-2 bottom-2 w-1 bg-yellow-500 rounded-r shadow-[0_0_8px_rgba(234,179,8,0.5)]"></div>';
             
+            const estadoFicha = normalizeEstadoFicha(r);
+            const isInactive = estadoFicha === 'Lesionado' || estadoFicha === 'Baja';
             if (!isResumen && r.alerta_inactividad >= 13) {
                 rowClass = 'bg-yellow-950/20 text-yellow-100 hover:bg-yellow-900/10';
             } else if (r.tiene_cuenta === false) {
                 rowClass = 'bg-red-950/15 text-red-100 hover:bg-red-900/10';
             }
+            if (isInactive) {
+                rowClass += ' opacity-60';
+            }
+            const estadoSlotHtml = isInactive ? `<span data-estado-ficha-slot="${estadoFicha}"></span>` : '';
 
             const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
             const resumenHtml = resumenStr ? `<div class="text-[11px] text-gray-400 font-mono font-normal mt-0.5">${resumenStr}</div>` : '';
@@ -12451,7 +12599,7 @@
                         <img src="${r.foto_url}" class="h-10 w-10 min-w-[40px] min-h-[40px] max-w-none shrink-0 rounded-full object-cover border-2 border-yellow-500/20 shadow-md" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                     </td>
                     <td class="py-3 px-2 xl:px-2.5 font-bold text-white text-xs xl:text-sm whitespace-nowrap">
-                        <div>${getRowerDisplayName(r.nombre)}</div>
+                        <div class="flex items-center">${getRowerDisplayName(r.nombre)}${estadoSlotHtml}</div>
                         ${resumenHtml}
                     </td>
                     <td class="py-3 px-2 xl:px-2.5 text-gray-300 text-xs xl:text-sm">
@@ -12474,6 +12622,7 @@
             `;
         }).join('');
 
+        applyEstadoFichaBadges(tbody);
         updateMetricActionButtons();
     }
 
@@ -12645,9 +12794,10 @@
         const activeYear = selectedTrainerSeason || '2026';
         const equipoList = (trainerDataCache && trainerDataCache.equipo) || [];
         const inakiRower = equipoList.find(r => r.nombre && r.nombre.toUpperCase().includes('IÑAKI'));
-        const defaultPhoto = `/remeros/${activeYear}/IÑAKI.jpg`;
-        const inakiName = inakiRower ? inakiRower.nombre : 'IÑAKI';
-        const inakiPhoto = inakiRower ? inakiRower.foto_url : defaultPhoto;
+        const isDemoModeRace = typeof window.isDemo === 'function' && window.isDemo();
+        const defaultPhoto = isDemoModeRace ? (window.DEMO_LOGO_URL || '') : `/remeros/${activeYear}/IÑAKI.jpg`;
+        const inakiName = inakiRower ? inakiRower.nombre : (isDemoModeRace && typeof window.demoGetFakeName === 'function' ? window.demoGetFakeName('IÑAKI') : 'IÑAKI');
+        const inakiPhoto = isDemoModeRace ? (window.DEMO_LOGO_URL || '') : (inakiRower ? inakiRower.foto_url : defaultPhoto);
 
         if (Array.isArray(races)) {
             races.forEach(r => {
@@ -12744,9 +12894,9 @@
         }
 
         const sorted = [...crew].sort((a, b) => {
-            const nameA = (a.nombre || "").trim();
-            const nameB = (b.nombre || "").trim();
-            return nameA.localeCompare(nameB, undefined, { sensitivity: 'base' });
+            const nameA = (getRowerDisplayName(a.nombre || "") || "").trim();
+            const nameB = (getRowerDisplayName(b.nombre || "") || "").trim();
+            return nameA.localeCompare(nameB, 'es', { sensitivity: 'base' });
         });
         tbody.innerHTML = sorted.map(r => {
             let rowClass = 'hover:bg-white/5';
@@ -12898,16 +13048,20 @@
         });
         theadRow.innerHTML = theadHtml;
 
-        // 2. Sort crew by name alphabetically
+        // 2. Sort crew by display name (apodo) alphabetically
         const sortedCrew = [...crew].sort((a, b) => {
-            const nameA = (a.nombre || "").trim();
-            const nameB = (b.nombre || "").trim();
-            return nameA.localeCompare(nameB, undefined, { sensitivity: 'base' });
+            const nameA = (getRowerDisplayName(a.nombre || "") || "").trim();
+            const nameB = (getRowerDisplayName(b.nombre || "") || "").trim();
+            return nameA.localeCompare(nameB, 'es', { sensitivity: 'base' });
         });
 
         // 3. Build table body (one row per rower)
         let tbodyHtml = '';
         sortedCrew.forEach(r => {
+            const estadoFicha = normalizeEstadoFicha(r);
+            const isInactive = estadoFicha === 'Lesionado' || estadoFicha === 'Baja';
+            const rowDimClass = isInactive ? ' opacity-60' : '';
+            const estadoSlotHtml = isInactive ? `<span data-estado-ficha-slot="${estadoFicha}"></span>` : '';
             let rowerCellsHtml = '';
             const rowAsistencias = r.asistencias || [];
             
@@ -12926,6 +13080,12 @@
                     cellContent = `
                         <div class="flex items-center justify-center">
                             <span class="material-symbols-outlined text-red-500 font-black text-2xl sm:text-3xl" title="${currentLang === 'eu' ? 'Ez' : 'No'}">cancel</span>
+                        </div>
+                    `;
+                } else if (isInactive) {
+                    cellContent = `
+                        <div class="flex items-center justify-center">
+                            <span class="text-gray-500 font-mono text-lg sm:text-xl opacity-50">-</span>
                         </div>
                     `;
                 } else {
@@ -12947,11 +13107,13 @@
             const resumenHtml = resumenStr ? `<span class="text-[11px] text-gray-400 font-mono font-normal block mt-0.5">${resumenStr}</span>` : '';
 
             tbodyHtml += `
-                <tr class="hover:bg-white/5 transition-colors border-b border-[#222222]">
+                <tr class="hover:bg-white/5 transition-colors border-b border-[#222222]${rowDimClass}">
                     <td class="py-4 px-3 sm:px-4 flex items-center gap-3">
                         <img src="${r.foto_url}" class="h-10 w-10 min-w-[40px] min-h-[40px] max-w-none shrink-0 rounded-full object-cover border-2 border-yellow-500/20 shadow-md" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                         <div>
-                            <span class="font-bold text-white text-sm sm:text-base truncate block">${getRowerDisplayName(r.nombre)}</span>
+                            <div class="flex items-center flex-wrap">
+                                <span class="font-bold text-white text-sm sm:text-base truncate">${getRowerDisplayName(r.nombre)}</span>${estadoSlotHtml}
+                            </div>
                             ${resumenHtml}
                         </div>
                     </td>
@@ -12960,6 +13122,7 @@
             `;
         });
         tbody.innerHTML = tbodyHtml;
+        applyEstadoFichaBadges(tbody);
 
         // 4. Build footer with column-wise "X / Y confirmados" summaries
         const totalRowers = sortedCrew.length;
@@ -13263,7 +13426,7 @@
 
     function autoAlignConfirmedCrew() {
         const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
-        const activePool = getSimulatorActiveCrewPool();
+        const activePool = getSimulatorActiveCrewPool().filter(r => !isEstadoFichaInactive(r));
         if (!activePool || activePool.length === 0) {
             const toast = document.createElement('div');
             toast.className = 'fixed bottom-5 right-5 z-50 bg-red-600 text-white text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300';
@@ -13568,12 +13731,17 @@
                         ? `<span class="text-[8px] sm:text-[9px] text-red-400 block font-bold uppercase tracking-wider mt-1 truncate max-w-full">${currentLang === 'eu' ? 'ANOMALIA' : 'ANOMALÍA'}</span>`
                         : (isUnder45 ? `<span class="text-[8px] sm:text-[9px] text-amber-400 block font-bold uppercase tracking-wider mt-1 font-mono flex items-center gap-0.5"><span class="material-symbols-outlined text-[10px]">warning</span>${currentLang === 'eu' ? '<45 URTE' : '<45 AÑOS'}</span>` : '');
 
+                    const estadoFicha = normalizeEstadoFicha(r);
+                    const isInactive = estadoFicha === 'Lesionado' || estadoFicha === 'Baja';
+                    const estadoSlotHtml = isInactive ? `<span data-estado-ficha-slot="${estadoFicha}"></span>` : '';
+
                     el.innerHTML = `
-                        <div draggable="true" ondragstart="handleDragStart(event, '${getSimulatorRowerId(r)}', '${s.id}')" class="bg-black/95 border ${borderClass} p-2 sm:p-2.5 rounded-lg shadow-xl flex items-center gap-2 sm:gap-3 cursor-grab active:cursor-grabbing transition-all w-full h-full text-left relative overflow-hidden group">
+                        <div draggable="true" ondragstart="handleDragStart(event, '${getSimulatorRowerId(r)}', '${s.id}')" class="bg-black/95 border ${borderClass} p-2 sm:p-2.5 rounded-lg shadow-xl flex items-center gap-2 sm:gap-3 cursor-grab active:cursor-grabbing transition-all w-full h-full text-left relative overflow-hidden group${isInactive ? ' opacity-60' : ''}">
                             <img src="${r.foto_url}" class="h-11 w-11 sm:h-12 sm:w-12 rounded-full object-cover border-2 ${anomaly ? 'border-red-500/50' : (isUnder45 ? 'border-amber-500/60' : 'border-yellow-500/30')} shadow-md flex-shrink-0" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                             <div class="flex-grow min-w-0">
                                 <div class="flex items-center gap-1 flex-wrap">
                                     <span class="font-extrabold text-[11px] sm:text-xs md:text-sm ${nameColorClass} block uppercase truncate leading-tight tracking-wide">${getRowerDisplayName(r.nombre)}</span>
+                                    ${estadoSlotHtml}
                                     ${warningIconHtml}
                                     ${under45BadgeHtml}
                                     ${notConfirmedWarningHtml}
@@ -13596,6 +13764,7 @@
                             })()}
                         </div>
                     `;
+                    applyEstadoFichaBadges(el);
                     el.classList.add('border-yellow-500/45');
                     el.classList.remove('border-dashed');
                     return;
@@ -13611,7 +13780,7 @@
         // Filter available rowers (those in activeCrewPool not placed in any seat)
         const placedIds = Object.values(lineupState).filter(Boolean);
         const availableRowers = activeCrewPool.filter(r => !placedIds.some(pId => findSimulatorRower([r], pId)));
-        availableRowers.sort((a, b) => getRowerDisplayName(a.nombre || '').localeCompare(getRowerDisplayName(b.nombre || '')));
+        availableRowers.sort((a, b) => (getRowerDisplayName(a.nombre || '') || '').localeCompare(getRowerDisplayName(b.nombre || '') || '', 'es', { sensitivity: 'base' }));
         
         // Dynamic Bancada Alert Stylings (>= 15kg difference warning)
         for (let r = 1; r <= 6; r++) {
@@ -13840,6 +14009,9 @@
             const resumenHtml = resumenStr ? `<span class="text-[11px] text-yellow-500/80 block leading-normal mt-1 font-mono">${resumenStr}</span>` : '';
             const ageVal = getRowerAge(r);
             const isUnder45 = ageVal < 45;
+            const estadoFicha = normalizeEstadoFicha(r);
+            const isInactive = estadoFicha === 'Lesionado' || estadoFicha === 'Baja';
+            const estadoSlotHtml = isInactive ? `<span data-estado-ficha-slot="${estadoFicha}"></span>` : '';
             const ageAlertHtml = isUnder45 ? `
                 <div class="mt-2">
                     <span class="inline-flex items-center gap-1.5 bg-amber-950/80 border border-amber-500/60 text-amber-300 font-extrabold text-[10px] px-2.5 py-1 rounded font-mono shadow-sm tracking-wider uppercase">
@@ -13850,11 +14022,12 @@
             ` : '';
 
             return `
-                <div draggable="true" ondragstart="hideSimRowerScoreTooltip(); handleDragStart(event, '${getSimulatorRowerId(r)}', 'available')" onmouseenter="showSimRowerScoreTooltip(event, ${idx})" onmousemove="positionSimRowerScoreTooltip(event)" onmouseleave="hideSimRowerScoreTooltip()" class="bg-black/60 border ${isUnder45 ? 'border-amber-500/50 hover:border-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.15)]' : 'border-[#222] hover:border-yellow-500/50'} p-4 rounded-lg shadow-md flex items-center gap-4 cursor-grab active:cursor-grabbing transition-all select-none">
+                <div draggable="true" ondragstart="hideSimRowerScoreTooltip(); handleDragStart(event, '${getSimulatorRowerId(r)}', 'available')" onmouseenter="showSimRowerScoreTooltip(event, ${idx})" onmousemove="positionSimRowerScoreTooltip(event)" onmouseleave="hideSimRowerScoreTooltip()" class="bg-black/60 border ${isUnder45 ? 'border-amber-500/50 hover:border-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.15)]' : 'border-[#222] hover:border-yellow-500/50'} p-4 rounded-lg shadow-md flex items-center gap-4 cursor-grab active:cursor-grabbing transition-all select-none${isInactive ? ' opacity-60' : ''}">
                     <img src="${r.foto_url}" class="h-16 w-16 rounded-full object-cover border-2 ${isUnder45 ? 'border-amber-500/60' : 'border-[#2c2c2c]'} shadow-md flex-shrink-0" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                     <div class="flex-grow min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="font-extrabold text-sm sm:text-base text-white block uppercase truncate leading-tight tracking-wide">${getRowerDisplayName(r.nombre)}</span>
+                            ${estadoSlotHtml}
                             ${isUnder45 ? `<span class="text-[9px] font-mono font-black text-amber-300 bg-amber-950/90 border border-amber-500/70 px-1.5 py-0.5 rounded shadow-sm">&lt;45</span>` : ''}
                         </div>
                         <span class="text-[11px] sm:text-xs text-gray-300 block leading-normal mt-1.5 font-mono">${r.posicion || 'Remero'} | ${r.altura || '-'}cm | ${r.ultimo_peso || '-'}kg | <span class="${isUnder45 ? 'text-amber-400 font-black' : ''}">${ageVal} ${currentLang === 'eu' ? 'urte' : 'años'}</span></span>
@@ -13864,6 +14037,7 @@
                 </div>
             `;
         }).join('');
+        applyEstadoFichaBadges(container);
     }
 
     function filterAvailableRowers(query) {
@@ -15117,7 +15291,26 @@
              document.getElementById('alta-temporada').value = activeSeason;
 
              // reload list automatically to show the new rower in table if applicable
-             if (typeof loadTrainerDashboardData === 'function') {
+             if (typeof window.isDemo === 'function' && window.isDemo() && trainerDataCache) {
+                 if (!Array.isArray(trainerDataCache.equipo)) trainerDataCache.equipo = [];
+                 const fakeName = (typeof window.demoGetFakeName === 'function') ? window.demoGetFakeName(nombre) : nombre;
+                 const fakeEmail = (typeof window.demoGetFakeEmail === 'function') ? window.demoGetFakeEmail(email, nombre) : email;
+                 trainerDataCache.equipo.push({
+                     remero_id: 'demo_rem_' + Date.now(),
+                     nombre: fakeName,
+                     email: fakeEmail,
+                     foto_url: window.DEMO_LOGO_URL || '',
+                     altura: altura,
+                     anios_previos: anios_previos,
+                     nivel_tecnico: nivel_tecnico,
+                     calidad_entrenamiento: calidad_entrenamiento,
+                     posicion: posicion,
+                     rol: 'Remero',
+                     estado_ficha: 'Activo'
+                 });
+                 try { renderTrainerDashboard(trainerDataCache); } catch (e) {}
+                 try { renderAdministracion(trainerDataCache); } catch (e) {}
+             } else if (typeof loadTrainerDashboardData === 'function') {
                  loadTrainerDashboardData(activeSeason);
              }
          })

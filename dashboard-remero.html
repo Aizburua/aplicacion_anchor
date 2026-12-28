@@ -311,7 +311,7 @@
                 <div class="flex flex-col sm:flex-row gap-5 items-center sm:items-start text-center sm:text-left">
                     <!-- Profile Picture -->
                     <div id="rower-profile-img-container" class="flex-shrink-0">
-                        <img id="rower-photo" class="h-20 w-20 rounded-full object-cover border-2 border-red-600 shadow-lg bg-[#111111]" src="/remeros/CLAUDIO.jpg" alt="Rower Photo" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
+                        <img id="rower-photo" class="h-20 w-20 rounded-full object-cover border-2 border-red-600 shadow-lg bg-[#111111]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0" alt="Rower Photo" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                     </div>
                     <div>
                         <p class="text-red-500 font-label-caps text-label-caps tracking-widest uppercase italic mb-1" data-text-es="Área personal del remero" data-text-eu="Arraunlariaren eremu pertsonala">Área personal del remero</p>
@@ -2031,7 +2031,7 @@
             <div class="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] text-gray-400 leading-tight">
                 <span data-text-es="Tecnología desarrollada por ANCHOR" data-text-eu="ANCHORek garatutako teknologia">Tecnología desarrollada por ANCHOR</span>
                 <span aria-hidden="true" class="text-gray-600">·</span>
-                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.11.0</span>
+                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.13.0</span>
             </div>
         </div>
         
@@ -2059,7 +2059,9 @@
     }
 
     function formatFotoUrl(url) {
-        if (!url) return 'https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0';
+        const clubLogo = (typeof window.DEMO_LOGO_URL === 'string' && window.DEMO_LOGO_URL) || 'https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0';
+        if (typeof window.isDemo === 'function' && window.isDemo()) return clubLogo;
+        if (!url) return clubLogo;
         if (url.startsWith('http://') || url.startsWith('https://')) return url;
         if (url.startsWith('/remeros/') || url.startsWith('remeros/')) {
             let relativePath = url.startsWith('/') ? url : '/' + url;
@@ -2144,6 +2146,7 @@
 
     function getRowerDisplayName(rawName) {
         if (!rawName || typeof rawName !== 'string') return rawName || '';
+        if (typeof window.isDemo === 'function' && window.isDemo()) return rawName.trim();
         const trimmed = rawName.trim();
         const upper = trimmed.toUpperCase();
         if (ROWER_NICKNAMES[upper]) return ROWER_NICKNAMES[upper];
@@ -2941,8 +2944,9 @@
             window.location.href = 'dashboard-entrenador.html';
             return;
         }
-        const allowedRowerRoles = ['Remero', 'Entrenador y Remero', 'Supervisor y Remero', 'Admin', 'Administrador'];
-        if (earlyRol && !allowedRowerRoles.includes(earlyRol)) {
+        const isDemoMode = typeof window.isDemo === 'function' && window.isDemo();
+        const allowedRowerRoles = ['Remero', 'Entrenador y Remero', 'Supervisor y Remero', 'Admin', 'Administrador', 'Admin_Demo'];
+        if (earlyRol && !allowedRowerRoles.includes(earlyRol) && !isDemoMode) {
             window.location.href = 'login.html';
             return;
         }
@@ -2957,14 +2961,15 @@
         // Check if admin is currently impersonating this rower
         setupAdminImpersonationBanner();
 
-        const email = sessionStorage.getItem('email');
+        const email = isDemoMode ? (window.DEMO_USER_EMAIL || 'demo.admin@example.com') : sessionStorage.getItem('email');
         const rowerRecordId = sessionStorage.getItem('remero_record_id');
         const userRol = sessionStorage.getItem('rol');
         const token = typeof window.getAuthToken === 'function' ? window.getAuthToken() : sessionStorage.getItem('token');
         const cleanUserRol = userRol ? userRol.trim().toLowerCase() : '';
 
-        // Show coach panel button/switcher if role is Admin, Entrenador y Remero, or Supervisor y Remero
+        // Show coach panel button/switcher if role is Admin, Admin_Demo, Entrenador y Remero, or Supervisor y Remero
         if (
+            isDemoMode ||
             cleanUserRol === 'admin' ||
             cleanUserRol === 'administrador' ||
             cleanUserRol === 'entrenador y remero' ||
@@ -2980,7 +2985,7 @@
             if (switcher) {
                 switcher.classList.remove('hidden');
             }
-            if (cleanUserRol === 'admin' || cleanUserRol === 'administrador') {
+            if (isDemoMode || cleanUserRol === 'admin' || cleanUserRol === 'administrador') {
                 const adminTab = document.getElementById('tab-link-admin');
                 if (adminTab) {
                     adminTab.classList.remove('hidden');
@@ -3067,7 +3072,10 @@
         try {
             const cachedRaw = localStorage.getItem(cacheKey);
             if (cachedRaw) {
-                const cachedData = JSON.parse(cachedRaw);
+                const rawCachedData = JSON.parse(cachedRaw);
+                const cachedData = (typeof window.isDemo === 'function' && window.isDemo() && typeof window.demoMask === 'function')
+                    ? window.demoMask(rawCachedData)
+                    : rawCachedData;
                 if (cachedData && (cachedData.remero || cachedData.temporada)) {
                     hasCache = true;
                     dashboardData = cachedData;
@@ -3109,18 +3117,20 @@
             dashboardData = data;
             window.dashboardData = data;
             
-            // Save fresh data to local cache
-            try {
-                localStorage.setItem(cacheKey, JSON.stringify(data));
-            } catch (e) {}
+            // Save fresh data to local cache (skip in demo mode to avoid overwriting real cache)
+            if (!(typeof window.isDemo === 'function' && window.isDemo())) {
+                try {
+                    localStorage.setItem(cacheKey, JSON.stringify(data));
+                } catch (e) {}
 
-            // Sync SessionStorage with fresh DB values from Webhook response
-            if (data.remero) {
-                if (data.remero.nombre) {
-                    sessionStorage.setItem('nombre', data.remero.nombre);
-                }
-                if (data.remero.foto_url) {
-                    sessionStorage.setItem('foto_url', data.remero.foto_url);
+                // Sync SessionStorage with fresh DB values from Webhook response
+                if (data.remero) {
+                    if (data.remero.nombre) {
+                        sessionStorage.setItem('nombre', data.remero.nombre);
+                    }
+                    if (data.remero.foto_url) {
+                        sessionStorage.setItem('foto_url', data.remero.foto_url);
+                    }
                 }
             }
 
@@ -3211,7 +3221,10 @@
         }
         
         // Welcome name
-        document.getElementById('welcome-name').textContent = getRowerDisplayName(remero.nombre) || 'Remero';
+        const isDemoModeWelcome = typeof window.isDemo === 'function' && window.isDemo() && sessionStorage.getItem('is_impersonating') !== 'true';
+        document.getElementById('welcome-name').textContent = isDemoModeWelcome
+            ? (window.DEMO_USER_DISPLAY_NAME || 'Demo Admin')
+            : (getRowerDisplayName(remero.nombre) || 'Remero');
         
         // Profiles Photos
         const photoUrl = formatFotoUrl(remero.foto_url);
@@ -3645,9 +3658,10 @@
             const activeYear = (window.dashboardData && window.dashboardData.temporada && (window.dashboardData.temporada.anio || window.dashboardData.temporada)) || '2026';
             const equipoList = (window.dashboardData && window.dashboardData.equipo) || [];
             const inakiRower = equipoList.find(r => r.nombre && r.nombre.toUpperCase().includes('IÑAKI'));
-            const defaultPhoto = `/remeros/${activeYear}/IÑAKI.jpg`;
-            const inakiName = inakiRower ? inakiRower.nombre : 'IÑAKI';
-            const inakiPhoto = inakiRower ? inakiRower.foto_url : defaultPhoto;
+            const isDemoModeRace = typeof window.isDemo === 'function' && window.isDemo();
+            const defaultPhoto = isDemoModeRace ? (window.DEMO_LOGO_URL || '') : `/remeros/${activeYear}/IÑAKI.jpg`;
+            const inakiName = inakiRower ? inakiRower.nombre : (isDemoModeRace && typeof window.demoGetFakeName === 'function' ? window.demoGetFakeName('IÑAKI') : 'IÑAKI');
+            const inakiPhoto = isDemoModeRace ? (window.DEMO_LOGO_URL || '') : (inakiRower ? inakiRower.foto_url : defaultPhoto);
 
             if (Array.isArray(masterRacesList)) {
                 masterRacesList.forEach(r => {
@@ -5386,8 +5400,16 @@
                 }, 5000);
             }
 
-            // Silent reload
-            loadDashboardDataSilently();
+            if (typeof window.isDemo === 'function' && window.isDemo()) {
+                if (dashboardData) {
+                    if (!Array.isArray(dashboardData.historial_ergometro)) dashboardData.historial_ergometro = [];
+                    dashboardData.historial_ergometro.unshift(Object.assign({}, bodyPayload, { remero_nombre: (dashboardData.remero && dashboardData.remero.nombre) || (window.DEMO_USER_DISPLAY_NAME || 'Demo Admin') }));
+                    renderDashboard(dashboardData);
+                }
+            } else {
+                // Silent reload
+                loadDashboardDataSilently();
+            }
         })
         .catch(err => {
             console.error('Ergometro registration error:', err);
@@ -5588,7 +5610,9 @@
         } catch (err) {
             if (reqId !== remeroErgoFetchSeq) return;
             console.warn('Webhook ranking-ergometro offline/fallback:', err);
-            remeroTeamErgoSessionsRaw = defaultErgometerSampleSessions;
+            remeroTeamErgoSessionsRaw = (typeof window.isDemo === 'function' && window.isDemo() && typeof window.demoMask === 'function')
+                ? (window.demoMask({ sesiones: defaultErgometerSampleSessions }).sesiones || [])
+                : defaultErgometerSampleSessions;
             remeroTeamErgoIsResumenRoot = false;
             remeroLastFetchedSeason = seasonToUse;
             populateRemeroErgoMonthsFilter(remeroTeamErgoSessionsRaw);
@@ -6490,8 +6514,16 @@
                 successMsg.classList.add('hidden');
             }, 4000);
 
-            // Trigger quiet data refresh for live chart updates
-            loadDashboardDataSilently();
+            if (typeof window.isDemo === 'function' && window.isDemo()) {
+                if (dashboardData) {
+                    if (!Array.isArray(dashboardData.historial_pesos)) dashboardData.historial_pesos = [];
+                    dashboardData.historial_pesos.push({ fecha: fecha, peso: weight, notas: notes });
+                    renderDashboard(dashboardData);
+                }
+            } else {
+                // Trigger quiet data refresh for live chart updates
+                loadDashboardDataSilently();
+            }
         })
         .catch(err => {
             console.error('Weight submission error:', err);

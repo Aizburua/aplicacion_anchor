@@ -229,7 +229,7 @@
             <div class="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] text-gray-400 leading-tight">
                 <span data-text-es="Tecnología desarrollada por ANCHOR" data-text-eu="ANCHORek garatutako teknologia">Tecnología desarrollada por ANCHOR</span>
                 <span aria-hidden="true" class="text-gray-600">·</span>
-                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.11.0</span>
+                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.13.0</span>
             </div>
         </div>
         
@@ -362,13 +362,20 @@
                     if (lowerRol === 'remero') finalRol = 'Remero';
                     else if (lowerRol === 'entrenador') finalRol = 'Entrenador';
                     else if (lowerRol === 'admin' || lowerRol === 'administrador') finalRol = 'Admin';
+                    else if (lowerRol === 'admin_demo') finalRol = 'Admin_Demo';
 
                     sessionStorage.setItem('rol', finalRol);
-                    sessionStorage.setItem('email', data.email || email);
+                    if (finalRol === 'Admin_Demo') {
+                        sessionStorage.setItem('email', window.DEMO_USER_EMAIL || 'demo.admin@example.com');
+                        sessionStorage.setItem('nombre', window.DEMO_USER_DISPLAY_NAME || 'Demo Admin');
+                        sessionStorage.setItem('foto_url', window.DEMO_LOGO_URL || '');
+                    } else {
+                        sessionStorage.setItem('email', data.email || email);
+                        sessionStorage.setItem('nombre', data.nombre || '');
+                        sessionStorage.setItem('foto_url', data.foto_url || '');
+                    }
                     sessionStorage.setItem('remero_record_id', data.remero_record_id || '');
                     sessionStorage.setItem('usuario_id', data.usuario_id || '');
-                    sessionStorage.setItem('nombre', data.nombre || '');
-                    sessionStorage.setItem('foto_url', data.foto_url || '');
                     if (typeof data.token === 'string' && data.token) {
                         sessionStorage.setItem('token', data.token);
                     } else if (data.token != null && String(data.token)) {
@@ -377,20 +384,22 @@
                         sessionStorage.removeItem('token');
                     }
 
-                    const nowIso = new Date().toISOString();
-                    const userEmail = (data.email || email || '').toLowerCase().trim();
-                    const userName = (data.nombre || '').toLowerCase().trim();
-                    if (userEmail) localStorage.setItem('last_access_' + userEmail, nowIso);
-                    if (userName) localStorage.setItem('last_access_' + userName, nowIso);
-                    if (data.remero_record_id) localStorage.setItem('last_access_' + data.remero_record_id, nowIso);
-                    if (data.usuario_id) localStorage.setItem('last_access_' + data.usuario_id, nowIso);
+                    if (finalRol !== 'Admin_Demo') {
+                        const nowIso = new Date().toISOString();
+                        const userEmail = (data.email || email || '').toLowerCase().trim();
+                        const userName = (data.nombre || '').toLowerCase().trim();
+                        if (userEmail) localStorage.setItem('last_access_' + userEmail, nowIso);
+                        if (userName) localStorage.setItem('last_access_' + userName, nowIso);
+                        if (data.remero_record_id) localStorage.setItem('last_access_' + data.remero_record_id, nowIso);
+                        if (data.usuario_id) localStorage.setItem('last_access_' + data.usuario_id, nowIso);
+                    }
 
                     // redirect based on rol
                     if (finalRol === 'Remero') {
                         window.location.href = 'dashboard-remero.html';
                     } else if (finalRol === 'Entrenador') {
                         window.location.href = 'dashboard-entrenador.html';
-                    } else if (finalRol === 'Admin') {
+                    } else if (finalRol === 'Admin' || finalRol === 'Admin_Demo') {
                         window.location.href = 'dashboard-admin.html';
                     } else {
                         // Fallback redirect
