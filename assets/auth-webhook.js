@@ -170,6 +170,7 @@
         'remero.usuario',
         'remero.foto_url',
         'remero.avatar_url',
+        'companeros[].nombre',
         'entrenamientos[].asistencias[].nombre',
         'entrenamientos[].asistencias[].remero',
         'entrenamientos[].asistencias[].remero_nombre',
@@ -218,6 +219,7 @@
         'regatas[].alineacion[].remero_nombre',
         'regatas[].alineacion[].email',
         'regatas[].alineacion[].foto_url',
+        'calendario[].asistencias[].nombre',
         'calendario[].autor_nombre',
         'calendario[].autor',
         'calendario[].author',
@@ -260,6 +262,7 @@
         'registrar-peso',
         'entrenamiento',
         'actualizar-nivel-tecnico',
+        'actualizar-estado-ficha',
         'bancada',
         'desbloquear-usuario',
         'bloquear-usuario',
@@ -608,14 +611,30 @@
         document.body.appendChild(badge);
     }
 
-    function buildSimulatedWriteResponse() {
-        const payload = {
+    function buildSimulatedWriteResponse(endpointName, init) {
+        let payload = {
             status: 'ok',
             ok: true,
             code: 'OK',
             demo: true,
             message: 'OK (modo demo)'
         };
+        if (endpointName === 'actualizar-estado-ficha') {
+            let parsedBody = {};
+            try {
+                if (init && typeof init.body === 'string') {
+                    parsedBody = JSON.parse(init.body) || {};
+                }
+            } catch (e) {}
+            payload = {
+                status: 'ok',
+                ok: true,
+                code: 'ESTADO_ACTUALIZADO',
+                plantilla_id: parsedBody.plantilla_id || '',
+                estado_ficha: parsedBody.estado_ficha || 'Activo',
+                demo: true
+            };
+        }
         return new Response(JSON.stringify(payload), {
             status: 200,
             headers: { 'Content-Type': 'application/json' }
@@ -679,7 +698,7 @@
             if (isDemo() && DEMO_WRITE_ENDPOINTS.has(endpointName)) {
                 return new Promise(function (resolve) {
                     setTimeout(function () {
-                        resolve(buildSimulatedWriteResponse());
+                        resolve(buildSimulatedWriteResponse(endpointName, init));
                     }, 400);
                 });
             }
@@ -707,6 +726,9 @@
                     return new Promise(function () {});
                 }
                 if (response && response.status === 403) {
+                    if (endpointName === 'actualizar-estado-ficha') {
+                        return response;
+                    }
                     let currentRol = '';
                     try {
                         currentRol = (sessionStorage.getItem('rol') || '').trim();

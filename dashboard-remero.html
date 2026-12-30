@@ -2031,7 +2031,7 @@
             <div class="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] text-gray-400 leading-tight">
                 <span data-text-es="Tecnología desarrollada por ANCHOR" data-text-eu="ANCHORek garatutako teknologia">Tecnología desarrollada por ANCHOR</span>
                 <span aria-hidden="true" class="text-gray-600">·</span>
-                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.13.0</span>
+                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.14.0</span>
             </div>
         </div>
         
@@ -3880,7 +3880,7 @@
 
                 sortedCalendar.forEach(r => {
                     const mainTr = document.createElement('tr');
-                    const isFuture = r.es_futura === true || r.es_futura === 'true';
+                    const isFuture = r.es_futura === true || r.es_futura === 'true' || r.es_futura === 1 || r.es_futura === '1';
                     const hasAttendance = r.asistencia !== null && r.asistencia !== undefined && r.asistencia !== '';
                     const isEditing = window.editingCalendarRaces && window.editingCalendarRaces[r.id_calendario];
                     const isSuccess = window.successCalendarRaces && window.successCalendarRaces[r.id_calendario];
@@ -3957,8 +3957,32 @@
                         <td class="py-4 px-4 text-sm sm:text-base ${!isFuture ? 'text-gray-500' : 'text-gray-300'}">${r.lugar || ""}</td>
                         <td class="py-4 px-4 text-center text-sm sm:text-base">${attendanceContent}</td>
                     `;
+
+                    const regataRosterEl = hasRosterAttendanceData(data, r)
+                        ? buildRosterAttendanceBlockEl({
+                            companeros: data.companeros,
+                            asistencias: r.asistencias,
+                            isTraining: false,
+                            isFuture: isFuture,
+                            isTable: true,
+                            tableColSpan: 4
+                        })
+                        : null;
+
+                    if (regataRosterEl) {
+                        mainTr.className = mainTr.className.replace('border-b border-[#1c1c1c]', 'border-b border-[#1c1c1c]/40');
+                    } else if (isFuture) {
+                        const regataLegend = buildAttendanceCountLegendEl(resolveRowerRegataCounts(r), false);
+                        if (regataLegend) {
+                            const lastTd = mainTr.lastElementChild;
+                            if (lastTd) lastTd.appendChild(regataLegend);
+                        }
+                    }
                     
                     tableBody.appendChild(mainTr);
+                    if (regataRosterEl) {
+                        tableBody.appendChild(regataRosterEl);
+                    }
                 });
             }
         };
@@ -3968,10 +3992,15 @@
         window.successCalendarRaces = window.successCalendarRaces || {};
 
         // Execute rendering for calendar
-        renderCalendarTable(data.calendario || []);
+        renderCalendarTable(data.calendario || data.calendario_regatas || data.regatas || []);
 
         // Execute rendering for entrenamientos
-        renderProximosEntrenamientos(data.entrenamientos || []);
+        renderProximosEntrenamientos(data.entrenamientos || data.proximos_entrenamientos || []);
+
+        // For technical roles viewing standalone dashboard-remero.html, load aggregate counts from trainer endpoint ONLY if personal payload lacks them (never called for pure Remero)
+        if (typeof maybeLoadTechnicalAttendanceCounts === 'function') {
+            maybeLoadTechnicalAttendanceCounts(data, activeYear);
+        }
 
         // Execute rendering for historial de ergómetro
         if (typeof renderErgometroHistory === 'function') {
@@ -6798,6 +6827,458 @@
         }
     }
 
+    // Shared helpers for numbers-only attendance count legend (future events only)
+    function normalizeAttendanceOption(val) {
+        if (val === null || val === undefined) return null;
+        const s = String(val).trim().toLowerCase();
+        if (!s) return null;
+        if (s === 'si' || s === 'sí' || s === 'yes') return 'si';
+        if (s === 'otro horario' || s === 'otro_horario' || s === 'otrohorario') return 'otro';
+        if (s === 'no') return 'no';
+        return null;
+    }
+
+    function parseNumericCount(val) {
+        if (typeof val === 'number' && Number.isFinite(val) && val >= 0) return Math.floor(val);
+        if (typeof val === 'string' && /^\d+$/.test(val.trim())) return parseInt(val.trim(), 10);
+        return null;
+    }
+
+    function readFirstNumericCount(obj, keys) {
+        if (!obj || typeof obj !== 'object') return null;
+        for (let i = 0; i < keys.length; i++) {
+            const parsed = parseNumericCount(obj[keys[i]]);
+            if (parsed !== null) return parsed;
+        }
+        return null;
+    }
+
+    function extractCountsFromObject(source, isTraining) {
+        if (!source || typeof source !== 'object') return null;
+        const siKeys = ['count_si', 'total_si', 'si_count', 'confirmados_si', 'remeros_si', 'si'];
+        const otroKeys = ['count_otro_horario', 'count_otro', 'total_otro_horario', 'total_otro', 'otro_horario_count', 'otro_count', 'confirmados_otro', 'remeros_otro_horario', 'remeros_otro', 'otro_horario', 'otro'];
+        const noKeys = ['count_no', 'total_no', 'no_count', 'confirmados_no', 'remeros_no', 'no'];
+
+        const directSi = readFirstNumericCount(source, siKeys);
+        const directOtro = isTraining ? readFirstNumericCount(source, otroKeys) : null;
+        const directNo = readFirstNumericCount(source, noKeys);
+
+        if (directSi !== null || directOtro !== null || directNo !== null) {
+            return isTraining
+                ? { si: directSi || 0, otro: directOtro || 0, no: directNo || 0 }
+                : { si: directSi || 0, no: directNo || 0 };
+        }
+
+        const nestedKeys = ['resumen_asistencia', 'resumen_asistencias', 'asistencia_resumen', 'conteo_asistencias', 'conteos', 'totales_asistencia', 'asistencia_totales', 'totales', 'resumen', 'estadisticas'];
+        for (let i = 0; i < nestedKeys.length; i++) {
+            const nested = source[nestedKeys[i]];
+            if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+                const nSi = readFirstNumericCount(nested, siKeys);
+                const nOtro = isTraining ? readFirstNumericCount(nested, otroKeys) : null;
+                const nNo = readFirstNumericCount(nested, noKeys);
+                if (nSi !== null || nOtro !== null || nNo !== null) {
+                    return isTraining
+                        ? { si: nSi || 0, otro: nOtro || 0, no: nNo || 0 }
+                        : { si: nSi || 0, no: nNo || 0 };
+                }
+            }
+        }
+
+        const siSet = new Set();
+        const otroSet = new Set();
+        const noSet = new Set();
+        let hasListSignal = false;
+
+        if (Array.isArray(source.si_lista)) {
+            hasListSignal = true;
+            source.si_lista.forEach(n => {
+                if (typeof n === 'string' && n.trim()) siSet.add(n.trim().toLowerCase());
+            });
+        }
+        if (isTraining && Array.isArray(source.otro_horario_lista)) {
+            hasListSignal = true;
+            source.otro_horario_lista.forEach(n => {
+                if (typeof n === 'string' && n.trim()) otroSet.add(n.trim().toLowerCase());
+            });
+        }
+        if (Array.isArray(source.no_lista)) {
+            hasListSignal = true;
+            source.no_lista.forEach(n => {
+                if (typeof n === 'string' && n.trim()) noSet.add(n.trim().toLowerCase());
+            });
+        }
+
+        let rawList = source.remeros_confirmados || source.asistencias || source.confirmaciones || source.respuestas || source.remeros || source.asistencia_remeros;
+        if (typeof rawList === 'string') {
+            try { rawList = JSON.parse(rawList); } catch (e) { rawList = null; }
+        }
+        if (Array.isArray(rawList)) {
+            hasListSignal = true;
+            rawList.forEach((entry, idx) => {
+                if (!entry) return;
+                if (typeof entry === 'string') {
+                    const nm = entry.trim().toLowerCase();
+                    if (nm) siSet.add(nm);
+                    return;
+                }
+                const opt = normalizeAttendanceOption(entry.asistencia || entry.estado || entry.respuesta || entry.confirmacion || entry.valor);
+                const key = String(entry.nombre || entry.remero || entry.remero_nombre || entry.usuario || entry.name || (entry.id_unico ? entry.id_unico.split(' - ')[0] : '') || ('entry_' + idx)).trim().toLowerCase();
+                if (opt === 'si') siSet.add(key);
+                else if (isTraining && opt === 'otro') otroSet.add(key);
+                else if (opt === 'no') noSet.add(key);
+            });
+        }
+
+        if (hasListSignal) {
+            return isTraining
+                ? { si: siSet.size, otro: otroSet.size, no: noSet.size }
+                : { si: siSet.size, no: noSet.size };
+        }
+        return null;
+    }
+
+    function extractCountsFromTeamArray(team, targetId, isTraining) {
+        if (!Array.isArray(team) || !targetId) return null;
+        const siSet = new Set();
+        const otroSet = new Set();
+        const noSet = new Set();
+        let sawAttendanceArray = false;
+
+        team.forEach((member, idx) => {
+            if (!member || typeof member !== 'object') return;
+            const list = isTraining
+                ? (Array.isArray(member.asistencias_entrenamiento) ? member.asistencias_entrenamiento : (Array.isArray(member.asistencias) ? member.asistencias : null))
+                : (Array.isArray(member.asistencias) ? member.asistencias : null);
+            if (!list) return;
+            sawAttendanceArray = true;
+            const entry = list.find(a => {
+                if (!a) return false;
+                const aId = isTraining
+                    ? String(a.id_entrenamiento || a.entrenamiento_id || a.id || '')
+                    : String(a.id_calendario || a.id || '');
+                return aId === targetId;
+            });
+            if (!entry) return;
+            const opt = normalizeAttendanceOption(entry.asistencia || entry.estado || entry.respuesta || entry.confirmacion || entry.valor);
+            const memberKey = String(member.id || member.remero_record_id || member.nombre || member.remero || ('member_' + idx)).trim().toLowerCase();
+            if (opt === 'si') siSet.add(memberKey);
+            else if (isTraining && opt === 'otro') otroSet.add(memberKey);
+            else if (opt === 'no') noSet.add(memberKey);
+        });
+
+        if (!sawAttendanceArray) return null;
+        return isTraining
+            ? { si: siSet.size, otro: otroSet.size, no: noSet.size }
+            : { si: siSet.size, no: noSet.size };
+    }
+
+    function isTechnicalRoleForCounts() {
+        const rawRol = (sessionStorage.getItem('rol') || '').trim().toLowerCase();
+        if (!rawRol) return false;
+        if (typeof window.isDemo === 'function' && window.isDemo()) return true;
+        return rawRol === 'admin' || rawRol === 'admin_demo' || rawRol === 'entrenador' || rawRol === 'entrenador y remero' || rawRol === 'supervisor' || rawRol === 'supervisor y remero';
+    }
+
+    function maybeLoadTechnicalAttendanceCounts(data, season) {
+        if (!isTechnicalRoleForCounts() || !data) return;
+        const trainList = data.entrenamientos || data.proximos_entrenamientos || [];
+        const calList = data.calendario || data.calendario_regatas || data.regatas || [];
+        const futureTrains = trainList.filter(s => s && (s.es_futura === true || s.es_futura === 'true' || s.es_futura === 1 || s.es_futura === '1'));
+        const futureCals = calList.filter(r => r && (r.es_futura === true || r.es_futura === 'true' || r.es_futura === 1 || r.es_futura === '1'));
+        if (futureTrains.length === 0 && futureCals.length === 0) return;
+
+        const missingTrain = futureTrains.some(s => extractCountsFromObject(s, true) === null);
+        const missingCal = futureCals.some(r => extractCountsFromObject(r, false) === null);
+        if (!missingTrain && !missingCal) return;
+
+        const seasonKey = String(season || (data.temporada && data.temporada.anio) || 'current');
+        if (window.remeroTrainerCountsLoadedSeason === seasonKey || window.remeroTrainerCountsLoadingSeason === seasonKey) return;
+        window.remeroTrainerCountsLoadingSeason = seasonKey;
+
+        const payload = {};
+        if (seasonKey !== 'current') payload.temporada = seasonKey;
+        fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/dashboard-entrenador', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(res => (res.ok ? res.json() : null))
+        .then(tData => {
+            window.remeroTrainerCountsLoadingSeason = null;
+            if (!tData || typeof tData !== 'object') return;
+            window.remeroTrainerCountsCache = tData;
+            window.remeroTrainerCountsLoadedSeason = seasonKey;
+            if (window.dashboardData) {
+                renderDashboard(window.dashboardData);
+            }
+        })
+        .catch(() => {
+            window.remeroTrainerCountsLoadingSeason = null;
+        });
+    }
+
+    function resolveRowerTrainingCounts(session) {
+        if (!session || typeof session !== 'object') return null;
+        if (session._optimisticCounts) return { ...session._optimisticCounts };
+        const fromItem = extractCountsFromObject(session, true);
+        if (fromItem) return fromItem;
+        const targetId = String(session.id_entrenamiento || session.id || session.record_id || session.entrenamiento_id || '');
+        if (targetId && window.dashboardData && Array.isArray(window.dashboardData.equipo)) {
+            const fromOwnTeam = extractCountsFromTeamArray(window.dashboardData.equipo, targetId, true);
+            if (fromOwnTeam) return fromOwnTeam;
+        }
+        const tCache = window.remeroTrainerCountsCache;
+        if (targetId && tCache) {
+            if (Array.isArray(tCache.entrenamientos)) {
+                const match = tCache.entrenamientos.find(s => s && String(s.id_entrenamiento || s.id || s.record_id || s.entrenamiento_id || '') === targetId);
+                if (match) {
+                    const fromTeam = extractCountsFromObject(match, true);
+                    if (fromTeam) return fromTeam;
+                }
+            }
+            if (Array.isArray(tCache.equipo)) {
+                const fromTeamArr = extractCountsFromTeamArray(tCache.equipo, targetId, true);
+                if (fromTeamArr) return fromTeamArr;
+            }
+        }
+        return null;
+    }
+
+    function resolveRowerRegataCounts(race) {
+        if (!race || typeof race !== 'object') return null;
+        if (race._optimisticCounts) return { ...race._optimisticCounts };
+        const fromItem = extractCountsFromObject(race, false);
+        if (fromItem) return fromItem;
+        const targetId = String(race.id_calendario || race.id || '');
+        if (targetId && window.dashboardData && Array.isArray(window.dashboardData.equipo)) {
+            const fromOwnTeam = extractCountsFromTeamArray(window.dashboardData.equipo, targetId, false);
+            if (fromOwnTeam) return fromOwnTeam;
+        }
+        const tCache = window.remeroTrainerCountsCache;
+        if (targetId && tCache) {
+            if (Array.isArray(tCache.calendario)) {
+                const calMatch = tCache.calendario.find(c => c && String(c.id_calendario || c.id || '') === targetId);
+                if (calMatch) {
+                    const fromCal = extractCountsFromObject(calMatch, false);
+                    if (fromCal) return fromCal;
+                }
+            }
+            if (Array.isArray(tCache.equipo)) {
+                const fromTeamArr = extractCountsFromTeamArray(tCache.equipo, targetId, false);
+                if (fromTeamArr) return fromTeamArr;
+            }
+        }
+        return null;
+    }
+
+    function applyRowerAttendanceCountDelta(item, prevValue, nextValue, isTraining) {
+        if (!item || typeof item !== 'object') return;
+        const prevOpt = normalizeAttendanceOption(prevValue);
+        const nextOpt = normalizeAttendanceOption(nextValue);
+        if (prevOpt === nextOpt) return;
+        const baseCounts = isTraining ? resolveRowerTrainingCounts(item) : resolveRowerRegataCounts(item);
+        if (!baseCounts) return;
+        const updated = { ...baseCounts };
+        if (prevOpt && Object.prototype.hasOwnProperty.call(updated, prevOpt)) {
+            updated[prevOpt] = Math.max(0, (updated[prevOpt] || 0) - 1);
+        }
+        if (nextOpt && Object.prototype.hasOwnProperty.call(updated, nextOpt)) {
+            updated[nextOpt] = (updated[nextOpt] || 0) + 1;
+        }
+        item._optimisticCounts = updated;
+    }
+
+    function buildAttendanceCountLegendEl(counts, isTraining) {
+        if (!counts) return null;
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        const wrap = document.createElement('div');
+        wrap.className = isTraining
+            ? 'flex items-center gap-2 mt-2.5 flex-wrap text-[11px] font-mono select-none'
+            : 'flex items-center justify-center gap-1.5 mt-1.5 flex-wrap text-[11px] font-mono select-none';
+
+        const makeBadge = (cls, iconText, useScheduleIcon, count, esLabel, euLabel) => {
+            const span = document.createElement('span');
+            span.className = `${cls} px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 whitespace-nowrap`;
+            const titleEs = `${esLabel}: ${count}`;
+            const titleEu = `${euLabel}: ${count}`;
+            span.setAttribute('data-title-es', titleEs);
+            span.setAttribute('data-title-eu', titleEu);
+            span.title = isEu ? titleEu : titleEs;
+            span.setAttribute('aria-label', isEu ? titleEu : titleEs);
+
+            const iconEl = document.createElement('span');
+            if (useScheduleIcon) {
+                iconEl.className = 'material-symbols-outlined text-[12px] leading-none';
+                iconEl.textContent = 'schedule';
+            } else {
+                iconEl.className = 'leading-none';
+                iconEl.textContent = iconText;
+            }
+            const numEl = document.createElement('span');
+            numEl.className = 'tabular-nums';
+            numEl.textContent = String(count);
+
+            span.appendChild(iconEl);
+            span.appendChild(numEl);
+            return span;
+        };
+
+        wrap.appendChild(makeBadge(
+            'bg-green-950/30 text-green-400 border border-green-500/25',
+            '✓', false, counts.si || 0, 'Sí', 'Bai'
+        ));
+        if (isTraining) {
+            wrap.appendChild(makeBadge(
+                'bg-amber-950/30 text-amber-400 border border-amber-500/25',
+                '', true, counts.otro || 0, 'Otro horario', 'Beste ordutegi bat'
+            ));
+        }
+        wrap.appendChild(makeBadge(
+            'bg-red-950/30 text-red-400 border border-red-500/25',
+            '✕', false, counts.no || 0, 'No', 'Ez'
+        ));
+        return wrap;
+    }
+
+    // Full-roster attendance counts summary only (all roles, textContent only; no names shown)
+    function normalizeEstadoFicha(raw) {
+        if (raw === null || raw === undefined) return 'Activo';
+        const s = String(raw).trim().toLowerCase();
+        if (s === 'lesionado') return 'Lesionado';
+        if (s === 'baja') return 'Baja';
+        return 'Activo';
+    }
+
+    function hasRosterAttendanceData(data, item) {
+        return !!(
+            data &&
+            Array.isArray(data.companeros) &&
+            data.companeros.length > 0 &&
+            item &&
+            Array.isArray(item.asistencias)
+        );
+    }
+
+    function deduplicateAsistencias(asistencias, isTraining) {
+        const answerMap = new Map();
+        if (!Array.isArray(asistencias)) return answerMap;
+        for (let i = 0; i < asistencias.length; i++) {
+            const entry = asistencias[i];
+            if (!entry || typeof entry.nombre !== 'string' || !entry.nombre) continue;
+            const opt = normalizeAttendanceOption(entry.asistencia);
+            if (!opt) continue;
+            if (!isTraining && opt === 'otro') continue;
+            answerMap.set(entry.nombre, opt);
+        }
+        return answerMap;
+    }
+
+    function computeAttendanceSummaryCounts(companeros, asistencias, options) {
+        if (!Array.isArray(companeros) || companeros.length === 0 || !Array.isArray(asistencias)) {
+            return null;
+        }
+        const isTraining = !!(options && options.isTraining);
+        const isFuture = !!(options && options.isFuture);
+        const answerMap = deduplicateAsistencias(asistencias, isTraining);
+
+        let si = 0;
+        let otro = 0;
+        let no = 0;
+        answerMap.forEach((opt) => {
+            if (opt === 'si') si++;
+            else if (isTraining && opt === 'otro') otro++;
+            else if (opt === 'no') no++;
+        });
+
+        let sinConfirmar = 0;
+        if (isFuture) {
+            const seenCompaneros = new Set();
+            for (let i = 0; i < companeros.length; i++) {
+                const c = companeros[i];
+                if (!c || typeof c.nombre !== 'string' || !c.nombre) continue;
+                if (seenCompaneros.has(c.nombre)) continue;
+                seenCompaneros.add(c.nombre);
+                if (!answerMap.has(c.nombre) && normalizeEstadoFicha(c.estado_ficha) === 'Activo') {
+                    sinConfirmar++;
+                }
+            }
+        }
+
+        return isTraining
+            ? { si, otro, no, sinConfirmar }
+            : { si, no, sinConfirmar };
+    }
+
+    function upsertOwnRosterAttendance(item, asistencia) {
+        if (!item || !Array.isArray(item.asistencias)) return;
+        const ownName = (window.dashboardData && window.dashboardData.remero && typeof window.dashboardData.remero.nombre === 'string')
+            ? window.dashboardData.remero.nombre
+            : '';
+        if (!ownName) return;
+        const existing = item.asistencias.find(e => e && e.nombre === ownName);
+        if (existing) {
+            existing.asistencia = asistencia;
+        } else {
+            item.asistencias.push({ nombre: ownName, asistencia: asistencia });
+        }
+    }
+
+    function buildRosterAttendanceBlockEl(config) {
+        const { companeros, asistencias, isTraining, isFuture, isTable, tableColSpan } = config;
+        const counts = computeAttendanceSummaryCounts(companeros, asistencias, { isTraining, isFuture });
+        if (!counts) return null;
+
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+
+        const summary = document.createElement('div');
+        summary.className = isTable
+            ? 'flex items-center flex-wrap gap-x-1.5 gap-y-0.5 leading-snug text-[11px] sm:text-xs font-mono'
+            : 'flex items-center flex-wrap gap-x-1.5 gap-y-0.5 leading-snug mt-2.5 text-[11px] sm:text-xs font-mono';
+
+        const segments = [
+            { text: `${counts.si} ${isEu ? 'Bai' : 'Si'}`, cls: 'text-green-400 font-bold tabular-nums' }
+        ];
+        if (isTraining) {
+            segments.push({ text: `${counts.otro} ${isEu ? 'Beste ordutegi bat' : 'Otro horario'}`, cls: 'text-amber-400 font-bold tabular-nums' });
+        }
+        segments.push({ text: `${counts.no} ${isEu ? 'Ez' : 'No'}`, cls: 'text-red-400 font-bold tabular-nums' });
+        if (isFuture) {
+            segments.push({ text: `${counts.sinConfirmar} ${isEu ? 'baieztatu gabe' : 'sin confirmar'}`, cls: 'text-gray-400 tabular-nums' });
+        }
+
+        segments.forEach((seg, idx) => {
+            const unit = document.createElement('span');
+            unit.className = 'inline-flex items-center gap-1.5 whitespace-nowrap';
+            if (idx > 0) {
+                const sep = document.createElement('span');
+                sep.className = 'text-gray-600 select-none';
+                sep.setAttribute('aria-hidden', 'true');
+                sep.textContent = '·';
+                unit.appendChild(sep);
+            }
+            const span = document.createElement('span');
+            span.className = seg.cls;
+            span.textContent = seg.text;
+            unit.appendChild(span);
+            summary.appendChild(unit);
+        });
+
+        if (isTable) {
+            const tr = document.createElement('tr');
+            tr.className = isFuture
+                ? 'border-b border-[#1c1c1c] bg-[#0b0b0b]/60'
+                : 'border-b border-[#1c1c1c] bg-[#0b0b0b]/40';
+            const td = document.createElement('td');
+            td.colSpan = tableColSpan || 4;
+            td.className = 'px-4 pb-3 pt-2';
+            td.appendChild(summary);
+            tr.appendChild(td);
+            return tr;
+        }
+
+        return summary;
+    }
+
     // Confirm Calendar Attendance function
     function confirmCalendarAsistencia(id_calendario, asistencia, clickedBtn) {
         window.inFlightAttendance = window.inFlightAttendance || {};
@@ -6866,7 +7347,10 @@
             if (window.dashboardData && window.dashboardData.calendario) {
                 const race = window.dashboardData.calendario.find(r => r.id_calendario === id_calendario);
                 if (race) {
+                    const prevAsistencia = race.asistencia;
+                    applyRowerAttendanceCountDelta(race, prevAsistencia, asistencia, false);
                     race.asistencia = asistencia;
+                    upsertOwnRosterAttendance(race, asistencia);
                 }
             }
             
@@ -6935,7 +7419,7 @@
         listContainer.innerHTML = '';
         
         const futureSessions = (entrenamientosList || [])
-            .filter(s => s && (s.es_futura === true || s.es_futura === 'true' || s.es_futura === 1))
+            .filter(s => s && (s.es_futura === true || s.es_futura === 'true' || s.es_futura === 1 || s.es_futura === '1'))
             .sort((a, b) => {
                 const dA = a && a.fecha ? new Date(a.fecha).getTime() : 0;
                 const dB = b && b.fecha ? new Date(b.fecha).getTime() : 0;
@@ -7020,9 +7504,31 @@
                             ${isEu ? noLabelEu : noLabelEs}
                         </button>
                     </div>
+                    <div id="training-legend-${safeId}"></div>
                     <p id="training-error-${safeId}" class="hidden text-red-500 text-xs font-mono uppercase mt-2"></p>
                 </div>
             `;
+
+            const trainingLegendHost = card.querySelector(`#training-legend-${safeId}`);
+            if (trainingLegendHost) {
+                const trainingRosterBlock = hasRosterAttendanceData(window.dashboardData, session)
+                    ? buildRosterAttendanceBlockEl({
+                        companeros: window.dashboardData.companeros,
+                        asistencias: session.asistencias,
+                        isTraining: true,
+                        isFuture: true,
+                        isTable: false
+                    })
+                    : null;
+                if (trainingRosterBlock) {
+                    trainingLegendHost.appendChild(trainingRosterBlock);
+                } else {
+                    const trainingLegend = buildAttendanceCountLegendEl(resolveRowerTrainingCounts(session), true);
+                    if (trainingLegend) {
+                        trainingLegendHost.appendChild(trainingLegend);
+                    }
+                }
+            }
 
             listContainer.appendChild(card);
         });
@@ -7093,7 +7599,10 @@
             if (window.dashboardData && Array.isArray(window.dashboardData.entrenamientos)) {
                 const item = window.dashboardData.entrenamientos.find(e => (e.id || e.id_entrenamiento) == entrenamientoId);
                 if (item) {
+                    const prevAsistencia = item.mi_asistencia;
+                    applyRowerAttendanceCountDelta(item, prevAsistencia, asistencia, true);
                     item.mi_asistencia = asistencia;
+                    upsertOwnRosterAttendance(item, asistencia);
                 }
             }
             renderProximosEntrenamientos((window.dashboardData && window.dashboardData.entrenamientos) || []);

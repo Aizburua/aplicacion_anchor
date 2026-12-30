@@ -3053,7 +3053,7 @@
             <div class="mt-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[11px] text-gray-400 leading-tight">
                 <span data-text-es="Tecnología desarrollada por ANCHOR" data-text-eu="ANCHORek garatutako teknologia">Tecnología desarrollada por ANCHOR</span>
                 <span aria-hidden="true" class="text-gray-600">·</span>
-                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.13.0</span>
+                <span class="font-mono tabular-nums text-[10px] font-semibold text-red-400 tracking-wider">V2.14.0</span>
             </div>
         </div>
         
@@ -3903,7 +3903,9 @@
 
     function normalizeEstadoFicha(member) {
         const raw = member && member.estado_ficha != null ? String(member.estado_ficha).trim() : '';
-        if (raw === 'Lesionado' || raw === 'Baja') return raw;
+        const lower = raw.toLowerCase();
+        if (lower === 'lesionado') return 'Lesionado';
+        if (lower === 'baja') return 'Baja';
         return 'Activo';
     }
 
@@ -3928,6 +3930,289 @@
             const estado = slot.getAttribute('data-estado-ficha-slot');
             const badge = createEstadoFichaBadgeEl(estado);
             if (badge) slot.appendChild(badge);
+        });
+    }
+
+    function canEditEstadoFicha(isResumen) {
+        if (isResumen) return false;
+        if (typeof getRoleFlags === 'function') {
+            return Boolean(getRoleFlags().canWriteCoach);
+        }
+        return false;
+    }
+
+    function showEstadoFichaToast(msg, type = 'success') {
+        const toast = document.createElement('div');
+        let bgClass = 'bg-yellow-500 text-black shadow-yellow-500/20';
+        if (type === 'error') bgClass = 'bg-[#e6231e] text-white shadow-red-500/20';
+        toast.className = `fixed bottom-5 right-5 z-[110] ${bgClass} text-xs font-black uppercase tracking-wider px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 duration-300`;
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.classList.remove('translate-y-10', 'opacity-0');
+        }, 50);
+        setTimeout(() => {
+            toast.classList.add('translate-y-10', 'opacity-0');
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+
+    function getEstadoFichaErrorMessage(status, code) {
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        if (status === 403 || code === 'NO_PERMITIDO') {
+            return isEu ? 'Ez duzu baimenik' : 'No tienes permiso';
+        }
+        if (status === 404 || code === 'FICHA_NO_ENCONTRADA') {
+            return isEu ? 'Ez da arraunlariaren fitxa aurkitu' : 'Ficha del remero no encontrada';
+        }
+        if (status === 409 || code === 'TEMPORADA_CERRADA') {
+            return isEu ? 'Denboraldia itxita dago' : 'La temporada está cerrada';
+        }
+        return isEu ? 'Errorea fitxaren egoera eguneratzean' : 'Error al actualizar el estado de la ficha';
+    }
+
+    function updateEstadoFichaInMemory(plantillaId, nextEstado) {
+        const targetId = String(plantillaId || '').trim();
+        if (!targetId) return;
+        const patchList = (list) => {
+            if (!Array.isArray(list)) return;
+            list.forEach(m => {
+                if (m && String(m.plantilla_id || '').trim() === targetId) {
+                    m.estado_ficha = nextEstado;
+                }
+            });
+        };
+        if (typeof trainerDataCache !== 'undefined' && trainerDataCache) {
+            patchList(trainerDataCache.equipo);
+        }
+        if (typeof currentCrewData !== 'undefined') {
+            patchList(currentCrewData);
+        }
+        if (!(typeof window.isDemo === 'function' && window.isDemo())) {
+            try {
+                const seasonKey = (typeof selectedTrainerSeason !== 'undefined' && selectedTrainerSeason) ? selectedTrainerSeason : null;
+                const keys = new Set(['cached_dashboard_trainer_current']);
+                if (seasonKey) keys.add('cached_dashboard_trainer_' + seasonKey);
+                keys.forEach(k => {
+                    const raw = localStorage.getItem(k);
+                    if (!raw) return;
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.equipo)) {
+                        patchList(parsed.equipo);
+                        localStorage.setItem(k, JSON.stringify(parsed));
+                    }
+                });
+            } catch (e) {}
+        }
+    }
+
+    function rerenderEstadoFichaDependents() {
+        const isResumen = Boolean(window.trainerRootEsResumen);
+        const crew = (typeof trainerDataCache !== 'undefined' && trainerDataCache && Array.isArray(trainerDataCache.equipo))
+            ? trainerDataCache.equipo
+            : (Array.isArray(currentCrewData) ? currentCrewData : []);
+        const cal = (typeof trainerDataCache !== 'undefined' && trainerDataCache && Array.isArray(trainerDataCache.calendario))
+            ? trainerDataCache.calendario
+            : [];
+        const trainings = (typeof trainerDataCache !== 'undefined' && trainerDataCache && Array.isArray(trainerDataCache.entrenamientos))
+            ? trainerDataCache.entrenamientos
+            : [];
+
+        if (typeof renderTrainerRankingTable === 'function') renderTrainerRankingTable(crew, isResumen);
+        if (typeof renderTrainerWeightTable === 'function') renderTrainerWeightTable(crew, isResumen);
+        if (typeof renderTrainerAttendanceTable === 'function') renderTrainerAttendanceTable(crew, cal);
+        if (typeof renderTrainerEntrenamientos === 'function') renderTrainerEntrenamientos(trainings, isResumen);
+        if (typeof renderTrainerSimulator === 'function') renderTrainerSimulator(crew);
+    }
+
+    function openEstadoFichaConfirmModal(displayName, prevEstado, nextEstado) {
+        return new Promise((resolve) => {
+            const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+            let modal = document.getElementById('estado-ficha-confirm-modal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'estado-ficha-confirm-modal';
+                modal.className = 'hidden fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm';
+                modal.innerHTML = `
+                    <div class="w-full max-w-md rounded-xl bg-[#141416] border border-[#2c2c30] shadow-2xl overflow-hidden" data-modal-card>
+                        <div class="px-6 pt-5 pb-4 border-b border-[#242428] flex items-center gap-3">
+                            <span class="material-symbols-outlined text-yellow-500 text-2xl">manage_accounts</span>
+                            <h3 class="text-base font-extrabold uppercase tracking-wider text-white" data-ef-title></h3>
+                        </div>
+                        <div class="px-6 py-5 space-y-4">
+                            <p class="text-sm text-gray-300 leading-relaxed" data-ef-message></p>
+                            <div class="flex items-center justify-center gap-3 py-2 px-3 rounded-lg bg-black/40 border border-[#26262a]">
+                                <span class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider border" data-ef-prev></span>
+                                <span class="material-symbols-outlined text-gray-500 text-lg">arrow_forward</span>
+                                <span class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider border" data-ef-next></span>
+                            </div>
+                        </div>
+                        <div class="px-6 py-4 bg-black/30 border-t border-[#242428] flex items-center justify-end gap-2.5">
+                            <button type="button" data-ef-cancel class="px-4 py-2 rounded text-xs font-bold uppercase tracking-wider text-gray-300 hover:text-white bg-[#1e1e22] hover:bg-[#2a2a30] border border-[#34343a] transition-colors"></button>
+                            <button type="button" data-ef-confirm class="px-4 py-2 rounded text-xs font-extrabold uppercase tracking-wider text-black bg-yellow-500 hover:bg-yellow-400 transition-colors"></button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+
+            const getBadgeClass = (estado) => {
+                if (estado === 'Lesionado') return 'bg-amber-500/15 text-amber-400 border-amber-500/35';
+                if (estado === 'Baja') return 'bg-red-500/15 text-red-400 border-red-500/35';
+                return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35';
+            };
+
+            const titleEl = modal.querySelector('[data-ef-title]');
+            const msgEl = modal.querySelector('[data-ef-message]');
+            const prevEl = modal.querySelector('[data-ef-prev]');
+            const nextEl = modal.querySelector('[data-ef-next]');
+            const cancelBtn = modal.querySelector('[data-ef-cancel]');
+            const confirmBtn = modal.querySelector('[data-ef-confirm]');
+
+            titleEl.textContent = isEu ? 'Egoera aldaketa berretsi' : 'Confirmar cambio de estado';
+            msgEl.textContent = isEu
+                ? `${displayName} remeroaren fitxaren egoera aldatu nahi duzu?`
+                : `¿Seguro que quieres cambiar el estado de la ficha de ${displayName}?`;
+
+            prevEl.className = `px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider border ${getBadgeClass(prevEstado)}`;
+            prevEl.textContent = prevEstado;
+            nextEl.className = `px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider border ${getBadgeClass(nextEstado)}`;
+            nextEl.textContent = nextEstado;
+
+            cancelBtn.textContent = isEu ? 'Utzi' : 'Cancelar';
+            confirmBtn.textContent = isEu ? 'Berretsi' : 'Confirmar';
+
+            let settled = false;
+            const cleanup = (result) => {
+                if (settled) return;
+                settled = true;
+                modal.classList.add('hidden');
+                cancelBtn.removeEventListener('click', onCancel);
+                confirmBtn.removeEventListener('click', onConfirm);
+                modal.removeEventListener('click', onBackdrop);
+                document.removeEventListener('keydown', onKeydown);
+                resolve(result);
+            };
+            const onCancel = () => cleanup(false);
+            const onConfirm = () => cleanup(true);
+            const onBackdrop = (e) => {
+                if (e.target === modal) cleanup(false);
+            };
+            const onKeydown = (e) => {
+                if (e.key === 'Escape') cleanup(false);
+            };
+
+            cancelBtn.addEventListener('click', onCancel);
+            confirmBtn.addEventListener('click', onConfirm);
+            modal.addEventListener('click', onBackdrop);
+            document.addEventListener('keydown', onKeydown);
+
+            modal.classList.remove('hidden');
+            setTimeout(() => confirmBtn.focus(), 20);
+        });
+    }
+
+    async function handleEstadoFichaChange(selectEl, member) {
+        const prevEstado = selectEl.dataset.prevEstado || 'Activo';
+        const nextEstado = selectEl.value;
+        if (nextEstado === prevEstado) return;
+        if (nextEstado !== 'Activo' && nextEstado !== 'Baja' && nextEstado !== 'Lesionado') {
+            selectEl.value = prevEstado;
+            return;
+        }
+        const plantillaId = member && member.plantilla_id != null ? String(member.plantilla_id).trim() : '';
+        if (!plantillaId) {
+            selectEl.value = prevEstado;
+            return;
+        }
+
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        const displayName = (typeof getRowerDisplayName === 'function' ? getRowerDisplayName(member.nombre) : member.nombre) || '';
+        const confirmed = await openEstadoFichaConfirmModal(displayName, prevEstado, nextEstado);
+        if (!confirmed) {
+            selectEl.value = prevEstado;
+            return;
+        }
+
+        selectEl.disabled = true;
+        try {
+            const response = await fetch((window.N8N_WEBHOOK_ORIGIN || 'https://aizburua.duckdns.org') + '/webhook/actualizar-estado-ficha', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    plantilla_id: plantillaId,
+                    estado_ficha: nextEstado
+                })
+            });
+
+            if (response.status === 401) {
+                if (typeof window.triggerSessionExpiredRedirect === 'function') {
+                    window.triggerSessionExpiredRedirect();
+                }
+                return;
+            }
+
+            let rawData = null;
+            try {
+                rawData = await response.json();
+            } catch (e) {}
+            const data = Array.isArray(rawData) ? (rawData[0] || {}) : (rawData || {});
+
+            if (!response.ok || (data && data.status && data.status !== 'ok') || (data && data.ok === false)) {
+                selectEl.value = prevEstado;
+                selectEl.disabled = false;
+                showEstadoFichaToast(getEstadoFichaErrorMessage(response.status, data && data.code), 'error');
+                return;
+            }
+
+            selectEl.dataset.prevEstado = nextEstado;
+            updateEstadoFichaInMemory(plantillaId, nextEstado);
+            rerenderEstadoFichaDependents();
+            showEstadoFichaToast(
+                isEu ? `${displayName}: ${nextEstado} eguneratuta` : `${displayName}: ${nextEstado} actualizado`,
+                'success'
+            );
+        } catch (err) {
+            console.error('Error updating estado_ficha:', err);
+            selectEl.value = prevEstado;
+            selectEl.disabled = false;
+            showEstadoFichaToast(getEstadoFichaErrorMessage(0, ''), 'error');
+        }
+    }
+
+    function applyEstadoFichaSelects(container, sortedCrew, isResumen) {
+        if (!container || !canEditEstadoFicha(isResumen)) return;
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        const options = ['Activo', 'Baja', 'Lesionado'];
+        container.querySelectorAll('[data-estado-ficha-select-idx]').forEach(slot => {
+            const idx = parseInt(slot.getAttribute('data-estado-ficha-select-idx'), 10);
+            const member = Array.isArray(sortedCrew) ? sortedCrew[idx] : null;
+            if (!member || !member.plantilla_id) return;
+
+            const currentEstado = normalizeEstadoFicha(member);
+            const displayName = (typeof getRowerDisplayName === 'function' ? getRowerDisplayName(member.nombre) : member.nombre) || '';
+            const select = document.createElement('select');
+            const stateTone = currentEstado === 'Baja'
+                ? 'border-red-500/45 text-red-200 hover:border-red-400'
+                : currentEstado === 'Lesionado'
+                    ? 'border-amber-500/45 text-amber-200 hover:border-amber-400'
+                    : 'border-[#3a3a40] text-gray-200 hover:border-yellow-500/60';
+            select.className = `ml-1.5 bg-[#141416] hover:text-white text-[10px] font-bold uppercase tracking-wider border ${stateTone} rounded pl-2 pr-7 py-0.5 cursor-pointer focus:outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500/40 disabled:opacity-50 disabled:cursor-wait shrink-0 relative z-10`;
+            select.dataset.prevEstado = currentEstado;
+            select.setAttribute('aria-label', isEu ? `${displayName} fitxaren egoera` : `Estado de ficha de ${displayName}`);
+            select.title = isEu ? 'Fitxaren egoera aldatu' : 'Cambiar estado de ficha';
+
+            options.forEach(optVal => {
+                const opt = document.createElement('option');
+                opt.value = optVal;
+                opt.textContent = optVal;
+                opt.className = 'bg-[#141416] text-gray-100';
+                if (optVal === currentEstado) opt.selected = true;
+                select.appendChild(opt);
+            });
+
+            select.addEventListener('change', () => handleEstadoFichaChange(select, member));
+            slot.appendChild(select);
         });
     }
 
@@ -6329,6 +6614,264 @@
     }
 
     // Render Calendar & Attendance table
+    // Shared helpers for numbers-only attendance count legend (future events only)
+    function normalizeAttendanceOption(val) {
+        if (val === null || val === undefined) return null;
+        const s = String(val).trim().toLowerCase();
+        if (!s) return null;
+        if (s === 'si' || s === 'sí' || s === 'yes') return 'si';
+        if (s === 'otro horario' || s === 'otro_horario' || s === 'otrohorario') return 'otro';
+        if (s === 'no') return 'no';
+        return null;
+    }
+
+    function parseNumericCount(val) {
+        if (typeof val === 'number' && Number.isFinite(val) && val >= 0) return Math.floor(val);
+        if (typeof val === 'string' && /^\d+$/.test(val.trim())) return parseInt(val.trim(), 10);
+        return null;
+    }
+
+    function readFirstNumericCount(obj, keys) {
+        if (!obj || typeof obj !== 'object') return null;
+        for (let i = 0; i < keys.length; i++) {
+            const parsed = parseNumericCount(obj[keys[i]]);
+            if (parsed !== null) return parsed;
+        }
+        return null;
+    }
+
+    function extractCountsFromObject(source, isTraining) {
+        if (!source || typeof source !== 'object') return null;
+        const siKeys = ['count_si', 'total_si', 'si_count', 'confirmados_si', 'remeros_si', 'si'];
+        const otroKeys = ['count_otro_horario', 'count_otro', 'total_otro_horario', 'total_otro', 'otro_horario_count', 'otro_count', 'confirmados_otro', 'remeros_otro_horario', 'remeros_otro', 'otro_horario', 'otro'];
+        const noKeys = ['count_no', 'total_no', 'no_count', 'confirmados_no', 'remeros_no', 'no'];
+
+        const directSi = readFirstNumericCount(source, siKeys);
+        const directOtro = isTraining ? readFirstNumericCount(source, otroKeys) : null;
+        const directNo = readFirstNumericCount(source, noKeys);
+
+        if (directSi !== null || directOtro !== null || directNo !== null) {
+            return isTraining
+                ? { si: directSi || 0, otro: directOtro || 0, no: directNo || 0 }
+                : { si: directSi || 0, no: directNo || 0 };
+        }
+
+        const nestedKeys = ['resumen_asistencia', 'resumen_asistencias', 'asistencia_resumen', 'conteo_asistencias', 'conteos', 'totales_asistencia', 'asistencia_totales', 'totales', 'resumen', 'estadisticas'];
+        for (let i = 0; i < nestedKeys.length; i++) {
+            const nested = source[nestedKeys[i]];
+            if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+                const nSi = readFirstNumericCount(nested, siKeys);
+                const nOtro = isTraining ? readFirstNumericCount(nested, otroKeys) : null;
+                const nNo = readFirstNumericCount(nested, noKeys);
+                if (nSi !== null || nOtro !== null || nNo !== null) {
+                    return isTraining
+                        ? { si: nSi || 0, otro: nOtro || 0, no: nNo || 0 }
+                        : { si: nSi || 0, no: nNo || 0 };
+                }
+            }
+        }
+
+        const siSet = new Set();
+        const otroSet = new Set();
+        const noSet = new Set();
+        let hasListSignal = false;
+
+        if (Array.isArray(source.si_lista)) {
+            hasListSignal = true;
+            source.si_lista.forEach(n => {
+                if (typeof n === 'string' && n.trim()) siSet.add(n.trim().toLowerCase());
+            });
+        }
+        if (isTraining && Array.isArray(source.otro_horario_lista)) {
+            hasListSignal = true;
+            source.otro_horario_lista.forEach(n => {
+                if (typeof n === 'string' && n.trim()) otroSet.add(n.trim().toLowerCase());
+            });
+        }
+        if (Array.isArray(source.no_lista)) {
+            hasListSignal = true;
+            source.no_lista.forEach(n => {
+                if (typeof n === 'string' && n.trim()) noSet.add(n.trim().toLowerCase());
+            });
+        }
+
+        let rawList = source.remeros_confirmados || source.asistencias || source.confirmaciones || source.respuestas || source.remeros || source.asistencia_remeros;
+        if (typeof rawList === 'string') {
+            try { rawList = JSON.parse(rawList); } catch (e) { rawList = null; }
+        }
+        if (Array.isArray(rawList)) {
+            hasListSignal = true;
+            rawList.forEach((entry, idx) => {
+                if (!entry) return;
+                if (typeof entry === 'string') {
+                    const nm = entry.trim().toLowerCase();
+                    if (nm) siSet.add(nm);
+                    return;
+                }
+                const opt = normalizeAttendanceOption(entry.asistencia || entry.estado || entry.respuesta || entry.confirmacion || entry.valor);
+                const key = String(entry.nombre || entry.remero || entry.remero_nombre || entry.usuario || entry.name || (entry.id_unico ? entry.id_unico.split(' - ')[0] : '') || ('entry_' + idx)).trim().toLowerCase();
+                if (opt === 'si') siSet.add(key);
+                else if (isTraining && opt === 'otro') otroSet.add(key);
+                else if (opt === 'no') noSet.add(key);
+            });
+        }
+
+        if (hasListSignal) {
+            return isTraining
+                ? { si: siSet.size, otro: otroSet.size, no: noSet.size }
+                : { si: siSet.size, no: noSet.size };
+        }
+        return null;
+    }
+
+    function extractCountsFromTeamArray(team, targetId, isTraining) {
+        if (!Array.isArray(team) || !targetId) return null;
+        const siSet = new Set();
+        const otroSet = new Set();
+        const noSet = new Set();
+        let sawAttendanceArray = false;
+
+        team.forEach((member, idx) => {
+            if (!member || typeof member !== 'object') return;
+            const list = isTraining
+                ? (Array.isArray(member.asistencias_entrenamiento) ? member.asistencias_entrenamiento : (Array.isArray(member.asistencias) ? member.asistencias : null))
+                : (Array.isArray(member.asistencias) ? member.asistencias : null);
+            if (!list) return;
+            sawAttendanceArray = true;
+            const entry = list.find(a => {
+                if (!a) return false;
+                const aId = isTraining
+                    ? String(a.id_entrenamiento || a.entrenamiento_id || a.id || '')
+                    : String(a.id_calendario || a.id || '');
+                return aId === targetId;
+            });
+            if (!entry) return;
+            const opt = normalizeAttendanceOption(entry.asistencia || entry.estado || entry.respuesta || entry.confirmacion || entry.valor);
+            const memberKey = String(member.id || member.remero_record_id || member.nombre || member.remero || ('member_' + idx)).trim().toLowerCase();
+            if (opt === 'si') siSet.add(memberKey);
+            else if (isTraining && opt === 'otro') otroSet.add(memberKey);
+            else if (opt === 'no') noSet.add(memberKey);
+        });
+
+        if (!sawAttendanceArray) return null;
+        return isTraining
+            ? { si: siSet.size, otro: otroSet.size, no: noSet.size }
+            : { si: siSet.size, no: noSet.size };
+    }
+
+    function resolveRowerTrainingCounts(session) {
+        if (!session || typeof session !== 'object') return null;
+        if (session._optimisticCounts) return { ...session._optimisticCounts };
+        const fromItem = extractCountsFromObject(session, true);
+        if (fromItem) return fromItem;
+        const targetId = String(session.id_entrenamiento || session.id || session.record_id || session.entrenamiento_id || '');
+        if (targetId && typeof trainerDataCache !== 'undefined' && trainerDataCache) {
+            if (Array.isArray(trainerDataCache.entrenamientos)) {
+                const match = trainerDataCache.entrenamientos.find(s => s && String(s.id_entrenamiento || s.id || s.record_id || s.entrenamiento_id || '') === targetId);
+                if (match) {
+                    const fromTeam = extractCountsFromObject(match, true);
+                    if (fromTeam) return fromTeam;
+                }
+            }
+            if (Array.isArray(trainerDataCache.equipo)) {
+                const fromTeamArr = extractCountsFromTeamArray(trainerDataCache.equipo, targetId, true);
+                if (fromTeamArr) return fromTeamArr;
+            }
+        }
+        return null;
+    }
+
+    function resolveRowerRegataCounts(race) {
+        if (!race || typeof race !== 'object') return null;
+        if (race._optimisticCounts) return { ...race._optimisticCounts };
+        const fromItem = extractCountsFromObject(race, false);
+        if (fromItem) return fromItem;
+        const targetId = String(race.id_calendario || race.id || '');
+        if (targetId && typeof trainerDataCache !== 'undefined' && trainerDataCache) {
+            if (Array.isArray(trainerDataCache.calendario)) {
+                const calMatch = trainerDataCache.calendario.find(c => c && String(c.id_calendario || c.id || '') === targetId);
+                if (calMatch) {
+                    const fromCal = extractCountsFromObject(calMatch, false);
+                    if (fromCal) return fromCal;
+                }
+            }
+            if (Array.isArray(trainerDataCache.equipo)) {
+                const fromTeamArr = extractCountsFromTeamArray(trainerDataCache.equipo, targetId, false);
+                if (fromTeamArr) return fromTeamArr;
+            }
+        }
+        return null;
+    }
+
+    function applyRowerAttendanceCountDelta(item, prevValue, nextValue, isTraining) {
+        if (!item || typeof item !== 'object') return;
+        const prevOpt = normalizeAttendanceOption(prevValue);
+        const nextOpt = normalizeAttendanceOption(nextValue);
+        if (prevOpt === nextOpt) return;
+        const baseCounts = isTraining ? resolveRowerTrainingCounts(item) : resolveRowerRegataCounts(item);
+        if (!baseCounts) return;
+        const updated = { ...baseCounts };
+        if (prevOpt && Object.prototype.hasOwnProperty.call(updated, prevOpt)) {
+            updated[prevOpt] = Math.max(0, (updated[prevOpt] || 0) - 1);
+        }
+        if (nextOpt && Object.prototype.hasOwnProperty.call(updated, nextOpt)) {
+            updated[nextOpt] = (updated[nextOpt] || 0) + 1;
+        }
+        item._optimisticCounts = updated;
+    }
+
+    function buildAttendanceCountLegendEl(counts, isTraining) {
+        if (!counts) return null;
+        const isEu = typeof currentLang !== 'undefined' && currentLang === 'eu';
+        const wrap = document.createElement('div');
+        wrap.className = isTraining
+            ? 'flex items-center gap-2 mt-2.5 flex-wrap text-[11px] font-mono select-none'
+            : 'flex items-center justify-center gap-1.5 mt-1.5 flex-wrap text-[11px] font-mono select-none';
+
+        const makeBadge = (cls, iconText, useScheduleIcon, count, esLabel, euLabel) => {
+            const span = document.createElement('span');
+            span.className = `${cls} px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 whitespace-nowrap`;
+            const titleEs = `${esLabel}: ${count}`;
+            const titleEu = `${euLabel}: ${count}`;
+            span.setAttribute('data-title-es', titleEs);
+            span.setAttribute('data-title-eu', titleEu);
+            span.title = isEu ? titleEu : titleEs;
+            span.setAttribute('aria-label', isEu ? titleEu : titleEs);
+
+            const iconEl = document.createElement('span');
+            if (useScheduleIcon) {
+                iconEl.className = 'material-symbols-outlined text-[12px] leading-none';
+                iconEl.textContent = 'schedule';
+            } else {
+                iconEl.className = 'leading-none';
+                iconEl.textContent = iconText;
+            }
+            const numEl = document.createElement('span');
+            numEl.className = 'tabular-nums';
+            numEl.textContent = String(count);
+
+            span.appendChild(iconEl);
+            span.appendChild(numEl);
+            return span;
+        };
+
+        wrap.appendChild(makeBadge(
+            'bg-green-950/30 text-green-400 border border-green-500/25',
+            '✓', false, counts.si || 0, 'Sí', 'Bai'
+        ));
+        if (isTraining) {
+            wrap.appendChild(makeBadge(
+                'bg-amber-950/30 text-amber-400 border border-amber-500/25',
+                '', true, counts.otro || 0, 'Otro horario', 'Beste ordutegi bat'
+            ));
+        }
+        wrap.appendChild(makeBadge(
+            'bg-red-950/30 text-red-400 border border-red-500/25',
+            '✕', false, counts.no || 0, 'No', 'Ez'
+        ));
+        return wrap;
+    }
+
     const renderCalendarTable = (calendarList) => {
         const tableBody = document.getElementById('calendar-table-body');
         const noCalendarMsg = document.getElementById('no-calendar-msg');
@@ -6352,7 +6895,7 @@
 
             sortedCalendar.forEach(r => {
                 const mainTr = document.createElement('tr');
-                const isFuture = r.es_futura === true || r.es_futura === 'true';
+                const isFuture = r.es_futura === true || r.es_futura === 'true' || r.es_futura === 1 || r.es_futura === '1';
                 const hasAttendance = r.asistencia !== null && r.asistencia !== undefined && r.asistencia !== '';
                 const isEditing = window.editingCalendarRaces && window.editingCalendarRaces[r.id_calendario];
                 const isSuccess = window.successCalendarRaces && window.successCalendarRaces[r.id_calendario];
@@ -6429,6 +6972,14 @@
                     <td class="py-4 px-4 text-sm sm:text-base ${!isFuture ? 'text-gray-500' : 'text-gray-300'}">${r.lugar || ""}</td>
                     <td class="py-4 px-4 text-center text-sm sm:text-base">${attendanceContent}</td>
                 `;
+
+                if (isFuture) {
+                    const regataLegend = buildAttendanceCountLegendEl(resolveRowerRegataCounts(r), false);
+                    if (regataLegend) {
+                        const lastTd = mainTr.lastElementChild;
+                        if (lastTd) lastTd.appendChild(regataLegend);
+                    }
+                }
                 
                 tableBody.appendChild(mainTr);
             });
@@ -6508,6 +7059,8 @@
             if (window.dashboardData && window.dashboardData.calendario) {
                 const race = window.dashboardData.calendario.find(r => r.id_calendario === id_calendario);
                 if (race) {
+                    const prevAsistencia = race.asistencia;
+                    applyRowerAttendanceCountDelta(race, prevAsistencia, asistencia, false);
                     race.asistencia = asistencia;
                 }
             }
@@ -6563,7 +7116,7 @@
         listContainer.innerHTML = '';
         
         const futureSessions = (entrenamientosList || [])
-            .filter(s => s && (s.es_futura === true || s.es_futura === 'true' || s.es_futura === 1))
+            .filter(s => s && (s.es_futura === true || s.es_futura === 'true' || s.es_futura === 1 || s.es_futura === '1'))
             .sort((a, b) => {
                 const dA = a && a.fecha ? new Date(a.fecha).getTime() : 0;
                 const dB = b && b.fecha ? new Date(b.fecha).getTime() : 0;
@@ -6648,9 +7201,18 @@
                             ${isEu ? noLabelEu : noLabelEs}
                         </button>
                     </div>
+                    <div id="training-legend-${safeId}"></div>
                     <p id="training-error-${safeId}" class="hidden text-red-500 text-xs font-mono uppercase mt-2"></p>
                 </div>
             `;
+
+            const trainingLegendHost = card.querySelector(`#training-legend-${safeId}`);
+            if (trainingLegendHost) {
+                const trainingLegend = buildAttendanceCountLegendEl(resolveRowerTrainingCounts(session), true);
+                if (trainingLegend) {
+                    trainingLegendHost.appendChild(trainingLegend);
+                }
+            }
 
             listContainer.appendChild(card);
         });
@@ -6721,6 +7283,8 @@
             if (window.dashboardData && Array.isArray(window.dashboardData.entrenamientos)) {
                 const item = window.dashboardData.entrenamientos.find(e => (e.id || e.id_entrenamiento) == entrenamientoId);
                 if (item) {
+                    const prevAsistencia = item.mi_asistencia;
+                    applyRowerAttendanceCountDelta(item, prevAsistencia, asistencia, true);
                     item.mi_asistencia = asistencia;
                 }
             }
@@ -11943,6 +12507,10 @@
             trainerDataCache = data;
             selectedTrainerSeason = data.temporada;
             renderTrainerDashboard(data);
+            if (hasOwnRowerBlock() && window.dashboardData) {
+                if (typeof renderCalendarTable === 'function') renderCalendarTable(window.dashboardData.calendario || []);
+                if (typeof renderProximosEntrenamientos === 'function') renderProximosEntrenamientos(window.dashboardData.entrenamientos || []);
+            }
 
             document.getElementById('loading-spinner').classList.add('hidden');
             document.getElementById('tab-content-equipo').classList.remove('hidden');
@@ -12459,7 +13027,9 @@
             return nameA.localeCompare(nameB, 'es', { sensitivity: 'base' });
         });
 
-        tbody.innerHTML = sorted.map(r => {
+        const showEstadoSelect = canEditEstadoFicha(isResumen);
+
+        tbody.innerHTML = sorted.map((r, rowIdx) => {
             const rowerId = String(r.remero_id || r.plantilla_id || r.nombre);
             let rowClass = 'hover:bg-white/5';
             const indicatorBar = '<div class="absolute left-0 top-2 bottom-2 w-1 bg-yellow-500 rounded-r shadow-[0_0_8px_rgba(234,179,8,0.5)]"></div>';
@@ -12471,13 +13041,12 @@
             } else if (r.tiene_cuenta === false) {
                 rowClass = 'bg-red-950/15 text-red-100 hover:bg-red-900/10';
             }
-            if (isInactive) {
-                rowClass += ' opacity-60';
-            }
+            const dimCellClass = isInactive ? ' opacity-60' : '';
             const estadoSlotHtml = isInactive ? `<span data-estado-ficha-slot="${estadoFicha}"></span>` : '';
+            const estadoSelectSlotHtml = (showEstadoSelect && r.plantilla_id) ? `<span data-estado-ficha-select-idx="${rowIdx}"></span>` : '';
 
             const resumenStr = formatResumenEntrenamientos(r.resumen_entrenamientos);
-            const resumenHtml = resumenStr ? `<div class="text-[11px] text-gray-400 font-mono font-normal mt-0.5">${resumenStr}</div>` : '';
+            const resumenHtml = resumenStr ? `<div class="text-[11px] text-gray-400 font-mono font-normal mt-0.5${dimCellClass}">${resumenStr}</div>` : '';
 
             const techCellHtml = getMetricCellInnerHtml(rowerId, 'nivel_tecnico');
             const trainCellHtml = getMetricCellInnerHtml(rowerId, 'calidad_entrenamiento');
@@ -12525,42 +13094,43 @@
                 const isBest = hasBestBio && isEligible && val === maxBio;
                 if (isBest) {
                     const tip = isEu ? 'BIO posizio egokiena' : 'Posición BIO más adecuada';
-                    return `<td class="py-3 px-1.5 xl:px-2 text-center font-mono text-xs xl:text-sm"><span class="inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-black shadow-[0_0_10px_rgba(16,185,129,0.15)]" title="${tip}"><span class="text-[10px]">★</span>${val}</span></td>`;
+                    return `<td class="py-3 px-1.5 xl:px-2 text-center font-mono text-xs xl:text-sm${dimCellClass}"><span class="inline-flex items-center justify-center gap-1 px-2 py-1 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-black shadow-[0_0_10px_rgba(16,185,129,0.15)]" title="${tip}"><span class="text-[10px]">★</span>${val}</span></td>`;
                 }
-                return `<td class="py-3 px-1.5 xl:px-2 text-center font-mono text-xs xl:text-sm text-gray-400">${val}</td>`;
+                return `<td class="py-3 px-1.5 xl:px-2 text-center font-mono text-xs xl:text-sm text-gray-400${dimCellClass}">${val}</td>`;
             };
 
             return `
                 <tr class="${rowClass} transition-colors border-b border-[#222222]">
-                    <td class="py-3 px-2 w-16 min-w-[64px] whitespace-nowrap relative pl-5">
+                    <td class="py-3 px-2 w-16 min-w-[64px] whitespace-nowrap relative pl-5${dimCellClass}">
                         ${indicatorBar}
                         <img src="${r.foto_url}" class="h-10 w-10 min-w-[40px] min-h-[40px] max-w-none shrink-0 rounded-full object-cover border-2 border-yellow-500/20 shadow-md" onerror="this.src='https://lh3.googleusercontent.com/aida-public/AB6AXuDSi50NI1mTDOYqghUjUynhnUIOMohg05sSdj6iKgK9vif4EZQ5kFRIGnbLDVzAhP4xW3u8dt9qegs2g-at1joGm41VuFgOu0bPO0bfQOaBW6MbO6qOAXYjka_Hcn0-NfoeN95Ud5iRyOOvQjXXlKbllqALrwBtBBTG2PbMvBwjWyA2W54bSwoUuHRodPMJ6k_hzkLpQHpgnnlQLcHQS6-dQQXC1iJ1OAvexxp72WhxPfKTmFDFmBcH3zjFBIzirYIcidBdOuR9Wpxd=s0'">
                     </td>
                     <td class="py-3 px-2 xl:px-2.5 font-bold text-white text-xs xl:text-sm whitespace-nowrap">
-                        <div class="flex items-center">${getRowerDisplayName(r.nombre)}${estadoSlotHtml}</div>
+                        <div class="flex items-center"><span class="${dimCellClass.trim()}">${getRowerDisplayName(r.nombre)}</span>${estadoSlotHtml}${estadoSelectSlotHtml}</div>
                         ${resumenHtml}
                     </td>
-                    <td class="py-3 px-2 xl:px-2.5 text-gray-300 text-xs xl:text-sm">
+                    <td class="py-3 px-2 xl:px-2.5 text-gray-300 text-xs xl:text-sm${dimCellClass}">
                         <div>${r.posicion || '-'}</div>
                         ${bestBioSubtitleHtml}
                     </td>
-                    <td class="py-3 px-1.5 xl:px-2 text-center font-mono text-xs xl:text-sm">${r.regatas_remadas || 0}</td>
-                    <td id="tech-level-cell-${rowerId}" class="py-3 px-1.5 xl:px-2 text-center font-extrabold text-xs xl:text-sm border-x border-[#222222]">
+                    <td class="py-3 px-1.5 xl:px-2 text-center font-mono text-xs xl:text-sm${dimCellClass}">${r.regatas_remadas || 0}</td>
+                    <td id="tech-level-cell-${rowerId}" class="py-3 px-1.5 xl:px-2 text-center font-extrabold text-xs xl:text-sm border-x border-[#222222]${dimCellClass}">
                         ${techCellHtml}
                     </td>
-                    <td class="py-3 px-1.5 xl:px-2 text-center font-extrabold text-xs xl:text-sm border-x border-[#222222]">
+                    <td class="py-3 px-1.5 xl:px-2 text-center font-extrabold text-xs xl:text-sm border-x border-[#222222]${dimCellClass}">
                         ${ergoCellHtml}
                     </td>
-                    <td id="training-quality-cell-${rowerId}" class="py-3 px-1.5 xl:px-2 text-center font-extrabold text-xs xl:text-sm border-x border-[#222222]">
+                    <td id="training-quality-cell-${rowerId}" class="py-3 px-1.5 xl:px-2 text-center font-extrabold text-xs xl:text-sm border-x border-[#222222]${dimCellClass}">
                         ${trainCellHtml}
                     </td>
-                    <td class="py-3 px-1.5 xl:px-2 text-center text-yellow-500 font-extrabold text-xs xl:text-sm font-mono">${r.pilar_a || 0}</td>
+                    <td class="py-3 px-1.5 xl:px-2 text-center text-yellow-500 font-extrabold text-xs xl:text-sm font-mono${dimCellClass}">${r.pilar_a || 0}</td>
                     ${bioDefs.map(renderBioCell).join('\n                    ')}
                 </tr>
             `;
         }).join('');
 
         applyEstadoFichaBadges(tbody);
+        applyEstadoFichaSelects(tbody, sorted, isResumen);
         updateMetricActionButtons();
     }
 

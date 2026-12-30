@@ -5,6 +5,28 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/)
 y este proyecto se adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.14.0] - 2026-12-30
+
+### Añadido en 2.14.0
+
+- **Resumen Compacto de Recuentos de Asistencia en Portal de Remer@s (`dashboard-remero.html`, `dashboard-entrenador.html`, `dashboard-admin.html`)**:
+  - En `dashboard-remero.html`, línea de recuentos calculada en memoria a partir de `companeros[]`, `entrenamientos[].asistencias[]` y `calendario[].asistencias[]` (sin nuevas peticiones ni cambios de webhook), renderizada estrictamente con `textContent` y **sin mostrar nombres**.
+  - Formato: entrenamientos futuros `X Si · Y Otro horario · Z No · W sin confirmar`; regatas futuras sin `Otro horario`; regatas pasadas (`es_futura: false`) sin `sin confirmar`. Separadores `·` agrupados con `whitespace-nowrap`.
+  - `sin confirmar` contabiliza solo remeros de `companeros[]` sin respuesta con `estado_ficha` `"Activo"` (vacío/ausente = `"Activo"`), excluyendo `"Lesionado"` y `"Baja"` como pendientes (sus respuestas sí cuentan si contestaron). Si faltan `companeros[]` o `asistencias[]`, se conserva la leyenda previa.
+  - `confirmCalendarAsistencia` y `confirmTrainingAsistencia` actualizan la entrada propia en memoria mediante `upsertOwnRosterAttendance` para refrescar contadores al instante.
+  - Incorporados también los helpers de leyenda de recuentos (`normalizeAttendanceOption`, `extractCountsFromObject`, `extractCountsFromTeamArray`, `resolveRowerTrainingCounts`, `resolveRowerRegataCounts`, `applyRowerAttendanceCountDelta`, `buildAttendanceCountLegendEl`) en `dashboard-entrenador.html` y `dashboard-admin.html`.
+- **Edición Inline de `estado_ficha` (`dashboard-entrenador.html`, `dashboard-admin.html`)**:
+  - Selector editable (`Activo` / `Lesionado` / `Baja`) en la tabla de equipo cuando la temporada está abierta y el rol tiene permiso de escritura (`canEditEstadoFicha` / `applyEstadoFichaSelects`), con modal de confirmación bilingüe ES/EU (`openEstadoFichaConfirmModal`).
+  - Persiste mediante `POST /webhook/actualizar-estado-ficha`, muestra feedback toast (`showEstadoFichaToast`) y actualiza en memoria y re-renderiza las vistas dependientes (`renderTrainerRankingTable`, `renderTrainerWeightTable`, `renderTrainerAttendanceTable`, `renderTrainerEntrenamientos`, `renderTrainerSimulator`).
+
+### Cambiado en 2.14.0
+
+- **Capa de Autenticación y Modo Demo (`assets/auth-webhook.js`)**:
+  - Añadidos `'companeros[].nombre'` y `'calendario[].asistencias[].nombre'` a `DEMO_MASK_PATHS` para enmascarado consistente en `Admin_Demo`.
+  - Añadido `'actualizar-estado-ficha'` a `DEMO_WRITE_ENDPOINTS` con respuesta simulada `ESTADO_ACTUALIZADO` (`plantilla_id`, `estado_ficha`, `demo: true`) y excepción no destructiva ante HTTP `403` (sin expulsar la sesión).
+- **Sincronización Universal de Versión `V2.14.0`**:
+  - Actualizado el indicador de versión a `V2.14.0` en `package.json`, `README.md` y en el pie de página de las 10 vistas HTML (`index.html`, `historia.html`, `contacto.html`, `login.html`, `registro.html`, `solicitar-reset.html`, `terminos.html`, `dashboard-remero.html`, `dashboard-entrenador.html` y `dashboard-admin.html`).
+
 ## [2.13.0] - 2026-12-28
 
 ### Añadido en 2.13.0
